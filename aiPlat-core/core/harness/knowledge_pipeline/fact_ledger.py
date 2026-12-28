@@ -5057,11 +5057,14 @@ async def run_cross_tenant_isolation_suite(
         # K4：CRAG / 治理入口透传 tenant_id → GraphRAG.retrieve
         captured: Dict[str, Any] = {}
         _orig_retrieve = GraphRAGRetriever.retrieve
+        # 为什么：默认域字面量闭包捕获，禁止嵌套函数默认参引用 DomainRouter
+        # （外层若再有 local import DomainRouter 会触发 UnboundLocalError）
+        _default_graph_domain = str(DomainRouter.PLATFORM_DEFAULT_GRAPH_DOMAIN)
 
         async def _capture_retrieve(
             self: Any,
             query: str,
-            domain_id: str = DomainRouter.PLATFORM_DEFAULT_GRAPH_DOMAIN,
+            domain_id: str = "",
             top_k: int = 10,
             run_id: str = "",
             tenant_id: str = "",
@@ -5072,7 +5075,7 @@ async def run_cross_tenant_isolation_suite(
         ) -> Dict[str, Any]:
             # 为什么：N07 field ACL 后 CRAG 会传 actor_*；签名须兼容否则 TypeError→静默降 Level1
             captured["tenant_id"] = tenant_id
-            captured["domain_id"] = domain_id
+            captured["domain_id"] = domain_id or _default_graph_domain
             # 为什么：提前返回 graphrag 命中，避免 CRAG 继续走 Level1+ 拉长探针
             return {
                 "mode": "graphrag",

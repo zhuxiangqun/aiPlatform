@@ -528,6 +528,63 @@ def _check_media_pack_true_test_ssot() -> list[str]:
     return violations
 
 
+def _check_factory_bind_create_ssot() -> list[str]:
+    """§C：工厂 Bind→Create API + 团队通用门名 + 补 BOM CLI 必须存在。"""
+    violations: list[str] = []
+    if not ADMIT_PY.is_file():
+        violations.append(f"MISSING {_rel(ADMIT_PY)}")
+    else:
+        txt = ADMIT_PY.read_text(encoding="utf-8")
+        if "def list_factory_bindable_assets" not in txt:
+            violations.append(
+                f"{_rel(ADMIT_PY)}: missing list_factory_bindable_assets "
+                "(factory bind catalog; not Path0 privilege API)"
+            )
+        if "def backfill_capability_bom" not in txt:
+            violations.append(
+                f"{_rel(ADMIT_PY)}: missing backfill_capability_bom (disk-only repair)"
+            )
+
+    facade = WORKSPACE / "aiPlat-core" / "core" / "api" / "core_facade.py"
+    if facade.is_file():
+        ftxt = facade.read_text(encoding="utf-8")
+        if "def list_factory_bindable_assets" not in ftxt:
+            violations.append(
+                f"{_rel(facade)}: missing list_factory_bindable_assets export"
+            )
+    else:
+        violations.append(f"MISSING {_rel(facade)}")
+
+    team_seed = (
+        WORKSPACE
+        / "aiPlat-core"
+        / "core"
+        / "workspace_seeds"
+        / "teams"
+        / "default.yaml"
+    )
+    if team_seed.is_file():
+        ytxt = team_seed.read_text(encoding="utf-8")
+        # 通用门名须出现；禁止只留媒体特权键而无通用别名
+        if "ensure_asset_consistency:" not in ytxt:
+            violations.append(
+                f"{_rel(team_seed)}: missing ensure_asset_consistency "
+                "(prefer over normalize_media_skill_names-only)"
+            )
+        if "ensure_skill_contracts:" not in ytxt:
+            violations.append(
+                f"{_rel(team_seed)}: missing ensure_skill_contracts "
+                "(prefer over ensure_platform_media_skill_contracts-only)"
+            )
+    else:
+        violations.append(f"MISSING {_rel(team_seed)}")
+
+    cli = WORKSPACE / "scripts" / "factory_backfill_bom.py"
+    if not cli.is_file():
+        violations.append(f"MISSING {_rel(cli)} (legacy project BOM backfill)")
+    return violations
+
+
 def run() -> list[str]:
     """执行全部 P5 守卫检查。
 
@@ -541,6 +598,7 @@ def run() -> list[str]:
     out.extend(_check_no_path0_skill_literals_in_harness())
     out.extend(_check_factory_skill_policy_wiring())
     out.extend(_check_media_pack_true_test_ssot())
+    out.extend(_check_factory_bind_create_ssot())
     return out
 
 
@@ -558,7 +616,7 @@ def main(argv: list[str] | None = None) -> int:
         print(
             "OK: capability-asset lifecycle gates "
             "(deploy / existence / exec≠codegen / no Path0 literals / skill policy / "
-            "media_pack true_test SSOT)"
+            "media_pack true_test SSOT / bind-create SSOT)"
         )
         return 0
     print("FAIL: capability-asset lifecycle gate regressions:")

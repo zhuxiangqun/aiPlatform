@@ -1,7 +1,7 @@
 ---
-total_capabilities: 6115
+total_capabilities: 6130
 last_updated: 2026-12-28
-version: "30.17"
+version: "30.21"
 auto_sync: true
 core_guarantees:
   auto:  # 23 active, 0 missing
@@ -640,6 +640,8 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| factory_asset_ssot_mode | `core/harness/maintenance/asset_admit.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| factory_hitl_prereview | `harness/execution/factory_hitl_prereview.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | pattern_cache | `harness/execution/pattern_cache.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | wiki_rebuild | `apps/evaluation/wiki_rebuild.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | unified_audit_view | `apps/evaluation/unified_audit_view.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -798,7 +800,7 @@ scan_hash: 8f9548ec24f4
 | blame_bugs_from_report / judge_factory_blame_owner | `factory_fix_plan.py` + `factory_blame_judge.py` + CoreFacade | ✅ | 测真契约归因（per-bug owner）+ 多责任时 Ollaya `/api/decide`；`agent_as_skill`→qa + `deterministic_agent_as_skill_remap`；`wrong_invoke_skill`（`true_test_role_signals` 结构化→Path0 role）+ mode=`deterministic_invoke_skill_realign` **仅改失败用例**；prepare 经 `coerce_media_invoke_params` 提升本地 `source_url` 别名（非写死 video_path）；禁止误推 agent_engineer；生成物适用：已接线（Factory） | 本批 |
 | fix_from_report dry_run / needs_stage_choice | `builder_project_service.fix_from_test_report` + `POST …/fix-from-report` | ✅ | 预览归因；高置信单一责任才自动 regen，否则 `needs_stage_choice`；生成物适用：已接线 | 本批 |
 | factory_artifact_sanitize | `harness/execution/factory_artifact_sanitize.py` | ✅ | 工厂产物消毒；**Path0 bind 契约套平台 SSOT**（`AIPLAT_FACTORY_PATH0_CONTRACT_BLOCK=1` 才只拦）；自建 Skill 不替写；断言白名单；ASR 注入 `ac_ref` 走 enrich YAML/`FR-{ROLE}`（禁字面 FR-SPEECH）；CoreFacade + skill_runner + fix_plan；生成物适用：已接线 | 本批 |
-| resolve_prd_artifact_key / resolve_architecture_artifact_key | `factory_artifact_sanitize.py` | ✅ | 配置驱动解析 PRD/架构 state 键（`quality_gate.*_artifact` / input_artifacts 形态扫描）；禁 `state.get("prd")` 硬编码；QA chat_panel 一致性已接线；生成物适用：已接线 | 本批 |
+| resolve_prd_artifact_key / find_structured_requirements | `factory_artifact_sanitize.py` | ✅ | 配置驱动解析 PRD/架构 state 键（`quality_gate.*_artifact` / input_artifacts / 形态扫描）；`find_structured_requirements` 与 finalize invoke gate 禁 `state.get("prd")` 硬编码；生成物适用：已接线 | 本批 |
 | strip_client_absolute_paths | `apps/multimodal/media_skill_handlers.py` | ✅ | 媒体 Skill 对外响应脱敏（剥 local_path/绝对 image_path）；`execute_media_skill` 出口；生成物适用：已接线 | 本批 |
 | rollup_ledger_to_stage_tokens | `core/harness/assembly/budget_ledger.py` | ✅ | BudgetLedger → `record_stage_tokens` 上卷；`sys_llm_generate` 热路径接线；生成物适用：**已接线** | 本批 |
 | estimate_message_buckets | `core/harness/assembly/budget_ledger.py` | ✅ | 消息桶估算供 cost_fuse/账单；`sys_llm_generate` 接线；生成物适用：**已接线** | 本批 |
@@ -1279,7 +1281,7 @@ scan_hash: 8f9548ec24f4
 | **ObjectSet `$where`/`$expr` 产品面第一刀（N07/N22）** | `evaluate_object_set_where_expr_product` + `/object-sets/product*` + `ObjectSetWhereExprPanel` | ✅ | 默认可用有界 `$expr` 结构化回执；`$where` 仍 unavailable；`objectset_where_expr_product_surface=true`；certified/`where_js_eval` 恒 false；freeze 仍 true。证据 `phase2-objectset-where-expr-product-evidence.md`。**未宣称** JS `$where` / 完整表达式语言 / certified。生成物适用：已接线（管理端） | 本批 |
 | **跨租户 Wiki/KB（v4.3.1 N09 K2）** | 同上套件增 `kb_retrieve_no_leak` / `wiki_retrieve_no_leak` | ✅ | KB per-tenant sqlite 路径 + Wiki retriever/query tenant mismatch 硬门；八探针；certified 恒 false。证据 `phase2-cross-tenant-wiki-kb-evidence.md`。**未宣称** GraphRAG/Wiki collection ACL / N09 certified。生成物适用：已接线（经 Facade） | 本批 |
 | **跨租户 GraphRAG（v4.3.1 N09 K3）** | `GraphRAGRetriever.retrieve/_vector_search(tenant_id=)` + 套件 `graphrag_no_leak` | ✅ | 显式 tenant 只查该租户 KB，禁 default/wiki 回退；九探针；certified 恒 false。证据 `phase2-cross-tenant-graphrag-evidence.md`。**未宣称** GraphIndex 租户/调用方全量透传 / N09 certified。生成物适用：已接线（经 Facade 套件） | 本批 |
-| **跨租户 GraphRAG caller 透传（v4.3.1 N09 K4）** | `sys_crag_retrieve` / `locate_via_ontology_async` / `governance_locate_view` / HTTP locate → `retrieve(tenant_id=)` + 套件 `graphrag_caller_passthrough` | ✅ | CRAG/治理入口透传租户到 GraphRAG 向量层；十探针；certified 恒 false。证据 `phase2-cross-tenant-graphrag-caller-evidence.md`。**未宣称** GraphIndex 图节点租户 / N09 certified。生成物适用：已接线（经 Facade） | 本批 |
+| **跨租户 GraphRAG caller 透传（v4.3.1 N09 K4）** | `sys_crag_retrieve` / `locate_via_ontology_async` / `governance_locate_view` / HTTP locate → `retrieve(tenant_id=)` + 套件 `graphrag_caller_passthrough` | ✅ | CRAG/治理入口透传租户到 GraphRAG 向量层；十探针；certified 恒 false。证据 `phase2-cross-tenant-graphrag-caller-evidence.md`。**未宣称** GraphIndex 图节点租户 / N09 certified。生成物适用：已接线（经 Facade）。clause-sync：去掉 `sys_crag_retrieve` 内二次 `import DomainRouter`；K4 探针嵌套默认参改闭包捕获；失败断言打印 case id | 本批 |
 | **跨租户 GraphIndex 图层（v4.3.1 N09 K5）** | `GraphRAGRetriever._find_node/_extract_subgraph/_extract_query_entities(tenant_id=)` → `GraphIndex.load(..., tenant_id=)` + 套件 `graphindex_no_leak` | ✅ | 图层按租户分库加载；十一探针；certified 恒 false。证据 `phase2-cross-tenant-graphindex-evidence.md`。**未宣称** 全写入路径强制 tenant / N09 certified。生成物适用：已接线（经 Facade 套件） | 本批 |
 | **跨租户图写入强制（v4.3.1 N09 K6）** | `write_extraction_to_graph_index(..., tenant_id=)` 必填 + confirm 透传 + 套件 `graph_write_tenant` | ✅ | 空 tenant → `tenant_id_required`；写入落到租户分库；十二探针；certified 恒 false。证据 `phase2-cross-tenant-graph-write-evidence.md`。**未宣称** publish/snapshot/跨域写边全量 / N09 certified。生成物适用：已接线（confirm） | 本批 |
 | **跨租户跨域写边/snapshot（v4.3.1 N09 K7）** | `CrossDomainResolver.resolve(tenant_id=)` 必填 + publish/list/rollback snapshot 透传 + `k_wave_arbit` 透传 + 套件 `cross_domain_resolve_tenant` | ✅ | 空 tenant → resolve 拒绝；边/快照按租户分库；十三探针；certified 恒 false。证据 `phase2-cross-tenant-cross-domain-snapshot-evidence.md`。**未宣称** ontology_editor HTTP JWT 强制 / N09 certified。生成物适用：已接线（经 Facade） | 本批 |
@@ -1288,7 +1290,7 @@ scan_hash: 8f9548ec24f4
 | **跨租户 ontology_editor view/meta（v4.3.1 N09 K10）** | view upsert/delete + domain meta → Facade `tenant_id=` + `_invalidate_domain_caches(..., tenant_id=)` | ✅ | 证据 `phase2-cross-tenant-ontology-editor-side-crud-evidence.md`。**未宣称** process_monitor 物理 tenant / N09 certified。生成物适用：已接线（HTTP） | 本批 |
 | **跨租户 process_monitor / state_changes（v4.3.1 N09 K11）** | `state_changes.tenant_id` 物理列 + `record_transition`/`process_monitor` 过滤 + monitor HTTP `resolve_request_tenant` | ✅ | 监控库对齐 state_history；证据 `phase2-cross-tenant-process-monitor-evidence.md`。**未宣称** process_instances / engine 写路径强制 / N09 certified。生成物适用：已接线（HTTP） | 本批 |
 | **跨租户 process_instances / OntologyEngine（v4.3.1 N09 K12）** | `process_instances.tenant_id` + orchestrator 过滤 + engine/`record_transition` tenant + process HTTP 透传 | ✅ | 证据 `phase2-cross-tenant-process-instances-evidence.md`。**未宣称** auto_pipeline 强制非 default / N09 certified。生成物适用：已接线（HTTP） | 本批 |
-| **跨租户 auto_ontology_pipeline（v4.3.1 N09 K13）** | ingest/watch `tenant_id` → `auto_ontology_pipeline_for_doc` → `load_engine`/`process_chunks` | ✅ | 证据 `phase2-cross-tenant-auto-ontology-pipeline-evidence.md`。**未宣称** staleness 多租户 KB 路径 / N09 certified。生成物适用：已接线（ingest） | 本批 |
+| **跨租户 auto_ontology_pipeline（v4.3.1 N09 K13）** | ingest/watch `tenant_id` → `auto_ontology_pipeline_for_doc` → `load_engine`/`process_chunks` | ✅ | 证据 `phase2-cross-tenant-auto-ontology-pipeline-evidence.md`。**未宣称** staleness 多租户 KB 路径 / N09 certified。生成物适用：已接线（ingest）。clause-sync：经 `domain_router.DomainRouter` 取类（可 monkeypatch，避免默认参 UnboundLocal） | 本批 |
 | **跨租户 staleness/diagnostics（v4.3.1 N09 K14）** | `kb_sqlite_path_for_tenant` + `StalenessMonitor(tenant_id=)` + drift HTTP `tenant_id` | ✅ | 证据 `phase2-cross-tenant-staleness-diagnostics-evidence.md`。**未宣称** cron 全租户枚举 / N09 certified。生成物适用：已接线（diagnostics） | 本批 |
 | **跨租户 staleness cron/health（v4.3.1 N09 K15）** | `list_kb_tenant_ids` + `aggregate_stale_summary` + `auto_rebuild_stale_tenants` → governance cron / system_health | ✅ | 证据 `phase2-cross-tenant-staleness-cron-evidence.md`。**未宣称** N09 certified（garden/file/self_heal 见 K16）。生成物适用：已接线（cron） | 本批 |
 | **跨租户 staleness garden/file/self_heal（v4.3.1 N09 K16）** | AutoGarden/`sys_file_write`/SelfHeal `stale_mark` → `list_kb_tenant_ids` / `StalenessMonitor(tenant_id=)` | ✅ | 证据 `phase2-cross-tenant-staleness-garden-file-heal-evidence.md`。**未宣称** metric 旁路 / N09 certified（diagnostics 身份绑定见 K17）。生成物适用：已接线（garden/file/heal） | 本批 |
@@ -2335,7 +2337,19 @@ scan_hash: 8f9548ec24f4
 | 域 prompt 种子 defaults | `workspace_seeds/domain_prompts/defaults.yaml` ← `prompt_loader._scan_domain_prompts` | ✅ | 域 system prompt 回落出 harness 硬编码表；优先 ontology `llm_prompt`；生成物适用：不适用（平台横切） | 本批 |
 | 垂直 Action 种子开关 | `AIPLAT_VERTICAL_ACTION_SEEDS` ← `builtin_actions.register_all` | ✅ | `=0` 跳过 `workspace_seeds/actions`（锁安/运维等）；`~/.aiplat/actions` 仍扫；生成物适用：已接线 | 本批 |
 | list_promotable_factory_assets | `asset_admit.py` + CoreFacade + GET …/promotable-assets | ✅ | P4：列出工厂 app 可晋升项（Path0 媒体 Skill 标 skip）；生成物适用：已接线 | 本批 |
-| list_factory_app_asset_inventory | `asset_admit.py` + CoreFacade + GET …/asset-inventory + 工厂「应用资产」面板 | ✅ | 本应用 Agent/Skill/Tool/MCP/Team(Workflow) 只读清单（落盘∪BOM，标注新建/复用）；生成物适用：已接线 | 本批 |
+| list_factory_app_asset_inventory | `asset_admit.py` + CoreFacade + GET …/asset-inventory + 工厂「应用资产」面板 | ✅ | 本应用 Agent/Skill/Tool/MCP/Team(Workflow) 只读清单（落盘∪BOM，标注新建/复用）；`disk_only`/`deploy_blocked`（`AIPLAT_FACTORY_ASSET_SSOT` 默认 hard）；生成物适用：已接线 | 本批 |
+| backfill_capability_bom / backfill_factory_capability_bom | `asset_admit.py` + CoreFacade + POST …/asset-inventory/backfill-bom + 工厂「一键补开 BOM」 | ✅ | §10：仅落盘→补 create 进 capability_bom 并写回 architecture.json；部署 hard 门拦截；生成物适用：**已接线** | 本批 |
+| factory_hitl_prereview / attach_hitl_prereview | `factory_hitl_prereview.py` + CoreFacade + HITL pause 接线 + Factory 预审卡 | ✅ | L0 结构预审必开；L1 Ollaya 仅 endpoint 配置时；默认不自动驳回；「同意预审建议并驳回」= 驳回附 feedback_blob；生成物适用：**已接线** | 本批 |
+| sync_architecture bom_disk_backfill | `factory_artifact_sanitize.sync_architecture_from_agent_app` | ✅ | AE 落地 Skill 回写 capability_bom（消灭仅落盘）；生成物适用：已接线 | 本批 |
+| finalize_upstream_test_cases_invoke_gate | `factory_artifact_sanitize.py` + `teams/default.yaml` quality_gate + 测执入口 | ✅ | §A.2：Executor 入口对上游 test_cases 再跑 invoke warn+写回；requirements 经 `find_structured_requirements`（无 prd 硬键）；生成物适用：**已接线** | 本批 |
+| plan_fix invoke fixable_scope | `factory_fix_plan.plan_fix_from_report` + Factory 一键 CTA | ✅ | §S3：wrong_invoke 按 test_id 归因；`fixable_count`/`other_bug_count`；一键不把整包失败说成角色不一致；生成物适用：已接线 | 本批 |
+| list_factory_bindable_assets | `asset_admit.py` + CoreFacade | ✅ | §B.2 工厂核可 bind 扁平列表（skill/tool/mcp）；不称 Path0 特权；生成物适用：已接线 | 本批 |
+| parse_skill_test_contract / enrich_true_test_asserts_from_skill_contracts | `asset_admit.py` + sanitize_test_cases | ✅ | §B.1 SKILL.md test_contract 最小集；断言 allowlist 裁剪（warn）+ fixture_kind 告警；生成物适用：已接线 | 本批 |
+| ensure_asset_consistency / ensure_skill_contracts gate aliases | `factory_artifact_sanitize` + `schemas_builder` + teams/default.yaml | ✅ | §B.2 通用门名；兼容旧 normalize_media_* / ensure_platform_media_*；生成物适用：已接线 | 本批 |
+| factory_hitl_prereview L1 judge mode | `factory_hitl_prereview._prereview_judge_mode` | ✅ | §B.4 `AIPLAT_FACTORY_PREREVIEW_JUDGE` + 超时上限/可读降级文案；生成物适用：已接线 | 本批 |
+| factory Bind→Create SSOT | `docs/architecture/plans/factory-bind-create-ssot.md` + seeds AGENT.md + bindable catalog prompt | ✅ | §C.1 废止「工厂依赖 Path0」叙事；Bind→Create SOP；生成物适用：已接线（种子/文档） | 本批 |
+| factory_backfill_bom CLI | `scripts/factory_backfill_bom.py` | ✅ | §C.3 旧项目仅落盘→补 BOM；dry-run；生成物适用：已接线 | 本批 |
+| lifecycle bind-create gate | `check_capability_asset_lifecycle_gates._check_factory_bind_create_ssot` | ✅ | §C.2 要求 list_factory_bindable_assets / backfill / 通用门名 / CLI；生成物适用：不适用（平台横切守卫） | 本批 |
 | promote_factory_assets_to_workspace | `asset_admit.py` + CoreFacade + POST …/promote-to-workspace + 工厂 UI | ✅ | P4：写 `~/.aiplat/{agents,skills,tools,mcps}` + `data/teams`；admit workspace draft\｜ready；审计 `factory_promote`；on_conflict skip\｜bump\｜overwrite_draft；禁 workflows；生成物适用：已接线 | 本批 |
 | P5 能力资产统一生命周期守卫 | `scripts/check_capability_asset_lifecycle_gates.py` + `architecture_guard.sh` §98f + `test_no_path0_skill_literals_in_harness.py` | ✅ | 禁 deploy 静默写工作区；禁第二套存在性；执行 not found≠生成；**Harness 禁 Path0 Skill 实名字面量** + `factory_skill_policy` 接线 + **media_pack_true_test SSOT**（role/ac_ref/口语针禁回落平台 enrich）；生成物适用：不适用（平台横切守卫） | 本批 |
 | Harness 媒体垂直债务 ratchet | `scripts/check_harness_media_pack_debt.py` + §98g + pre-commit 1.85 | ✅ | 冻 harness 媒体合同/口语针/`video_qa`/FR-* 硬表/`ac_ref` 字面量/旧 shim import；基线只降不升；生成物适用：不适用（平台横切守卫） | 本批 |
@@ -2903,6 +2917,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| resolve_architecture_artifact_key | `core/harness/execution/factory_artifact_sanitize.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | humanize_true_test_bug_title | `core/harness/execution/true_test_plain.py` | ✅ | 见「测真报告大白话」；CoreFacade + test_executor + Factory 已接线 | 本批 |
 | humanize_true_test_fix | `core/harness/execution/true_test_plain.py` | ✅ | 见「测真报告大白话」；CoreFacade + test_executor + Factory 已接线 | 本批 |
 | humanize_true_test_reason | `core/harness/execution/true_test_plain.py` | ✅ | 见「测真报告大白话」；CoreFacade + test_executor + Factory 已接线 | 本批 |
@@ -4136,19 +4151,19 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 719 | 462 | 56 | 1237 |
+| Harness 执行引擎 | 719 | 462 | 58 | 1239 |
 | 记忆子系统 | 40 | 55 | 0 | 95 |
 | 知识引擎（本体） | 291 | 641 | 24 | 956 |
 | RAG 检索 | 53 | 22 | 0 | 75 |
 | 知识基础设施 | 31 | 0 | 59 | 90 |
 | Agent 系统 | 245 | 913 | 2 | 1160 |
-| Skill 系统 | 184 | 114 | 15 | 313 |
+| Skill 系统 | 196 | 114 | 15 | 325 |
 | 安全与治理 | 154 | 75 | 31 | 260 |
 | 可观测性 | 30 | 14 | 1 | 45 |
 | 模型基础设施 | 46 | 7 | 6 | 59 |
 | 部署与运维 | 22 | 1 | 3 | 26 |
 | 扩展与学习 | 143 | 57 | 1 | 201 |
-| Gate 系统 | 115 | 90 | 0 | 205 |
+| Gate 系统 | 115 | 90 | 1 | 206 |
 | 评估系统 | 331 | 305 | 0 | 636 |
 | MCP 协议 | 7 | 4 | 0 | 11 |
 | A2A 协议 | 7 | 2 | 0 | 9 |
@@ -4181,10 +4196,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2876** | **3009** | **230** | **6115** |
+| **总计** | **2888** | **3009** | **233** | **6130** |
 
-> 人工确认占比：**2876/6115 = 47.0%**（回执 3009 + 待确认 230 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2876** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2888/6130 = 47.1%**（回执 3009 + 待确认 233 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2888** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

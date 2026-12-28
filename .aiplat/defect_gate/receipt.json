@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-28T00:47:27+08:00",
+  "reviewed_at": "2026-12-28T13:48:08+08:00",
   "base_ref": "origin/main",
-  "merge_base": "3b080f0cbdc61ae2b6c8deff0a562ed4b8deb5b2",
-  "diff_sha256": "5872da2c5ecff6e8143e7cda0a0214b2eecc6e5449aff2b5308c3f2b4852c90d",
-  "head_sha": "441ea5441a6514ee55c486ceade9697efca6a706",
+  "merge_base": "a19ca285ba38ecc75f8a1eb0df374a0a994f21fa",
+  "diff_sha256": "61c29b887ddbda9dbc35afaaeaa497acf89ce038244d8845e2052fff5cda3966",
+  "head_sha": "59cbeef93ea6f3c0d006d14fc14e5914409441af",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "org/fde it-ops data-gov defaults via DomainRouter accessors; abox runtime default fn."
+  "note": "K13 DomainRouter via module attr for monkeypatch; N09/CRAG UnboundLocal fixes. Local lock only."
 }

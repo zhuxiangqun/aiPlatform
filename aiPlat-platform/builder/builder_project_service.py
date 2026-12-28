@@ -5892,6 +5892,45 @@ def _deploy_to_app_for_project(project_id: str, deploy_dir: str, proj: dict) -> 
             "deploy conformance scan skipped", exc_info=True
         )
 
+    # §10.1：仅落盘（disk−BOM）在 hard SSOT 下阻断部署；UI 提供一键补开
+    try:
+        import json as _json_inv
+
+        from core.api.core_facade import list_factory_app_asset_inventory
+        from core.utils.paths import get_aiplat_home as _get_home_inv
+
+        _arch_inv = None
+        _ap_inv = Path(_get_home_inv()) / "output" / project_id / "architecture.json"
+        if _ap_inv.is_file():
+            _raw_inv = _ap_inv.read_text(encoding="utf-8")
+            if _raw_inv.lstrip().startswith("{"):
+                _arch_inv = _json_inv.loads(_raw_inv)
+            else:
+                _arch_inv = {"raw_output": _raw_inv}
+        _inv = list_factory_app_asset_inventory(
+            str(proj.get("app_name") or project_id),
+            architecture=_arch_inv,
+        )
+        if (_inv or {}).get("deploy_blocked"):
+            return {
+                "ok": False,
+                "error": "disk_only_bom_gap",
+                "detail": (
+                    f"仅落盘 {(_inv or {}).get('disk_only_count') or 0} 项；"
+                    "请先「一键补开 BOM」或设 AIPLAT_FACTORY_ASSET_SSOT=soft"
+                ),
+                "inventory": {
+                    "disk_only": (_inv or {}).get("disk_only") or [],
+                    "disk_only_count": (_inv or {}).get("disk_only_count") or 0,
+                    "asset_ssot_mode": (_inv or {}).get("asset_ssot_mode"),
+                    "actions": (_inv or {}).get("actions") or [],
+                },
+                "rejected_artifacts": _rejected_artifacts,
+                "workspace_written": False,
+            }
+    except Exception:
+        _blog.debug("disk_only deploy gate skipped", exc_info=True)
+
     # admit batch + deploy gate（硬门：失败/异常一律 ok=False；禁外层 swallow）
     # 默认对话预览档（chat_ok，含 needs_binding）；全功能档显式 proj.deploy_gate_mode=full
     try:

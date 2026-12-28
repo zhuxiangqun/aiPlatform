@@ -868,13 +868,19 @@ const ProjectPanel: React.FC<{
     stage_counts?: Record<string, number>;
     blame_by_bug?: Array<{
       bug_id?: string;
+      test_id?: string;
       owner_agent_id?: string;
       owner_label?: string;
       reason?: string;
+      fail_class?: string;
       source?: string;
     }>;
     fix_plan?: string[];
     total_bugs?: number;
+    remaps?: Record<string, string>;
+    fixable_count?: number;
+    fixable_bug_ids?: string[];
+    other_bug_count?: number;
   } | null>(null);
   const [blameLoading, setBlameLoading] = useState(false);
   const [blameRegenAgent, setBlameRegenAgent] = useState<string | null>(null);
@@ -892,10 +898,24 @@ const ProjectPanel: React.FC<{
       status?: string;
       label?: string;
     }>;
+    disk_only?: Array<{ kind: string; name: string; path?: string }>;
+    disk_only_count?: number;
+    asset_ssot_mode?: string;
+    deploy_blocked?: boolean;
     error?: string;
   } | null>(null);
   const [assetInvLoading, setAssetInvLoading] = useState(false);
+  const [backfillBomLoading, setBackfillBomLoading] = useState(false);
   const [showAssetInv, setShowAssetInv] = useState(true);
+  /** HITL 自动预审（L0+可选 L1）；只供参考，不自动驳回 */
+  const [hitlPrereview, setHitlPrereview] = useState<{
+    severity?: string;
+    recommendation?: string;
+    findings?: Array<{ code?: string; severity?: string; message?: string }>;
+    feedback_blob?: string;
+    level1?: { status?: string; choice?: string; note?: string; reason?: string };
+    adopt_mode?: string;
+  } | null>(null);
   useEffect(() => {
     if (!project.project_id || !onPhaseSync) return;
     onPhaseSync(project.project_id, phase);
@@ -1144,11 +1164,14 @@ const ProjectPanel: React.FC<{
           if (isBudgetFusePause(s as Record<string, unknown>)) {
             setHitlStageId(null);
             setHitlOutputArtifact(null);
+            setHitlPrereview(null);
           } else {
             const hitlId = s._hitl_stage_id as string;
             const hitlArtifact = s._hitl_output_artifact as string;
             if (hitlId) setHitlStageId(hitlId);
             if (hitlArtifact) setHitlOutputArtifact(hitlArtifact);
+            const prevw = (s as any)._hitl_prereview;
+            setHitlPrereview(prevw && typeof prevw === 'object' ? prevw : null);
             if (!hitlId && !hitlArtifact && s._current_stage_idx != null) {
               // Fallback: Core hasn't written HITL fields yet — 用当前 idx，禁止用团队末阶段冒充
               const idx = s._current_stage_idx as number;
@@ -1160,12 +1183,14 @@ const ProjectPanel: React.FC<{
               } else {
                 setHitlStageId(null);
                 setHitlOutputArtifact(null);
+                setHitlPrereview(null);
               }
             }
           }
         } else if (p !== 'executing') {
           setHitlStageId(null);
           setHitlOutputArtifact(null);
+          setHitlPrereview(null);
         }
         // Detect Agent mode: generated agent is deployed
         if (s._generated_agent && !agentMode) {
@@ -1528,6 +1553,10 @@ const ProjectPanel: React.FC<{
         blame_by_bug: (result as any)?.blame_by_bug || [],
         fix_plan: (result as any)?.fix_plan || [],
         total_bugs: Number((result as any)?.total_bugs || 0),
+        remaps: (result as any)?.remaps || {},
+        fixable_count: Number((result as any)?.fixable_count || 0),
+        fixable_bug_ids: (result as any)?.fixable_bug_ids || [],
+        other_bug_count: Number((result as any)?.other_bug_count || 0),
       });
     } catch {
       // 预览失败不挡一键修复；保持静默
@@ -1612,6 +1641,10 @@ const ProjectPanel: React.FC<{
         blame_by_bug: (preview as any)?.blame_by_bug || [],
         fix_plan: planIds,
         total_bugs: Number((preview as any)?.total_bugs || 0),
+        remaps: (preview as any)?.remaps || {},
+        fixable_count: Number((preview as any)?.fixable_count || 0),
+        fixable_bug_ids: (preview as any)?.fixable_bug_ids || [],
+        other_bug_count: Number((preview as any)?.other_bug_count || 0),
       });
       const autoOk =
         mode === 'deterministic_assert_align'
@@ -1641,6 +1674,10 @@ const ProjectPanel: React.FC<{
           blame_by_bug: (result as any)?.blame_by_bug || [],
           fix_plan: (result as any)?.fix_plan || [],
           total_bugs: Number((result as any)?.total_bugs || 0),
+          remaps: (result as any)?.remaps || {},
+          fixable_count: Number((result as any)?.fixable_count || 0),
+          fixable_bug_ids: (result as any)?.fixable_bug_ids || [],
+          other_bug_count: Number((result as any)?.other_bug_count || 0),
         });
         toast.info((result as any)?.detail || '请指定从哪一阶段重跑');
       } else if (status === 'regenerating') {
@@ -2437,6 +2474,7 @@ const ProjectPanel: React.FC<{
     setPhase('executing');
     setHitlStageId(null);
     setHitlOutputArtifact(null);
+    setHitlPrereview(null);
     setRejecting(true);
     try {
       await projectApi.reject(project.project_id, feedback);
@@ -3192,6 +3230,50 @@ const ProjectPanel: React.FC<{
               <p className="text-[10px] text-gray-500">
                 状态一眼读：新建·已落盘 / 新建·未落盘 / 复用 / 仅落盘（目录有、BOM 未开单）。Team=Workflow。
               </p>
+              {(assetInv?.disk_only_count || 0) > 0 && (
+                <div className={`rounded border px-2 py-1.5 text-[11px] space-y-1 ${
+                  assetInv?.deploy_blocked
+                    ? 'border-red-500/40 bg-red-500/10 text-red-200'
+                    : 'border-amber-500/40 bg-amber-500/10 text-amber-200'
+                }`}>
+                  <div>
+                    {assetInv?.deploy_blocked ? '交付阻断：' : '告警：'}
+                    有 {assetInv?.disk_only_count} 项「仅落盘」（BOM 未开单）
+                    {assetInv?.asset_ssot_mode ? ` · SSOT=${assetInv.asset_ssot_mode}` : ''}
+                  </div>
+                  <div className="text-[10px] opacity-80 truncate">
+                    {(assetInv?.disk_only || []).slice(0, 8).map((x) => `${x.kind}:${x.name}`).join(' · ')}
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    loading={backfillBomLoading}
+                    onClick={async () => {
+                      if (!project.project_id) return;
+                      setBackfillBomLoading(true);
+                      try {
+                        const res = await projectApi.backfillBom(project.project_id);
+                        if (res?.ok) {
+                          toast.success(`已补开 BOM ${res.added?.length || 0} 项`);
+                          setAssetInv((res.inventory as typeof assetInv) || null);
+                          if (!res.inventory) {
+                            const inv = await projectApi.assetInventory(project.project_id);
+                            setAssetInv(inv || null);
+                          }
+                        } else {
+                          toast.error(res?.error || res?.message || '补开 BOM 失败');
+                        }
+                      } catch (e: any) {
+                        toastGateError(e, '补开 BOM 失败');
+                      } finally {
+                        setBackfillBomLoading(false);
+                      }
+                    }}
+                  >
+                    一键补开 BOM
+                  </Button>
+                </div>
+              )}
               {assetInvLoading && !assetInv ? (
                 <div className="text-[10px] text-gray-500">加载中…</div>
               ) : !(assetInv?.items?.length) ? (
@@ -3698,7 +3780,15 @@ const ProjectPanel: React.FC<{
                       const recLabel = fixBlame.recommended_label
                         || (teamStages.find((s) => (s as any).agent_id === recAid) as any)?.agent_name
                         || recAid;
-                      const recCnt = recAid ? Number(fixBlame.stage_counts?.[recAid] || 0) : 0;
+                      const fixableCnt = Number(
+                        fixBlame.fixable_count
+                        || Object.keys(fixBlame.remaps || {}).length
+                        || 0,
+                      );
+                      const recCnt = fixableCnt > 0
+                        ? fixableCnt
+                        : (recAid ? Number(fixBlame.stage_counts?.[recAid] || 0) : 0);
+                      const otherBugCnt = Number(fixBlame.other_bug_count || 0);
                       const recWhy = recAid
                         ? summarizeBlameReasonsForAgent(fixBlame.blame_by_bug, recAid)
                         : '';
@@ -3782,7 +3872,11 @@ const ProjectPanel: React.FC<{
                           ) : null}
                           <div className="text-[10px] text-gray-500">
                             {isDeterministicFix
-                              ? `只需点上方按钮（改写用例并重测，不重跑 Agent 工程师）。置信 ${fixBlame.confidence || 'high'}`
+                              ? `只需点上方按钮（改写用例并重测，不重跑 Agent 工程师）。置信 ${fixBlame.confidence || 'high'}${
+                                  blameMode === 'deterministic_invoke_skill_realign' && otherBugCnt > 0
+                                    ? ` · 本按钮仅覆盖可改绑 ${recCnt} 条，另有 ${otherBugCnt} 条非角色错绑`
+                                    : ''
+                                }`
                               : recAid
                               ? `只需点上方按钮。置信 ${fixBlame.confidence || 'low'}${fixBlame.ambiguous ? ' · 另有次要责任已收折' : ''}`
                               : '未能锁定唯一阶段，可试一键修复或展开其他选项'}
@@ -4055,10 +4149,49 @@ const ProjectPanel: React.FC<{
                             className="text-[10px] px-1.5 py-0.5 rounded bg-red-500/20 text-red-300 hover:bg-red-500/30 hover:text-red-200 transition-colors">
                             ❌ 驳回重做
                           </button>
+                          {hitlPrereview?.feedback_blob ? (
+                            <button
+                              onClick={(e) => {
+                                e.preventDefault();
+                                // §10.4：同意预审=驳回并附反馈，不自动改产物
+                                setRejectFeedback(String(hitlPrereview.feedback_blob || ''));
+                                setShowRejectModal(true);
+                              }}
+                              className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 hover:bg-amber-500/30 transition-colors"
+                              title="驳回并附带预审意见；不会自动采纳改稿"
+                            >
+                              同意预审建议并驳回
+                            </button>
+                          ) : null}
                         </>
                       )}
                     </div>
                   </summary>
+                  {isHITL && hitlPrereview && (
+                    <div className="mx-2 mb-1 rounded border border-violet-500/30 bg-violet-500/5 p-2 text-[10px] text-gray-300 space-y-1">
+                      <div className="font-medium text-violet-200">
+                        自动预审
+                        {hitlPrereview.severity ? ` · ${hitlPrereview.severity}` : ''}
+                        {hitlPrereview.recommendation ? ` · 建议 ${hitlPrereview.recommendation}` : ''}
+                        <span className="text-gray-500 font-normal">（仅参考，不自动通过/驳回）</span>
+                      </div>
+                      {(hitlPrereview.findings || []).slice(0, 8).map((f, i) => (
+                        <div key={`${f.code || 'f'}-${i}`}>
+                          [{f.severity || 'info'}] {f.code}: {f.message}
+                        </div>
+                      ))}
+                      {hitlPrereview.level1?.status === 'ok' ? (
+                        <div className="text-violet-300/90">
+                          L1 Ollaya：{hitlPrereview.level1.choice}
+                          {hitlPrereview.level1.note ? ` — ${hitlPrereview.level1.note}` : ''}
+                        </div>
+                      ) : hitlPrereview.level1?.status === 'skipped' ? (
+                        <div className="text-gray-500">
+                          L1 未启用：{hitlPrereview.level1.reason || hitlPrereview.level1.note || '未配置独立裁决'}
+                        </div>
+                      ) : null}
+                    </div>
+                  )}
                   <div className="p-2 max-h-72 overflow-y-auto border-t border-dark-border text-gray-300 text-xs max-w-none">
                     {qaParsed ? (
                       <table className="w-full text-[10px] border-collapse">

@@ -7,8 +7,8 @@ purpose: 定义跨层硬约束：分层职责、依赖方向、身份透传与�
 scope_in: management/app/platform/core/infra 跨层边界与 MUST 契约
 scope_out: 层内实现细节、业务 SOP、生成白皮书
 owner: 朱向群
-version: 2.4
-last_reviewed: 2026-12-24
+version: 2.5
+last_reviewed: 2026-12-28
 review_cycle: 90d
 ---
 
@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2026-12-28：应用工厂 Bind→Create SSOT（废止 Path0 特权叙事）——`capability_bom` 为能力真源；仅落盘 hard 门 + BOM 回填；HITL 预审默认参谋非法官（无 auto-reject）；QA invoke 按 `test_id` 回写；媒体降为可 bind 资产。计划：`docs/architecture/plans/factory-bind-create-ssot.md`。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。`clause-sync`
 > 2026-12-24：P0-G Phase 0 工程收口——`p0g_prod_switch_probe.py --markdown` 输出可贴回 §2.4「生产实值」；运维待办 RBAC enforced / harness hard / 实值回填（变更窗）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。`clause-sync`
 > 2026-12-24：P0-G §2.4 `AIPLAT_HARNESS_CHANGE_HARD` 姿态——`collect_p0g_switch_posture` 暴露 `harness_change_hard`；prodish 未开→watch（不硬翻默认；生产开硬拒仍变更窗）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。`clause-sync`
 > 2026-12-24：P0-G §2.4 发布习惯门——`ops_harness_ready_check.sh` 调 `p0g_prod_switch_probe.py --strict`（severity=block→exit 1）；与 contracts-guard「Ops harness ready」同门；**不发明**生产实值；RBAC enforced 仍变更窗。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。`clause-sync`
@@ -638,6 +639,7 @@ LLM syscall 事件记录（`add_syscall_event`）**必须**写入 `execution_sto
 | 161 | **用户可见输出风格 adhd_v2 + 企业部署选型**（2026-11；**clause-sync**）：`STYLE_VERSION=adhd_v2` 硬约束（禁编造 ETA / 高风险旁支升级 / list_cap 仅呈现）；`enterprise_deployment.md` 选型三问；pre-commit Phase 45 真阻断 arch-pattern。**不改变** `run_id`/`trace_id`/`request_id` | `output_style.py` + `output_style_adhd/SKILL.md` + `enterprise_deployment.md` + `pre-commit-hook.sh` | 假 ETA；漏报高风险；截断当删除；arch-pattern 软警告假绿 |
 | 162 | **Interop S6 薄切片**（2026-11；**clause-sync**）：A-P5 `dependencies.required`+环阻断；A-P4 `handler_sandbox_status` 默认 `declared_unavailable`；B-P3 `engineering_score_accepted`；B-P5 `composite_profile_id` 缺维→incomplete。**未宣称** 生产沙箱完备 / Full。**不改变** `run_id`/`trace_id`/`request_id` | `asset_compat.py` + `composite.py` + `interop-eval-trust-hardening.md` | 缺依赖仍默认可调度；假沙箱完备；legacy 进工程门；部分 family 静默当完整分 |
 | 163 | **Harness Phase 0–2 物理拆分 + apps 集合 `/api` 别名**（2026-12；**clause-sync**）：`pipeline_engine` / ReActLoop 按 mixin 拆到 `pipeline_*` / `loop/react_*`（含 dirty-gate / unit_success_bill 只读 Dashboard）；**不改变** `run_id`/`trace_id`/`request_id` 字段语义与签发权威，**不改变**鉴权签发权威（仍仅 platform JWT/API key）。工厂 SPA 的 `GET/POST /api/platform/apps` 与 legacy `GET/POST /platform/apps` 同 handler、同 `require_auth`；仅精确别名 list/create，禁止 `/{app_id}` 抢占 `/api/platform/apps/{module}` | `pipeline_skill_runner.py` + `loop/react_*.py` + `api/routers/apps.py` `api_apps_collection_router` + `test_apps_api_collection_alias.py` + harness→apps baseline relocate | 拆分后绕过 skill_name 调度；`/api/platform/apps` 未鉴权；动态 `/{app_id}` 吞掉 fde/eval 模块路由 |
+| 164 | **应用工厂 Bind→Create SSOT**（2026-12；**clause-sync**）：能力真源为 architecture `capability_bom`（bind\|create），**禁止**工厂依赖 Path0/媒体特权层叙事；仅落盘资产在 `AIPLAT_FACTORY_ASSET_SSOT=hard`（默认）时阻断 deploy 并提供一键/CLI `backfill_capability_bom`；HITL `factory_hitl_prereview` 默认 advisory（无 auto-reject；「同意预审建议并驳回」= reject+feedback）；QA invoke 按 `test_id` 范围回写 + `fixable_count`；平台入口经 `api/routers/builder.py` + CoreFacade，**不改变**鉴权签发权威 | `factory_hitl_prereview.py` + `asset_admit.py` + `factory_artifact_sanitize.py` + `builder.py` backfill-bom + `factory_backfill_bom.py` + `factory-bind-create-ssot.md` + Factory HITL UI | 仅落盘仍部署；预审当法官 auto-reject；Path0 特权层叙事回潮；平台平行实现 BOM 门 |
 | 152 | **知识系统 v4.3.1 N07/N22 Wiki/KB 字段 ACL 加深**（2026-11；**clause-sync**）：`sys_knowledge_retrieve`/`sys_kb_retrieve`/`sys_crag_retrieve` + `field_level_security`；actor_role/scopes；admin 旁路。**未宣称** Wiki/KB 全入口 certified / N07/N22 关闭例外。**不改变** `run_id`/`trace_id`/`request_id` | `retrieval.py` + `phase2-wiki-kb-field-acl-evidence.md` + `test_wiki_kb_field_acl_phase2.py` | 无身份仍假脱敏；绕过统一检索；用本切片冒充全入口/N24 |
 | 151 | **知识系统 v4.3.1 F1 deepen 生产 SLO 遥测接线**（2026-11；**clause-sync**）：白皮书 §14；`record_slo_sample` / `get_slo_snapshot` / `evaluate_slo_wiring_gate`；Facade + FDE `…/slo/*`；action/query/citation 三指标；`wiring_ok`≠`attainment_ok`；Full 保持 conditional。**未宣称** 生产达标 / 告警仪表盘 / ingest SLI。**不改变** `run_id`/`trace_id`/`request_id` | `slo_telemetry.py` + `slo_routes.py` + `phase2-slo-telemetry-wiring-evidence.md` + `test_slo_telemetry_phase2.py` | 空样本假绿；接线冒充达标；绕过 Facade；用本切片清 Full conditional |
 | 159 | **知识系统 v4.3.1 SLO 达标窗口显式 residual**（2026-11；**clause-sync**）：`evaluate_slo_attainment_window`；窗口三指标达标 + 非作者 SLO 批准 → `attainment_ok`；拒复用 Full 批准；`certified`/`n24_full_conformance` 恒假；`slo_telemetry_freeze` 仍成立。Facade + `POST …/fde/slo/evaluate-attainment`。**未宣称** Full unconditional / 告警 / ingest SLI。**不改变** `run_id`/`trace_id`/`request_id` | `slo_telemetry.py` + `slo_routes.py` + `phase2-slo-attainment-window-evidence.md` + `test_slo_attainment_window_phase2.py` | 用 Full 批准冒充 SLO；`attainment_ok` 冒充 certified；恢复默认 wiring deepen mop |

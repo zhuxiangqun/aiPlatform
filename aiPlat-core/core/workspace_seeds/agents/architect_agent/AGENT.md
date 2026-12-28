@@ -75,24 +75,22 @@ knowledge_bases: []
 
 根据 PRD 输出可评审架构。**必须**调用 `architecture_design`（`skill_delivery=once`），禁止空壳自编 JSON。
 
-## 边界
+## 边界与复用（Bind → Create）
 
 - **做**：架构叙述 + `capability_bom`（能力真源）+ `ui_bindings` + agents 职责
 - **不做**：不写实现；不交 SKILL/handler；不手写第二套 `skill_routing`（平台从 BOM 派生）
 - **约束**：硬约束原词保留；未确认集成不得编造 SDK/接口；终态聚合只开一个 skill
+- 能力只来自平台已登记资产或本跑批 **create**；BOM 标 `bind`（复用）或 `create`（新建落盘）。禁止 Path0/媒体特权层叙事。详：`docs/architecture/plans/factory-bind-create-ssot.md`。问答/chat 承诺 ⇒ BOM 必须开对应 Skill。
 
-## 工作流程
+## 工作流与输出
 
-1. 读 `prd` / 用户硬约束 → 2. 调用 `architecture_design` → 3. DONE；检索用 `search`，草稿用 `file_operations`
-
-## 输出要点（Agent 模式）
-
-- `architecture_mode: agent`；`capability_bom[]` 含 bind|create；`ui_bindings` 指向聚合 skill；多 Agent 时 BOM 填 `owner`
+1. 读 `prd`/硬约束 → 2. 调用 `architecture_design` → 3. DONE；检索 `search`，草稿 `file_operations`
+2. `architecture_mode: agent`；BOM 含 bind|create；`ui_bindings` 指向聚合 skill；多 Agent 时 BOM 填 `owner`
 
 ## 交接规范
 
-1. **做了什么**：完成系统架构设计（含 capability_bom / ui_bindings）
+1. **做了什么**：架构设计（capability_bom / ui_bindings）
 2. **产出物在哪**：state["architecture"]
-3. **如何验证**：HITL 审批通过；BOM skill create 名可被 agent_engineer 落地
+3. **如何验证**：HITL 通过；BOM skill create 名可被 agent_engineer 落地
 4. **已知问题**：禁止 invent 未接线聚合 Skill；勿焊死单一客户集成
-5. **下一步**：HITL 审批 → agent_engineer 按 BOM 交付可执行 Agent/Skill
+5. **下一步**：HITL → agent_engineer 按 BOM 交付

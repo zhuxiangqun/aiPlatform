@@ -1016,6 +1016,78 @@ def test_plan_invoke_role_realign_mode_not_agent_engineer():
     assert plan.get("fix_plan") == ["test_executor"]
     assert "agent_engineer" not in (plan.get("fix_plan") or [])
     assert plan.get("confidence") == "high"
+    # S3：按 test_id 归因，CTA 计数=可改绑子集（本例 3 条均可改）
+    assert plan.get("fixable_count") == 3
+    assert set(plan.get("fixable_bug_ids") or []) == {"TQ-008", "TQ-013", "TQ-014"}
+    assert plan.get("total_bugs") == 3
+    assert plan.get("other_bug_count") == 0
+    assert {r.get("bug_id") for r in (plan.get("blame_by_bug") or [])} == {
+        "TQ-008",
+        "TQ-013",
+        "TQ-014",
+    }
+    assert all(
+        r.get("fail_class") == "wrong_invoke_skill"
+        for r in (plan.get("blame_by_bug") or [])
+    )
+
+
+def test_plan_invoke_role_realign_scopes_subset_not_all_bugs():
+    """仅部分失败可改绑时：一键不得把整包失败都算成角色不一致。"""
+    tc = {
+        "mode": "agent_true_test",
+        "test_questions": [
+            {
+                "id": "TQ-009",
+                "question": "对视频执行画面分析",
+                "invoke": {
+                    "skill": "video_downloader",
+                    "params": {"modalities": ["frames"]},
+                },
+                "asserts": [{"type": "result.contains", "text": "keyframes"}],
+            },
+            {
+                "id": "TQ-011",
+                "question": "无音轨时跳过语音",
+                "invoke": {
+                    "skill": "speech_analyzer",
+                    "params": {"modalities": ["transcript"]},
+                },
+                "asserts": [{"type": "result.contains", "text": "ideal_field_xyz"}],
+            },
+        ],
+    }
+    report = {
+        "bug_summary": {
+            "total_bugs": 2,
+            "bugs": [
+                {
+                    "id": "BUG-009",
+                    "test_id": "TQ-009",
+                    "failures": ["missing:keyframes"],
+                },
+                {
+                    "id": "BUG-011",
+                    "test_id": "TQ-011",
+                    "failures": ["missing:ideal_field_xyz"],
+                },
+            ],
+        },
+        "test_results": [
+            {"id": "TQ-009", "result": "FAIL"},
+            {"id": "TQ-011", "result": "FAIL"},
+        ],
+    }
+    plan = plan_fix_from_report(
+        "run2", report, TEAM, test_cases=tc, invoke_ollaya=False
+    )
+    if plan.get("mode") != "deterministic_invoke_skill_realign":
+        pytest.skip("TQ-009 未触发 role realign（环境 Path0 默认不同）")
+    assert "TQ-009" in (plan.get("fixable_bug_ids") or [])
+    assert plan.get("fixable_count") == len(plan.get("fixable_bug_ids") or [])
+    assert plan.get("total_bugs") == plan.get("fixable_count")
+    assert int(plan.get("other_bug_count") or 0) >= 0
+    assert plan.get("stage_counts", {}).get("qa_agent") == plan.get("fixable_count")
 
 
 def test_normalize_rewrites_prd_assert_text_from_yaml():

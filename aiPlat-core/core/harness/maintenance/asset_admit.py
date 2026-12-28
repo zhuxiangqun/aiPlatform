@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+import json
 import logging
 import re
 import uuid
@@ -1914,14 +1915,154 @@ def list_factory_app_asset_inventory(
         k = str(r.get("kind") or "")
         if k in counts:
             counts[k] += 1
+    disk_only = [
+        {"kind": r["kind"], "name": r["name"], "path": r.get("path") or ""}
+        for r in items
+        if str(r.get("status") or "") == "仅落盘"
+    ]
+    ssot = factory_asset_ssot_mode()
+    # §10：仅落盘默认 hard 阻断交付；soft 仅告警。一键补开始终可用。
+    # 为什么：无 BOM 时整盘都会被标「仅落盘」——勿在架构未产出时误拦部署。
+    deploy_blocked = bool(disk_only) and ssot == "hard" and bool(bom)
     return {
         "ok": True,
         "app_name": an,
         "app_root": str(root) if root else "",
         "counts": counts,
         "items": items,
+        "disk_only": disk_only,
+        "disk_only_count": len(disk_only),
+        "asset_ssot_mode": ssot,
+        "deploy_blocked": deploy_blocked,
+        "actions": (
+            [{"id": "backfill_bom", "label": "一键补开 BOM", "items": disk_only}]
+            if disk_only
+            else []
+        ),
         "error": "" if (root or bom) else "app_root_missing",
     }
+
+
+def factory_asset_ssot_mode() -> str:
+    """工厂资产 SSOT 模式：``hard``（仅落盘阻断）| ``soft``（告警可过）。
+
+    环境变量 ``AIPLAT_FACTORY_ASSET_SSOT``；未设或非法值默认 ``hard``（§10）。
+
+    Returns:
+        ``hard`` 或 ``soft``。
+    """
+    import os
+
+    raw = str(os.environ.get("AIPLAT_FACTORY_ASSET_SSOT") or "hard").strip().lower()
+    if raw in ("0", "off", "soft", "warn"):
+        return "soft"
+    return "hard"
+
+
+def backfill_capability_bom(
+    architecture: Any,
+    items: Optional[Sequence[Mapping[str, Any]]] = None,
+    *,
+    reason: str = "disk_backfill",
+) -> Dict[str, Any]:
+    """把「仅落盘」资产补进 architecture.capability_bom（create）。
+
+    Args:
+        architecture: 架构 dict；可含 ``raw_output`` 文本 JSON。
+        items: ``[{kind,name}]``；缺省时调用方应传入 disk_only 列表。
+        reason: BOM 条目 reason 字段。
+
+    Returns:
+        ``{ok, architecture, added[{kind,name}], skipped, error}``。
+    """
+    arch = _coerce_architecture_dict(architecture)
+    if not isinstance(arch, dict):
+        return {
+            "ok": False,
+            "architecture": architecture,
+            "added": [],
+            "skipped": [],
+            "error": "architecture_not_dict",
+        }
+    bom = arch.get("capability_bom")
+    if not isinstance(bom, list):
+        bom = []
+        arch["capability_bom"] = bom
+    existing = {
+        f"{normalize_asset_kind(str(b.get('kind') or ''))}:{str(b.get('name') or '').strip()}"
+        for b in bom
+        if isinstance(b, Mapping)
+    }
+    added: List[Dict[str, str]] = []
+    skipped: List[Dict[str, str]] = []
+    for it in items or []:
+        if not isinstance(it, Mapping):
+            continue
+        kind = normalize_asset_kind(str(it.get("kind") or ""))
+        name = str(it.get("name") or "").strip()
+        if not kind or not name or kind not in ASSET_KINDS:
+            skipped.append({"kind": kind or "", "name": name, "reason": "invalid"})
+            continue
+        key = f"{kind}:{name}"
+        if key in existing:
+            skipped.append({"kind": kind, "name": name, "reason": "already_in_bom"})
+            continue
+        bom.append(
+            {
+                "kind": kind,
+                "name": name,
+                "bind_or_create": "create",
+                "reason": str(reason or "disk_backfill")[:80],
+            }
+        )
+        existing.add(key)
+        added.append({"kind": kind, "name": name})
+    arch["capability_bom"] = bom
+    return {
+        "ok": True,
+        "architecture": arch,
+        "added": added,
+        "skipped": skipped,
+        "error": "",
+    }
+
+
+def _coerce_architecture_dict(architecture: Any) -> Optional[Dict[str, Any]]:
+    """把 architecture 产物（dict / raw_output JSON 文本）收成 dict。
+
+    Args:
+        architecture: 架构对象或包装。
+
+    Returns:
+        dict 或 None。
+    """
+    if isinstance(architecture, dict):
+        raw = architecture.get("raw_output")
+        if isinstance(raw, str) and raw.lstrip().startswith("{"):
+            try:
+                import json as _json
+
+                parsed = _json.loads(raw)
+                if isinstance(parsed, dict):
+                    return parsed
+            except Exception:
+                logger.debug(
+                    "architecture raw_output JSON parse skipped", exc_info=True
+                )
+        if "capability_bom" in architecture or "agents" in architecture:
+            return dict(architecture)
+        if isinstance(raw, str) and not raw.strip():
+            return dict(architecture)
+        return dict(architecture)
+    if isinstance(architecture, str) and architecture.lstrip().startswith("{"):
+        try:
+            import json as _json
+
+            parsed = _json.loads(architecture)
+            return parsed if isinstance(parsed, dict) else None
+        except Exception:
+            return None
+    return None
 
 
 def promote_factory_assets_to_workspace(
@@ -2248,6 +2389,305 @@ def list_bindable_capabilities(kinds: Optional[Sequence[str]] = None) -> Dict[st
     return out
 
 
+def list_factory_bindable_assets(
+    kinds: Optional[Sequence[str]] = None,
+) -> Dict[str, Any]:
+    """工厂核 API：可 bind 资产扁平列表（平台 Skill/Tool/MCP）。
+
+    叙事上不再称「Path0 特权」；媒体包 Skill 记为 ``kind=skill``（若启用）。
+
+    Args:
+        kinds: 可选 ``skill|tool|mcp``；缺省全开。
+
+    Returns:
+        ``{ok, items[{kind,name,source}], counts, by_kind}``。
+    """
+    raw = list_bindable_capabilities()
+    want = {str(k).strip().lower() for k in (kinds or []) if str(k).strip()} or {
+        "skill",
+        "tool",
+        "mcp",
+    }
+    # 兼容旧 kinds 过滤器名
+    if "media" in want:
+        want.add("skill")
+    if "tools" in want:
+        want.add("tool")
+    if "mcp_tools" in want:
+        want.add("mcp")
+    if "engine_skills" in want:
+        want.add("skill")
+
+    items: List[Dict[str, str]] = []
+    seen: set = set()
+    by_kind: Dict[str, List[str]] = {"skill": [], "tool": [], "mcp": []}
+
+    def _add(kind: str, name: str, source: str) -> None:
+        n = str(name or "").strip()
+        if not n or kind not in want:
+            return
+        key = f"{kind}:{n}"
+        if key in seen:
+            return
+        seen.add(key)
+        items.append({"kind": kind, "name": n, "source": source})
+        by_kind.setdefault(kind, []).append(n)
+
+    for n in raw.get("media") or []:
+        _add("skill", n, "media")
+    for n in raw.get("engine_skills") or []:
+        _add("skill", n, "engine_skills")
+    for n in raw.get("tools") or []:
+        _add("tool", n, "tools")
+    for n in raw.get("mcp_tools") or []:
+        _add("mcp", n, "mcp_tools")
+
+    counts = {k: len(v) for k, v in by_kind.items() if v}
+    return {
+        "ok": True,
+        "items": items,
+        "counts": counts,
+        "by_kind": by_kind,
+        "bindable": raw,
+    }
+
+
+def parse_skill_test_contract(skill_md: str) -> Dict[str, Any]:
+    """从 SKILL.md frontmatter 解析最小 ``test_contract``（§B.1）。
+
+    支持字段：
+    - ``test_contract.assert_allowlist`` / ``assert_allowlist``
+    - ``test_contract.require_fixture_kinds`` / ``require_fixture_kinds``
+
+    Args:
+        skill_md: SKILL.md 全文。
+
+    Returns:
+        ``{ok, assert_allowlist, require_fixture_kinds, raw}``；无 frontmatter 则空表。
+    """
+    out: Dict[str, Any] = {
+        "ok": True,
+        "assert_allowlist": [],
+        "require_fixture_kinds": [],
+        "raw": {},
+    }
+    text = str(skill_md or "")
+    if not text.lstrip().startswith("---"):
+        return out
+    try:
+        import yaml  # type: ignore
+    except Exception:
+        return {**out, "ok": False, "reason": "yaml_unavailable"}
+    m = re.match(r"^---\s*\n([\s\S]*?)\n---\s*\n?", text)
+    if not m:
+        return out
+    try:
+        fm = yaml.safe_load(m.group(1)) or {}
+    except Exception:
+        return {**out, "ok": False, "reason": "yaml_parse_error"}
+    if not isinstance(fm, dict):
+        return out
+    tc = fm.get("test_contract") if isinstance(fm.get("test_contract"), dict) else {}
+    allow = tc.get("assert_allowlist") if tc else fm.get("assert_allowlist")
+    fixtures = tc.get("require_fixture_kinds") if tc else fm.get("require_fixture_kinds")
+    if isinstance(allow, list):
+        out["assert_allowlist"] = [str(x).strip() for x in allow if str(x).strip()]
+    if isinstance(fixtures, list):
+        out["require_fixture_kinds"] = [
+            str(x).strip() for x in fixtures if str(x).strip()
+        ]
+    out["raw"] = dict(tc) if tc else {}
+    return out
+
+
+def enrich_true_test_asserts_from_skill_contracts(
+    questions: Sequence[Mapping[str, Any]],
+    *,
+    skill_bodies: Optional[Mapping[str, str]] = None,
+    agent_app_raw: str = "",
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """按 Skill ``test_contract`` 裁剪/告警断言针（§B.1；默认 warn，不阶段失败）。
+
+    Args:
+        questions: test_questions 列表。
+        skill_bodies: 可选 ``{skill_name: SKILL.md}``。
+        agent_app_raw: 可选 agent_app 原文；无 skill_bodies 时解析。
+
+    Returns:
+        ``(新列表, meta{dropped,warnings,checked})``。
+    """
+    bodies = dict(skill_bodies or {})
+    if not bodies and agent_app_raw:
+        bodies = skill_bodies_from_agent_app_text(agent_app_raw)
+    meta: Dict[str, Any] = {
+        "ok": True,
+        "checked": 0,
+        "dropped": [],
+        "warnings": [],
+    }
+    out: List[Dict[str, Any]] = []
+    for q in questions or []:
+        if not isinstance(q, Mapping):
+            continue
+        q2 = dict(q)
+        inv = q2.get("invoke") if isinstance(q2.get("invoke"), dict) else {}
+        skill = str(
+            inv.get("skill") or q2.get("target_skill") or q2.get("skill") or ""
+        ).strip()
+        body = bodies.get(skill) if skill else None
+        if not body:
+            out.append(q2)
+            continue
+        contract = parse_skill_test_contract(body)
+        allow = {
+            str(x).strip().lower()
+            for x in (contract.get("assert_allowlist") or [])
+            if str(x).strip()
+        }
+        fixture_kinds = [
+            str(x).strip().lower()
+            for x in (contract.get("require_fixture_kinds") or [])
+            if str(x).strip()
+        ]
+        meta["checked"] += 1
+        asserts = q2.get("asserts")
+        if allow and isinstance(asserts, list):
+            kept: List[Any] = []
+            qid = str(q2.get("id") or "?")
+            for a in asserts:
+                if not isinstance(a, dict):
+                    kept.append(a)
+                    continue
+                typ = str(a.get("type") or "").strip().lower()
+                # 横切 platform.* 始终放行
+                if typ.startswith("platform."):
+                    kept.append(a)
+                    continue
+                needle = str(a.get("text") or a.get("value") or a.get("field") or "").strip()
+                needle_l = needle.lower()
+                # allowlist 命中 type 或 needle 均可
+                if typ in allow or needle_l in allow or any(
+                    n in needle_l for n in allow if len(n) >= 3
+                ):
+                    kept.append(a)
+                    continue
+                meta["dropped"].append(f"{qid}:{typ}:{needle[:40]}")
+                meta["warnings"].append(
+                    f"assert_not_in_contract:{qid}:{skill}:{needle[:40] or typ}"
+                )
+            q2["asserts"] = kept
+        if fixture_kinds:
+            blob = " ".join(
+                [
+                    str(q2.get("question") or ""),
+                    str(q2.get("fixture") or ""),
+                    str(q2.get("fixture_kind") or ""),
+                    json.dumps(inv.get("params") or {}, ensure_ascii=False),
+                ]
+            ).lower()
+            missing = [fk for fk in fixture_kinds if fk not in blob]
+            if missing:
+                meta["warnings"].append(
+                    f"fixture_kind_missing:{q2.get('id') or '?'}:{skill}:{','.join(missing)}"
+                )
+        out.append(q2)
+    return out, meta
+
+
+def enrich_true_test_asserts_from_skill_contracts(
+    questions: Sequence[Mapping[str, Any]],
+    *,
+    skill_bodies: Optional[Mapping[str, str]] = None,
+    agent_app_raw: str = "",
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """按 Skill ``test_contract`` 裁剪/告警断言针（§B.1；默认 warn，不阶段失败）。
+
+    Args:
+        questions: test_questions 列表。
+        skill_bodies: 可选 ``{skill_name: SKILL.md}``。
+        agent_app_raw: 可选 agent_app 原文；无 skill_bodies 时解析。
+
+    Returns:
+        ``(新列表, meta{dropped,warnings,checked})``。
+    """
+    bodies = dict(skill_bodies or {})
+    if not bodies and agent_app_raw:
+        bodies = skill_bodies_from_agent_app_text(agent_app_raw)
+    meta: Dict[str, Any] = {
+        "ok": True,
+        "checked": 0,
+        "dropped": [],
+        "warnings": [],
+    }
+    out: List[Dict[str, Any]] = []
+    for q in questions or []:
+        if not isinstance(q, Mapping):
+            continue
+        q2 = dict(q)
+        inv = q2.get("invoke") if isinstance(q2.get("invoke"), dict) else {}
+        skill = str(
+            inv.get("skill") or q2.get("target_skill") or q2.get("skill") or ""
+        ).strip()
+        body = bodies.get(skill) if skill else None
+        if not body:
+            out.append(q2)
+            continue
+        contract = parse_skill_test_contract(body)
+        allow = {
+            str(x).strip().lower()
+            for x in (contract.get("assert_allowlist") or [])
+            if str(x).strip()
+        }
+        fixture_kinds = [
+            str(x).strip().lower()
+            for x in (contract.get("require_fixture_kinds") or [])
+            if str(x).strip()
+        ]
+        meta["checked"] += 1
+        asserts = q2.get("asserts")
+        if allow and isinstance(asserts, list):
+            kept: List[Any] = []
+            qid = str(q2.get("id") or "?")
+            for a in asserts:
+                if not isinstance(a, dict):
+                    kept.append(a)
+                    continue
+                typ = str(a.get("type") or "").strip().lower()
+                # 横切 platform.* 始终放行
+                if typ.startswith("platform."):
+                    kept.append(a)
+                    continue
+                needle = str(a.get("text") or a.get("value") or a.get("field") or "").strip()
+                needle_l = needle.lower()
+                # allowlist 命中 type 或 needle 均可
+                if typ in allow or needle_l in allow or any(
+                    n in needle_l for n in allow if len(n) >= 3
+                ):
+                    kept.append(a)
+                    continue
+                meta["dropped"].append(f"{qid}:{typ}:{needle[:40]}")
+                meta["warnings"].append(
+                    f"assert_not_in_contract:{qid}:{skill}:{needle[:40] or typ}"
+                )
+            q2["asserts"] = kept
+        if fixture_kinds:
+            blob = " ".join(
+                [
+                    str(q2.get("question") or ""),
+                    str(q2.get("fixture") or ""),
+                    str(q2.get("fixture_kind") or ""),
+                    json.dumps(inv.get("params") or {}, ensure_ascii=False),
+                ]
+            ).lower()
+            missing = [fk for fk in fixture_kinds if fk not in blob]
+            if missing:
+                meta["warnings"].append(
+                    f"fixture_kind_missing:{q2.get('id') or '?'}:{skill}:{','.join(missing)}"
+                )
+        out.append(q2)
+    return out, meta
+
+
 def format_bindable_catalog_prompt(
     kinds: Optional[Sequence[str]] = None,
     *,
@@ -2263,7 +2703,9 @@ def format_bindable_catalog_prompt(
     cat = list_bindable_capabilities(use)
     lines = [
         "## Bindable capability catalog (runtime projection)",
-        "Bind/remap only names from this list. Do NOT invent Path0 media names.",
+        "Reuse model: Bind (platform assets) → Create (BOM open + land).",
+        "Bind/remap only names from this list. Do NOT invent unlisted skill names.",
+        "Media skills (if enabled) are normal bindable platform skills — not a Path0 privilege layer.",
         "Do NOT treat capability_registry.yaml as a bind catalog.",
     ]
     for k in use:

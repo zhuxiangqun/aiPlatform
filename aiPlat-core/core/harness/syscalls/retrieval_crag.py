@@ -411,19 +411,21 @@ async def sys_crag_retrieve(
         except Exception:
             _log.debug("doc_compressor unavailable", exc_info=True)
 
-	    # ── Level 3: HyDE reroute ──
-
+    # ── Level 3: HyDE reroute ──
     if enable_hyde and (not retrieved_docs or len(retrieved_docs or "") < 50):
-
         try:
-
             from core.harness.knowledge.hyde_expander import hyde_retrieve
 
-            from core.harness.knowledge.domain_router import DomainRouter
-
+            # 为什么：禁止函数内再 import DomainRouter——会把整函数 DomainRouter 标成 local，
+            # 早于 HyDE 的 default_collection/default_graph_domain 调用直接 UnboundLocalError。
             router = DomainRouter()
-
-            wiki_collections = [router.resolve_collection(domain_id)] if domain_id else [collection_id] if collection_id else None
+            wiki_collections = (
+                [router.resolve_collection(domain_id)]
+                if domain_id
+                else [collection_id]
+                if collection_id
+                else None
+            )
 
             hyde_docs, hyde_citations = await hyde_retrieve(
 

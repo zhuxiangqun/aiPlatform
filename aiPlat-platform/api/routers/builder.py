@@ -2456,6 +2456,90 @@ async def get_project_asset_inventory(project_id: str, _auth: str = Depends(requ
     return out
 
 
+@router.post("/projects/{project_id}/asset-inventory/backfill-bom", response_model=StatusResponse)
+async def backfill_project_capability_bom(
+    project_id: str,
+    body: dict | None = None,
+    _auth: str = Depends(require_builder_access),
+):
+    """一键把「仅落盘」资产补进 architecture.capability_bom 并写回磁盘。
+
+    Body: ``{items?: [{kind,name}]}``；缺省补全部 disk_only。
+
+    Args:
+        project_id: project 标识。
+        body: 可选指定补开项。
+        _auth: 鉴权依赖。
+    """
+    import json as _json
+
+    from core.api.core_facade import (
+        backfill_factory_capability_bom,
+        list_factory_app_asset_inventory,
+    )
+
+    payload = body if isinstance(body, dict) else {}
+    proj = _get_svc()._projects.get(project_id) or {}
+    app_name = str(
+        payload.get("app_name") or proj.get("app_name") or project_id
+    ).strip() or project_id
+    arch_path = Path(get_aiplat_home()) / "output" / project_id / "architecture.json"
+    architecture: Any = None
+    raw_text = ""
+    try:
+        if arch_path.is_file():
+            raw_text = arch_path.read_text(encoding="utf-8")
+            if raw_text.lstrip().startswith("{"):
+                architecture = _json.loads(raw_text)
+            else:
+                architecture = {"raw_output": raw_text}
+    except Exception:
+        _log.debug("backfill-bom architecture load skipped", exc_info=True)
+        return {
+            "ok": False,
+            "error": "architecture_load_failed",
+            "project_id": project_id,
+            "added": [],
+        }
+
+    inv = list_factory_app_asset_inventory(app_name, architecture=architecture)
+    items = payload.get("items") if isinstance(payload.get("items"), list) else None
+    if not items:
+        items = list(inv.get("disk_only") or [])
+    if not items:
+        return {
+            "ok": True,
+            "project_id": project_id,
+            "added": [],
+            "message": "no_disk_only",
+            "inventory": inv,
+        }
+
+    result = backfill_factory_capability_bom(architecture, items)
+    if not result.get("ok"):
+        result["project_id"] = project_id
+        return result
+    arch_out = result.get("architecture")
+    try:
+        arch_path.parent.mkdir(parents=True, exist_ok=True)
+        text = _json.dumps(arch_out, ensure_ascii=False, indent=2)
+        arch_path.write_text(text if text.endswith("\n") else text + "\n", encoding="utf-8")
+        result["wrote"] = str(arch_path)
+    except Exception as e:
+        _log.warning("backfill-bom write failed: %s", e)
+        return {
+            "ok": False,
+            "error": "architecture_write_failed",
+            "detail": str(e)[:200],
+            "project_id": project_id,
+            "added": result.get("added") or [],
+        }
+    inv2 = list_factory_app_asset_inventory(app_name, architecture=arch_out)
+    result["project_id"] = project_id
+    result["inventory"] = inv2
+    return result
+
+
 @router.post("/projects/{project_id}/promote-to-workspace", response_model=StatusResponse)
 async def promote_project_to_workspace(
     project_id: str,

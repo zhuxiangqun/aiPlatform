@@ -12,7 +12,8 @@ from core.harness.knowledge_pipeline.fact_ledger import (
 @pytest.mark.asyncio
 async def test_suite_passes_and_honesty():
     suite = await run_cross_tenant_isolation_suite()
-    assert suite["ok"] is True
+    failed = [c for c in (suite.get("cases") or []) if not c.get("ok")]
+    assert suite["ok"] is True, failed
     assert suite["passed"] == 15
     assert suite["certified"] is False
     assert suite["n09_full_conformance"] is False

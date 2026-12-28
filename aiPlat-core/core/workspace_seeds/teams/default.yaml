@@ -45,9 +45,10 @@ stages:
       bindable_catalog_kinds: [media, tools]
       ensure_ui_binding_pair: [file_upload, data_form]
       ensure_result_dashboard_skill: true
-      normalize_media_skill_names: true
+      # §B.2：通用门名（sanitize 仍兼容旧 normalize_media_* / ensure_platform_media_*）
+      ensure_asset_consistency: true
+      ensure_skill_contracts: true
       ensure_agent_app_skill_consistency: true
-      ensure_platform_media_skill_contracts: true
       ensure_agent_app_cross_artifact_consistency: true
       emit_bom_capability_drafts: true
       admit_agent_app_receipt: true
@@ -104,6 +105,10 @@ stages:
     execution_backend: llm
     architecture_mode: agent
     input_artifacts: [test_cases, agent_app, frontend_pages]
+    quality_gate:
+      # §A.2：入口再跑 invoke 写回（warn）；正式 hard 升门放到迭代 B
+      finalize_upstream_test_cases: true
+      routing_artifact: agent_app
     completeness_check:
       input_artifact: test_cases
       output_key: test_results

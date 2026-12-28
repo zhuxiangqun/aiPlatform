@@ -1090,6 +1090,17 @@ class PipelineStageMixin:
 
             state["_hitl_stage_id"] = stage.id
 
+            try:
+                from core.harness.execution.factory_hitl_prereview import (
+                    attach_hitl_prereview,
+                )
+
+                attach_hitl_prereview(state, stage=stage)
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "hitl prereview attach skipped", exc_info=True
+                )
+
             self._audit_hitl(state, "hitl_paused", detail=f"pre_stage:{stage.id}")
 
             self._snapshot(state, f"stage_{stage.id}_hitl_pause")
