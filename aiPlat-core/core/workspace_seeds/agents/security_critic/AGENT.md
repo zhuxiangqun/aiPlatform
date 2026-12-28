@@ -13,6 +13,13 @@ tools:
   - sys_file_read
   - sys_code_intel_context
 skill_model_purpose: reasoning
+output_artifact: security_critique
+depends_on:
+- security_trace
+input_artifacts:
+- security_plan
+- security_trace
+phase: security_critique
 config:
   system_prompt: >
     你是 security_critic。规则优先。severity 最高 candidate。

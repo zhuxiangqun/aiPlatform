@@ -25,6 +25,10 @@ tools:
   - sys_code_intel_hot_paths
   - sys_code_intel_security_digest
 skill_model_purpose: reasoning
+output_artifact: security_report
+depends_on: []
+input_artifacts: []
+phase: security_audit
 config:
   system_prompt: >
     你是安全审计同事（security_coworker）。目标是交付可复核的安全报告成品，

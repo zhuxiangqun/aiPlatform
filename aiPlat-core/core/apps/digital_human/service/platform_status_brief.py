@@ -1666,6 +1666,50 @@ def asks_open_item_audit(text: str) -> bool:
     return any(k in t for k in ("审核结果", "审核", "issue0", "这条 skill", "这条skill", "这条 Skill"))
 
 
+def asks_menu_navigation(text: str) -> bool:
+    """True when the user asks where in the management UI to create/find something.
+
+    Cross-page menu questions must keep the full brief (menu + build_paths).
+    Do not answer from the current page's near-miss labels alone
+    (e.g. factory 「团队配置」≠「新建团队」).
+
+    Args:
+        text: user question.
+    """
+    t = (text or "").strip()
+    if not t:
+        return False
+    low = t.lower()
+    # Explicit create/assemble team entry (common false local answer on /app/factory)
+    team_create_keys = (
+        "创建团队",
+        "新建团队",
+        "团队组装",
+        "组装团队",
+        "/workspace/teams",
+    )
+    if any(k in t or k in low for k in team_create_keys):
+        return True
+    # Where-to-create / which-menu patterns (asset-agnostic)
+    where_keys = (
+        "在哪里",
+        "在哪",
+        "哪里可以",
+        "什么地方",
+        "哪个菜单",
+        "哪一页",
+        "在哪一页",
+        "去哪",
+        "入口在哪",
+    )
+    create_keys = ("创建", "新建", "组装", "接入")
+    if any(w in t for w in where_keys) and any(c in t for c in create_keys):
+        return True
+    if "管理画面" in t and any(c in t for c in create_keys):
+        return True
+    return False
+
+
 def asks_cross_page_entity(text: str) -> bool:
     """True when the question also asks about another menu/path/entity (not just this page).
 
@@ -1675,6 +1719,8 @@ def asks_cross_page_entity(text: str) -> bool:
     t = (text or "").strip()
     if not t:
         return False
+    if asks_menu_navigation(t):
+        return True
     low = t.lower()
     # Explicit routes / menus elsewhere
     if re.search(r"/[a-z0-9][a-z0-9_/-]{2,}", low):
@@ -1704,6 +1750,8 @@ def asks_cross_page_entity(text: str) -> bool:
         "去哪",
         "在哪一页",
         "哪个菜单",
+        "Teams",
+        "团队组装",
     )
     return any(k in t or k in low for k in keys)
 
@@ -1715,6 +1763,9 @@ def would_use_page_only_brief(question: str, page_data: str = "") -> bool:
         question: user question.
         page_data: live page payload.
     """
+    # 为什么：菜单导航题优先全站菜单，禁止只吃本页近义控件
+    if asks_menu_navigation(question):
+        return False
     if refers_to_current_screen(question):
         return True
     if page_data_has_live_facts(page_data) and (
@@ -1741,11 +1792,14 @@ def use_page_only_brief(question: str, page_data: str = "") -> bool:
 
     Mixed intent (本页指代 + 跨页实体) keeps full inventory so cross-page facts
     are not silently dropped (产品 §3.3).
+    Menu-navigation questions always keep the full brief.
 
     Args:
         question: user question.
         page_data: live page payload.
     """
+    if asks_menu_navigation(question):
+        return False
     if has_mixed_page_intent(question, page_data):
         return False
     return would_use_page_only_brief(question, page_data)
@@ -2386,6 +2440,8 @@ def build_platform_status_brief(
             "通用知识可用模型能力回答，必须标明「通用说明，非 aiPlat 既有」，且不得把它说成工作区已有同名 Skill/Agent。"
             "手册仅解释操作步骤；与简报冲突时以简报为准。"
             "「做一个应用/产品」→ /app/factory；「只要平台内角色」→ /workspace/agents。"
+            "「新建/创建团队」→ /workspace/teams（侧边栏 AI 应用工厂 → Teams）点「新建团队」；"
+            "应用工厂「团队配置」只是选用已有团队，不是创建入口。"
             "简报里的 Agent 是工作区资产/样例，可参考可试跑，不等于用户的应用已经交付。"
             "禁止用「工作区有 N 个 Agent」劝用户不要走工厂。"
             "可以建议去应用工厂，但不要替用户创建项目或 pipeline.start。"

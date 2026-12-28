@@ -516,6 +516,13 @@ class AgentManager:
                     "version": "1.0.0",
                     "display_name": display_name,
                     "description": str(fm.get("description") or "") if isinstance(fm, dict) else "",
+                    "output_artifact": str(fm.get("output_artifact") or "") if isinstance(fm, dict) else "",
+                    "input_artifacts": fm.get("input_artifacts")
+                    if isinstance(fm.get("input_artifacts"), list)
+                    else [],
+                    "depends_on": fm.get("depends_on")
+                    if isinstance(fm.get("depends_on"), list)
+                    else [],
                 },
                 category=category,
                 tags=tags,
@@ -1011,6 +1018,16 @@ class AgentManager:
                     "tags": agent.tags or fm.get("tags", []),
                     "phase": agent.phase or fm.get("phase", ""),
                     "output_artifact": (agent.metadata or {}).get("output_artifact") or fm.get("output_artifact", ""),
+                    "input_artifacts": (
+                        (agent.metadata or {}).get("input_artifacts")
+                        if isinstance((agent.metadata or {}).get("input_artifacts"), list)
+                        else (fm.get("input_artifacts") if isinstance(fm.get("input_artifacts"), list) else [])
+                    ),
+                    "depends_on": (
+                        (agent.metadata or {}).get("depends_on")
+                        if isinstance((agent.metadata or {}).get("depends_on"), list)
+                        else (fm.get("depends_on") if isinstance(fm.get("depends_on"), list) else [])
+                    ),
                     "generate_test_plan": (agent.metadata or {}).get("generate_test_plan", fm.get("generate_test_plan", False)),
                     "test_result_key": (agent.metadata or {}).get("test_result_key") or fm.get("test_result_key") or "test_report",  # default: PipelineStageConfig.test_result_key
                     "uses_file_output": (agent.metadata or {}).get("uses_file_output") or (agent.metadata or {}).get("uses_code_skill") or fm.get("uses_file_output") or fm.get("uses_code_skill", False),

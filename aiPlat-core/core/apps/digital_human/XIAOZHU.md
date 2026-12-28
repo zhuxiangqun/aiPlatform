@@ -36,7 +36,7 @@
 
 可信 = 挂已接线权威源 + 过结构核对 + 无捏造标识；用户反馈只改体验。审计员不吃小朱附件当唯一真相；**不认答面中文口癖**。
 
-**审计分层**：① 卫生门（无 citation / 未接线源 id / 重查空 → `untrusted`；**不**用人写 overlap/过满硬规出 `trusted`）→ ② **独立裁决主路径**（默认 `AIPLAT_ANSWER_AUDIT_JUDGE=ollaya`，经平台 `independent_decide` → Ollaya `/api/decide`；失败诚实 unavailable，不偷换 LLM。`auto`=Ollaya 优先+LLM 兜底；`llm`=仅 clarify 审计模；输入=问句+答文+重查摘）→ ③ 可选对照影子（`AIPLAT_ANSWER_AUDIT_SHADOW=1`，不替代主裁决）。`AIPLAT_ANSWER_AUDIT_INDEPENDENT=0` 可关独立裁决（仅卫生门→`partial`）。
+**审计分层**：① 卫生门（无 citation / 未接线源 id / 重查空 → `untrusted`；**不**用人写 overlap/过满硬规出 `trusted`）→ ② **独立裁决主路径**（默认 `AIPLAT_ANSWER_AUDIT_JUDGE=ollaya`，经平台 `independent_decide` → Ollaya **多轴** `/api/decide`：三态+主因+passable+风险，证据分栏对齐工厂 HITL；失败诚实 unavailable，不偷换 LLM。`auto`=Ollaya 优先+**同构多轴** LLM 兜底；`llm`=仅 clarify 多轴 JSON）→ ③ 可选对照影子（`AIPLAT_ANSWER_AUDIT_SHADOW=1`，不替代主裁决）。`AIPLAT_ANSWER_AUDIT_INDEPENDENT=0` 可关独立裁决（仅卫生门→`partial`）。工厂 HITL / blame 同走多轴 typed decide。
 
 画布操作说明给人看（页面 UI 文案），顾问靠 DOM + pageData 短实况 + 知识层；**不**维护平行答法 SSOT / 名词表。
 
@@ -85,7 +85,7 @@
 | 「点哪里做完」操作说明书 | **画面给人看**；顾问靠 DOM + `*下一步` | pageData / 答法包 per-page 条目 |
 | 登记能力 / 符号 / 机制实现 | **query_platform_knowledge**（域 YAML + **capability_registry 符号** + CAPABILITIES 章摘且跳过「自动同步」空壳 + **代码图/能力图现行短摘**）；机制题**不注**心智卡全文、不摘 design/draft Wiki | 全图灌 prompt；把自动同步错章当事实；开放 CRAG |
 | 本轮查哪类权威源 / 能否作答 | **decide_consult_turn_plan**（同一次 LLM：ask/proceed + 闭集 sources + ask_type；`EvidenceProvider` 校验；失败规则降级）。旧 `select_lookup_plan` / `decide_consult_clarify` 仅作降级兼容 | 人手 when_to_use；澄清/选源/粗意图三套 LLM；问句 if 主路由；模型自造源 id |
-| 答是否可采信 | **run_answer_audit**（重查活证据 → **独立裁决** Ollaya/审计模） | 人写硬规当主裁判；答法=审法自检回声；只吃小朱附件；开放通识当真值 |
+| 答是否可采信 | **run_answer_audit**（重查活证据 → Ollaya **多轴** typed decide：三态+主因+passable+风险，证据分栏对齐工厂 HITL；失败再审计模） | 人写硬规当主裁判；单题三态糊弄；答法=审法自检回声；只吃小朱附件；开放通识当真值 |
 
 **纠错纪律**：小朱答错时，先判「缺的是实时事实还是稳定规矩」——缺事实补 pageData/DOM；缺规矩补 Layer B；**禁止**为图省事把 `what/can/why/not` 或操作说明书写进 `reportPageData`（定向靠 `purpose`+DOM；说明书留 UI / Layer B）。  
 **形状门禁（防复发）**：
@@ -151,6 +151,7 @@ deep 路由须 `reportPageData` **短实况**（进度/`*下一步`/首选去向
 ### 2.3 当前页感知
 
 始终带 route/label/group/PURPOSE。`reportPageData` 报实况；deep 页见 §1.4。审核弹窗：`reportAssetAuditToPage`；`use_page_only_brief` 仅「这个画面/审核」类，不把「这个画面」当意图分类器。
+「在哪里创建/新建」走 `asks_menu_navigation` → 全站菜单简报（含 `/workspace/teams`）；工厂「团队配置」≠新建入口。
 
 ### 2.4 三类回答
 

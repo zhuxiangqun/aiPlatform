@@ -44,6 +44,28 @@ class BuilderTeamService:
     # ── Persistence ──────────────────────────────────────────────────
 
     @staticmethod
+    def _auto_wire_stages(stages: Any) -> List[Any]:
+        """任意团队：落盘前按 Agent 契约 ∪ 前序产出重算接线。
+
+        Args:
+            stages: 阶段 dict / model 列表。
+        """
+        raw = [
+            s.model_dump() if hasattr(s, "model_dump") else s for s in (stages or [])
+        ]
+        try:
+            from core.api.core_facade import auto_wire_team_stages
+
+            return list(auto_wire_team_stages(raw))
+        except Exception:
+            # 为什么：platform 禁止直导 core.harness；失败只经 CoreFacade，勿静默当成功
+            logging.getLogger(__name__).error(
+                "auto_wire_team_stages via CoreFacade failed; stages saved without rewire",
+                exc_info=True,
+            )
+            return raw
+
+    @staticmethod
     def _agent_fingerprint(stages: Any) -> tuple:
         """Ordered agent_id tuple used to detect duplicate default-team dumps."""
         out: List[str] = []
@@ -176,6 +198,7 @@ class BuilderTeamService:
 
         team_id = f"team_{uuid.uuid4().hex[:8]}"
         stages_raw = [s.model_dump() if hasattr(s, 'model_dump') else s for s in req.stages]
+        stages_raw = self._auto_wire_stages(stages_raw)
         now = time.strftime("%Y-%m-%dT%H:%M:%S")
         team = TeamConfig(
             team_id=team_id,
@@ -217,11 +240,15 @@ class BuilderTeamService:
         if team_id not in self._teams:
             return None
         existing = self._teams[team_id]
+        stages_raw = [
+            s.model_dump() if hasattr(s, "model_dump") else s for s in (req.stages or [])
+        ]
+        stages_raw = self._auto_wire_stages(stages_raw)
         self._teams[team_id] = TeamConfig(
             team_id=team_id,
             name=req.name or existing.name,
             description=req.description or existing.description,
-            stages=req.stages,
+            stages=stages_raw,
             max_tokens_per_run=req.max_tokens_per_run or existing.max_tokens_per_run,
             created_at=existing.created_at,
             updated_at=time.strftime("%Y-%m-%dT%H:%M:%S"),

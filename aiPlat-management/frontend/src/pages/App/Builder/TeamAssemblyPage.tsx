@@ -9,6 +9,8 @@ import WorkspacePageGuide from '../../../components/workspace/WorkspacePageGuide
 import AssetBoundaryHint from '../../../components/workspace/AssetBoundaryHint';
 import { Card, CardHeader, CardContent, Button, toast, Select, Modal } from '../../../components/ui';
 import { toastGateError } from '../../../components/ui';
+import { reportPageData, clearPageData } from '../../../lib/pageDataBridge';
+import { teamsConsultantPageData } from './teamsPageData';
 
 let _idCounter = 0;
 
@@ -18,13 +20,70 @@ function outputFor(_agentId: string, _phase: string, agentOutput?: string): stri
   return _phase ? `${_phase}_output` : 'artifact';
 }
 
-/** Derive input artifacts from upstream stage outputs */
-function inputsFor(prevStages: PipelineStageConfig[]): string[] {
-  if (prevStages.length === 0) return [];
-  const upstreamOutputs = prevStages
-    .filter((s) => s.output_artifact)
-    .map((s) => s.output_artifact);
-  return upstreamOutputs;
+/** Agent 契约声明的上游键（input_artifacts ∪ depends_on）。 */
+function declaredInputsFor(agent: AgentCatalogItem | Record<string, unknown> | null | undefined): string[] {
+  if (!agent) return [];
+  const raw = agent as Record<string, unknown>;
+  const a = [
+    ...((raw.input_artifacts as string[]) || []),
+    ...((raw.depends_on as string[]) || []),
+  ];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const x of a) {
+    const s = String(x || '').trim();
+    if (!s || seen.has(s)) continue;
+    seen.add(s);
+    out.push(s);
+  }
+  return out;
+}
+
+/**
+ * 任意团队通用接线：Agent 声明 ∪ 画布前序产出（与后端 auto_wire_team_stages 同规则）。
+ */
+function inputsFor(
+  prevStages: PipelineStageConfig[],
+  declared: string[] = [],
+  ownOutput = '',
+): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const x of [
+    ...declared,
+    ...prevStages.map((s) => s.output_artifact).filter(Boolean),
+  ]) {
+    const s = String(x || '').trim();
+    if (!s || s === ownOutput || seen.has(s)) continue;
+    seen.add(s);
+    out.push(s);
+  }
+  return out;
+}
+
+/** 按当前 stages 顺序重算全部接线（保存前）。 */
+function autoWireStages(
+  stages: PipelineStageConfig[],
+  agentById: Map<string, AgentCatalogItem>,
+): PipelineStageConfig[] {
+  const wired: PipelineStageConfig[] = [];
+  for (let i = 0; i < stages.length; i++) {
+    const s = stages[i];
+    const agent = agentById.get(s.agent_id);
+    const output =
+      s.output_artifact
+      || outputFor(s.agent_id, s.phase || '', agent?.output_artifact);
+    const declared = declaredInputsFor(
+      agent || ({ input_artifacts: s.input_artifacts, depends_on: [] } as AgentCatalogItem),
+    );
+    wired.push({
+      ...s,
+      order: i,
+      output_artifact: output,
+      input_artifacts: inputsFor(wired, declared, output),
+    });
+  }
+  return wired;
 }
 
 const TeamAssemblyPage: React.FC = () => {
@@ -38,7 +97,33 @@ const TeamAssemblyPage: React.FC = () => {
   const [chatMessages, setChatMessages] = useState<{ role: string; content: string }[]>([]);
   const [chatInput, setChatInput] = useState('');
   const [chatLoading, setChatLoading] = useState(false);
+  const [agentCatalog, setAgentCatalog] = useState<AgentCatalogItem[]>([]);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  const agentById = React.useMemo(() => {
+    const m = new Map<string, AgentCatalogItem>();
+    for (const a of agentCatalog) {
+      const raw = a as unknown as Record<string, unknown>;
+      const id = String(a.agent_id || raw.id || '').trim();
+      if (id) m.set(id, a);
+    }
+    return m;
+  }, [agentCatalog]);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const resp = await builderTeamApi.listAgents();
+        setAgentCatalog(resp.agents || []);
+      } catch {
+        /* catalog optional for canvas; BE still auto_wires on save */
+      }
+    })();
+  }, []);
+
+  const updateStagesWired = useCallback((next: PipelineStageConfig[]) => {
+    setStages(autoWireStages(next, agentById));
+  }, [agentById]);
 
   // Quick Test Chat
   const sendChat = useCallback(async () => {
@@ -88,12 +173,12 @@ const TeamAssemblyPage: React.FC = () => {
     const all = getTemplates();
     const t = all.find(t => t.name === name);
     if (!t) { toast.error('模板不存在'); return; }
-    setStages(t.stages);
+    updateStagesWired(t.stages);
     setTeamName(t.name);
     setEditingTeamId('');
     setShowTemplates(false);
     toast.success(`已加载模板 "${name}"`);
-  }, [getTemplates]);
+  }, [getTemplates, updateStagesWired]);
 
   const deleteTemplate = useCallback((name: string) => {
     if (deleting) return;
@@ -138,6 +223,18 @@ const TeamAssemblyPage: React.FC = () => {
 
   useEffect(() => { loadTeams(); }, [loadTeams]);
 
+  // Layer A：短实况 → 小朱（新建入口靠 DOM；词义走知识层）
+  useEffect(() => {
+    reportPageData(
+      '/workspace/teams',
+      teamsConsultantPageData({
+        totalTeams: savedTeams.length,
+        hasCreateButton: true,
+      }),
+    );
+    return () => clearPageData('/workspace/teams');
+  }, [savedTeams.length]);
+
   const addAgent = useCallback((agent: AgentCatalogItem) => {
     const raw = agent as unknown as Record<string, unknown>;
     const agentId = (agent.agent_id || raw.id || 'unknown') as string;
@@ -145,14 +242,15 @@ const TeamAssemblyPage: React.FC = () => {
     const desc = (agent.description || '') as string;
     const id = `${agentId}_${++_idCounter}`;
     setStages((prev) => {
-      const output = outputFor(agentId, agent.phase || '', (agent as unknown as Record<string, unknown>).output_artifact as string);
-      return [...prev, {
+      const output = outputFor(agentId, agent.phase || '', agent.output_artifact);
+      const declared = declaredInputsFor(agent);
+      const next: PipelineStageConfig[] = [...prev, {
         id,
         agent_id: agentId,
         agent_name: displayName,
         description: desc,
         category: agent.category,
-        tags: agent.tags,
+        tags: agent.tags || [],
         phase: agent.phase,
         order: prev.length,
         // Use hitl from AGENT.md metadata; fallback: design/testing phases auto-hitl
@@ -160,24 +258,23 @@ const TeamAssemblyPage: React.FC = () => {
         hitl_phase: (agent.hitl_phase as string) || '',
         retry_target_id: '',
         hitl_after_execute: false, hitl_after_phase: '',
-        input_artifacts: inputsFor(prev),
+        input_artifacts: inputsFor(prev, declared, output),
         output_artifact: output,
       }];
+      return autoWireStages(next, agentById);
     });
-  }, []);
+  }, [agentById]);
 
   const saveTeam = useCallback(async () => {
     if (stages.length === 0) { toast.error('请先添加至少一个角色'); return; }
     setSaving(true);
     try {
       const name = teamName.trim() || `团队 ${new Date().toLocaleDateString()}`;
+      const wired = autoWireStages(stages, agentById);
       const data = {
         name,
-        description: `${name} — ${stages.length} 个角色`,
-        stages: stages.map((s, i) => ({ ...s, order: i,
-          input_artifacts: inputsFor(stages.slice(0, i)),
-          output_artifact: s.output_artifact || `stage_${i}_output`,
-        })),
+        description: `${name} — ${wired.length} 个角色`,
+        stages: wired,
       };
       if (editingTeamId) {
         await builderTeamApi.updateTeam(editingTeamId, data);
@@ -190,7 +287,7 @@ const TeamAssemblyPage: React.FC = () => {
       loadTeams();
     } catch (e) { toastGateError(e, '保存失败'); }
     finally { setSaving(false); }
-  }, [stages, teamName, editingTeamId, loadTeams]);
+  }, [stages, teamName, editingTeamId, loadTeams, agentById]);
 
   const deleteTeam = useCallback(async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -201,10 +298,11 @@ const TeamAssemblyPage: React.FC = () => {
   const exportPipeline = useCallback(() => {
     if (stages.length === 0) { toast.error('请先添加至少一个角色'); return; }
     const name = teamName.trim() || 'pipeline';
+    const wired = autoWireStages(stages, agentById);
     const config = {
       name,
       description: '',
-      stages: stages.map(({ id, agent_id, agent_name, category, tags, phase, order, hitl, hitl_phase, retry_target_id, output_artifact, input_artifacts, phase_description }) => ({
+      stages: wired.map(({ id, agent_id, agent_name, category, tags, phase, order, hitl, hitl_phase, retry_target_id, output_artifact, input_artifacts, phase_description }) => ({
         id, agent_id, agent_name, category, tags, phase, order, hitl, hitl_phase, retry_target_id, output_artifact, input_artifacts, phase_description,
       })),
       max_iterations: 10,
@@ -219,7 +317,7 @@ const TeamAssemblyPage: React.FC = () => {
     a.click();
     URL.revokeObjectURL(url);
     toast.success('Pipeline 配置已导出');
-  }, [stages, teamName]);
+  }, [stages, teamName, agentById]);
 
   const importPipeline = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -247,7 +345,7 @@ const TeamAssemblyPage: React.FC = () => {
           input_artifacts: Array.isArray(s.input_artifacts) ? s.input_artifacts : [],
           phase_description: s.phase_description || '',
         }));
-        setStages(imported);
+        updateStagesWired(imported);
         if (config.name) setTeamName(config.name);
         setEditingTeamId('');
         toast.success(`成功导入 ${imported.length} 个阶段`);
@@ -258,18 +356,18 @@ const TeamAssemblyPage: React.FC = () => {
     reader.readAsText(file);
     // Reset input so same file can be re-imported
     e.target.value = '';
-  }, []);
+  }, [updateStagesWired]);
 
   const editTeam = useCallback((team: TeamConfig) => {
     setEditingTeamId(team.team_id);
     setTeamName(team.name);
-      setStages(team.stages.map((s, i) => ({ ...s, order: i,
-        input_artifacts: (s as unknown as Record<string, unknown>).input_artifacts as string[] || [],
-        output_artifact: (s as unknown as Record<string, unknown>).output_artifact as string || `stage_${i}_output`,
+    updateStagesWired(team.stages.map((s, i) => ({ ...s, order: i,
+      input_artifacts: (s as unknown as Record<string, unknown>).input_artifacts as string[] || [],
+      output_artifact: (s as unknown as Record<string, unknown>).output_artifact as string || `stage_${i}_output`,
     })));
     setShowBuilder(true);
     setViewingTeam(null);
-  }, []);
+  }, [updateStagesWired]);
 
   const clearBuilder = useCallback(() => {
     setStages([]); setTeamName(''); setEditingTeamId(null); setShowBuilder(false); _idCounter = 0;
@@ -341,7 +439,7 @@ const TeamAssemblyPage: React.FC = () => {
         onClose={() => setChatCreateOpen(false)}
         onApplyDraft={({ name, description, stages: nextStages }) => {
           setTeamName(name || description || '未命名团队');
-          setStages(nextStages.map((s, i) => ({ ...s, order: i })));
+          updateStagesWired(nextStages.map((s, i) => ({ ...s, order: i })));
           setEditingTeamId(null);
           setShowBuilder(true);
           setViewingTeam(null);
@@ -474,7 +572,7 @@ const TeamAssemblyPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)] gap-4">
           <AgentCatalog onAdd={addAgent} />
           <div className="space-y-4">
-            <TeamCanvas stages={stages} onUpdate={setStages} />
+            <TeamCanvas stages={stages} onUpdate={updateStagesWired} />
             <Card>
               <CardHeader title="团队信息" />
               <CardContent>

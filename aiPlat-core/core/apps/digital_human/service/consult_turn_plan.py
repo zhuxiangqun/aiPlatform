@@ -163,18 +163,30 @@ def _fallback_plan(
     """LLM 失败时：规则粗意图 + 默认选源 + 默认 QuestionFrame。"""
     from core.apps.digital_human.service.answer_chain import understand_ask
     from core.apps.digital_human.service.lookup_plan import default_lookup_plan
+    from core.apps.digital_human.service.platform_status_brief import (
+        asks_menu_navigation,
+    )
 
     spec = understand_ask(question, page_data)
     lookup = default_lookup_plan(reason=reason)
+    menu_nav = asks_menu_navigation(question)
     need_screen = bool(
-        spec.need_page_facts
-        or spec.ask_type in ("howto", "next_step", "status", "fields")
+        (not menu_nav)
+        and (
+            spec.need_page_facts
+            or spec.ask_type in ("howto", "next_step", "status", "fields")
+        )
     )
     need_knowledge = bool(
         spec.need_domain_schema or spec.ask_type in ("fields", "concept")
     )
     sources = list(lookup.sources or [])
-    if need_screen and "page_dom" not in sources and "page_data" not in sources:
+    if menu_nav:
+        # 为什么：菜单导航必须 brief 在前，禁止只锁本页 DOM
+        sources = ["brief"] + [s for s in sources if s != "brief"]
+        if "page_data" not in sources:
+            sources.append("page_data")
+    elif need_screen and "page_dom" not in sources and "page_data" not in sources:
         sources = ["page_dom", "page_data"] + [
             s for s in sources if s not in ("page_dom", "page_data")
         ]
@@ -237,9 +249,18 @@ def parse_turn_plan_response(
     if ask_type not in _ASK_TYPES:
         ask_type = "other"
 
+    from core.apps.digital_human.service.platform_status_brief import (
+        asks_menu_navigation,
+    )
+
+    menu_nav = asks_menu_navigation(question)
     need_screen = bool(data.get("need_screen"))
     need_knowledge = bool(data.get("need_knowledge"))
-    if ask_type in ("howto", "next_step", "status"):
+    if menu_nav:
+        need_screen = False
+        if ask_type == "other":
+            ask_type = "howto"
+    elif ask_type in ("howto", "next_step", "status"):
         need_screen = True
     if ask_type in ("fields", "concept"):
         need_knowledge = True
@@ -249,11 +270,22 @@ def parse_turn_plan_response(
     if not sources:
         sources = list(
             plan_from_source_ids(
-                ["page_data", "page_dom"] if need_screen else ["page_data", "brief"],
+                (
+                    ["brief", "page_data"]
+                    if menu_nav
+                    else (
+                        ["page_data", "page_dom"]
+                        if need_screen
+                        else ["page_data", "brief"]
+                    )
+                ),
                 reason="turn_plan_empty_sources",
             ).sources
         )
-    if need_screen and "page_dom" not in sources and "page_data" not in sources:
+    if menu_nav:
+        sources = ["brief"] + [s for s in sources if s != "brief"]
+        sources = sources[:4]
+    elif need_screen and "page_dom" not in sources and "page_data" not in sources:
         sources = ["page_dom", "page_data"] + [
             s for s in sources if s not in ("page_dom", "page_data")
         ]
@@ -522,6 +554,20 @@ async def decide_consult_turn_plan(
             is_screen_howto_question,
             is_where_am_i_question,
         )
+        from core.apps.digital_human.service.platform_status_brief import (
+            asks_menu_navigation,
+        )
+
+        # 为什么：跨页「在哪里创建」优先菜单简报，禁止被本屏 howto 短路吃掉
+        if asks_menu_navigation(q):
+            return _plan_with_frame(
+                ask_type="howto",
+                need_screen=False,
+                sources=["brief", "page_data"],
+                reason="menu_navigation_brief",
+                question=q,
+                page_summary=summary,
+            )
 
         _fields = _parse_fields(summary)
         if _asks_diagnosis_pending(q, fields=_fields, raw=summary):

@@ -9,6 +9,9 @@ export interface AgentCatalogItem {
   tags: string[];
   phase: string;
   output_artifact?: string;
+  /** Agent 契约声明的上游键（可含项目基线如 prd_data） */
+  input_artifacts?: string[];
+  depends_on?: string[];
   hitl_phase?: string;
   protected: boolean;
   scope: string;
@@ -67,9 +70,20 @@ export const builderTeamApi = {
     const params = new URLSearchParams();
     if (category) params.set('category', category);
     const qs = params.toString();
-    return apiClient.get<{ agents: AgentCatalogItem[] }>(
+    const resp = await apiClient.get<{ agents: AgentCatalogItem[] }>(
       `/platform/workspace/agents${qs ? '?' + qs : ''}`
     );
+    const agents = (resp.agents || []).map((a) => {
+      const raw = a as unknown as Record<string, unknown>;
+      const agent_id = String(a.agent_id || raw.id || '').trim();
+      return {
+        ...a,
+        agent_id,
+        input_artifacts: Array.isArray(a.input_artifacts) ? a.input_artifacts : [],
+        depends_on: Array.isArray(a.depends_on) ? a.depends_on : [],
+      };
+    });
+    return { ...resp, agents };
   },
 
   /** Assemble a team */

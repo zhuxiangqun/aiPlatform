@@ -73,3 +73,27 @@ def test_lookup_fallback_diagnosis_report_stays_page_only():
     assert inj["inject_brief"] is True
     assert inj["include_inventory"] is False
     assert inj["page_only_brief"] is True
+
+
+def test_menu_nav_forces_full_brief_even_without_brief_source():
+    inj = resolve_consult_injection(
+        "在哪里创建团队？",
+        "工厂状态一行: 项目3|团队配置 Agent 研发团队",
+        sources=["page_data", "page_dom"],
+        lookup_fallback=False,
+    )
+    assert inj["inject_brief"] is True
+    assert inj["include_inventory"] is True
+    assert inj["page_only_brief"] is False
+
+
+def test_menu_nav_with_brief_source_allows_inventory():
+    inj = resolve_consult_injection(
+        "管理画面什么地方可以创建团队？",
+        "",
+        sources=["brief", "page_data"],
+        lookup_fallback=False,
+    )
+    assert inj["inject_brief"] is True
+    assert inj["include_inventory"] is True
+    assert inj["page_only_brief"] is False

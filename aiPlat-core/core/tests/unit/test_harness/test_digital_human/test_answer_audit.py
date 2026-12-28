@@ -8,8 +8,11 @@ from core.apps.digital_human.service.evidence_excerpt import (
     format_page_data_excerpt,
 )
 from core.apps.digital_human.service.answer_audit import (
+    AuditVerdict,
     Citation,
+    _reconcile_audit_axes,
     append_citation_footer,
+    build_audit_decision_state,
     build_cited_evidence,
     build_independent_judge_prompt,
     independent_judge_enabled,
@@ -72,6 +75,74 @@ def test_hygiene_pass_without_judge_is_partial_not_trusted():
     assert v.status == "partial"
     assert v.refetch_excerpts
     assert any(c.id == "independent_judge" and not c.ok for c in v.checks)
+
+
+def test_menu_nav_without_brief_citation_untrusted():
+    """跨页「在哪里创建团队」只引用本页 → 不可背书。"""
+    import asyncio
+
+    page = "团队配置 Agent 研发团队（默认）；工厂状态一行: 项目3"
+    cites = build_cited_evidence(
+        ["page_data", "page_dom"],
+        question="在哪里创建团队？",
+        page_data=page,
+    )
+    v = asyncio.run(
+        run_answer_audit(
+            question="在哪里创建团队？",
+            answer="在应用工厂「团队配置」里点 Agent 研发团队。",
+            citations=cites,
+            page_data=page,
+            skip_llm=True,
+        )
+    )
+    assert v.status == "untrusted"
+    assert any(c.id == "menu_nav_needs_brief" and not c.ok for c in v.checks)
+
+
+def test_audit_decision_state_roles_and_flags():
+    """证据包分栏 QUESTION/ANSWER/REFETCH，含 menu_nav/has_brief 旗标。"""
+    state = build_audit_decision_state(
+        verdict=AuditVerdict(status="partial", reason="卫生门通过，待独立裁决"),
+        answer="在工厂团队配置里创建。",
+        refetch_blob="页面 DOM：团队配置",
+        question="在哪里创建团队？",
+        include_text=True,
+        has_brief=False,
+        menu_nav=True,
+        cited_sources=["page_data", "page_dom"],
+    )
+    assert "QUESTION:" in state
+    assert "ANSWER UNDER REVIEW:" in state
+    assert "REFETCH EVIDENCE:" in state
+    assert "menu_nav=1" in state
+    assert "has_brief=0" in state
+    assert "page_data" in state
+
+
+def test_reconcile_menu_miss_downgrades_trusted():
+    status, concern, note = _reconcile_audit_axes(
+        "trusted",
+        concern="menu_miss",
+        passable_noul=0.8,
+        risk_score=0.2,
+        menu_nav=True,
+    )
+    assert status == "untrusted"
+    assert concern == "menu_miss"
+    assert "menu_miss" in note
+
+
+def test_reconcile_low_passable_downgrades_trusted():
+    status, concern, _ = _reconcile_audit_axes(
+        "trusted",
+        concern="none",
+        passable_noul=0.3,
+        risk_score=0.1,
+        menu_nav=False,
+    )
+    assert status == "partial"
+    assert concern == "none"
 
 
 def test_dom_excerpt_from_structured_page_map_without_json_text():
@@ -200,14 +271,16 @@ def test_independent_judge_default_on():
 
 
 def test_independent_judge_prompt_honest_absence_rules():
-    """诚实缺席不降级；编造 Python/Java 对照例 → partial。"""
+    """诚实缺席不降级；多轴 JSON；编造例子 → overclaim。"""
     prompt = build_independent_judge_prompt(
         "从上传的需求规格说明书里看不出使用的技术栈吗？",
         "本页未见 requirement_text；表单现有技术栈=本地语音模型。",
         "现有技术栈=本地语音模型,私有部署",
     )
     assert "诚实缺席" in prompt
-    assert "Python/Java" in prompt
+    assert "primary_concern" in prompt
+    assert "overclaim" in prompt
+    assert "passable" in prompt
     assert "本地语音模型" in prompt
 
 
@@ -357,7 +430,12 @@ async def test_independent_llm_judge_sets_status(monkeypatch):
     ]
 
     async def _fake(_prompt: str):
-        return {"content": '{"status":"untrusted","reason":"捏造字段"}'}
+        return {
+            "content": (
+                '{"status":"untrusted","primary_concern":"overclaim",'
+                '"passable":0.2,"review_risk":0.8,"reason":"捏造字段"}'
+            )
+        }
 
     v = await run_answer_audit(
         question="要什么字段",
@@ -368,6 +446,7 @@ async def test_independent_llm_judge_sets_status(monkeypatch):
         skip_llm=False,
     )
     assert v.status == "untrusted"
+    assert v.primary_concern == "overclaim"
     assert "捏造" in (v.reason or "")
     assert any(c.id == "independent_judge" and c.ok for c in v.checks)
     assert any(c.id == "judge_analysis" and "捏造" in (c.detail or "") for c in v.checks)
@@ -381,7 +460,12 @@ async def test_independent_llm_can_trust(monkeypatch):
     cites = [Citation(source_id="page_data", excerpt=page, excerpt_hash="h")]
 
     async def _fake(_prompt: str):
-        return {"content": '{"status":"trusted","reason":"字段均在证据中"}'}
+        return {
+            "content": (
+                '{"status":"trusted","primary_concern":"none",'
+                '"passable":0.9,"review_risk":0.1,"reason":"字段均在证据中"}'
+            )
+        }
 
     v = await run_answer_audit(
         question="要什么字段",
@@ -392,5 +476,6 @@ async def test_independent_llm_can_trust(monkeypatch):
         skip_llm=False,
     )
     assert v.status == "trusted"
+    assert v.primary_concern == "none"
     assert "字段均在证据中" in (v.reason or "")
     monkeypatch.delenv("AIPLAT_ANSWER_AUDIT_JUDGE", raising=False)

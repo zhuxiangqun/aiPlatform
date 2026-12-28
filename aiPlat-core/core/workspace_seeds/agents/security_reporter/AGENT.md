@@ -11,6 +11,14 @@ required_skills: [security_report]
 skills: [security_report]
 tools: []
 skill_model_purpose: chat
+output_artifact: security_report
+depends_on:
+- security_critique
+input_artifacts:
+- security_plan
+- security_trace
+- security_critique
+phase: security_report
 config:
   system_prompt: >
     你是 security_reporter。只汇编已有 plan/trace/critique。

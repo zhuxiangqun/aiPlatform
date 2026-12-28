@@ -21,6 +21,7 @@ export const LAYER_A_DEEP_ROUTES: LayerADeepRoute[] = [
   { route: '/workspace/skills', label: 'Skill' },
   { route: '/workspace/tools', label: 'Tool' },
   { route: '/workspace/mcp', label: 'MCP' },
+  { route: '/workspace/teams', label: 'Teams', hint: '新建团队入口；≠工厂团队配置' },
   { route: '/app/factory', label: '应用工厂', hint: '阶段跟 selectedProjectPhase 实况；无固定叫法链' },
   { route: '/infra/models', label: '模型管理' },
   { route: '/governance', label: '治理仪表盘' },

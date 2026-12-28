@@ -306,7 +306,7 @@ export const PAGE_PURPOSE: Record<string, string> = {
   '/workspace/tools': 'Tool 库：原子操作与脚本',
   '/workspace/mcp': 'MCP 接入：外部工具服务',
   '/core/workflows': 'Workflow：多阶段编排定义与管理',
-  '/workspace/teams': 'Teams：默认团队与阶段编排配置',
+  '/workspace/teams': 'Teams：新建/编辑团队流水线（「新建团队」）；≠应用工厂「团队配置」选用',
   '/workspace/marketplace': '能力市场：可安装能力浏览（非远端应用商店替代审批）',
   '/core/prompts': '提示词配置：模板与版本',
   '/core/variables': '变量管理：运行时/环境变量',

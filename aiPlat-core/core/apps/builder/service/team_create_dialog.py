@@ -83,14 +83,37 @@ def _resolve_stages(
                 "phase_description": str(meta.get("description") or "")[:200],
             }
         )
-    # wire input_artifacts sequentially
-    for i, st in enumerate(stages):
-        if i == 0:
-            st["input_artifacts"] = []
-        else:
-            prev = stages[i - 1].get("output_artifact")
-            st["input_artifacts"] = [prev] if prev else []
-    return stages
+    # 任意团队：Agent 契约 ∪ 前序产出（与落盘 create_team 同 SSOT）
+    try:
+        from core.api.core_facade import auto_wire_team_stages
+
+        def _contract_from_catalog(aid: str) -> Dict[str, Any]:
+            a = by_id.get(aid) or by_id.get(aid.lower()) or {}
+            return {
+                "input_artifacts": a.get("input_artifacts")
+                if isinstance(a.get("input_artifacts"), list)
+                else [],
+                "depends_on": a.get("depends_on")
+                if isinstance(a.get("depends_on"), list)
+                else [],
+                "output_artifact": str(a.get("output_artifact") or "").strip(),
+            }
+
+        return list(
+            auto_wire_team_stages(stages, resolve_contract=_contract_from_catalog)
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "auto_wire_team_stages in dialog failed; sequential fallback",
+            exc_info=True,
+        )
+        for i, st in enumerate(stages):
+            if i == 0:
+                st["input_artifacts"] = []
+            else:
+                prev = stages[i - 1].get("output_artifact")
+                st["input_artifacts"] = [prev] if prev else []
+        return stages
 
 
 async def run_team_create_dialog_turn(

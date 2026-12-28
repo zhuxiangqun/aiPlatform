@@ -42,6 +42,44 @@ def test_parse_turn_plan_screen_next_step():
     assert "page_data" in lookup.sources or "page_dom" in lookup.sources
 
 
+def test_parse_turn_plan_menu_nav_forces_brief():
+    raw = json.dumps(
+        {
+            "action": "proceed",
+            "ask_type": "howto",
+            "need_screen": True,
+            "sources": ["page_dom", "page_data"],
+            "reason": "wrong local howto",
+        },
+        ensure_ascii=False,
+    )
+    plan = parse_turn_plan_response(
+        raw,
+        question="在哪里创建团队？",
+        page_data="团队配置 Agent 研发团队（默认）",
+    )
+    assert plan.need_screen is False
+    assert plan.sources[0] == "brief"
+    assert "brief" in plan.sources
+
+
+@pytest.mark.asyncio
+async def test_decide_menu_nav_short_circuits_to_brief():
+    async def must_not_call(_prompt):
+        raise AssertionError("menu nav must not call turn-plan LLM")
+
+    plan = await decide_consult_turn_plan(
+        "在哪里创建团队？",
+        dialogue="",
+        page_data="工厂状态一行: 项目3",
+        page_summary="路由: /app/factory；页名: 应用工厂",
+        llm_generate=must_not_call,
+    )
+    assert plan.reason == "menu_navigation_brief"
+    assert plan.need_screen is False
+    assert plan.sources[0] == "brief"
+
+
 def test_parse_turn_plan_ask_requires_question():
     raw = json.dumps({"action": "ask", "ask_type": "other", "sources": ["page_data"]})
     plan = parse_turn_plan_response(raw, question="这个", page_data="")

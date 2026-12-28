@@ -223,18 +223,32 @@ async def list_workspace_agents(
         # Filter out engine agents (reserved IDs) — workspace page should only show workspace agents
         agents = [a for a in agents if a.id not in (mgr._reserved_ids or set())]
         def _agent_row(a):
+            meta = a.metadata if isinstance(a.metadata, dict) else {}
             row = {
-                "id": a.id, "name": a.name,
-                "display_name": a.metadata.get("display_name", a.name) if isinstance(a.metadata, dict) else a.name,
-                "description": a.metadata.get("description", ""),
-                "agent_type": a.type, "status": a.status,
+                "id": a.id,
+                "agent_id": a.id,
+                "name": a.name,
+                "display_name": meta.get("display_name", a.name),
+                "description": meta.get("description", ""),
+                "agent_type": a.type,
+                "status": a.status,
                 "runtime_state": getattr(a, "runtime_state", "stopped"),
                 "is_shell": _detect_shell_agent(a),
-                "category": a.category, "tags": a.tags, "phase": a.phase,
-                "output_artifact": a.metadata.get("output_artifact", ""),
+                "category": a.category,
+                "tags": a.tags,
+                "phase": a.phase,
+                "output_artifact": meta.get("output_artifact", ""),
+                "input_artifacts": meta.get("input_artifacts")
+                if isinstance(meta.get("input_artifacts"), list)
+                else [],
+                "depends_on": meta.get("depends_on")
+                if isinstance(meta.get("depends_on"), list)
+                else [],
                 "config": a.config,
-                "skills": a.skills, "tools": a.tools,
-                "workflow_ids": a.workflow_ids, "agent_ids": a.agent_ids,
+                "skills": a.skills,
+                "tools": a.tools,
+                "workflow_ids": a.workflow_ids,
+                "agent_ids": a.agent_ids,
                 "metadata": a.metadata,
             }
             # Phase B: expose COMPAT.yaml honesty (fail-open if missing)

@@ -8,6 +8,10 @@ export type AnswerAuditPayload = {
   reason?: string;
   refetch_excerpts?: Array<{ source_id?: string; title?: string; excerpt?: string }>;
   checks?: Array<{ id?: string; ok?: boolean; detail?: string }>;
+  primary_concern?: string;
+  concern_label?: string;
+  passable_noul?: number;
+  risk_score?: number;
 };
 
 export type CitationPayload = {
@@ -36,6 +40,10 @@ const CHECK_LABEL: Record<string, string> = {
   refetch_nonempty: '重查非空',
   independent_judge: '独立裁决',
   judge_analysis: '裁决分析',
+  primary_concern: '主因',
+  passable_noul: '可采信概率',
+  review_risk: '操作风险',
+  menu_nav_needs_brief: '菜单题须简报',
   audit_error: '审计异常',
   audit_skipped: '审计跳过',
 };
@@ -138,6 +146,17 @@ export default function AnswerAuditBadge({
           }}
         >
           <div style={{ color: '#9CA3AF', marginBottom: 6 }}>审计结果 · {label}</div>
+          {audit?.concern_label || audit?.primary_concern ? (
+            <div style={{ marginBottom: 6, color: '#FCD34D' }}>
+              主因：{audit.concern_label || audit.primary_concern}
+              {typeof audit.passable_noul === 'number'
+                ? ` · 可采信 ${audit.passable_noul.toFixed(2)}`
+                : ''}
+              {typeof audit.risk_score === 'number'
+                ? ` · 风险 ${audit.risk_score.toFixed(2)}`
+                : ''}
+            </div>
+          ) : null}
           {checks.length > 0 ? (
             <ul style={{ margin: '0 0 8px 0', paddingLeft: 16, lineHeight: 1.5 }}>
               {checks.map((c, i) => (

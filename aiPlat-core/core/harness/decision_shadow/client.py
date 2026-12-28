@@ -19,9 +19,15 @@ from core.harness.decision_shadow.config import DecisionShadowConfig
 logger = logging.getLogger(__name__)
 
 _DEFAULT_AUDIT_CRITERIA = {
-    "trusted": "Answer is fully supported by refetch evidence; no overreach",
-    "partial": "Partially grounded or mild overreach",
-    "untrusted": "Ungrounded, illegal source, empty evidence, or conflicts evidence",
+    "trusted": (
+        "Fully supported by REFETCH EVIDENCE; answers the QUESTION; no overreach"
+    ),
+    "partial": (
+        "Partially grounded, mild overreach, or incomplete vs QUESTION"
+    ),
+    "untrusted": (
+        "Ungrounded, conflicts REFETCH, wrong scope/menu, or invents facts"
+    ),
 }
 
 
@@ -157,18 +163,85 @@ def build_decide_request(
         }
         if len(criteria) < 2:
             return None
+        # 与工厂 HITL 同构：多轴 typed decide（choice + concern + noul + score）
+        has_brief = bool(payload.get("has_brief"))
+        menu_nav = bool(payload.get("menu_nav"))
+        action_instructions = (
+            "Independent answer audit (does not rewrite the answer). "
+            "Same evidence roles as state: QUESTION + ANSWER UNDER REVIEW + "
+            "REFETCH EVIDENCE. Typed judge — does the answer fulfill the "
+            "QUESTION using only REFETCH? Do not invent facts."
+        )
+        if menu_nav:
+            action_instructions += (
+                " This is a menu/navigation question: prefer untrusted when "
+                "the answer points at a current-page near-miss instead of the "
+                "management menu entry (e.g. factory「团队配置」≠「新建团队」)."
+            )
+        if not has_brief and menu_nav:
+            action_instructions += (
+                " REFETCH has no brief/menu catalog — do not endorse."
+            )
+        concern_instructions = (
+            "Pick the SINGLE main concern explaining your audit_status. "
+            "If audit_status is trusted → choose none. "
+            "If audit_status is partial or untrusted → MUST NOT choose none; "
+            "prefer wrong_scope / menu_miss when the answer uses the wrong page "
+            "or invents a create entry; else overclaim / conflict / "
+            "thin_evidence / other. Do not invent facts beyond state."
+        )
         return {
             "model": model,
             "state": state,
             "questions": {
                 "audit_status": {
                     "type": "choice",
-                    "instructions": (
-                        "Judge answer trustworthiness from the evidence features only. "
-                        "Do not invent facts beyond the state."
-                    ),
+                    "instructions": action_instructions,
                     "criteria": criteria,
-                }
+                },
+                "primary_concern": {
+                    "type": "choice",
+                    "instructions": concern_instructions,
+                    "criteria": {
+                        "none": "Only when trusted: no material concern",
+                        "wrong_scope": (
+                            "Wrong page/scope — local near-miss or misses "
+                            "cross-page menu facts"
+                        ),
+                        "menu_miss": (
+                            "Wrong create/find entry (e.g. factory team "
+                            "config vs Teams「新建团队」)"
+                        ),
+                        "overclaim": "Claims beyond REFETCH EVIDENCE",
+                        "conflict": "Contradicts REFETCH EVIDENCE",
+                        "thin_evidence": "REFETCH too thin to endorse",
+                        "other": "Other trust concern not listed",
+                    },
+                },
+                "passable": {
+                    "type": "noul",
+                    "instructions": (
+                        "Probability that this answer is passable for the "
+                        "human to trust and act on (not perfect, but OK)."
+                    ),
+                    "criteria": {
+                        "true": "Passable to trust / act",
+                        "false": "Not passable; soft-flag or reject",
+                    },
+                },
+                "review_risk": {
+                    "type": "score",
+                    "instructions": (
+                        "How risky is trusting this answer as-is for the "
+                        "user's next click / navigation?"
+                    ),
+                    "criteria": [
+                        "Low risk — safe to trust",
+                        "Mild issues — partial recommended",
+                        "Material defects — untrusted likely",
+                        "Severe / misleading — must untrusted",
+                    ],
+                },
             },
             "keep_alive": "5m",
         }
@@ -183,6 +256,7 @@ def build_decide_request(
             c: str(label_map.get(c) or f"Responsible stage agent {c}")
             for c in candidates[:64]
         }
+        # 与 HITL/答审同构：owner choice + concern + noul + score
         return {
             "model": model,
             "state": state,
@@ -190,11 +264,68 @@ def build_decide_request(
                 "owner_agent": {
                     "type": "choice",
                     "instructions": (
-                        "Pick ONE factory stage agent_id responsible for the true-test "
-                        "failures. Use evidence in state only; do not invent facts."
+                        "Independent factory blame (does not rewrite tests). "
+                        "Evidence roles in state: FAILURES + ARTIFACTS + CANDIDATES. "
+                        "Pick ONE responsible stage agent_id. "
+                        "Do not invent facts beyond state."
                     ),
                     "criteria": criteria,
-                }
+                },
+                "primary_concern": {
+                    "type": "choice",
+                    "instructions": (
+                        "Pick the SINGLE main concern explaining why the chosen "
+                        "owner_agent is responsible. Prefer wrong_impl / "
+                        "missing_capability when the stage output is at fault; "
+                        "flaky_assert when the failure is assertion/QA surface; "
+                        "bad_handoff when upstream handoff caused the surface "
+                        "failure but this agent still owns restart; "
+                        "ambiguous_evidence when evidence is thin but this is "
+                        "still the best pick; else other."
+                    ),
+                    "criteria": {
+                        "wrong_impl": (
+                            "Stage implementation/output is wrong vs contract"
+                        ),
+                        "missing_capability": (
+                            "Stage output missing executable capability / artifact"
+                        ),
+                        "bad_handoff": (
+                            "Upstream handoff gap; restart still from this owner"
+                        ),
+                        "flaky_assert": (
+                            "Assertion/QA surface failure more than product logic"
+                        ),
+                        "ambiguous_evidence": (
+                            "Evidence thin/ambiguous; best-effort owner pick"
+                        ),
+                        "other": "Other blame concern not listed",
+                    },
+                },
+                "passable": {
+                    "type": "noul",
+                    "instructions": (
+                        "Probability that restarting from this owner_agent is "
+                        "passable (correct enough attribution, not perfect)."
+                    ),
+                    "criteria": {
+                        "true": "Passable to restart from this owner",
+                        "false": "Not passable; attribution too weak",
+                    },
+                },
+                "review_risk": {
+                    "type": "score",
+                    "instructions": (
+                        "How risky is restarting from this owner_agent if the "
+                        "attribution is wrong?"
+                    ),
+                    "criteria": [
+                        "Low risk — clear owner",
+                        "Mild ambiguity — restart still OK",
+                        "Material risk — may restart wrong stage",
+                        "Severe — attribution likely wrong",
+                    ],
+                },
             },
             "keep_alive": "5m",
         }

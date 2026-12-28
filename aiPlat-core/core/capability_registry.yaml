@@ -8,12 +8,12 @@
 # Generator: generate_impact_matrix.py → docs/matrix/capability-impact-matrix.md
 
 version: "1.1.0"
-generated_at: "2026-12-27"
+generated_at: "2026-12-29"
 # Header totals must match domain bodies (sum caps_count / len(domains)).
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5163
+total_capabilities: 5168
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,12 +21,24 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 1141
+    caps_count: 1144
     provides:
       - symbol: "format_react_capability_blocks"
         module: aiPlat-core/core/harness/utils/prompt_loader.py
         type: function
         signature: 'format_react_capability_blocks(tools_desc, skills_desc) -> (tools_block, skills_block)'
+      - symbol: "auto_wire_team_stages"
+        module: aiPlat-core/core/harness/execution/team_stage_wiring.py
+        type: function
+        signature: "auto_wire_team_stages(stages, *, resolve_contract=None)→stages"
+      - symbol: "diff_team_stage_wiring"
+        module: aiPlat-core/core/harness/execution/team_stage_wiring.py
+        type: function
+        signature: "diff_team_stage_wiring(stages, *, resolve_contract=None)→list[diff]"
+      - symbol: "load_agent_wiring_contract"
+        module: aiPlat-core/core/harness/execution/team_stage_wiring.py
+        type: function
+        signature: "load_agent_wiring_contract(agent_id)→{input_artifacts,depends_on,output_artifact}"
       - symbol: "PipelineEngine"
         module: aiPlat-core/core/harness/execution/pipeline_engine.py
         type: function
@@ -8310,7 +8322,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1396
+    caps_count: 1397
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -9591,6 +9603,10 @@ domains:
         module: aiPlat-core/core/apps/digital_human/service/platform_status_brief.py
         type: function
         signature: "asks_cross_page_entity(text) — detect cross-page entity in utterance"
+      - symbol: "asks_menu_navigation"
+        module: aiPlat-core/core/apps/digital_human/service/platform_status_brief.py
+        type: function
+        signature: "asks_menu_navigation(text) — where-to-create/find in management UI → full menu brief"
       - symbol: "would_use_page_only_brief"
         module: aiPlat-core/core/apps/digital_human/service/platform_status_brief.py
         type: function
@@ -20086,7 +20102,7 @@ domains:
   management-and-quality:
     section: "二十五"
     section_name: "管理 & 质量"
-    caps_count: 223
+    caps_count: 224
     provides:
       - symbol: "management_api_token"
         module: aiPlat-management/management/auth.py
@@ -21020,6 +21036,11 @@ domains:
         type: function
         signature: 'summarizeBlameReasonsForAgent(reasons)→string — 归因汇总'
         module: aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts
+      - symbol: teamsConsultantPageData
+        type: function
+        signature: 'Teams 页短实况（reportPageData）。
+ * 词义走知识层；定向靠 purpose + DOM，不塞 what/can/not 说明书键。'
+        module: aiPlat-management/frontend/src/pages/App/Builder/teamsPageData.ts
     breaks: []
     consumers_expected:
       - module: "core/harness/execution/pipeline_engine.py"
