@@ -800,7 +800,7 @@ scan_hash: 8f9548ec24f4
 | blame_bugs_from_report / judge_factory_blame_owner | `factory_fix_plan.py` + `factory_blame_judge.py` + CoreFacade | ✅ | 测真契约归因（per-bug owner）+ 多责任时 Ollaya `/api/decide`；`agent_as_skill`→qa + `deterministic_agent_as_skill_remap`；`wrong_invoke_skill`（`true_test_role_signals` 结构化→Path0 role）+ mode=`deterministic_invoke_skill_realign` **仅改失败用例**；prepare 经 `coerce_media_invoke_params` 提升本地 `source_url` 别名（非写死 video_path）；禁止误推 agent_engineer；生成物适用：已接线（Factory） | 本批 |
 | fix_from_report dry_run / needs_stage_choice | `builder_project_service.fix_from_test_report` + `POST …/fix-from-report` | ✅ | 预览归因；高置信单一责任才自动 regen，否则 `needs_stage_choice`；生成物适用：已接线 | 本批 |
 | factory_artifact_sanitize | `harness/execution/factory_artifact_sanitize.py` | ✅ | 工厂产物消毒；**Path0 bind 契约套平台 SSOT**（`AIPLAT_FACTORY_PATH0_CONTRACT_BLOCK=1` 才只拦）；自建 Skill 不替写；断言白名单；ASR 注入 `ac_ref` 走 enrich YAML/`FR-{ROLE}`（禁字面 FR-SPEECH）；CoreFacade + skill_runner + fix_plan；生成物适用：已接线 | 本批 |
-| resolve_prd_artifact_key / resolve_architecture_artifact_key | `factory_artifact_sanitize.py` | ✅ | 配置驱动解析 PRD/架构 state 键（`quality_gate.*_artifact` / input_artifacts 形态扫描）；禁 `state.get("prd")` 硬编码；QA chat_panel 一致性已接线；生成物适用：已接线 | 本批 |
+| resolve_prd_artifact_key / find_structured_requirements | `factory_artifact_sanitize.py` | ✅ | 配置驱动解析 PRD/架构 state 键（`quality_gate.*_artifact` / input_artifacts / 形态扫描）；`find_structured_requirements` 与 finalize invoke gate 禁 `state.get("prd")` 硬编码；生成物适用：已接线 | 本批 |
 | strip_client_absolute_paths | `apps/multimodal/media_skill_handlers.py` | ✅ | 媒体 Skill 对外响应脱敏（剥 local_path/绝对 image_path）；`execute_media_skill` 出口；生成物适用：已接线 | 本批 |
 | rollup_ledger_to_stage_tokens | `core/harness/assembly/budget_ledger.py` | ✅ | BudgetLedger → `record_stage_tokens` 上卷；`sys_llm_generate` 热路径接线；生成物适用：**已接线** | 本批 |
 | estimate_message_buckets | `core/harness/assembly/budget_ledger.py` | ✅ | 消息桶估算供 cost_fuse/账单；`sys_llm_generate` 接线；生成物适用：**已接线** | 本批 |
@@ -2341,7 +2341,7 @@ scan_hash: 8f9548ec24f4
 | backfill_capability_bom / backfill_factory_capability_bom | `asset_admit.py` + CoreFacade + POST …/asset-inventory/backfill-bom + 工厂「一键补开 BOM」 | ✅ | §10：仅落盘→补 create 进 capability_bom 并写回 architecture.json；部署 hard 门拦截；生成物适用：**已接线** | 本批 |
 | factory_hitl_prereview / attach_hitl_prereview | `factory_hitl_prereview.py` + CoreFacade + HITL pause 接线 + Factory 预审卡 | ✅ | L0 结构预审必开；L1 Ollaya 仅 endpoint 配置时；默认不自动驳回；「同意预审建议并驳回」= 驳回附 feedback_blob；生成物适用：**已接线** | 本批 |
 | sync_architecture bom_disk_backfill | `factory_artifact_sanitize.sync_architecture_from_agent_app` | ✅ | AE 落地 Skill 回写 capability_bom（消灭仅落盘）；生成物适用：已接线 | 本批 |
-| finalize_upstream_test_cases_invoke_gate | `factory_artifact_sanitize.py` + `teams/default.yaml` quality_gate + 测执入口 | ✅ | §A.2：Executor 入口对上游 test_cases 再跑 invoke warn+写回；生成物适用：**已接线** | 本批 |
+| finalize_upstream_test_cases_invoke_gate | `factory_artifact_sanitize.py` + `teams/default.yaml` quality_gate + 测执入口 | ✅ | §A.2：Executor 入口对上游 test_cases 再跑 invoke warn+写回；requirements 经 `find_structured_requirements`（无 prd 硬键）；生成物适用：**已接线** | 本批 |
 | plan_fix invoke fixable_scope | `factory_fix_plan.plan_fix_from_report` + Factory 一键 CTA | ✅ | §S3：wrong_invoke 按 test_id 归因；`fixable_count`/`other_bug_count`；一键不把整包失败说成角色不一致；生成物适用：已接线 | 本批 |
 | list_factory_bindable_assets | `asset_admit.py` + CoreFacade | ✅ | §B.2 工厂核可 bind 扁平列表（skill/tool/mcp）；不称 Path0 特权；生成物适用：已接线 | 本批 |
 | parse_skill_test_contract / enrich_true_test_asserts_from_skill_contracts | `asset_admit.py` + sanitize_test_cases | ✅ | §B.1 SKILL.md test_contract 最小集；断言 allowlist 裁剪（warn）+ fixture_kind 告警；生成物适用：已接线 | 本批 |
@@ -2917,6 +2917,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| resolve_architecture_artifact_key | `core/harness/execution/factory_artifact_sanitize.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | humanize_true_test_bug_title | `core/harness/execution/true_test_plain.py` | ✅ | 见「测真报告大白话」；CoreFacade + test_executor + Factory 已接线 | 本批 |
 | humanize_true_test_fix | `core/harness/execution/true_test_plain.py` | ✅ | 见「测真报告大白话」；CoreFacade + test_executor + Factory 已接线 | 本批 |
 | humanize_true_test_reason | `core/harness/execution/true_test_plain.py` | ✅ | 见「测真报告大白话」；CoreFacade + test_executor + Factory 已接线 | 本批 |

@@ -1494,8 +1494,8 @@ def _normalize_architecture_capability_bom(
         )
         bindable = set()
 
-    # 假 bind：从 BOM 剔除（不硬拦整管）。硬拦只会让架构师反复发明同款中文假名；
-    # 诚实做法是删掉无法 catalog 命中的 claim，避免 agent 阶段 platform_claim_unresolved。
+    # Drop fake bind claims that miss catalog (do not hard-block the pipeline).
+    # Hard-block only trains invented bind names; honesty = drop unresolved claims.
     kept_bom: List[Dict[str, Any]] = []
     dropped_binds: List[Dict[str, Any]] = []
     for b in new_bom:
@@ -6571,19 +6571,41 @@ def collect_upstream_blobs(state: Dict[str, Any], stage: Any) -> List[Any]:
     return out
 
 
-def find_structured_requirements(state: Dict[str, Any], stage: Any) -> Any:
-    """find_structured_requirements。
+def find_structured_requirements(state: Dict[str, Any], stage: Any = None) -> Any:
+    """从 stage 配置或 state 扫描定位结构化需求/PRD blob。
 
     Args:
-        state: state 参数。
-        stage: stage 参数。
+        state: pipeline state。
+        stage: 可选阶段（读 ``quality_gate.requirements_artifact`` / ``input_artifacts``）。
+            缺省时按产物形态扫描，禁止硬编码产物键。
     """
-    gate = getattr(stage, "quality_gate", None) or {}
-    key = gate.get("requirements_artifact")
-    if key and isinstance(state, dict) and state.get(key) is not None:
-        return state.get(key)
-    for blob in collect_upstream_blobs(state, stage):
+    if not isinstance(state, dict):
+        return None
+    if stage is not None:
+        gate = getattr(stage, "quality_gate", None) or {}
+        key = gate.get("requirements_artifact") or gate.get("prd_artifact")
+        if key and state.get(key) is not None:
+            return state.get(key)
+        for blob in collect_upstream_blobs(state, stage):
+            if isinstance(blob, dict) and blob.get("functional_requirements"):
+                return blob
+        # 配置键可解析时按键取；仍无则回落扫描
+        pk = resolve_prd_artifact_key(stage, state)
+        if pk and state.get(pk) is not None:
+            return state.get(pk)
+    for _k, blob in state.items():
         if isinstance(blob, dict) and blob.get("functional_requirements"):
+            return blob
+        raw = ""
+        if isinstance(blob, dict):
+            raw = str(blob.get("raw_output") or "")
+        elif isinstance(blob, str):
+            raw = blob
+        if raw and (
+            "functional_requirements" in raw
+            or "PRD_READY" in raw
+            or re.search(r"\bFR-\d+", raw)
+        ):
             return blob
     return None
 
@@ -6738,9 +6760,7 @@ def finalize_upstream_test_cases_invoke_gate(
         routing_src=pick_routing_blob(state, stage) if stage is not None else state.get("agent_app"),
         agent_app_src=state.get("agent_app"),
         frontend_pages_src=state.get("frontend_pages"),
-        requirements_src=find_structured_requirements(state, stage)
-        if stage is not None
-        else state.get("prd"),
+        requirements_src=find_structured_requirements(state, stage),
     )
     realigns = list(
         ((tmeta.get("guardrail_asserts") or {}).get("invoke_skill_realign"))
@@ -7198,7 +7218,7 @@ def apply_stage_output_sanitizers(
     if gate.get("repair_app_page"):
         aa = pick_routing_blob(state, stage)
         fixed, rmeta = repair_frontend_pages_with_prd(
-            out, aa or {}, (state or {}).get("prd")
+            out, aa or {}, find_structured_requirements(state or {}, stage)
         )
         wiz = rmeta.get("wizard_io") if isinstance(rmeta, dict) else {}
         if (

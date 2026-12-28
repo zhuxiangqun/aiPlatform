@@ -26,8 +26,9 @@ def test_agent_app_stage_gets_deploy_and_contract_gates():
     assert qg.get("ensure_agent_app_cross_artifact_consistency") is True
     assert qg.get("fail_on_agent_app_contract") is True
     assert qg.get("sync_architecture_from_agent_app") is True
-    assert qg.get("normalize_media_skill_names") is True
-    assert qg.get("ensure_platform_media_skill_contracts") is True
+    # §B.2：通用门名（sanitize 仍认旧媒体特权键作别名）
+    assert qg.get("ensure_asset_consistency") is True
+    assert qg.get("ensure_skill_contracts") is True
     assert qg.get("min_output_length") == 100  # preserved
 
 
