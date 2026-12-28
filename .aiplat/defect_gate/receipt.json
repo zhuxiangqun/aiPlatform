@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-28T13:48:08+08:00",
+  "reviewed_at": "2026-12-29T01:39:12+08:00",
   "base_ref": "origin/main",
-  "merge_base": "a19ca285ba38ecc75f8a1eb0df374a0a994f21fa",
-  "diff_sha256": "61c29b887ddbda9dbc35afaaeaa497acf89ce038244d8845e2052fff5cda3966",
-  "head_sha": "59cbeef93ea6f3c0d006d14fc14e5914409441af",
+  "merge_base": "ef6ea6a5eaf8c40f1aa8e74b501854266d1a1f30",
+  "diff_sha256": "65eb7e790d6007e54b8f683889659837be8984a56b054f0e5e2df6bc1aeddeae",
+  "head_sha": "49bb5ee6d65ab48e56b5596a463a3840e3193367",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "K13 DomainRouter via module attr for monkeypatch; N09/CRAG UnboundLocal fixes. Local lock only."
+  "note": "Team auto_wire SSOT via CoreFacade only; Xiaozhu menu_nav forces full brief; answer_audit/factory_blame multi-axis Ollaya. Local lock only."
 }
