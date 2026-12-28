@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-28T00:47:27+08:00",
+  "reviewed_at": "2026-12-28T09:41:31+08:00",
   "base_ref": "origin/main",
-  "merge_base": "3b080f0cbdc61ae2b6c8deff0a562ed4b8deb5b2",
-  "diff_sha256": "5872da2c5ecff6e8143e7cda0a0214b2eecc6e5449aff2b5308c3f2b4852c90d",
-  "head_sha": "441ea5441a6514ee55c486ceade9697efca6a706",
+  "merge_base": "a19ca285ba38ecc75f8a1eb0df374a0a994f21fa",
+  "diff_sha256": "9a6113d86b3523275edef4792153ee3def3a515bf1de14918184e4b2107eb3cc",
+  "head_sha": "c5799163f78109282c4519b069a3f1cff83d9847",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "org/fde it-ops data-gov defaults via DomainRouter accessors; abox runtime default fn."
+  "note": "Factory A-C Bind/Create SSOT: prereview advisory (no default auto-reject); disk_only hard+backfill; QA invoke warn+writeback; Path0 narrative retired. Local lock only."
 }
