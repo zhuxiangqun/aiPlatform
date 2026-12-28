@@ -522,8 +522,8 @@ def test_sanitize_test_cases_rewrites_frame_labels_asserts():
     assert not (meta.get("contract_blocking") or [])
 
 
-def test_enforce_true_test_assert_schema_blocks_residual_prd_alias():
-    """若断言仍残留 PRD 叙事名（未改写），硬闸 blocking。"""
+def test_enforce_true_test_assert_schema_rewrites_residual_prd_alias():
+    """残留 PRD 叙事名在出生门禁中改写为规范名（warn，不 blocking）。"""
     from core.harness.execution.factory_artifact_sanitize import (
         enforce_true_test_assert_schema,
     )
@@ -536,9 +536,13 @@ def test_enforce_true_test_assert_schema_blocks_residual_prd_alias():
         }
     ]
     out, meta = enforce_true_test_assert_schema(qs)
-    assert meta.get("ok") is False
-    assert any("frame_labels" in b for b in (meta.get("blocking") or []))
-    assert out[0]["asserts"][0]["text"] == "frame_labels"  # 不在此函数内改写
+    assert meta.get("ok") is True
+    assert not (meta.get("blocking") or [])
+    assert any(
+        "frame_labels" in w and "keyframes" in w
+        for w in (meta.get("warnings") or [])
+    )
+    assert out[0]["asserts"][0]["text"] == "keyframes"
 
 
 def test_sanitize_test_cases_coerces_pytest_under_agent():
