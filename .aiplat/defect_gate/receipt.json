@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-28T09:41:31+08:00",
+  "reviewed_at": "2026-12-28T11:37:02+08:00",
   "base_ref": "origin/main",
   "merge_base": "a19ca285ba38ecc75f8a1eb0df374a0a994f21fa",
-  "diff_sha256": "9a6113d86b3523275edef4792153ee3def3a515bf1de14918184e4b2107eb3cc",
-  "head_sha": "c5799163f78109282c4519b069a3f1cff83d9847",
+  "diff_sha256": "4d6a8a5efe6576def0c91719fb83789548769ce75413676808bd0ef3877dceb1",
+  "head_sha": "811540cfc42fbc5be9fbfbb08872bb1de495b1e1",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Factory A-C Bind/Create SSOT: prereview advisory (no default auto-reject); disk_only hard+backfill; QA invoke warn+writeback; Path0 narrative retired. Local lock only."
+  "note": "CI follow-up: contracts clause-sync + remove harness prd hardcode / agent-mode gate asserts. Local lock only."
 }
