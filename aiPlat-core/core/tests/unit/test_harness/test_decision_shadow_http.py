@@ -29,15 +29,24 @@ def test_build_decide_request_answer_audit_choice():
             "trigger": "answer_audit",
             "decision_state": "rule_status=partial\nchecks=citation_ids=ok",
             "options": ["trusted", "partial", "untrusted"],
+            "menu_nav": True,
+            "has_brief": False,
         },
         model="laya",
     )
     assert body is not None
     assert body["model"] == "laya"
-    assert body["state"].startswith("rule_status=")
-    q = body["questions"]["audit_status"]
+    assert "rule_status=" in body["state"] or "checks=" in body["state"]
+    qs = body["questions"]
+    q = qs["audit_status"]
     assert q["type"] == "choice"
     assert set(q["criteria"].keys()) == {"trusted", "partial", "untrusted"}
+    # 工厂同构多轴
+    assert qs["primary_concern"]["type"] == "choice"
+    assert "menu_miss" in qs["primary_concern"]["criteria"]
+    assert qs["passable"]["type"] == "noul"
+    assert qs["review_risk"]["type"] == "score"
+    assert "menu/navigation" in q["instructions"]
 
 
 def test_build_decide_request_rejects_empty_state():
@@ -53,13 +62,23 @@ def test_parse_decide_response_choice():
                 "choice": "partial",
                 "confidence": 0.7,
                 "probabilities": {"trusted": 0.1, "partial": 0.7, "untrusted": 0.2},
-            }
+            },
+            "primary_concern": {
+                "type": "choice",
+                "choice": "menu_miss",
+                "confidence": 0.8,
+            },
+            "passable": {"type": "noul", "noul": 0.32},
+            "review_risk": {"type": "score", "score": 0.71},
         },
     }
     out = parse_decide_response(raw, question_id="audit_status")
     assert out["ok"] is True
     assert out["shadow_choice"] == "partial"
     assert out["probs"]["partial"] == 0.7
+    assert out["primary_concern"] == "menu_miss"
+    assert out["passable_noul"] == 0.32
+    assert out["risk_score"] == 0.71
 
 
 def test_independent_decide_requires_kind_and_state():
@@ -103,6 +122,30 @@ def test_independent_decide_uses_client(monkeypatch):
     )
     assert out["ok"] is True
     assert out["shadow_choice"] == "partial"
+
+
+def test_build_decide_request_factory_blame_multi_question():
+    body = build_decide_request(
+        {
+            "kind": "factory_blame",
+            "trigger": "factory_blame",
+            "decision_state": "FAILURES:\n- B1\nCANDIDATES:\nqa, eng",
+            "candidates": ["qa_agent", "agent_engineer"],
+            "candidate_labels": {"qa_agent": "QA", "agent_engineer": "Engineer"},
+        },
+        model="laya",
+    )
+    assert body is not None
+    qs = body["questions"]
+    assert qs["owner_agent"]["type"] == "choice"
+    assert set(qs["owner_agent"]["criteria"].keys()) == {
+        "qa_agent",
+        "agent_engineer",
+    }
+    assert qs["primary_concern"]["type"] == "choice"
+    assert "missing_capability" in qs["primary_concern"]["criteria"]
+    assert qs["passable"]["type"] == "noul"
+    assert qs["review_risk"]["type"] == "score"
 
 
 def test_build_decide_request_factory_hitl_prereview_multi_question():

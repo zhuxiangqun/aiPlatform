@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import logging
 import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Tuple
@@ -381,6 +382,26 @@ def understand_ask(question: str, page_data: str = "") -> AskSpec:
         spec.need_page_facts = True
         spec.must_cover_hints = ["下一步", "继续", "先"]
         return spec
+
+    # 为什么：管理端「在哪里创建/新建」走菜单简报，勿锁死本页 DOM
+    try:
+        from core.apps.digital_human.service.platform_status_brief import (
+            asks_menu_navigation,
+        )
+
+        if asks_menu_navigation(q):
+            spec.ask_type = "howto"
+            spec.need_page_facts = False
+            hints = ["菜单", "侧边栏", "新建"]
+            if any(k in q for k in ("团队", "Teams", "teams")):
+                hints.append("Teams")
+            spec.must_cover_hints = hints
+            return spec
+    except Exception:
+        # noqa: import/optional — 简报模块不可用时回落后续 howto 启发
+        logging.getLogger(__name__).debug(
+            "asks_menu_navigation unavailable", exc_info=True
+        )
 
     if any(c in q for c in _HOWTO_CUES) or (
         ("怎么" in q or "如何" in q) and any(x in q for x in ("页", "画面", "按钮"))

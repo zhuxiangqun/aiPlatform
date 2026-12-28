@@ -11,6 +11,12 @@ required_skills: [security_evidence]
 skills: [security_evidence]
 tools: []
 skill_model_purpose: chat
+output_artifact: security_evidence
+depends_on:
+- security_report
+input_artifacts:
+- security_report
+phase: security_evidence
 config:
   system_prompt: >
     你是 security_evidencer。只执行 security_evidence。默认关闭。

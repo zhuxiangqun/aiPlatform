@@ -207,11 +207,22 @@ def resolve_consult_injection(
 
     from core.apps.digital_human.service.platform_status_brief import (
         asks_about_diagnosis_report,
+        asks_menu_navigation,
         is_inventory_question,
         use_page_only_brief,
     )
 
+    menu_nav = asks_menu_navigation(question)
+
     if not inject_brief:
+        # 为什么：菜单导航题若选源漏了 brief，仍须灌全站菜单，避免本页近义控件抢答
+        if menu_nav:
+            return {
+                "inject_brief": True,
+                "include_inventory": True,
+                "inject_page": inject_page,
+                "page_only_brief": False,
+            }
         return {
             "inject_brief": False,
             "include_inventory": False,
@@ -221,7 +232,7 @@ def resolve_consult_injection(
 
     if lookup_fallback:
         # 为什么：选源失败时诊断报告问法不得放开全站库存，否则会盖过本页待确认实况
-        if asks_about_diagnosis_report(question):
+        if asks_about_diagnosis_report(question) and not menu_nav:
             page_only = True
         else:
             page_only = use_page_only_brief(question, page_data)
@@ -232,7 +243,7 @@ def resolve_consult_injection(
             "page_only_brief": page_only,
         }
 
-    inventory = is_inventory_question(question)
+    inventory = is_inventory_question(question) or menu_nav
     return {
         "inject_brief": True,
         "include_inventory": inventory,

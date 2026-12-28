@@ -15,6 +15,10 @@ tags:
 - eval
 - codegen
 skill_delivery: once
+output_artifact: eval_code
+depends_on: []
+input_artifacts: []
+phase: evaluation
 pipeline:
   output_artifact: eval_code
   phase: evaluation

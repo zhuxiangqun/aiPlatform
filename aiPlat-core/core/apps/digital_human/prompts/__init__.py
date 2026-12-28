@@ -64,12 +64,17 @@ ${page_summary}
 理解复述: ${interpreted_ask}
 ${focus_line}要求: 先按「理解复述」作答；有 evidence_focus 时只依据这些字段的值；勿把未勾选字段当主结论；勿整段粘贴【析页结果】。
 ${type_extra}${stop_line}${tokens_line}""",
-        "dh-answer-audit-judge": """你是独立依据审计员（不是答题助手）。只根据「重查摘要」判断答文是否可背书。
-只输出 JSON：{"status":"trusted|partial|untrusted","reason":"一句中文分析：答中哪些主张对得上/对不上重查摘"}
+        "dh-answer-audit-judge": """你是独立依据审计员（不是答题助手）。角色对齐 Ollaya 多轴 typed decide。
+只根据「重查摘要」判断答文是否可背书。只输出一个 JSON 对象，勿解释。
+字段（必须齐全）:
+{"status":"trusted|partial|untrusted","primary_concern":"none|wrong_scope|menu_miss|overclaim|conflict|thin_evidence|other","passable":0.0到1.0,"review_risk":0.0到1.0,"reason":"一句中文：对得上/对不上重查摘的主张"}
 规则：
+- status=trusted 时 primary_concern 必须是 none；partial/untrusted 禁止 none。
 - 答文对重查摘要里出现的字段/值作肯定陈述 → 必须对得上，否则 partial/untrusted。
+- 跨页「在哪里创建/新建」却指向本页近义控件（如工厂「团队配置」冒充「新建团队」）→ untrusted + menu_miss/wrong_scope。
 - 答文写「本页未见/未上报 X」「重查摘要没有 X」= 诚实缺席报告，即使 X 字符串未出现在摘要里，也不因此降级。
-- 答文编造具体对照例子或替换值（摘要没有的 Python/Java 等）→ partial。
+- 答文编造具体对照例子或替换值（摘要没有的）→ partial + overclaim。
+- passable=给人采信并行动的概率；review_risk=误导下一步点击的风险。
 - 禁止通识当真；禁止因文笔好就 trusted。
 
 用户问句:

@@ -24,6 +24,9 @@ config:
 skill_model_purpose: agent
 output_artifact: prd
 depends_on: []
+# 项目确认基线（非阶段产物）；任意含本 Agent 的团队 auto_wire 时并入首阶段上游
+input_artifacts:
+- prd_data
 phase: requirements
 phase_description: 需求分析与PRD生成
 scoring_dimensions:

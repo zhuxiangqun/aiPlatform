@@ -10,6 +10,7 @@
     "/workspace/skills": "Skill 库：可复用动作与 SOP",
     "/workspace/tools": "Tool 库：原子操作与脚本",
     "/workspace/mcp": "MCP 接入：外部工具服务",
+    "/workspace/teams": "Teams：新建/编辑团队流水线（「新建团队」）；≠应用工厂里的「团队配置」选用",
     "/infra/models": "模型目录与选模（purpose → unified_pipeline）",
     "/diagnostics/doctor": "一键诊断与运行时健康",
     "/diagnostics/production-depth": "Agent 生产深度（反思/沙箱/事件/向量/观测契约）"
@@ -481,6 +482,12 @@
       "title": "新建/执行 Agent",
       "menu": "/workspace/agents",
       "when": "已有或需单独会话编排的角色"
+    },
+    {
+      "id": "workspace_team",
+      "title": "新建/编辑团队",
+      "menu": "/workspace/teams",
+      "when": "创建或编排团队 stages；应用工厂「团队配置」只是选用已有团队"
     },
     {
       "id": "fde",

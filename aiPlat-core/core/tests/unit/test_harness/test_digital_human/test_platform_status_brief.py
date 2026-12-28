@@ -450,6 +450,17 @@ def test_screen_deixis_omits_inventory_keeps_audit(tmp_path, monkeypatch):
     assert "拆成两问" in note
     # Pure page question still page_only.
     assert brief_mod.use_page_only_brief("这个页面怎么操作")
+    # 菜单导航：创建团队不得 page_only（防工厂「团队配置」抢答）
+    assert brief_mod.asks_menu_navigation("在哪里创建团队？")
+    assert brief_mod.asks_menu_navigation(
+        "我问的是在管理画面的什么地方可以创建团队？"
+    )
+    assert brief_mod.asks_cross_page_entity("在哪里创建团队？")
+    assert not brief_mod.use_page_only_brief("在哪里创建团队？")
+    assert not brief_mod.use_page_only_brief(
+        "我问的是在管理画面的什么地方可以创建团队？",
+        "工厂状态一行: 项目3",
+    )
     # 诊断报告问法：检测函数仍可用；灌证主路径已改 lookup.sources（见 test_lookup_inject）
     assert brief_mod.asks_about_diagnosis_report(
         "对于诊断报告里的问题我应该如何解决？"

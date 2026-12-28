@@ -14,6 +14,12 @@ tools:
   - sys_code_intel_security_digest
   - sys_file_read
 skill_model_purpose: reasoning
+output_artifact: security_trace
+depends_on:
+- security_plan
+input_artifacts:
+- security_plan
+phase: security_trace
 config:
   system_prompt: >
     你是 security_tracer。只消费 security_plan.top_hot_paths。

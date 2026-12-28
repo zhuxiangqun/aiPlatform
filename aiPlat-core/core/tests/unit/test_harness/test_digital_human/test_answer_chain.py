@@ -40,6 +40,15 @@ def test_verify_passes_when_field_names_present():
     assert gaps == []
 
 
+def test_understand_ask_menu_nav_create_team():
+    """「在哪里创建团队」勿锁本页 facts，须覆盖菜单/Teams。"""
+    spec = understand_ask("在哪里创建团队？", "团队配置 Agent 研发团队（默认）")
+    assert spec.ask_type == "howto"
+    assert spec.need_page_facts is False
+    assert "菜单" in (spec.must_cover_hints or [])
+    assert "Teams" in (spec.must_cover_hints or [])
+
+
 def test_verify_howto_requires_dom_label():
     spec = understand_ask("这个画面怎么点", "页面地图JSON")
     assert spec.ask_type == "howto"

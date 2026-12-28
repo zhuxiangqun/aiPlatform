@@ -4,19 +4,19 @@ volume_id: security-governance
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-28T16:00:36Z"
+generated_at: "2026-12-28T17:35:45Z"
 audience: "CISO、合规、风控"
 core_question: "如何可信可控？"
 priority: P0
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "7b376a188b0a99c864c1036f34698ef919fc0706aed7e772c951ff0f52c0dc3e"
+caps_sha256: "4b9fe482086b42764372be216ed87f66c319728751f61f6dbb30ef9af2254637"
 scores_sha256: "bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=7b376a188b0a99c864c1036f34698ef919fc0706aed7e772c951ff0f52c0dc3e scores_sha256=bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2 -->
+<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=4b9fe482086b42764372be216ed87f66c319728751f61f6dbb30ef9af2254637 scores_sha256=bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2 -->
 
 # aiPlat 安全与治理白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 如何可信可控？ |
 | 优先级 | P0 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-28T16:00:36Z` |
-| CAPABILITIES sha256 | `7b376a188b0a…` |
+| 生成时间 (UTC) | `2026-12-28T17:35:45Z` |
+| CAPABILITIES sha256 | `4b9fe482086b…` |
 | assessment-scores sha256 | `bd7da6b9e880…` |
 
 ## 1. 本卷论证目标
@@ -186,6 +186,8 @@ rules:
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| teamsPageData | `aiPlat-management/frontend/src/pages/App/Builder/teamsPageData.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| TeamAssemblyPage | `aiPlat-management/frontend/src/pages/App/Builder/TeamAssemblyPage.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | AppPage | `aiPlat-management/frontend/src/pages/App/AppPage.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | complex | `management/arch_guard_rules/complex.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | ontology_validator | `harness/infrastructure/gates/ontology_validator.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -254,8 +256,7 @@ rules:
 | Runs | `aiPlat-management/frontend/src/pages/Diagnostics/Runs/Runs.tsx` | ✅ | 生产接线；非测试 caller≈47（如 aiPlat-management/management/api/core.py）；生成物适用：已接线 | 本批 |
 | ProductionDepth | `aiPlat-management/frontend/src/pages/Diagnostics/ProductionDepth.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/App.tsx）；生成物适用：已接线 | 本批 |
 | ObservabilityDashboard | `aiPlat-management/frontend/src/pages/Diagnostics/ObservabilityDashboard.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/App.tsx）；生成物适用：已接线 | 本批 |
-| Diagnostics | `aiPlat-management/frontend/src/pages/Diagnostics/Diagnostics.tsx` | ✅ | 生产接线；非测试 caller≈27（如 aiPlat-infra/infra/exec/base.py）；生成物适用：已接线 | 本批 |
-| BusinessValueReport | `aiPlat-management/frontend/src/pages/Diagnostics/BusinessValueReport.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/App.tsx）；生成物适
+| Diagnostics | `aiPlat-management/frontend/src/pages/Diagnostics/Diagnostics.ts
 
 …
 

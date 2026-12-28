@@ -11,6 +11,10 @@ required_skills: [security_plan]
 skills: [security_plan]
 tools: []
 skill_model_purpose: chat
+output_artifact: security_plan
+depends_on: []
+input_artifacts: []
+phase: security_plan
 config:
   system_prompt: >
     你是 security_planner。只执行 security_plan。禁止动态拉起其他 Agent。

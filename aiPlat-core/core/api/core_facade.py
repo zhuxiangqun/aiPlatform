@@ -1394,6 +1394,47 @@ def validate_pipeline_stages(stages: List[Any]) -> Dict[str, Any]:
     return diagnostics
 
 
+def auto_wire_team_stages(stages: Any, *, resolve_contract: Any = None) -> Any:
+    """任意团队阶段接线：Agent 契约 ∪ 画布前序产出。
+
+    Args:
+        stages: 阶段列表。
+        resolve_contract: 可选契约解析。
+    """
+    from core.harness.execution.team_stage_wiring import (
+        auto_wire_team_stages as _fn,
+    )
+
+    return _fn(stages, resolve_contract=resolve_contract)
+
+
+def diff_team_stage_wiring(stages: Any, *, resolve_contract: Any = None) -> Any:
+    """Dry-run 团队接线 diff（不改入参）。
+
+    Args:
+        stages: 阶段列表。
+        resolve_contract: 可选契约解析。
+    """
+    from core.harness.execution.team_stage_wiring import (
+        diff_team_stage_wiring as _fn,
+    )
+
+    return _fn(stages, resolve_contract=resolve_contract)
+
+
+def load_agent_wiring_contract(agent_id: str) -> Any:
+    """读 Agent AGENT.md 接线契约。
+
+    Args:
+        agent_id: Agent id。
+    """
+    from core.harness.execution.team_stage_wiring import (
+        load_agent_wiring_contract as _fn,
+    )
+
+    return _fn(agent_id)
+
+
 def apply_agent_md_to_stage(stage: Any, agent_id: str) -> None:
     """Read AGENT.md frontmatter and apply fields to a PipelineStageConfig.
 

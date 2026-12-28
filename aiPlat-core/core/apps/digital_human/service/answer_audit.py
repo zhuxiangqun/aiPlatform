@@ -1,7 +1,8 @@
 """依据审计员：重查活证据后，由**独立裁决者**出具三态背书。
 
 卫生门（空 citation / 未接线源 id / 重查空）只拦明显不可审；
-主裁决 = Ollaya（若配置）或 clarify 审计模，输入仅为问句+答文+重查摘。
+主裁决 = Ollaya 多轴 typed decide（audit_status + primary_concern +
+passable noul + review_risk；证据分栏对齐工厂 HITL）或 clarify 审计模兜底。
 非目标：不用人写硬规/overlap 当主裁判；不与出答共用判据表；不改写答文。
 入口：``refetch_source`` / ``build_cited_evidence`` / ``run_answer_audit``。
 """
@@ -86,6 +87,17 @@ class AuditCheck:
         return {"id": self.id, "ok": self.ok, "detail": self.detail}
 
 
+_CONCERN_LABELS = {
+    "none": "无实质问题",
+    "wrong_scope": "答错范围（本页近义抢答/跨页未覆盖）",
+    "menu_miss": "菜单/创建入口答错",
+    "overclaim": "超出重查证据",
+    "conflict": "与重查证据冲突",
+    "thin_evidence": "重查证据过薄",
+    "other": "其他可信度问题",
+}
+
+
 @dataclass
 class AuditVerdict:
     """用户可见的依据审计结果。
@@ -95,21 +107,37 @@ class AuditVerdict:
         reason: 一句中文理由。
         checks: 检查列表。
         refetch_excerpts: 审计员重查摘要。
+        primary_concern: Ollaya 主因（可空）。
+        passable_noul: 可采信概率 0–1（可空）。
+        risk_score: 误导操作风险分（可空）。
     """
 
     status: AuditStatus = "partial"
     reason: str = ""
     checks: List[AuditCheck] = field(default_factory=list)
     refetch_excerpts: List[Dict[str, str]] = field(default_factory=list)
+    primary_concern: str = ""
+    passable_noul: Optional[float] = None
+    risk_score: Optional[float] = None
 
     def to_dict(self) -> Dict[str, Any]:
         """序列化为 API/WS 字段。"""
-        return {
+        out: Dict[str, Any] = {
             "status": self.status,
             "reason": self.reason,
             "checks": [c.to_dict() for c in self.checks],
             "refetch_excerpts": list(self.refetch_excerpts),
         }
+        if (self.primary_concern or "").strip():
+            out["primary_concern"] = self.primary_concern.strip()
+            out["concern_label"] = _CONCERN_LABELS.get(
+                self.primary_concern.strip(), self.primary_concern.strip()
+            )
+        if self.passable_noul is not None:
+            out["passable_noul"] = self.passable_noul
+        if self.risk_score is not None:
+            out["risk_score"] = self.risk_score
+        return out
 
 
 def answer_audit_enabled() -> bool:
@@ -184,8 +212,11 @@ def build_audit_decision_state(
     refetch_blob: str,
     question: str = "",
     include_text: bool = False,
+    has_brief: bool = False,
+    menu_nav: bool = False,
+    cited_sources: Optional[Sequence[str]] = None,
 ) -> str:
-    """构造给独立裁决者的 state（活证据 + 答文）。
+    """构造给独立裁决者的 state（角色分栏，对齐工厂 HITL 证据包）。
 
     Args:
         verdict: 卫生门结果（仅特征，非终裁）。
@@ -193,23 +224,41 @@ def build_audit_decision_state(
         refetch_blob: 重查摘要拼接。
         question: 用户问句。
         include_text: 主路径裁决须 True；影子默认可关。
+        has_brief: 重查是否含 brief/菜单简报。
+        menu_nav: 问句是否为跨页菜单导航。
+        cited_sources: 已引用源 id 列表。
     """
     check_bits = []
     for c in (verdict.checks or [])[:8]:
         check_bits.append(f"{c.id}={'ok' if c.ok else 'fail'}")
+    cited = [
+        str(s or "").strip()
+        for s in (cited_sources or [])
+        if str(s or "").strip()
+    ]
     lines = [
-        "task: judge answer trustworthiness vs refetch evidence only",
+        "task: independent answer audit (typed multi-axis; advisory trust)",
         "do_not_use_commonsense_as_truth",
+        "roles: QUESTION | ANSWER UNDER REVIEW | REFETCH EVIDENCE",
         f"hygiene_status={verdict.status}",
+        f"has_brief={int(bool(has_brief))}",
+        f"menu_nav={int(bool(menu_nav))}",
+        f"cited_sources={','.join(cited[:12]) if cited else 'none'}",
         f"answer_len={len(answer or '')}",
         f"refetch_len={len(refetch_blob or '')}",
         "checks=" + (";".join(check_bits) if check_bits else "none"),
     ]
-    if (question or "").strip():
-        lines.append("question=" + _clip(question, 200))
     if include_text or _audit_shadow_include_text():
-        lines.append("answer_clip=" + _clip(answer or "", 800))
-        lines.append("refetch_clip=" + _clip(refetch_blob or "", 1200))
+        lines.append("QUESTION:\n" + _clip(question or "(empty)", 300))
+        lines.append(
+            "ANSWER UNDER REVIEW:\n" + _clip(answer or "(empty)", 900)
+        )
+        lines.append(
+            "REFETCH EVIDENCE:\n"
+            + _clip(refetch_blob or "(empty — no refetch excerpts)", 1400)
+        )
+    elif (question or "").strip():
+        lines.append("question=" + _clip(question, 200))
     return "\n".join(lines)
 
 
@@ -474,23 +523,87 @@ def _hygiene_gate(
     )
 
 
+def _reconcile_audit_axes(
+    choice: AuditStatus,
+    *,
+    concern: str,
+    passable_noul: Optional[float],
+    risk_score: Optional[float],
+    menu_nav: bool,
+) -> Tuple[AuditStatus, str, str]:
+    """轻量轴一致性（终裁仍以 Ollaya 为主；仅纠明显矛盾）。
+
+    Args:
+        choice: Ollaya audit_status。
+        concern: primary_concern。
+        passable_noul: 可采信 noul。
+        risk_score: 风险分。
+        menu_nav: 是否菜单导航题。
+
+    Returns:
+        ``(status, concern, note_suffix)``。
+    """
+    c = (concern or "").strip() or "other"
+    status: AuditStatus = choice
+    notes: List[str] = []
+    hard = {"wrong_scope", "menu_miss", "conflict"}
+    soft = {"overclaim", "thin_evidence", "other"}
+    if status == "trusted" and c in hard:
+        status = "untrusted" if c == "menu_miss" else "partial"
+        notes.append(f"concern={c}→{status}")
+    elif status == "trusted" and c in soft:
+        status = "partial"
+        notes.append(f"concern={c}→partial")
+    if status == "trusted" and c not in ("", "none"):
+        # trusted 必须 none；否则降 partial
+        if c != "none":
+            status = "partial"
+            notes.append(f"trusted_with_{c}→partial")
+    if status in ("partial", "untrusted") and c in ("", "none"):
+        c = "menu_miss" if menu_nav else "other"
+        notes.append(f"none→{c}")
+    if (
+        status == "trusted"
+        and passable_noul is not None
+        and float(passable_noul) < 0.45
+    ):
+        status = "partial"
+        notes.append(f"passable={passable_noul:.2f}→partial")
+    if (
+        status != "untrusted"
+        and risk_score is not None
+        and float(risk_score) >= 0.72
+    ):
+        status = "untrusted" if menu_nav or c in hard else "partial"
+        notes.append(f"risk={risk_score:.2f}→{status}")
+    if status == "trusted":
+        c = "none"
+    return status, c, ";".join(notes)
+
+
 def _try_ollaya_judge(
     *,
     question: str,
     answer: str,
     hygiene: AuditVerdict,
     refetch_blob: str,
-) -> Optional[Tuple[AuditStatus, str]]:
-    """经平台 ``independent_decide`` 调 Ollaya；失败返回 None。
+    has_brief: bool = False,
+    menu_nav: bool = False,
+    cited_sources: Optional[Sequence[str]] = None,
+) -> Optional[Dict[str, Any]]:
+    """经平台 ``independent_decide`` 调 Ollaya 多轴裁决；失败返回 None。
 
     Args:
         question: 问句。
         answer: 答文。
         hygiene: 卫生门结果。
         refetch_blob: 重查摘要。
+        has_brief: 是否含 brief。
+        menu_nav: 是否菜单导航题。
+        cited_sources: 引用源。
 
     Returns:
-        ``(status, 可选分析)``；失败为 None。
+        ``status/note/primary_concern/passable_noul/risk_score``；失败为 None。
     """
     try:
         from core.harness.decision_shadow import independent_decide
@@ -504,27 +617,64 @@ def _try_ollaya_judge(
                 refetch_blob=refetch_blob,
                 question=question,
                 include_text=True,
+                has_brief=has_brief,
+                menu_nav=menu_nav,
+                cited_sources=cited_sources,
             ),
             options=["trusted", "partial", "untrusted"],
             query_hash=_hash_excerpt((question or "")[:200]),
-            extra={"rule_status": hygiene.status},
+            extra={
+                "rule_status": hygiene.status,
+                "has_brief": has_brief,
+                "menu_nav": menu_nav,
+            },
         )
         if not scored.get("ok"):
             logger.debug("ollaya audit judge drop=%s", scored.get("drop_reason"))
             return None
         choice = str(scored.get("shadow_choice") or "").strip()
-        if choice in ("trusted", "partial", "untrusted"):
-            note = str(
-                scored.get("rationale")
-                or scored.get("reason")
-                or scored.get("explain")
-                or ""
-            ).strip()
-            # 附带校准量，便于诊断（不进用户可见 reason 过长）
-            conf = scored.get("confidence")
-            if conf is not None and not note:
-                note = f"confidence={conf}"
-            return choice, note
+        if choice not in ("trusted", "partial", "untrusted"):
+            return None
+        concern = str(scored.get("primary_concern") or "").strip()
+        pn: Optional[float] = None
+        rs: Optional[float] = None
+        try:
+            if scored.get("passable_noul") is not None:
+                pn = float(scored.get("passable_noul"))
+        except (TypeError, ValueError):
+            pn = None
+        try:
+            if scored.get("risk_score") is not None:
+                rs = float(scored.get("risk_score"))
+        except (TypeError, ValueError):
+            rs = None
+        status, concern, recon = _reconcile_audit_axes(
+            choice,  # type: ignore[arg-type]
+            concern=concern,
+            passable_noul=pn,
+            risk_score=rs,
+            menu_nav=menu_nav,
+        )
+        label = _CONCERN_LABELS.get(concern, concern)
+        bits = [f"concern={concern}({label})" if concern else ""]
+        if pn is not None:
+            bits.append(f"passable={pn:.2f}")
+        if rs is not None:
+            bits.append(f"risk={rs:.2f}")
+        conf = scored.get("confidence")
+        if conf is not None:
+            bits.append(f"confidence={conf}")
+        if recon:
+            bits.append(recon)
+        note = " ".join(b for b in bits if b).strip()
+        return {
+            "status": status,
+            "note": note,
+            "primary_concern": concern,
+            "passable_noul": pn,
+            "risk_score": rs,
+            "raw_choice": choice,
+        }
     except Exception:
         logger.debug("ollaya audit judge failed", exc_info=True)
     return None
@@ -558,8 +708,9 @@ async def _llm_independent_judge(
     *,
     llm_generate: Any = None,
     session_id: str = "",
-) -> Optional[Tuple[AuditStatus, str]]:
-    """独立审计 LLM（clarify）；与出答模 purpose 分离；返回 (三态, 分析) 或 None。
+    menu_nav: bool = False,
+) -> Optional[Dict[str, Any]]:
+    """独立审计 LLM 兜底（clarify）；输出对齐 Ollaya 多轴。
 
     Args:
         question: 问句。
@@ -567,9 +718,10 @@ async def _llm_independent_judge(
         refetch_blob: 重查摘要。
         llm_generate: 测试可注入。
         session_id: 会话 ID（走 MemoryManager/PromptAssembler 标准链）。
+        menu_nav: 是否菜单导航题（轴一致性）。
 
     Returns:
-        ``(status, reason)``；解析失败为 None。
+        与 ``_try_ollaya_judge`` 同形 dict；解析失败为 None。
     """
     if not (answer or "").strip() or not (refetch_blob or "").strip():
         return None
@@ -584,7 +736,7 @@ async def _llm_independent_judge(
                 [{"role": "user", "content": prompt}],
                 model_name=model_name,
                 temperature=0.0,
-                max_tokens=120,
+                max_tokens=220,
                 purpose="clarify",
                 session_id=(session_id or "").strip() or None,
                 trace_context={"skip_claude_md": True, "purpose": "clarify"},
@@ -604,9 +756,50 @@ async def _llm_independent_judge(
 
         data = json.loads(m.group(0))
         st = str((data or {}).get("status") or "").strip()
-        if st in ("trusted", "partial", "untrusted"):
-            note = str((data or {}).get("reason") or "").strip()
-            return st, note
+        if st not in ("trusted", "partial", "untrusted"):
+            return None
+        concern = str((data or {}).get("primary_concern") or "").strip()
+        # 兼容旧单字段 JSON：仅 status/reason
+        if not concern:
+            concern = "none" if st == "trusted" else "other"
+        note = str((data or {}).get("reason") or "").strip()
+        pn: Optional[float] = None
+        rs: Optional[float] = None
+        try:
+            if (data or {}).get("passable") is not None:
+                pn = float((data or {}).get("passable"))
+        except (TypeError, ValueError):
+            pn = None
+        try:
+            if (data or {}).get("review_risk") is not None:
+                rs = float((data or {}).get("review_risk"))
+        except (TypeError, ValueError):
+            rs = None
+        status, concern, recon = _reconcile_audit_axes(
+            st,  # type: ignore[arg-type]
+            concern=concern,
+            passable_noul=pn,
+            risk_score=rs,
+            menu_nav=menu_nav,
+        )
+        label = _CONCERN_LABELS.get(concern, concern)
+        bits = [f"concern={concern}({label})" if concern else ""]
+        if pn is not None:
+            bits.append(f"passable={pn:.2f}")
+        if rs is not None:
+            bits.append(f"risk={rs:.2f}")
+        if note:
+            bits.append(note)
+        if recon:
+            bits.append(recon)
+        return {
+            "status": status,
+            "note": " ".join(b for b in bits if b).strip(),
+            "primary_concern": concern,
+            "passable_noul": pn,
+            "risk_score": rs,
+            "raw_choice": st,
+        }
     except Exception:
         logger.debug("audit independent llm judge failed", exc_info=True)
     return None
@@ -625,7 +818,8 @@ async def _llm_soft_overreach(
     )
     if judged is None:
         return None
-    return judged[0]
+    st = str(judged.get("status") or "")
+    return st if st in ("trusted", "partial", "untrusted") else None
 
 
 async def run_answer_audit(
@@ -697,7 +891,41 @@ async def run_answer_audit(
             if str(r.get("excerpt") or "").strip()
         )
 
-        if hygiene.status == "untrusted":
+        # 为什么：菜单题缺 brief 记检查项，但仍交给多轴裁决（规则不抢 Ollaya）
+        menu_nav_missing_brief = False
+        cited_ids = {
+            str(c.source_id or "").strip()
+            for c in citations
+            if str(c.source_id or "").strip()
+        }
+        has_brief = "brief" in cited_ids
+        menu_nav = False
+        try:
+            from core.apps.digital_human.service.platform_status_brief import (
+                asks_menu_navigation,
+            )
+
+            menu_nav = asks_menu_navigation(question)
+            if menu_nav and not has_brief and hygiene.status != "untrusted":
+                menu_nav_missing_brief = True
+                hygiene = AuditVerdict(
+                    status=hygiene.status,
+                    reason=hygiene.reason,
+                    checks=list(hygiene.checks)
+                    + [
+                        AuditCheck(
+                            "menu_nav_needs_brief",
+                            False,
+                            "cited=" + ",".join(sorted(cited_ids)[:6]),
+                        )
+                    ],
+                    refetch_excerpts=list(hygiene.refetch_excerpts),
+                )
+        except Exception:
+            logger.debug("menu_nav audit gate skipped", exc_info=True)
+
+        # 仅卫生硬失败（空 citation / 非法源 / 重查空）才跳过独立裁决
+        if hygiene.status == "untrusted" and not menu_nav_missing_brief:
             _maybe_enqueue_audit_shadow(
                 question=question,
                 answer=answer,
@@ -711,6 +939,9 @@ async def run_answer_audit(
         judged: Optional[AuditStatus] = None
         judge_note = ""
         judge_via = ""
+        judge_concern = ""
+        judge_passable: Optional[float] = None
+        judge_risk: Optional[float] = None
 
         if do_judge:
             want_ollaya = mode in ("auto", "ollaya")
@@ -721,9 +952,18 @@ async def run_answer_audit(
                     answer=answer,
                     hygiene=hygiene,
                     refetch_blob=blob,
+                    has_brief=has_brief,
+                    menu_nav=menu_nav,
+                    cited_sources=sorted(cited_ids),
                 )
                 if ollaya_hit:
-                    judged, judge_note = ollaya_hit
+                    judged = str(ollaya_hit.get("status") or "")  # type: ignore[assignment]
+                    if judged not in ("trusted", "partial", "untrusted"):
+                        judged = None
+                    judge_note = str(ollaya_hit.get("note") or "")
+                    judge_concern = str(ollaya_hit.get("primary_concern") or "")
+                    judge_passable = ollaya_hit.get("passable_noul")  # type: ignore[assignment]
+                    judge_risk = ollaya_hit.get("risk_score")  # type: ignore[assignment]
                     judge_via = "ollaya"
             if judged is None and want_llm:
                 llm_hit = await _llm_independent_judge(
@@ -732,10 +972,33 @@ async def run_answer_audit(
                     blob,
                     llm_generate=llm_generate,
                     session_id=session_id,
+                    menu_nav=menu_nav,
                 )
                 if llm_hit:
-                    judged, judge_note = llm_hit
+                    judged = str(llm_hit.get("status") or "")  # type: ignore[assignment]
+                    if judged not in ("trusted", "partial", "untrusted"):
+                        judged = None
+                    judge_note = str(llm_hit.get("note") or "")
+                    judge_concern = str(llm_hit.get("primary_concern") or "")
+                    judge_passable = llm_hit.get("passable_noul")  # type: ignore[assignment]
+                    judge_risk = llm_hit.get("risk_score")  # type: ignore[assignment]
                     judge_via = "llm"
+
+        # 缺 brief 的菜单题：裁决不可用时不得假绿
+        if (
+            menu_nav_missing_brief
+            and judged not in ("trusted", "partial", "untrusted")
+        ):
+            judged = "untrusted"
+            judge_concern = judge_concern or "menu_miss"
+            judge_note = judge_note or "跨页菜单题未引用简报/菜单源，不可背书"
+            judge_via = judge_via or "hygiene"
+        elif menu_nav_missing_brief and judged == "trusted":
+            judged = "untrusted"
+            judge_concern = "menu_miss"
+            judge_note = (judge_note + " ;" if judge_note else "") + (
+                "menu_nav_missing_brief→untrusted"
+            )
 
         if judged in ("trusted", "partial", "untrusted"):
             canned = {
@@ -744,23 +1007,58 @@ async def run_answer_audit(
                 "untrusted": "独立裁决：不可背书",
             }[judged]
             reason = judge_note or canned
+            if judge_concern:
+                cl = _CONCERN_LABELS.get(judge_concern, judge_concern)
+                if cl and cl not in reason:
+                    reason = f"{canned} · 主因：{cl}" + (
+                        f"（{judge_note}）" if judge_note else ""
+                    )
+            extra_checks = [
+                AuditCheck(
+                    "independent_judge",
+                    judge_via in ("ollaya", "llm"),
+                    judge_via or "ok",
+                ),
+                AuditCheck(
+                    "judge_analysis",
+                    True,
+                    _clip(reason, 240),
+                ),
+            ]
+            if judge_concern:
+                extra_checks.append(
+                    AuditCheck(
+                        "primary_concern",
+                        judge_concern == "none",
+                        judge_concern,
+                    )
+                )
+            if judge_passable is not None:
+                extra_checks.append(
+                    AuditCheck(
+                        "passable_noul",
+                        True,
+                        f"{float(judge_passable):.2f}",
+                    )
+                )
+            if judge_risk is not None:
+                extra_checks.append(
+                    AuditCheck(
+                        "review_risk",
+                        float(judge_risk) < 0.72,
+                        f"{float(judge_risk):.2f}",
+                    )
+                )
             verdict = AuditVerdict(
                 status=judged,
                 reason=reason,
-                checks=list(hygiene.checks)
-                + [
-                    AuditCheck(
-                        "independent_judge",
-                        True,
-                        judge_via or "ok",
-                    ),
-                    AuditCheck(
-                        "judge_analysis",
-                        True,
-                        _clip(reason, 240),
-                    ),
-                ],
+                checks=list(hygiene.checks) + extra_checks,
                 refetch_excerpts=list(hygiene.refetch_excerpts),
+                primary_concern=judge_concern,
+                passable_noul=(
+                    float(judge_passable) if judge_passable is not None else None
+                ),
+                risk_score=float(judge_risk) if judge_risk is not None else None,
             )
         elif skip_llm or not do_judge:
             verdict = AuditVerdict(

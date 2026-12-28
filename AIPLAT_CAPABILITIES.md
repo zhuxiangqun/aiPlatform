@@ -1,7 +1,7 @@
 ---
-total_capabilities: 6133
-last_updated: 2026-12-28
-version: "30.21"
+total_capabilities: 6141
+last_updated: 2026-12-29
+version: "30.22"
 auto_sync: true
 core_guarantees:
   auto:  # 23 active, 0 missing
@@ -640,6 +640,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| team_stage_wiring | `harness/execution/team_stage_wiring.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | factory_asset_ssot_mode | `core/harness/maintenance/asset_admit.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | factory_hitl_prereview | `harness/execution/factory_hitl_prereview.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | pattern_cache | `harness/execution/pattern_cache.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -687,7 +688,10 @@ scan_hash: 8f9548ec24f4
 | prd_gate_loader | `harness/execution/prd_gate_loader.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | factory_green_lock | `core/harness/execution/factory_green_lock.py` | ✅ | 见「工厂绿锁」；write/read/clear/should_reuse + CoreFacade + builder rebuild | 本批 |
 | factory_blame_judge | `core/harness/execution/factory_blame_judge.py` | ✅ | 见 blame_bugs_from_report / judge_factory_blame_owner；多责任 Ollaya 裁决 | 本批 |
-| judge_factory_blame_owner | `core/harness/execution/factory_blame_judge.py` | ✅ | 多责任歧义时 Ollaya /api/decide；无 endpoint 回落 None；fix_plan 已接线 | 本批 |
+| judge_factory_blame_owner | `core/harness/execution/factory_blame_judge.py` | ✅ | 多责任歧义时 Ollaya **多轴** decide（owner+concern+passable+risk）；无 endpoint 回落 None；fix_plan 已接线 | 本批 |
+| auto_wire_team_stages | `core/harness/execution/team_stage_wiring.py` | ✅ | 任意团队：Agent 契约（input_artifacts∪depends_on）∪前序产出；create/update/对话组装/TeamAssembly 同 SSOT；生成物适用：已接线 | 本批 |
+| diff_team_stage_wiring | `core/harness/execution/team_stage_wiring.py` | ✅ | 存量团队接线 dry-run；`scripts/rewire_team_stages.py`；生成物适用：已接线 | 本批 |
+| load_agent_wiring_contract | `core/harness/execution/team_stage_wiring.py` | ✅ | 读 AGENT.md 接线契约；CoreFacade 再导出；生成物适用：已接线 | 本批 |
 | app_page_skill_inject | `harness/execution/app_page_skill_inject.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | list_boundary_fail_codes | `core/harness/maintenance/asset_boundary.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | team_bodies_from_agent_app_text | `core/harness/maintenance/asset_admit.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -2040,6 +2044,7 @@ scan_hash: 8f9548ec24f4
 | append_handoff_action | `core/apps/digital_human/service/operational_handoff.py` | ✅ | 运营意图尾缀 handoff；长粘贴只扫末行追问 | 本批 |
 | classify_operational_handoff | `core/apps/digital_human/service/operational_handoff.py` | ✅ | 运营意图分类（禁裸「部署」；长贴末行）；生成物适用：不适用 | 本批 |
 | asks_cross_page_entity / has_mixed_page_intent / mixed_intent_scope_note / would_use_page_only_brief | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 混合意图：本页+跨页并存时保留全站简报；生成物适用：不适用（顾问横切） | 本批 |
+| asks_menu_navigation | `core/apps/digital_human/service/platform_status_brief.py` | ✅ | 「在哪里创建/新建」强制全站菜单简报，禁本页近义抢答（工厂团队配置≠新建团队）；审计无 brief 引用→untrusted；生成物适用：不适用（顾问横切） | 本批 |
 | register_agents_prompts | `core/apps/agents/prompts.py`（含 `agent-sop-design`） | ✅ | Agent autofill SOP 设计走 prompt_loader，不再在 router 内联 f-string | 已合入 |
 | extract_json_object | `core/apps/common/create_dialog_utils.py` | ✅ | 对话创建 JSON 解析收敛：委托 `json_utils.parse_json` / `extract_json_safe`（fence+平衡括号）；Agent/Skill create-dialog 去掉本地 `_extract_json` 副本 | 已合入 |
 | maybe_upload_tool_clarify | `core/apps/common/upload_create_clarify.py` | ✅ | 对象存储上传 Tool 创建：白话问哪家云/桶/链接公开性，禁 endpoint/env 追问；厂商映射 SDK+常规 env 草稿 | 已合入 |
@@ -2085,7 +2090,7 @@ scan_hash: 8f9548ec24f4
 | list_providers / refetch_provider / catalog_prompt_lines | `core/apps/digital_human/service/evidence_providers.py` | ✅ | 答链权威源代码注册表；闭集=已接线 refetch；生成物适用：不适用 | 本批 |
 | evidence_excerpt | `core/apps/digital_human/service/evidence_excerpt.py` | ✅ | verify/audit 结构抽取模块（Rule1 模块名）；pageData 白话短摘；生成物适用：不适用 | 本批 |
 | extract_field_tokens / extract_dom_labels / format_dom_excerpt / format_page_data_excerpt | `core/apps/digital_human/service/evidence_excerpt.py` | ✅ | verify/audit 共用结构抽取；DOM 走 resolve_dom_map（page_map 优先）；pageData 白话短摘；生成物适用：不适用 | 本批 |
-| run_answer_audit / build_cited_evidence / refetch_source / AnswerAuditBadge | `core/apps/digital_human/service/answer_audit.py` + `voice_pipeline` WS `audit` + `AnswerAuditBadge.tsx` | ✅ | 卫生门 + **独立裁决**（Ollaya `/api/decide` 或 clarify 审计模；输入=问句+答文+重查摘）；人写硬规不再出 trusted；生成物适用：不适用 | 本批 |
+| run_answer_audit / build_cited_evidence / refetch_source / AnswerAuditBadge | `core/apps/digital_human/service/answer_audit.py` + `voice_pipeline` WS `audit` + `AnswerAuditBadge.tsx` | ✅ | 卫生门 + Ollaya **多轴** typed decide（三态+主因+passable+风险；证据分栏对齐工厂 HITL）；菜单缺 brief 仍交多轴；LLM 兜底同构多轴 JSON；生成物适用：不适用 | 本批 |
 | independent_judge_enabled / audit_judge_mode | `core/apps/digital_human/service/answer_audit.py` | ✅ | 独立裁决开关；默认 `AIPLAT_ANSWER_AUDIT_JUDGE=ollaya`（失败不偷换 LLM；`auto` 才兜底）；生成物适用：不适用 | 本批 |
 | check_xiaozhu_howto_sync / howto SSOT | （已退役） | ⚠️ | 画布答法 SSOT / 名词表已退役；顾问靠 DOM+pageData+知识层；arch §102 skip | 本批 |
 | checkPageDataBoundary / sanitizePageDataBoundary / assertPageDataBoundary / check_pagedata_boundary | `aiPlat-management/frontend/src/lib/pageDataBoundary.ts` | ✅ | pageData 形状门禁：禁 what/can/PreferredPath/*HowTo/guideGlossary；写入前剥除+DEV throw+CI 硬拦；生成物适用：不适用 | 本批 |
@@ -2436,6 +2441,8 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| teamsPageData | `aiPlat-management/frontend/src/pages/App/Builder/teamsPageData.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| TeamAssemblyPage | `aiPlat-management/frontend/src/pages/App/Builder/TeamAssemblyPage.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | AppPage | `aiPlat-management/frontend/src/pages/App/AppPage.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | complex | `management/arch_guard_rules/complex.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | ontology_validator | `harness/infrastructure/gates/ontology_validator.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -3744,6 +3751,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| teamsConsultantPageData | `aiPlat-management/frontend/src/pages/App/Builder/teamsPageData.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | summarizeBlameReasonsForAgent | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts` | ✅ | 见「测真报告大白话」；Factory 报告表格/Bug 列表二次翻译已接线 | 本批 |
 | humanizeBlameReason | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts` | ✅ | 见「测真报告大白话」；Factory 报告表格/Bug 列表二次翻译已接线 | 本批 |
 | humanizeTrueTestFix | `aiPlat-management/frontend/src/pages/App/Factory/trueTestPlain.ts` | ✅ | 见「测真报告大白话」；Factory 报告表格/Bug 列表二次翻译已接线 | 本批 |
@@ -4152,14 +4160,14 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 719 | 462 | 58 | 1239 |
+| Harness 执行引擎 | 722 | 462 | 59 | 1243 |
 | 记忆子系统 | 40 | 55 | 0 | 95 |
 | 知识引擎（本体） | 291 | 641 | 24 | 956 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
 | 知识基础设施 | 31 | 0 | 59 | 90 |
-| Agent 系统 | 245 | 913 | 2 | 1160 |
+| Agent 系统 | 246 | 913 | 2 | 1161 |
 | Skill 系统 | 198 | 114 | 15 | 327 |
-| 安全与治理 | 154 | 75 | 31 | 260 |
+| 安全与治理 | 154 | 75 | 33 | 262 |
 | 可观测性 | 30 | 14 | 1 | 45 |
 | 模型基础设施 | 46 | 7 | 6 | 59 |
 | 部署与运维 | 22 | 1 | 3 | 26 |
@@ -4178,7 +4186,7 @@ scan_hash: 8f9548ec24f4
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
-| 管理 & 质量 | 122 | 80 | 10 | 212 |
+| 管理 & 质量 | 122 | 80 | 11 | 213 |
 | 编排层 | 19 | 6 | 0 | 25 |
 | L6 自主能力 | 8 | 0 | 0 | 8 |
 | 记忆系统白盒化 | 7 | 0 | 0 | 7 |
@@ -4197,10 +4205,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2891** | **3009** | **233** | **6133** |
+| **总计** | **2895** | **3009** | **237** | **6141** |
 
-> 人工确认占比：**2891/6133 = 47.1%**（回执 3009 + 待确认 233 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2891** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2895/6141 = 47.1%**（回执 3009 + 待确认 237 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2895** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。
