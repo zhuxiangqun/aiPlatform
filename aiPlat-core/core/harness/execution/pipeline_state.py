@@ -98,6 +98,8 @@ class PipelineStateMixin:
                     "_hitl_stage_id",
                     "_hitl_phase_name",
                     "_hitl_output_artifact",
+                    "_hitl_prereview",
+                    "_hitl_prereviews",
                 ):
                     if state.get(k) in (None, "", 0) and v not in (None, ""):
                         state[k] = v

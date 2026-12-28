@@ -21,6 +21,7 @@ from core.harness.decision_shadow.dispatcher import (
     get_shadow_dispatcher,
     reset_shadow_dispatcher_for_tests,
 )
+from core.harness.decision_shadow.independent_decide import independent_decide
 
 __all__ = [
     "AUDIT_FIELD_WHITELIST",
@@ -29,6 +30,7 @@ __all__ = [
     "ShadowDispatcher",
     "build_decide_request",
     "get_shadow_dispatcher",
+    "independent_decide",
     "load_decision_shadow_config",
     "parse_decide_response",
     "redact_payload",

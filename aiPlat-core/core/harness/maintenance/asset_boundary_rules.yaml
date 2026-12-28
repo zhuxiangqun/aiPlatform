@@ -79,16 +79,16 @@ media_pack_true_test:
       assert_needles: [timeline, export_json]
       blob_tokens: [timeline, export, report, aggregate, export_json]
     vision:
-      modalities: [frames, frame, keyframes, vision, visual]
-      assert_needles: [keyframe, keyframes, segment_tags, scene_tags]
-      blob_tokens: [keyframe, keyframes, frame, frames, scene, visual, vision]
+      modalities: [frames, frame, keyframes, vision, visual, visual_analysis, frame_analysis]
+      assert_needles: [keyframe, keyframes, segment_tags, scene_tags, frame_analysis]
+      blob_tokens: [keyframe, keyframes, frame, frames, scene, visual, vision, frame_analysis]
     subtitle:
-      modalities: [subtitles, subtitle, srt]
-      assert_needles: [srt]
+      modalities: [subtitles, subtitle, srt, subtitle_extraction]
+      assert_needles: [srt, subtitles, subtitle, track_type]
       blob_tokens: [subtitle, subtitles, srt]
     speech:
-      modalities: [transcript, speech, speech_analysis, asr, audio]
-      assert_needles: [transcript, acoustic, acoustic_labels]
+      modalities: [transcript, speech, speech_analysis, asr, audio, speech_transcription]
+      assert_needles: [transcript, transcript_segments, acoustic, acoustic_labels]
       blob_tokens: [speech, asr, transcript, audio, vad, acoustic, wpm, syllable]
     qa:
       assert_needles: [answer, citation, citations]
@@ -126,6 +126,7 @@ media_pack_field_policy:
     has_subtitle_track: has_soft_subtitle
     has_audio_track: has_audio
     visual_analysis: keyframes
+    frame_analysis: keyframes
     frame_labels: keyframes
     scene_labels: scene_tags
     speech_labels: acoustic_labels
@@ -153,6 +154,7 @@ media_pack_field_policy:
     segment_boundaries: [vision]
     vision_status: [vision]
     keyframes: [vision]
+    frame_analysis: [vision]
     acoustic_labels: [speech]
     acoustic_tags: [speech]
     language_estimate: [speech]

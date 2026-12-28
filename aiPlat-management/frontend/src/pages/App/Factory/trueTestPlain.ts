@@ -182,10 +182,11 @@ export function humanizeBlameReason(code: unknown): string {
     pytest_failed: '后端 pytest 失败',
     platform_check_skip: '平台侧校验（跳过归因）',
     platform_assert_ok_skip: '平台检查已通过（不归因）',
-    deterministic_media_remap: '用例技能与题意错绑，将按角色改写后重测',
-    deterministic_assert_align: '断言字段名漂移，对齐后重测',
-    wrong_invoke_skill: '用例 invoke.skill 与题意/modalities 角色不一致',
-    deterministic_invoke_skill_realign: '用例技能与题意角色错绑，将按 Path0 role 改写后重测',
+    deterministic_media_remap: '测试用例技能与题意错绑（责任在测试经理）；将改写用例后只重跑测试执行器',
+    deterministic_assert_align: '测试断言字段名漂移（责任在测试经理）；将对齐后只重跑测试执行器',
+    wrong_invoke_skill: '测试经理写的用例：invoke.skill 与题意角色不一致（非测试执行器实现问题）',
+    deterministic_invoke_skill_realign:
+      '测试经理写的用例技能绑错；将自动改写用例后只重跑测试执行器（不从测试经理/Agent 工程师重建）',
   };
   if (map[c]) return map[c];
   if (/[\u4e00-\u9fff]/.test(c)) return c;

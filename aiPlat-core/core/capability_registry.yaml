@@ -13,7 +13,7 @@ generated_at: "2026-12-27"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5157
+total_capabilities: 5163
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 1137
+    caps_count: 1141
     provides:
       - symbol: "format_react_capability_blocks"
         module: aiPlat-core/core/harness/utils/prompt_loader.py
@@ -2921,11 +2921,27 @@ domains:
         module: aiPlat-core/core/harness/maintenance/asset_admit.py
       - symbol: factory_hitl_prereview
         type: function
-        signature: 'factory_hitl_prereview(*, artifact_key, payload?, stage_id?, state?)→{ok,level0,level1,feedback_blob,auto_reject:false}'
+        signature: 'factory_hitl_prereview(*, artifact_key, payload?, stage_id?, state?, stage?, input_artifacts?, stages?)→{ok,input_artifacts,level0,level1{choice,confidence?,probs?,passable_noul?,risk_score?,primary_concern?},feedback_blob,auto_reject:false}'
+        module: aiPlat-core/core/harness/execution/factory_hitl_prereview.py
+      - symbol: resolve_stage_input_artifact_keys
+        type: function
+        signature: 'resolve_stage_input_artifact_keys(stage?, *, stages?, stored_keys?)→[artifact_key]; same as generate input_artifacts/depends_on'
+        module: aiPlat-core/core/harness/execution/factory_hitl_prereview.py
+      - symbol: assemble_l1_upstream_excerpts
+        type: function
+        signature: 'assemble_l1_upstream_excerpts(state, input_keys, *, total_budget?)→{text,keys,truncated,missing}'
         module: aiPlat-core/core/harness/execution/factory_hitl_prereview.py
       - symbol: attach_hitl_prereview
         type: function
-        signature: 'attach_hitl_prereview(state, *, stage?)→prereview; writes state[_hitl_prereview]'
+        signature: 'attach_hitl_prereview(state, *, stage?, stages?)→prereview; writes _hitl_prereview + _hitl_prereviews[key] + input_artifacts'
+        module: aiPlat-core/core/harness/execution/factory_hitl_prereview.py
+      - symbol: record_stage_artifact_prereview
+        type: function
+        signature: 'record_stage_artifact_prereview(state, *, stage?, artifact_key?, stages?)→prereview; archives to _hitl_prereviews'
+        module: aiPlat-core/core/harness/execution/factory_hitl_prereview.py
+      - symbol: hydrate_artifact_prereviews
+        type: function
+        signature: 'hydrate_artifact_prereviews(state, *, skip_l1=False, fill_missing_l1=True)→{ok,hydrated,from_sidecar,l1_filled}; reuses stored input_artifacts'
         module: aiPlat-core/core/harness/execution/factory_hitl_prereview.py
       - symbol: finalize_upstream_test_cases_invoke_gate
         type: function
@@ -4809,7 +4825,7 @@ domains:
   knowledge-engine-ontology:
     section: "三"
     section_name: "知识引擎（本体）"
-    caps_count: 843
+    caps_count: 845
     provides:
       - symbol: "fde_graph_tenant"
         type: "function"
@@ -5048,14 +5064,22 @@ domains:
         module: core/harness/decision_shadow/client.py
         type: class
         signature: "DecisionClient.score(payload)→dict — POST Ollaya /api/decide when endpoint set"
+      - symbol: "independent_decide"
+        module: core/harness/decision_shadow/independent_decide.py
+        type: function
+        signature: "independent_decide(*, kind, decision_state, …)→dict — platform typed judge via Ollaya"
+      - symbol: "independent_decide"
+        module: core/api/core_facade.py
+        type: function
+        signature: "CoreFacade.independent_decide(*, kind, decision_state, …)→dict"
       - symbol: "build_decide_request"
         module: core/harness/decision_shadow/client.py
         type: function
-        signature: "build_decide_request(payload, model=)→dict|None — answer_audit choice / domain choice"
+        signature: "build_decide_request(payload, model=)→dict|None — audit/blame/hitl_prereview(multi)/domain choice"
       - symbol: "parse_decide_response"
         module: core/harness/decision_shadow/client.py
         type: function
-        signature: "parse_decide_response(raw, question_id=)→dict — shadow_choice + probs"
+        signature: "parse_decide_response(raw, question_id=)→dict — shadow_choice + probs + optional passable_noul/risk_score"
       - symbol: "decision_shadow_status"
         module: core/api/core_facade.py
         type: function

@@ -1104,6 +1104,19 @@ class PipelineRunStore:
         if _progress:
             state["_progress"] = _progress
 
+        # 为什么：SQLite 重建只有 raw_output，预审在内存/sidecar；读时补齐给工厂卡
+        try:
+            from core.harness.execution.factory_hitl_prereview import (
+                hydrate_artifact_prereviews,
+            )
+
+            # 缺 Ollaya 时补跑并写 sidecar；已有 L1 只读盘，不反复打网
+            hydrate_artifact_prereviews(state, skip_l1=False, fill_missing_l1=True)
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "hydrate_artifact_prereviews skipped", exc_info=True
+            )
+
         return state
 
     def get_full_state_from_run_id(self, run_id: str) -> Dict[str, Any]:
@@ -1215,6 +1228,16 @@ class PipelineRunStore:
                     )
         except Exception as _e:  # noqa: BLE001
             logging.getLogger(__name__).debug("replay cross-check failed: %s", _e)
+        try:
+            from core.harness.execution.factory_hitl_prereview import (
+                hydrate_artifact_prereviews,
+            )
+
+            hydrate_artifact_prereviews(state, skip_l1=False, fill_missing_l1=True)
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "hydrate_artifact_prereviews skipped", exc_info=True
+            )
         return state
 
     # ── Recovery ─────────────────────────────────────────────────

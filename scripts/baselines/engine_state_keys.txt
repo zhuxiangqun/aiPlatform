@@ -189,6 +189,7 @@ pm_chat_history|DEBT|factory chat history key still read in engine path
 prd|DEBT|legacy artifact key read in pipeline_stage/engine (prefer stage.output_artifact)
 frontend_pages|DEBT|legacy artifact key read in factory sanitize/fix_plan (prefer stage.output_artifact)
 _hitl_prereview|OK|engine-internal (advisory L0/L1 HITL prereview payload; factory Bind→Create)
+_hitl_prereviews|OK|engine-internal (per-artifact advisory prereview archive + sidecar hydrate)
 
 # -- Harness closeout: DONE Verify + meta_tool (config-driven, kernel-agnostic) --
 _done_verify|OK|engine-internal (done_verify resolve cache / stage inject)

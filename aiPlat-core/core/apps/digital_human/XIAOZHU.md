@@ -36,7 +36,7 @@
 
 可信 = 挂已接线权威源 + 过结构核对 + 无捏造标识；用户反馈只改体验。审计员不吃小朱附件当唯一真相；**不认答面中文口癖**。
 
-**审计分层**：① 卫生门（无 citation / 未接线源 id / 重查空 → `untrusted`；**不**用人写 overlap/过满硬规出 `trusted`）→ ② **独立裁决主路径**（`AIPLAT_ANSWER_AUDIT_JUDGE=auto|ollaya|llm`：Ollaya `/api/decide` 优先，否则 clarify 审计模；输入=问句+答文+重查摘）→ ③ 可选对照影子（`AIPLAT_ANSWER_AUDIT_SHADOW=1`，不替代主裁决）。`AIPLAT_ANSWER_AUDIT_INDEPENDENT=0` 可关独立裁决（仅卫生门→`partial`）。
+**审计分层**：① 卫生门（无 citation / 未接线源 id / 重查空 → `untrusted`；**不**用人写 overlap/过满硬规出 `trusted`）→ ② **独立裁决主路径**（默认 `AIPLAT_ANSWER_AUDIT_JUDGE=ollaya`，经平台 `independent_decide` → Ollaya `/api/decide`；失败诚实 unavailable，不偷换 LLM。`auto`=Ollaya 优先+LLM 兜底；`llm`=仅 clarify 审计模；输入=问句+答文+重查摘）→ ③ 可选对照影子（`AIPLAT_ANSWER_AUDIT_SHADOW=1`，不替代主裁决）。`AIPLAT_ANSWER_AUDIT_INDEPENDENT=0` 可关独立裁决（仅卫生门→`partial`）。
 
 画布操作说明给人看（页面 UI 文案），顾问靠 DOM + pageData 短实况 + 知识层；**不**维护平行答法 SSOT / 名词表。
 

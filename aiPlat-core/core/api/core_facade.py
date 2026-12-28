@@ -436,6 +436,49 @@ def decision_shadow_try_enqueue(payload: Dict[str, Any]) -> bool:
     return bool(get_shadow_dispatcher().try_enqueue(dict(payload or {})))
 
 
+def independent_decide(
+    *,
+    kind: str,
+    decision_state: str,
+    trigger: str = "",
+    candidates: Any = None,
+    candidate_labels: Any = None,
+    options: Any = None,
+    query_hash: str = "",
+    timeout_ms: Any = None,
+    extra: Any = None,
+) -> Dict[str, Any]:
+    """平台统一第三方裁决（Ollaya typed decide；≠ 评审 Agent）。
+
+    Args:
+        kind: 题型包（answer_audit_tri_state / factory_hitl_prereview / …）。
+        decision_state: 证据文本。
+        trigger: 可选触发名。
+        candidates: choice 候选。
+        candidate_labels: 候选说明。
+        options: 审计选项。
+        query_hash: 可选追踪键。
+        timeout_ms: 可选超时覆盖。
+        extra: 附加 payload 字段。
+    """
+    from core.harness.decision_shadow import independent_decide as _fn
+
+    return dict(
+        _fn(
+            kind=kind,
+            decision_state=decision_state,
+            trigger=trigger,
+            candidates=candidates,
+            candidate_labels=candidate_labels,
+            options=options,
+            query_hash=query_hash,
+            timeout_ms=timeout_ms,
+            extra=extra,
+        )
+        or {}
+    )
+
+
 def get_skill_registry() -> Any:
     """Get SkillRegistry for skill discovery and management."""
     from core.harness.integration import get_skill_registry
@@ -26330,6 +26373,21 @@ def factory_hitl_prereview(artifact_key: str = "", payload=None, stage_id: str =
         stage_id=stage_id,
         state=state,
     )
+
+
+def hydrate_artifact_prereviews(state, *, skip_l1: bool = False, fill_missing_l1: bool = True):
+    """读时补齐工厂产物预审（sidecar + L0；缺 L1 时补跑 Ollaya 并落盘）。
+
+    Args:
+        state: pipeline state。
+        skip_l1: True 时本趟绝不调 Ollaya。
+        fill_missing_l1: 非 skip_l1 时对 skip_l1 占位/缺失 L1 补跑独立裁决。
+    """
+    from core.harness.execution.factory_hitl_prereview import (
+        hydrate_artifact_prereviews as _fn,
+    )
+
+    return _fn(state, skip_l1=skip_l1, fill_missing_l1=fill_missing_l1)
 
 
 def promote_factory_assets_to_workspace(project_id: str, app_name: str, items=None, **kwargs):

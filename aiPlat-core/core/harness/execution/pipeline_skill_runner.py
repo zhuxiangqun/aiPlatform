@@ -230,6 +230,24 @@ class PipelineSkillRunnerMixin:
                         _hmod = _iu.module_from_spec(_spec)
                         _spec.loader.exec_module(_hmod)
                         if hasattr(_hmod, "execute") and callable(_hmod.execute):
+                            # 测执入口：先按题意写回 invoke.skill，再构造 handler params
+                            _gate_pre = getattr(stage, "quality_gate", None) or {}
+                            if isinstance(_gate_pre, dict) and _gate_pre.get(
+                                "finalize_upstream_test_cases"
+                            ):
+                                try:
+                                    from core.harness.execution.factory_artifact_sanitize import (
+                                        finalize_upstream_test_cases_invoke_gate,
+                                    )
+
+                                    finalize_upstream_test_cases_invoke_gate(
+                                        state, stage=stage
+                                    )
+                                except Exception:
+                                    logging.getLogger(__name__).debug(
+                                        "pre-handler invoke realign skipped",
+                                        exc_info=True,
+                                    )
                             _hparams = self._build_handler_params(stage, state)
                             _hres = _hmod.execute(_hparams)
                             import asyncio as _aio_mod
@@ -1100,6 +1118,23 @@ class PipelineSkillRunnerMixin:
                         exc_info=True,
                     )
                 return state
+            # 每个产物归档预审（L0+可选 L1 Ollaya），供 UI 按卡片回看
+            try:
+                from core.harness.execution.factory_hitl_prereview import (
+                    record_stage_artifact_prereview,
+                )
+
+                _cfg = getattr(self, "_config", None)
+                record_stage_artifact_prereview(
+                    state,
+                    stage=stage,
+                    artifact_key=_artifact_key,
+                    stages=getattr(_cfg, "stages", None) if _cfg else None,
+                )
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "record_stage_artifact_prereview skipped", exc_info=True
+                )
         except Exception:
             logging.getLogger(__name__).debug(
                 "apply_stage_output_sanitizers skipped", exc_info=True

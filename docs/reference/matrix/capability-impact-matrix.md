@@ -8,7 +8,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 # Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 5157 capabilities (caps_count) | 5157 symbols (provides)
+> Version: 1.1.0 | 34 domains | 5163 capabilities (caps_count) | 5163 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 
@@ -30,7 +30,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| knowledge-engine-ontology | §三 知识引擎（本体） | 843 | FDE 能力自描述 |
+| knowledge-engine-ontology | §三 知识引擎（本体） | 845 | FDE 能力自描述 |
 
 ### aiPlat-platform/apps/fde/api/router.py
 
@@ -42,8 +42,8 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| harness-execution-engine | §一 Harness 执行引擎 | 1137 | evo_compute G0/G1/G2/G3 + production deepen 门面入口 |
-| knowledge-engine-ontology | §三 知识引擎（本体） | 843 | N02 ObjectType publish Facade 入口 |
+| harness-execution-engine | §一 Harness 执行引擎 | 1141 | evo_compute G0/G1/G2/G3 + production deepen 门面入口 |
+| knowledge-engine-ontology | §三 知识引擎（本体） | 845 | N02 ObjectType publish Facade 入口 |
 | skill-system | §六 Skill 系统 | 249 | CoreFacade 暴露 skill compat |
 | evaluation-system | §十三 评估系统 | 693 | CoreFacade 暴露 m2 deferred estimate |
 | diagnosis-system | §十三-b 诊断系统 | 20 | CoreFacade 暴露 get_diagnosis_store |
@@ -85,14 +85,14 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| knowledge-engine-ontology | §三 知识引擎（本体） | 843 | Wiki CRUD + index + ingest 端点 |
+| knowledge-engine-ontology | §三 知识引擎（本体） | 845 | Wiki CRUD + index + ingest 端点 |
 | ai-knowledge-layer | §三十一 AI知识层增强 | 3 | /wiki/index-md + /ingest/url 端点 |
 
 ### core/api/routers/wiki_ontology_engine.py
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| knowledge-engine-ontology | §三 知识引擎（本体） | 843 | 本体引擎 REST API |
+| knowledge-engine-ontology | §三 知识引擎（本体） | 845 | 本体引擎 REST API |
 
 ### core/api/routers/workspace_tools.py
 
@@ -116,13 +116,13 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| knowledge-engine-ontology | §三 知识引擎（本体） | 843 | 域成熟度评分 |
+| knowledge-engine-ontology | §三 知识引擎（本体） | 845 | 域成熟度评分 |
 
 ### core/apps/evaluation/ontology_completeness.py
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| knowledge-engine-ontology | §三 知识引擎（本体） | 843 | OCS 本体完整性六维评分 |
+| knowledge-engine-ontology | §三 知识引擎（本体） | 845 | OCS 本体完整性六维评分 |
 
 ### core/apps/mcp/runtime.py
 
@@ -153,7 +153,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| harness-execution-engine | §一 Harness 执行引擎 | 1137 | 自身消费 PipelineStageConfig + StageRunner |
+| harness-execution-engine | §一 Harness 执行引擎 | 1141 | 自身消费 PipelineStageConfig + StageRunner |
 | moa-multi-model-reasoning | §三十 MoA 多模型推理 | 5 | _run_moa 路由模式 |
 | model-infrastructure | §九 模型基础设施 | 12 | Pipeline 阶段模型选择 |
 | memory-subsystem | §二 记忆子系统 | 62 | _crystallize_skill → save_task_skill |
@@ -169,7 +169,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| harness-execution-engine | §一 Harness 执行引擎 | 1137 | ReActLoop 运行时 |
+| harness-execution-engine | §一 Harness 执行引擎 | 1141 | ReActLoop 运行时 |
 | moa-multi-model-reasoning | §三十 MoA 多模型推理 | 5 | ReActLoop MoA interception |
 | memory-subsystem | §二 记忆子系统 | 62 | build_context() + save_interaction() 调用 |
 
@@ -177,7 +177,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| knowledge-engine-ontology | §三 知识引擎（本体） | 843 | 10层上下文注入 |
+| knowledge-engine-ontology | §三 知识引擎（本体） | 845 | 10层上下文注入 |
 
 ### core/harness/maintenance/asset_compat.py
 
@@ -357,7 +357,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 - **core/harness/execution/pipeline_engine.py** — Pipeline 阶段 Gate 检查
 - **core/server.py** — BackpressureMiddleware 挂载 + backpressure_stats 诊断
 
-### §一 Harness 执行引擎 (1137 caps)
+### §一 Harness 执行引擎 (1141 caps)
 
 - **core/harness/execution/pipeline_engine.py** — 自身消费 PipelineStageConfig + StageRunner
 - **core/harness/interfaces/loop.py** — ReActLoop 运行时
@@ -373,7 +373,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 - **core/harness/utils/model_injection.py** — ModelManager 缓存
 - **aiPlat-infra/infra/management/model/config_loader.py** — adapters 发现与 CredentialPool 共用 DB 路径
 
-### §三 知识引擎（本体） (843 caps)
+### §三 知识引擎（本体） (845 caps)
 
 - **core/api/routers/wiki.py** — Wiki CRUD + index + ingest 端点
 - **core/api/routers/wiki_ontology_engine.py** — 本体引擎 REST API

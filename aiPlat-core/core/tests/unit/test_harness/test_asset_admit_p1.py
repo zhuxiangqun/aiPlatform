@@ -261,6 +261,7 @@ def test_media_pack_field_policy_yaml_driven():
     aliases = pol.get("agent_field_aliases") or {}
     owners = pol.get("field_owner_roles") or {}
     assert aliases.get("visual_analysis") == "keyframes"
+    assert aliases.get("frame_analysis") == "keyframes"
     assert aliases.get("has_subtitle") == "has_soft_subtitle"
     assert "vision" in (owners.get("keyframes") or [])
     assert "speech" in (owners.get("acoustic_labels") or [])

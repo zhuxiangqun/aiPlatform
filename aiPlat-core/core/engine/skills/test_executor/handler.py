@@ -38,6 +38,32 @@ def _lang_tag_pattern():
 # ══════════════════════════════════════════════════════════════════
 # Agent 模式：确定性文档校验
 # ══════════════════════════════════════════════════════════════════
+def _realign_true_test_invoke_roles(cases: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """测执前按题意/modalities/analysis 改写错绑的 invoke.skill。
+
+    Args:
+        cases: 已解析的 test_questions。
+
+    Returns:
+        写回后的用例列表（失败则原样返回）。
+    """
+    if not cases:
+        return cases
+    try:
+        from core.harness.execution.factory_artifact_sanitize import (
+            _realign_true_test_invoke_skill,
+        )
+    except Exception:
+        return cases
+    out: List[Dict[str, Any]] = []
+    for q in cases:
+        if not isinstance(q, dict):
+            continue
+        q2, _note = _realign_true_test_invoke_skill(q)
+        out.append(q2 if isinstance(q2, dict) else q)
+    return out or cases
+
+
 def _extract_questions(test_cases: Any) -> List[Dict[str, Any]]:
     """兼容三种输入: 直接数组 / {mode, test_questions} / 混合文本(含 JSON test_questions)。"""
     if isinstance(test_cases, dict):
@@ -878,6 +904,7 @@ async def _run_agent_true_test(params: Dict[str, Any]) -> Dict[str, Any]:
     cases = _extract_questions(params.get("test_cases"))
     if not cases:
         return await _run_document_check(params)
+    cases = _realign_true_test_invoke_roles(cases)
 
     agent_app = str(params.get("agent_app") or "")
     frontend_pages = params.get("frontend_pages")

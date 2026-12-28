@@ -53,8 +53,8 @@ describe('trueTestPlain', () => {
     expect(humanizeBlameReason('no_platform_handler')).toMatch(/缺少可执行能力/);
     expect(humanizeBlameReason('agent_as_skill')).toMatch(/Agent 当成了 Skill/);
     expect(humanizeBlameReason('deterministic_media_remap')).toMatch(/技能与题意错绑/);
-    expect(humanizeBlameReason('wrong_invoke_skill')).toMatch(/角色不一致/);
-    expect(humanizeBlameReason('deterministic_invoke_skill_realign')).toMatch(/Path0 role/);
+    expect(humanizeBlameReason('wrong_invoke_skill')).toMatch(/测试经理/);
+    expect(humanizeBlameReason('deterministic_invoke_skill_realign')).toMatch(/测试执行器/);
     const summary = summarizeBlameReasonsForAgent(
       [
         { owner_agent_id: 'agent_engineer', reason: 'no_platform_handler' },
