@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6130
+total_capabilities: 6133
 last_updated: 2026-12-28
 version: "30.21"
 auto_sync: true
@@ -1828,8 +1828,6 @@ scan_hash: 8f9548ec24f4
 | smoke_capability_critical_paths | `scripts/smoke_capability_critical_paths.py` + `scripts/baselines/capability_critical_paths.yaml` | ✅ | Phase D：关键路径行为冒烟；static `--ci` 硬（contracts-guard）；live 由 job `capability-critical-live` 以 `--require-live` 硬跑；与 CAPABILITIES ✅ 分列 | 已合入 |
 | skill_marketplace | apps/learning/skill_marketplace.py | ✅ | agentskills.io 对接: export/discover_external/install_external (P1-A5) | 已合入 |
 | discover_external_skills 端点 | `aiPlat-platform/api/routers/skill_marketplace.py` | ✅ | GET /skills/marketplace/external：接线 discover_external 为 HTTP 入口（source=agentskills.io + limit，unsupported 400，不可达 best-effort） | 已合入 |
-
-| ------ | ------ | :---: | ------ | ------ |
 | 统一知识检索 | harness/syscalls/retrieval.py:569 | ✅ | 并行 Wiki + KB，RRF 三路融合 | 已合入 |
 | 意图路由统一检索（sys_routed_retrieve） | harness/syscalls/retrieval.py（sys_routed_retrieve/_route_intent）+ apps/tools/routed_retrieve.py（RoutedRetrieveTool）+ server.py 工具注册 | ✅ | 查询理解驱动路由（AnySearch 借鉴 P0-2，2026-08-28）：轻量意图判定（code/knowledge/web 三通道，T1 关键词无 LLM）→ 路由到匹配通道（代码搜索/知识 RRF/Web 结构化）→ 统一事实条目 + 信源标注；通道不可用降级（code→knowledge→web），web 可关（include_web=False 隐私场景）；RoutedRetrieveTool 供 Agent 经 sys_tool_call 调用 | 已合入 |
 | KBIngestTool / KBQueryTool | apps/tools/kb_tools.py + server.py 工具注册 | ✅ | 知识库摄入（file_path）与问答（question）作为 Agent 可调用 Tool；生成物适用：不适用（平台横切检索，生成应用走 sys_kb_retrieve） | 已合入 |
@@ -1842,6 +1840,7 @@ scan_hash: 8f9548ec24f4
 | Wiki CircuitBreaker | harness/syscalls/retrieval.py:506 | ✅ | CLOSED→OPEN(3次失败)→HALF_OPEN | 已合入 |
 | DomainRouter / get_domain_router / domain_router_route_stats | harness/knowledge/domain_router.py + CoreFacade + diagnostics route-stats | ✅ | T1→T2→T3；进程共享 route_stats（命中+T3 p50/p95+t2_boundary/reject）；HTTP 采数；Ollaya 阶段0；≠开采样影子/≠accuracy/≠1b；生成物不适用：平台横切路由观测 | 本批 |
 | decision_shadow / get_shadow_dispatcher / decision_shadow_status | harness/decision_shadow/* + CoreFacade + diagnostics decision-shadow/status | ✅ | Ollaya 阶段1**默关**；配 `AIPLAT_DECISION_SHADOW_ENDPOINT` 后异步 POST `/api/decide`；answer_audit 三态影子可选；classify **未**挂钩；≠ soft-audit 替换 ≠ 省 token ≠ 1b；生成物不适用：平台横切旁路 | 本批 |
+| independent_decide | `decision_shadow/independent_decide.py` + CoreFacade | ✅ | 平台统一第三方 typed 裁决入口（kind+state→Ollaya）；小朱答审/工厂 L1 收口；≠ 评审 Agent；生成物适用：不适用（平台横切） | 本批 |
 | quality gate 真正降级 | harness/knowledge/retriever.py | ✅ | gate 失败 + AIPLAT_DEEP_RESEARCH_ENABLED → DuckDuckGo web fallback 并入（source_category=web_fallback）；否则仅打标记 | 待合入 |
 | knowledge-extraction 模板 | apps/evaluation/extractor.py + prompt_loader | ✅ | EXTRACTION_PROMPT 注册 prompt_loader（${chunk_text}）；VALID_CLASS_TYPES 域本体配置驱动 | 待合入 |
 | ABox TBox 感知 | harness/knowledge/knowledge_abox_builder.py | ✅ | _map_to_domain_class（wiki category→域 TBox 类）+ _add_data_validated（prop TBox 校验） | 待合入 |
@@ -2087,7 +2086,7 @@ scan_hash: 8f9548ec24f4
 | evidence_excerpt | `core/apps/digital_human/service/evidence_excerpt.py` | ✅ | verify/audit 结构抽取模块（Rule1 模块名）；pageData 白话短摘；生成物适用：不适用 | 本批 |
 | extract_field_tokens / extract_dom_labels / format_dom_excerpt / format_page_data_excerpt | `core/apps/digital_human/service/evidence_excerpt.py` | ✅ | verify/audit 共用结构抽取；DOM 走 resolve_dom_map（page_map 优先）；pageData 白话短摘；生成物适用：不适用 | 本批 |
 | run_answer_audit / build_cited_evidence / refetch_source / AnswerAuditBadge | `core/apps/digital_human/service/answer_audit.py` + `voice_pipeline` WS `audit` + `AnswerAuditBadge.tsx` | ✅ | 卫生门 + **独立裁决**（Ollaya `/api/decide` 或 clarify 审计模；输入=问句+答文+重查摘）；人写硬规不再出 trusted；生成物适用：不适用 | 本批 |
-| independent_judge_enabled / audit_judge_mode | `core/apps/digital_human/service/answer_audit.py` | ✅ | 独立裁决开关与后端选择 auto｜ollaya｜llm；生成物适用：不适用 | 本批 |
+| independent_judge_enabled / audit_judge_mode | `core/apps/digital_human/service/answer_audit.py` | ✅ | 独立裁决开关；默认 `AIPLAT_ANSWER_AUDIT_JUDGE=ollaya`（失败不偷换 LLM；`auto` 才兜底）；生成物适用：不适用 | 本批 |
 | check_xiaozhu_howto_sync / howto SSOT | （已退役） | ⚠️ | 画布答法 SSOT / 名词表已退役；顾问靠 DOM+pageData+知识层；arch §102 skip | 本批 |
 | checkPageDataBoundary / sanitizePageDataBoundary / assertPageDataBoundary / check_pagedata_boundary | `aiPlat-management/frontend/src/lib/pageDataBoundary.ts` | ✅ | pageData 形状门禁：禁 what/can/PreferredPath/*HowTo/guideGlossary；写入前剥除+DEV throw+CI 硬拦；生成物适用：不适用 | 本批 |
 | check_xiaozhu_answer_sources / §102c | `scripts/check_xiaozhu_answer_sources.py` + arch §102c | ✅ | 小朱答法来源 ratchet：compose allowlist、热路径 DOM、禁 CAPABILITIES 默灌、禁 `*Glossary*.ts`/画布 `*Howto.ts` 回潮；生成物适用：不适用 | 本批 |
@@ -2339,7 +2338,9 @@ scan_hash: 8f9548ec24f4
 | list_promotable_factory_assets | `asset_admit.py` + CoreFacade + GET …/promotable-assets | ✅ | P4：列出工厂 app 可晋升项（Path0 媒体 Skill 标 skip）；生成物适用：已接线 | 本批 |
 | list_factory_app_asset_inventory | `asset_admit.py` + CoreFacade + GET …/asset-inventory + 工厂「应用资产」面板 | ✅ | 本应用 Agent/Skill/Tool/MCP/Team(Workflow) 只读清单（落盘∪BOM，标注新建/复用）；`disk_only`/`deploy_blocked`（`AIPLAT_FACTORY_ASSET_SSOT` 默认 hard）；生成物适用：已接线 | 本批 |
 | backfill_capability_bom / backfill_factory_capability_bom | `asset_admit.py` + CoreFacade + POST …/asset-inventory/backfill-bom + 工厂「一键补开 BOM」 | ✅ | §10：仅落盘→补 create 进 capability_bom 并写回 architecture.json；部署 hard 门拦截；生成物适用：**已接线** | 本批 |
-| factory_hitl_prereview / attach_hitl_prereview | `factory_hitl_prereview.py` + CoreFacade + HITL pause 接线 + Factory 预审卡 | ✅ | L0 结构预审必开；L1 Ollaya 仅 endpoint 配置时；默认不自动驳回；「同意预审建议并驳回」= 驳回附 feedback_blob；生成物适用：**已接线** | 本批 |
+| factory_hitl_prereview / attach_hitl_prereview / record_stage_artifact_prereview / hydrate_artifact_prereviews | `factory_hitl_prereview.py` + HITL pause + sidecar `_hitl_prereviews.json` + get_full_state 读时补齐 L0/L1 + Factory 每产物预审卡 | ✅ | L0 含 invoke.skill↔role；缺 L1 时读路径补跑 Ollaya 并落盘（预算 AIPLAT_FACTORY_PREREVIEW_HYDRATE_L1_MAX）；默认不自动驳回；生成物适用：**已接线** | 本批 |
+| factory_hitl_prereview L1 Ollaya 多题校准 | `decision_shadow.build_decide_request(factory_hitl_prereview)` + `_run_l1` + Factory 预审卡 | ✅ | 一次 decide=hitl_action + primary_concern + passable noul + review_risk；透传 confidence/probs/noul/risk/主因；L0≠L1 时 UI 冲突提示；「同意预审并驳回」=反馈重生成≠就地改稿；生成物适用：**已接线** | 本批 |
+| factory_hitl_prereview L1 证据与生成对齐 | `resolve_stage_input_artifact_keys` + `assemble_l1_upstream_excerpts` + hydrate 复用落盘 `input_artifacts` | ✅ | 与生成同一 `input_artifacts`/`depends_on→output_artifact` 正文；L1 只换 typed decide；截断标注；主因含 upstream_gap/mismatch；生成物适用：**已接线** | 本批 |
 | sync_architecture bom_disk_backfill | `factory_artifact_sanitize.sync_architecture_from_agent_app` | ✅ | AE 落地 Skill 回写 capability_bom（消灭仅落盘）；生成物适用：已接线 | 本批 |
 | finalize_upstream_test_cases_invoke_gate | `factory_artifact_sanitize.py` + `teams/default.yaml` quality_gate + 测执入口 | ✅ | §A.2：Executor 入口对上游 test_cases 再跑 invoke warn+写回；requirements 经 `find_structured_requirements`（无 prd 硬键）；生成物适用：**已接线** | 本批 |
 | plan_fix invoke fixable_scope | `factory_fix_plan.plan_fix_from_report` + Factory 一键 CTA | ✅ | §S3：wrong_invoke 按 test_id 归因；`fixable_count`/`other_bug_count`；一键不把整包失败说成角色不一致；生成物适用：已接线 | 本批 |
@@ -4154,10 +4155,10 @@ scan_hash: 8f9548ec24f4
 | Harness 执行引擎 | 719 | 462 | 58 | 1239 |
 | 记忆子系统 | 40 | 55 | 0 | 95 |
 | 知识引擎（本体） | 291 | 641 | 24 | 956 |
-| RAG 检索 | 53 | 22 | 0 | 75 |
+| RAG 检索 | 54 | 22 | 0 | 76 |
 | 知识基础设施 | 31 | 0 | 59 | 90 |
 | Agent 系统 | 245 | 913 | 2 | 1160 |
-| Skill 系统 | 196 | 114 | 15 | 325 |
+| Skill 系统 | 198 | 114 | 15 | 327 |
 | 安全与治理 | 154 | 75 | 31 | 260 |
 | 可观测性 | 30 | 14 | 1 | 45 |
 | 模型基础设施 | 46 | 7 | 6 | 59 |
@@ -4196,10 +4197,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2888** | **3009** | **233** | **6130** |
+| **总计** | **2891** | **3009** | **233** | **6133** |
 
-> 人工确认占比：**2888/6130 = 47.1%**（回执 3009 + 待确认 233 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2888** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2891/6133 = 47.1%**（回执 3009 + 待确认 233 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2891** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

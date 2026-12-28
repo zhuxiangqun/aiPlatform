@@ -120,12 +120,449 @@ def test_factory_hitl_prereview_l0_empty_tests_and_no_auto_reject(monkeypatch):
     assert (result.get("level1") or {}).get("status") == "skipped"
 
 
-def test_attach_hitl_prereview_writes_state():
-    from core.harness.execution.factory_hitl_prereview import attach_hitl_prereview
+def test_factory_hitl_prereview_l0_flags_wrong_invoke_skill():
+    """L0 必须标出 frame_analysis 错绑 download / 四类分析错绑 speech。"""
+    from core.harness.execution.factory_hitl_prereview import factory_hitl_prereview
+    from core.harness.maintenance.asset_boundary import load_asset_boundary_rules
 
+    load_asset_boundary_rules.cache_clear()
+    payload = {
+        "mode": "agent_true_test",
+        "test_questions": [
+            {
+                "id": "TQ-006",
+                "invoke": {
+                    "skill": "video_downloader",
+                    "params": {"analysis": ["frame_analysis"]},
+                },
+                "asserts": [{"type": "result.contains", "field": "frame_analysis"}],
+            },
+            {
+                "id": "TQ-013",
+                "invoke": {
+                    "skill": "speech_analyzer",
+                    "params": {
+                        "analysis": [
+                            "speech_transcription",
+                            "frame_analysis",
+                            "subtitle_extraction",
+                            "speech_analysis",
+                        ]
+                    },
+                },
+                "asserts": [
+                    {"type": "result.contains", "field": "transcript"},
+                    {"type": "result.contains", "field": "frame_analysis"},
+                    {"type": "result.contains", "text": "keyframes"},
+                ],
+            },
+        ],
+    }
+    result = factory_hitl_prereview(
+        artifact_key="test_cases",
+        payload=json.dumps(payload, ensure_ascii=False),
+        stage_id="qa_agent",
+        skip_l1=True,
+    )
+    codes = [f.get("code") for f in (result.get("findings") or [])]
+    assert "wrong_invoke_skill" in codes
+    blob = result.get("feedback_blob") or ""
+    assert "frame_analyzer" in blob
+    assert "report_json_export" in blob
+
+
+def test_l1_maps_none_concern_to_top_prob_when_reject(monkeypatch):
+    """reject + primary_concern=none → 取 concern_probs 最高非 none。"""
+    from core.harness.execution.factory_hitl_prereview import factory_hitl_prereview
+
+    monkeypatch.setenv("AIPLAT_FACTORY_PREREVIEW_JUDGE", "ollaya")
+
+    def _fake_decide(**kwargs):
+        return {
+            "ok": True,
+            "shadow_choice": "reject",
+            "confidence": 0.4,
+            "probs": {"approve": 0.2, "revise": 0.2, "reject": 0.6},
+            "primary_concern": "none",
+            "concern_probs": {
+                "none": 0.41,
+                "other": 0.18,
+                "weak_ac": 0.14,
+                "thin_spec": 0.13,
+            },
+            "passable_noul": 0.5,
+            "risk_score": 1.4,
+        }
+
+    monkeypatch.setattr(
+        "core.harness.decision_shadow.independent_decide",
+        _fake_decide,
+    )
+    result = factory_hitl_prereview(
+        artifact_key="prd",
+        payload=json.dumps(
+            {
+                "title": "demo",
+                "functional_requirements": [{"id": "FR-1", "title": "t"}],
+                "user_stories": [{"id": "US-1"}],
+            },
+            ensure_ascii=False,
+        ),
+        stage_id="pm_agent",
+    )
+    l1 = result.get("level1") or {}
+    assert l1.get("choice") == "reject"
+    assert l1.get("primary_concern") == "other"
+    assert l1.get("concern_fallback") is True
+    assert "其他" in str(l1.get("concern_label") or "")
+
+
+def test_factory_hitl_prereview_l1_surfaces_ollaya_calibration(monkeypatch):
+    """L1 须透传 Ollaya choice 把握 / 可过关 noul / 风险分（辅助人审，不自动裁决）。"""
+    from core.harness.execution.factory_hitl_prereview import factory_hitl_prereview
+
+    monkeypatch.setenv("AIPLAT_FACTORY_PREREVIEW_JUDGE", "ollaya")
+
+    def _fake_decide(**kwargs):
+        assert kwargs.get("kind") == "factory_hitl_prereview"
+        state = str(kwargs.get("decision_state") or "")
+        assert "test_questions_count=" in state or "invoke.skill" in state
+        return {
+            "ok": True,
+            "shadow_choice": "revise",
+            "confidence": 0.71,
+            "probs": {"approve": 0.18, "revise": 0.57, "reject": 0.25},
+            "primary_concern": "weak_ac",
+            "passable_noul": 0.39,
+            "risk_score": 0.61,
+        }
+
+    monkeypatch.setattr(
+        "core.harness.decision_shadow.independent_decide",
+        _fake_decide,
+    )
+    payload = {
+        "test_questions": [
+            {
+                "id": "TQ-001",
+                "invoke": {"skill": "video_qa"},
+                "asserts": [{"type": "result.contains", "field": "answer"}],
+            }
+        ]
+    }
+    result = factory_hitl_prereview(
+        artifact_key="test_cases",
+        payload=json.dumps(payload, ensure_ascii=False),
+        stage_id="qa_agent",
+    )
+    l1 = result.get("level1") or {}
+    assert l1.get("status") == "ok"
+    assert l1.get("choice") == "revise"
+    assert l1.get("confidence") == pytest.approx(0.71)
+    assert l1.get("passable_noul") == pytest.approx(0.39)
+    assert l1.get("risk_score") == pytest.approx(0.61)
+    assert l1.get("primary_concern") == "weak_ac"
+    assert "验收" in str(l1.get("concern_label") or "")
+    assert (l1.get("probs") or {}).get("revise") == pytest.approx(0.57)
+    blob = result.get("feedback_blob") or ""
+    assert "confidence=" in blob and "passable=" in blob
+    assert "concern=" in blob
+
+
+def test_hydrate_artifact_prereviews_fills_reconstructed_state(tmp_path):
+    """get_full_state 形态（只有 raw_output）读时必须补出 _hitl_prereviews。"""
+    from core.harness.execution.factory_hitl_prereview import (
+        hydrate_artifact_prereviews,
+    )
+    from core.harness.maintenance.asset_boundary import load_asset_boundary_rules
+
+    load_asset_boundary_rules.cache_clear()
     state = {
-        "_hitl_output_artifact": "architecture",
-        "_hitl_stage_id": "architect_agent",
+        "output_dir": str(tmp_path),
+        "test_cases": {
+            "raw_output": json.dumps(
+                {
+                    "test_questions": [
+                        {
+                            "id": "TQ-006",
+                            "invoke": {
+                                "skill": "video_downloader",
+                                "params": {"analysis": ["frame_analysis"]},
+                            },
+                            "asserts": [
+                                {"type": "result.contains", "field": "frame_analysis"}
+                            ],
+                        }
+                    ]
+                },
+                ensure_ascii=False,
+            )
+        },
+    }
+    out = hydrate_artifact_prereviews(state, skip_l1=True)
+    assert out.get("ok") is True
+    assert "test_cases" in (state.get("_hitl_prereviews") or {})
+    assert (state["test_cases"].get("prereview") or {}).get("ok") is True
+    codes = [
+        f.get("code")
+        for f in (state["_hitl_prereviews"]["test_cases"].get("findings") or [])
+    ]
+    assert "wrong_invoke_skill" in codes
+    assert (tmp_path / "_hitl_prereviews.json").is_file()
+
+
+def test_hydrate_fills_skip_l1_stub_with_ollaya(tmp_path, monkeypatch):
+    """读路径 skip_l1 占位必须被补成可展示的 Ollaya L1，并写回 sidecar。"""
+    from core.harness.execution import factory_hitl_prereview as mod
+    from core.harness.execution.factory_hitl_prereview import (
+        hydrate_artifact_prereviews,
+    )
+
+    monkeypatch.setattr(
+        mod,
+        "_run_l1",
+        lambda *a, **k: {
+            "ok": True,
+            "status": "ok",
+            "choice": "revise",
+            "note": "ollaya says revise invoke",
+            "reason": "",
+            "confidence": 0.66,
+            "passable_noul": 0.4,
+            "probs": {"approve": 0.2, "revise": 0.6, "reject": 0.2},
+            "primary_concern": "other",
+            "concern_label": "其他质量问题",
+        },
+    )
+    state = {
+        "output_dir": str(tmp_path),
+        "frontend_pages": {
+            "raw_output": "# page\nhello",
+            "prereview": {
+                "ok": True,
+                "artifact_key": "frontend_pages",
+                "level0": {"ok": True, "severity": "info", "findings": []},
+                "level1": {
+                    "ok": False,
+                    "status": "skipped",
+                    "reason": "skip_l1",
+                    "note": "L0 only",
+                },
+                "findings": [],
+                "severity": "info",
+                "recommendation": "approve",
+            },
+        },
+        "_hitl_prereviews": {
+            "frontend_pages": {
+                "ok": True,
+                "artifact_key": "frontend_pages",
+                "level0": {"ok": True, "severity": "info", "findings": []},
+                "level1": {
+                    "ok": False,
+                    "status": "skipped",
+                    "reason": "skip_l1",
+                    "note": "L0 only",
+                },
+                "findings": [],
+                "severity": "info",
+                "recommendation": "approve",
+            }
+        },
+    }
+    # 先把 skip_l1 占位写入 sidecar（模拟旧读路径污染）
+    (tmp_path / "_hitl_prereviews.json").write_text(
+        json.dumps(state["_hitl_prereviews"], ensure_ascii=False),
+        encoding="utf-8",
+    )
+    out = hydrate_artifact_prereviews(state, skip_l1=False, fill_missing_l1=True)
+    assert out.get("ok") is True
+    assert "frontend_pages" in (out.get("l1_filled") or [])
+    l1 = (state["_hitl_prereviews"]["frontend_pages"].get("level1") or {})
+    assert l1.get("status") == "ok"
+    assert l1.get("choice") == "revise"
+    disk = json.loads((tmp_path / "_hitl_prereviews.json").read_text(encoding="utf-8"))
+    assert (disk["frontend_pages"].get("level1") or {}).get("status") == "ok"
+
+
+def test_hydrate_preserves_existing_ollaya_l1(tmp_path, monkeypatch):
+    """已有带校准量的 L1 时不得被 L0 重算冲掉。"""
+    from core.harness.execution.factory_hitl_prereview import (
+        hydrate_artifact_prereviews,
+    )
+
+    calls = {"n": 0}
+
+    def _boom(*a, **k):
+        calls["n"] += 1
+        raise AssertionError("should not re-call factory_hitl_prereview for L1-ok")
+
+    monkeypatch.setattr(
+        "core.harness.execution.factory_hitl_prereview.factory_hitl_prereview",
+        _boom,
+    )
+    good = {
+        "ok": True,
+        "artifact_key": "prd",
+        "level0": {"ok": True, "severity": "info", "findings": []},
+        "level1": {
+            "ok": True,
+            "status": "ok",
+            "choice": "approve",
+            "note": "keep me",
+            "reason": "",
+            "confidence": 0.8,
+            "passable_noul": 0.75,
+            "probs": {"approve": 0.8, "revise": 0.15, "reject": 0.05},
+            "primary_concern": "none",
+            "concern_label": "无明显问题",
+        },
+        "findings": [],
+        "severity": "info",
+        "recommendation": "approve",
+    }
+    state = {
+        "output_dir": str(tmp_path),
+        "prd": {"raw_output": json.dumps({"functional_requirements": [{"id": "FR-1"}]})},
+        "_hitl_prereviews": {"prd": good},
+    }
+    (tmp_path / "_hitl_prereviews.json").write_text(
+        json.dumps({"prd": good}, ensure_ascii=False), encoding="utf-8"
+    )
+    out = hydrate_artifact_prereviews(state, skip_l1=False, fill_missing_l1=True)
+    assert out.get("ok") is True
+    assert calls["n"] == 0
+    assert (state["_hitl_prereviews"]["prd"].get("level1") or {}).get("note") == "keep me"
+
+
+def test_hydrate_refills_legacy_l1_missing_calibration(tmp_path, monkeypatch):
+    """旧版仅 choice、无 confidence/noul 的 L1，读路径应补跑多题 decide。"""
+    from core.harness.execution import factory_hitl_prereview as mod
+    from core.harness.execution.factory_hitl_prereview import (
+        hydrate_artifact_prereviews,
+    )
+
+    monkeypatch.setattr(
+        mod,
+        "_run_l1",
+        lambda *a, **k: {
+            "ok": True,
+            "status": "ok",
+            "choice": "revise",
+            "note": "calibrated",
+            "reason": "",
+            "confidence": 0.55,
+            "passable_noul": 0.33,
+            "probs": {"approve": 0.2, "revise": 0.5, "reject": 0.3},
+            "risk_score": 0.5,
+            "primary_concern": "thin_spec",
+            "concern_label": "规格过薄/像壳子",
+        },
+    )
+    legacy = {
+        "ok": True,
+        "artifact_key": "test_cases",
+        "level0": {"ok": True, "severity": "warn", "findings": []},
+        "level1": {
+            "ok": True,
+            "status": "ok",
+            "choice": "approve",
+            "note": "legacy choice only",
+            "reason": "",
+        },
+        "findings": [],
+        "severity": "warn",
+        "recommendation": "revise",
+    }
+    state = {
+        "output_dir": str(tmp_path),
+        "test_cases": {
+            "raw_output": json.dumps(
+                {
+                    "test_questions": [
+                        {
+                            "id": "TQ-1",
+                            "invoke": {"skill": "video_qa"},
+                            "asserts": [{"type": "result.contains"}],
+                        }
+                    ]
+                }
+            )
+        },
+        "_hitl_prereviews": {"test_cases": legacy},
+    }
+    (tmp_path / "_hitl_prereviews.json").write_text(
+        json.dumps({"test_cases": legacy}, ensure_ascii=False), encoding="utf-8"
+    )
+    out = hydrate_artifact_prereviews(state, skip_l1=False, fill_missing_l1=True)
+    assert "test_cases" in (out.get("l1_filled") or [])
+    l1 = state["_hitl_prereviews"]["test_cases"]["level1"]
+    assert l1.get("confidence") == pytest.approx(0.55)
+    assert l1.get("passable_noul") == pytest.approx(0.33)
+    assert l1.get("choice") == "revise"
+
+
+def test_resolve_stage_input_artifact_keys_prefers_input_then_depends():
+    """与生成同一规则：input_artifacts 优先；否则 depends_on→output_artifact。"""
+    from types import SimpleNamespace
+
+    from core.harness.execution.factory_hitl_prereview import (
+        resolve_stage_input_artifact_keys,
+    )
+
+    stage = SimpleNamespace(
+        input_artifacts=["prd"],
+        depends_on=["pm_agent"],
+    )
+    assert resolve_stage_input_artifact_keys(stage) == ["prd"]
+
+    stage2 = SimpleNamespace(input_artifacts=[], depends_on=["pm_agent"])
+    stages = [
+        SimpleNamespace(id="pm_agent", agent_id="pm_agent", output_artifact="prd"),
+        SimpleNamespace(id="architect_agent", agent_id="architect_agent", output_artifact="architecture"),
+    ]
+    assert resolve_stage_input_artifact_keys(stage2, stages=stages) == ["prd"]
+    assert resolve_stage_input_artifact_keys(
+        stage2, stages=stages, stored_keys=["architecture"]
+    ) == ["architecture"]
+
+
+def test_l1_decision_state_includes_upstream_same_as_generate(monkeypatch):
+    """L1 decision_state 须含 UPSTREAM 正文且 input_artifacts 键与生成配置一致。"""
+    from types import SimpleNamespace
+
+    from core.harness.execution.factory_hitl_prereview import factory_hitl_prereview
+
+    monkeypatch.setenv("AIPLAT_FACTORY_PREREVIEW_JUDGE", "ollaya")
+    captured = {}
+
+    def _fake_decide(**kwargs):
+        captured["decision_state"] = str(kwargs.get("decision_state") or "")
+        return {
+            "ok": True,
+            "shadow_choice": "revise",
+            "confidence": 0.66,
+            "probs": {"approve": 0.2, "revise": 0.5, "reject": 0.3},
+            "primary_concern": "upstream_gap",
+            "passable_noul": 0.4,
+            "risk_score": 0.7,
+        }
+
+    monkeypatch.setattr(
+        "core.harness.decision_shadow.independent_decide",
+        _fake_decide,
+    )
+    prd_body = (
+        '{"title":"VideoSense PRD","functional_requirements":'
+        '[{"id":"FR-1","title":"download video"}]}'
+    )
+    stage = SimpleNamespace(
+        id="architect_agent",
+        output_artifact="architecture",
+        input_artifacts=["prd"],
+    )
+    state = {
+        "prd": {"raw_output": prd_body},
         "architecture": {
             "raw_output": json.dumps(
                 {"capability_bom": [], "agents": []},
@@ -133,10 +570,152 @@ def test_attach_hitl_prereview_writes_state():
             )
         },
     }
-    out = attach_hitl_prereview(state)
+    result = factory_hitl_prereview(
+        artifact_key="architecture",
+        payload=state["architecture"],
+        stage_id="architect_agent",
+        state=state,
+        stage=stage,
+    )
+    assert result.get("input_artifacts") == ["prd"]
+    ds = captured.get("decision_state") or ""
+    assert "UPSTREAM (same as generate)" in ds
+    assert "ARTIFACT UNDER REVIEW" in ds
+    assert "VideoSense PRD" in ds or "FR-1" in ds
+    assert "download video" in ds or "FR-1" in ds
+    assert "input_artifacts=['prd']" in ds or 'input_artifacts=["prd"]' in ds
+    l1 = result.get("level1") or {}
+    assert l1.get("primary_concern") == "upstream_gap"
+    assert "上游" in str(l1.get("concern_label") or "")
+
+
+def test_hydrate_reuses_stored_input_artifacts_for_l1(tmp_path, monkeypatch):
+    """sidecar 落盘的 input_artifacts 在补跑 L1 时必须复用同一键集。"""
+    from core.harness.execution import factory_hitl_prereview as mod
+    from core.harness.execution.factory_hitl_prereview import (
+        hydrate_artifact_prereviews,
+    )
+
+    monkeypatch.setenv("AIPLAT_FACTORY_PREREVIEW_JUDGE", "ollaya")
+    seen = {}
+
+    def _fake_l1(key, text, l0, *, stage_id, obj=None, state=None, input_artifacts=None):
+        seen["input_artifacts"] = list(input_artifacts or [])
+        seen["has_prd"] = bool(
+            state and isinstance(state.get("prd"), dict) and state["prd"].get("raw_output")
+        )
+        return {
+            "ok": True,
+            "status": "ok",
+            "choice": "revise",
+            "confidence": 0.5,
+            "passable_noul": 0.4,
+            "risk_score": 0.6,
+            "primary_concern": "upstream_gap",
+            "concern_label": "相对上游漏实现/未兑现",
+            "note": "",
+        }
+
+    monkeypatch.setattr(mod, "_run_l1", _fake_l1)
+    state = {
+        "output_dir": str(tmp_path),
+        "prd": {
+            "raw_output": json.dumps(
+                {"title": "upstream-prd", "functional_requirements": [{"id": "FR-9"}]},
+                ensure_ascii=False,
+            )
+        },
+        "architecture": {
+            "raw_output": json.dumps({"capability_bom": []}, ensure_ascii=False),
+        },
+        "_hitl_prereviews": {
+            "architecture": {
+                "ok": True,
+                "artifact_key": "architecture",
+                "stage_id": "architect_agent",
+                "input_artifacts": ["prd"],
+                "level0": {"ok": True, "findings": [], "severity": "info"},
+                "level1": {
+                    "ok": False,
+                    "status": "skipped",
+                    "reason": "skip_l1",
+                    "note": "L0 only",
+                },
+                "recommendation": "approve",
+                "findings": [],
+            }
+        },
+    }
+    out = hydrate_artifact_prereviews(state, skip_l1=False, fill_missing_l1=True)
+    assert "architecture" in (out.get("l1_filled") or [])
+    assert seen.get("input_artifacts") == ["prd"]
+    assert seen.get("has_prd") is True
+    archived = (state.get("_hitl_prereviews") or {}).get("architecture") or {}
+    assert archived.get("input_artifacts") == ["prd"]
+
+
+def test_attach_hitl_prereview_writes_state():
+    from types import SimpleNamespace
+
+    from core.harness.execution.factory_hitl_prereview import attach_hitl_prereview
+
+    state = {
+        "_hitl_output_artifact": "architecture",
+        "_hitl_stage_id": "architect_agent",
+        "prd": {"raw_output": '{"title":"p"}'},
+        "architecture": {
+            "raw_output": json.dumps(
+                {"capability_bom": [], "agents": []},
+                ensure_ascii=False,
+            )
+        },
+    }
+    stage = SimpleNamespace(
+        id="architect_agent",
+        output_artifact="architecture",
+        input_artifacts=["prd"],
+    )
+    out = attach_hitl_prereview(state, stage=stage)
     assert "_hitl_prereview" in state
     assert state["_hitl_prereview"]["ok"] is True
     assert out["artifact_key"] == "architecture"
+    assert out.get("input_artifacts") == ["prd"]
+    # 按产物键归档 + 挂到产物上
+    assert "architecture" in (state.get("_hitl_prereviews") or {})
+    assert (state["architecture"].get("prereview") or {}).get("ok") is True
+    assert (state["architecture"].get("prereview") or {}).get("input_artifacts") == ["prd"]
+
+
+def test_record_stage_artifact_prereview_archives_without_current():
+    """阶段落盘预审：写入归档，不覆盖 HITL 当前指针。"""
+    from core.harness.execution.factory_hitl_prereview import (
+        record_stage_artifact_prereview,
+    )
+    from types import SimpleNamespace
+
+    state = {
+        "_hitl_prereview": {"ok": True, "artifact_key": "prd", "keep": True},
+        "test_cases": {
+            "raw_output": json.dumps(
+                {"mode": "agent_true_test", "test_questions": [{"id": "TQ-1"}]},
+                ensure_ascii=False,
+            )
+        },
+    }
+    stage = SimpleNamespace(id="qa_agent", output_artifact="test_cases")
+    out = record_stage_artifact_prereview(state, stage=stage)
+    assert out.get("ok") is True
+    assert out.get("artifact_key") == "test_cases"
+    assert state["_hitl_prereview"].get("keep") is True  # 当前指针未覆盖
+    assert "test_cases" in (state.get("_hitl_prereviews") or {})
+    assert (state["test_cases"].get("prereview") or {}).get("artifact_key") == "test_cases"
+    # test_report 跳过
+    state["test_report"] = {"raw_output": "{}"}
+    skip = record_stage_artifact_prereview(
+        state, artifact_key="test_report"
+    )
+    assert skip.get("ok") is False
+    assert skip.get("reason") == "skip_test_report"
 
 
 def test_videosense_rule_replay_bom_backfill_and_invoke_scope(tmp_path, monkeypatch):

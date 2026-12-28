@@ -937,6 +937,205 @@ def test_infer_role_uses_structured_signals_not_product_chinese():
     )
 
 
+def test_resolve_team_agents_executor_not_confused_with_qa():
+    """QA 也有 agent_true_test，不得被认成测执（否则一键修复会从测试经理重建）。"""
+    from core.harness.execution.factory_fix_plan import _resolve_team_agents
+
+    stages = [
+        {
+            "agent_id": "qa_agent",
+            "agent_name": "测试经理",
+            "skill_name": "test_case_generation",
+            "output_artifact": "test_cases",
+            "test_execution_mode": "agent_true_test",
+        },
+        {
+            "agent_id": "test_executor",
+            "agent_name": "测试执行器",
+            "skill_name": "test_executor",
+            "output_artifact": "test_report",
+            "test_execution_mode": "agent_true_test",
+        },
+    ]
+    agents = _resolve_team_agents(stages)
+    assert agents.get("qa") == "qa_agent"
+    assert agents.get("executor") == "test_executor"
+    assert agents.get("executor") != agents.get("qa")
+
+
+def test_infer_role_from_params_analysis_and_assert_fields():
+    """QA 用 params.analysis / 断言 field 时也应落到 Path0 role（非 modalities）。"""
+    from core.harness.maintenance.asset_boundary import load_asset_boundary_rules
+    from core.harness.execution.factory_artifact_sanitize import (
+        _infer_true_test_role,
+        _realign_true_test_invoke_skill,
+    )
+
+    load_asset_boundary_rules.cache_clear()
+    sub = {
+        "id": "TQ-010",
+        "question": "视频含软字幕轨",
+        "invoke": {
+            "skill": "video_downloader",
+            "params": {"analysis": ["subtitles"]},
+        },
+        "asserts": [
+            {"type": "result.contains", "field": "subtitles", "value": "track_type"}
+        ],
+    }
+    assert _infer_true_test_role(sub) == "subtitle"
+    q2, note = _realign_true_test_invoke_skill(sub)
+    assert note
+    assert (q2.get("invoke") or {}).get("skill") == "subtitle_extractor"
+
+    speech = {
+        "id": "TQ-012",
+        "invoke": {
+            "skill": "video_downloader",
+            "params": {"analysis": ["transcript"]},
+        },
+        "asserts": [
+            {
+                "type": "result.contains",
+                "field": "transcript_segments",
+                "value": "text",
+            }
+        ],
+    }
+    assert _infer_true_test_role(speech) == "speech"
+    skip_sub = {
+        "id": "TQ-011",
+        "invoke": {
+            "skill": "video_downloader",
+            "params": {"analysis": ["subtitles"]},
+        },
+        "asserts": [
+            {"type": "result.field_equals", "field": "skip_reason", "value": "NO_SOFT_SUBTITLE_TRACK"},
+            {"type": "result.field_equals", "field": "subtitles", "value": []},
+        ],
+    }
+    assert _infer_true_test_role(skip_sub) == "subtitle"
+    vis_alias = {
+        "id": "TQ-008",
+        "invoke": {
+            "skill": "video_downloader",
+            "params": {"analysis": ["visual_analysis"]},
+        },
+        "asserts": [
+            {"type": "result.contains", "field": "keyframes", "value": "labels"}
+        ],
+    }
+    assert _infer_true_test_role(vis_alias) == "vision"
+
+    vis_frame = {
+        "id": "TQ-006",
+        "invoke": {
+            "skill": "video_downloader",
+            "params": {"analysis": ["frame_analysis"]},
+        },
+        "asserts": [
+            {"type": "result.contains", "field": "frame_analysis", "value": "frame_analysis"}
+        ],
+    }
+    assert _infer_true_test_role(vis_frame) == "vision"
+    v2, vnote = _realign_true_test_invoke_skill(vis_frame)
+    assert vnote
+    assert (v2.get("invoke") or {}).get("skill") == "frame_analyzer"
+
+    combo = {
+        "id": "TQ-013",
+        "invoke": {
+            "skill": "speech_analyzer",
+            "params": {
+                "analysis": [
+                    "speech_transcription",
+                    "frame_analysis",
+                    "subtitle_extraction",
+                    "speech_analysis",
+                ]
+            },
+        },
+        "asserts": [
+            {"type": "result.contains", "field": "transcript", "value": "transcript"},
+            {"type": "result.contains", "field": "frame_analysis", "value": "frame_analysis"},
+            {"type": "result.contains", "text": "keyframes"},
+        ],
+    }
+    assert _infer_true_test_role(combo) == "aggregator"
+    c2, cnote = _realign_true_test_invoke_skill(combo)
+    assert cnote
+    assert (c2.get("invoke") or {}).get("skill") == "report_json_export"
+
+
+def test_plan_realigns_frame_analysis_and_combo_not_agent_engineer():
+    """TQ-006 frame_analysis 错绑下载器、TQ-013 四类分析错绑 speech → 只重测。"""
+    tc = {
+        "mode": "agent_true_test",
+        "test_questions": [
+            {
+                "id": "TQ-006",
+                "invoke": {
+                    "skill": "video_downloader",
+                    "params": {"analysis": ["frame_analysis"]},
+                },
+                "asserts": [{"type": "result.contains", "field": "frame_analysis"}],
+            },
+            {
+                "id": "TQ-013",
+                "invoke": {
+                    "skill": "speech_analyzer",
+                    "params": {
+                        "analysis": [
+                            "speech_transcription",
+                            "frame_analysis",
+                            "subtitle_extraction",
+                            "speech_analysis",
+                        ]
+                    },
+                },
+                "asserts": [
+                    {"type": "result.contains", "field": "transcript"},
+                    {"type": "result.contains", "field": "frame_analysis"},
+                    {"type": "result.contains", "text": "keyframes"},
+                ],
+            },
+        ],
+    }
+    report = {
+        "bug_summary": {
+            "total_bugs": 2,
+            "bugs": [
+                {
+                    "id": "BUG-001",
+                    "test_id": "TQ-006",
+                    "title": "测真未通过（TQ-006）",
+                    "failures": ["missing:frame_analysis"],
+                },
+                {
+                    "id": "BUG-002",
+                    "test_id": "TQ-013",
+                    "title": "测真未通过（TQ-013）",
+                    "failures": ["missing:frame_analysis", "missing:keyframes"],
+                },
+            ],
+        },
+        "test_results": [
+            {"id": "TQ-006", "result": "FAIL", "execution": "skill_invoke"},
+            {"id": "TQ-013", "result": "FAIL", "execution": "skill_invoke"},
+        ],
+    }
+    assert bugs_need_invoke_role_realign(report, tc) is True
+    plan = plan_fix_from_report(
+        "run-frame", report, TEAM, test_cases=tc, invoke_ollaya=False
+    )
+    assert plan.get("mode") == "deterministic_invoke_skill_realign"
+    assert plan.get("fix_plan") == ["test_executor"]
+    assert "agent_engineer" not in (plan.get("fix_plan") or [])
+    remaps = plan.get("remaps") or {}
+    assert "TQ-006" in remaps and "frame_analyzer" in str(remaps.get("TQ-006"))
+    assert "TQ-013" in remaps and "report_json_export" in str(remaps.get("TQ-013"))
+
+
 def test_plan_invoke_role_realign_mode_not_agent_engineer():
     """失败用例错绑 ingress → 确定性改写用例 + 只重测，禁止推荐 AE 重生。"""
     tc = {

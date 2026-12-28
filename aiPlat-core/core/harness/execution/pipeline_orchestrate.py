@@ -987,7 +987,12 @@ class PipelineOrchestrateMixin:
                     attach_hitl_prereview,
                 )
 
-                attach_hitl_prereview(state, stage=stage)
+                _cfg = getattr(self, "_config", None)
+                attach_hitl_prereview(
+                    state,
+                    stage=stage,
+                    stages=getattr(_cfg, "stages", None) if _cfg else None,
+                )
             except Exception:
                 logging.getLogger("pipeline_engine").debug(
                     "hitl prereview attach skipped", exc_info=True

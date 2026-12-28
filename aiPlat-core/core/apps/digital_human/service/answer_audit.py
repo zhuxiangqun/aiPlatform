@@ -141,11 +141,16 @@ def llm_soft_audit_enabled() -> bool:
 
 
 def audit_judge_mode() -> str:
-    """主裁决后端：``auto`` | ``ollaya`` | ``llm``（默认 auto）。"""
-    raw = (os.getenv("AIPLAT_ANSWER_AUDIT_JUDGE") or "auto").strip().lower()
+    """主裁决后端：``ollaya`` | ``auto`` | ``llm``（默认 ollaya）。
+
+    ``ollaya``：只走 Ollaya，失败诚实 unavailable（不偷换成 LLM）。
+    ``auto``：Ollaya 优先，失败再 LLM 兜底。
+    ``llm``：仅 clarify 审计模。
+    """
+    raw = (os.getenv("AIPLAT_ANSWER_AUDIT_JUDGE") or "ollaya").strip().lower()
     if raw in ("ollaya", "llm", "auto"):
         return raw
-    return "auto"
+    return "ollaya"
 
 
 def audit_shadow_enabled() -> bool:
@@ -476,7 +481,7 @@ def _try_ollaya_judge(
     hygiene: AuditVerdict,
     refetch_blob: str,
 ) -> Optional[Tuple[AuditStatus, str]]:
-    """同步调用 Ollaya /api/decide 作独立裁决；失败返回 None。
+    """经平台 ``independent_decide`` 调 Ollaya；失败返回 None。
 
     Args:
         question: 问句。
@@ -488,31 +493,22 @@ def _try_ollaya_judge(
         ``(status, 可选分析)``；失败为 None。
     """
     try:
-        from core.harness.decision_shadow.client import DecisionClient
-        from core.harness.decision_shadow.config import load_decision_shadow_config
-        from dataclasses import replace
+        from core.harness.decision_shadow import independent_decide
 
-        cfg = load_decision_shadow_config()
-        if not (cfg.endpoint or "").strip():
-            return None
-        # 主路径裁决：临时 enabled，不依赖影子采样开关
-        judge_cfg = replace(cfg, enabled=True, sample_rate=1.0)
-        client = DecisionClient(judge_cfg)
-        payload = {
-            "kind": "answer_audit_tri_state",
-            "trigger": "answer_audit",
-            "query_hash": _hash_excerpt((question or "")[:200]),
-            "rule_status": hygiene.status,
-            "options": ["trusted", "partial", "untrusted"],
-            "decision_state": build_audit_decision_state(
+        scored = independent_decide(
+            kind="answer_audit_tri_state",
+            trigger="answer_audit",
+            decision_state=build_audit_decision_state(
                 verdict=hygiene,
                 answer=answer,
                 refetch_blob=refetch_blob,
                 question=question,
                 include_text=True,
             ),
-        }
-        scored = client.score(payload)
+            options=["trusted", "partial", "untrusted"],
+            query_hash=_hash_excerpt((question or "")[:200]),
+            extra={"rule_status": hygiene.status},
+        )
         if not scored.get("ok"):
             logger.debug("ollaya audit judge drop=%s", scored.get("drop_reason"))
             return None
@@ -524,6 +520,10 @@ def _try_ollaya_judge(
                 or scored.get("explain")
                 or ""
             ).strip()
+            # 附带校准量，便于诊断（不进用户可见 reason 过长）
+            conf = scored.get("confidence")
+            if conf is not None and not note:
+                note = f"confidence={conf}"
             return choice, note
     except Exception:
         logger.debug("ollaya audit judge failed", exc_info=True)

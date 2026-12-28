@@ -711,11 +711,239 @@ function collectStageOutputs(s: Record<string, any>, keys: string[]): Record<str
   return outputs;
 }
 
+/** 从 state 汇总各产物预审：优先 `_hitl_prereviews`，否则读 artifact.prereview */
+function collectArtifactPrereviews(
+  s: Record<string, any>,
+  outputs: Record<string, any>,
+): Record<string, any> {
+  const bucket =
+    s._hitl_prereviews && typeof s._hitl_prereviews === 'object'
+      ? { ...(s._hitl_prereviews as Record<string, any>) }
+      : {};
+  for (const [k, v] of Object.entries(outputs || {})) {
+    if (bucket[k]) continue;
+    const pv = (v as any)?.prereview;
+    if (pv && typeof pv === 'object') bucket[k] = pv;
+  }
+  return bucket;
+}
+
+type ArtifactPrereviewLite = {
+  severity?: string;
+  recommendation?: string;
+  findings?: Array<{ code?: string; severity?: string; message?: string }>;
+  feedback_blob?: string;
+  /** 与生成侧同一套上游产物键（L1 证据 SSOT） */
+  input_artifacts?: string[];
+  level1?: {
+    status?: string;
+    choice?: string;
+    note?: string;
+    reason?: string;
+    /** Ollaya choice 把握 0–1（分布尖锐度，≠ 选项概率） */
+    confidence?: number | string;
+    /** approve/revise/reject 概率 */
+    probs?: Record<string, number>;
+    /** 可过关 noul 0–1（另一道题） */
+    passable_noul?: number | string;
+    /** 风险分（越高越危险） */
+    risk_score?: number | string;
+    risk_legend?: Record<string, string>;
+    /** typed 主因码 */
+    primary_concern?: string;
+    concern_label?: string;
+    /** revise/reject 却未给出主因时的降级标记 */
+    concern_fallback?: boolean;
+  };
+  adopt_mode?: string;
+  artifact_key?: string;
+};
+
+function fmtPct(v: unknown): string {
+  const n = typeof v === 'number' ? v : Number(v);
+  if (!Number.isFinite(n)) return '';
+  return `${Math.round(Math.max(0, Math.min(1, n)) * 100)}%`;
+}
+
+function prereviewRecLabel(rec?: string): string {
+  const r = String(rec || '').trim().toLowerCase();
+  if (r === 'approve') return '通过';
+  if (r === 'revise') return '建议修订';
+  if (r === 'reject') return '建议驳回';
+  return rec || '';
+}
+
+function concernLabelZh(code?: string, fallback?: string): string {
+  if (fallback) return fallback;
+  const m: Record<string, string> = {
+    none: '无明显问题',
+    upstream_gap: '相对上游漏实现/未兑现',
+    upstream_mismatch: '与上游不一致/漂移',
+    thin_spec: '规格过薄/像壳子',
+    weak_ac: '验收标准弱或不可测',
+    scope_unclear: '范围/边界不清',
+    incoherent: '内部不一致',
+    downstream_risk: '结构尚可但下游风险高',
+    other: '其他质量问题',
+  };
+  const c = String(code || '').trim();
+  return m[c] || c;
+}
+
+function riskBandZh(score: unknown, legend?: Record<string, string>): string {
+  const rs = typeof score === 'number' ? score : Number(score);
+  if (!Number.isFinite(rs)) return '';
+  const idx = Math.max(0, Math.min(3, Math.round(rs)));
+  const fromLeg = legend?.[String(idx)] || legend?.[idx as unknown as string];
+  if (fromLeg) return String(fromLeg);
+  const bands = ['低风险·可过', '轻度问题·宜修订', '实质缺陷·宜驳回', '严重阻断·必须驳回'];
+  return bands[idx] || '';
+}
+
+function prereviewSeverityClass(sev?: string): string {
+  const s = String(sev || '').trim().toLowerCase();
+  if (s === 'block') return 'border-red-500/40 bg-red-500/5 text-red-200';
+  if (s === 'warn') return 'border-amber-500/40 bg-amber-500/5 text-amber-100';
+  return 'border-violet-500/30 bg-violet-500/5 text-gray-300';
+}
+
+/** 阶段产出卡上的自动预审（L0 + 可选 Ollaya L1）；折叠卡外也常显 */
+function ArtifactPrereviewPanel(props: {
+  prereview: ArtifactPrereviewLite;
+  /** HITL 当前卡：可一键采纳驳回反馈 */
+  hitlActions?: boolean;
+  onAdoptReject?: () => void;
+}) {
+  const { prereview: pv, hitlActions, onAdoptReject } = props;
+  const findings = pv.findings || [];
+  const recZh = prereviewRecLabel(pv.recommendation);
+  const l1Choice = String(pv.level1?.choice || '').trim().toLowerCase();
+  const l0Rec = String(pv.recommendation || '').trim().toLowerCase();
+  const dissent =
+    pv.level1?.status === 'ok'
+    && l0Rec === 'approve'
+    && (l1Choice === 'revise' || l1Choice === 'reject');
+  const riskZh = riskBandZh(pv.level1?.risk_score, pv.level1?.risk_legend);
+  const concernZh = concernLabelZh(pv.level1?.primary_concern, pv.level1?.concern_label);
+  return (
+    <div className={`mx-0 mt-0 rounded-b border-t px-2 py-1.5 text-[10px] space-y-1 ${prereviewSeverityClass(pv.severity)}`}>
+      <div className="font-medium flex items-center justify-between gap-2">
+        <span>
+          自动预审
+          {pv.severity ? ` · ${pv.severity}` : ''}
+          {recZh ? ` · ${recZh}` : ''}
+          <span className="text-gray-500 font-normal">（仅参考，不自动通过/驳回）</span>
+        </span>
+        {hitlActions && pv.feedback_blob && onAdoptReject ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              onAdoptReject();
+            }}
+            className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 hover:bg-amber-500/30 transition-colors shrink-0"
+            title="打开驳回框并填入预审意见；确认后重生成。不会就地改当前产物"
+          >
+            同意预审建议并驳回
+          </button>
+        ) : null}
+      </div>
+      {dissent ? (
+        <div className="text-amber-200/90 bg-amber-500/10 rounded px-1.5 py-1">
+          L0/L1 意见不一致：结构门通过，但独立裁决
+          {prereviewRecLabel(l1Choice) ? `「${prereviewRecLabel(l1Choice)}」` : ''}
+          {concernZh ? ` · 主因：${concernZh}` : ''}
+          {fmtPct(pv.level1?.confidence) ? ` · 把握仅 ${fmtPct(pv.level1?.confidence)}（宜人审打开全文）` : ''}
+          。点「同意预审建议并驳回」= 带意见重生成，不会自动改稿。
+        </div>
+      ) : null}
+      {findings.length === 0 ? (
+        <div className="text-gray-400">L0 未发现问题 · 建议通过</div>
+      ) : (
+        findings.slice(0, 8).map((f, i) => (
+          <div key={`${f.code || 'f'}-${i}`}>
+            [{f.severity || 'info'}] {f.code}: {f.message}
+          </div>
+        ))
+      )}
+      {Array.isArray(pv.input_artifacts) && pv.input_artifacts.length > 0 ? (
+        <div
+          className="text-gray-500"
+          title="L1 与生成共用同一套上游产物正文；只换独立裁决"
+        >
+          证据上游（同生成）：{pv.input_artifacts.map((k) => String(k || '').trim()).filter(Boolean).join(' · ')}
+        </div>
+      ) : null}
+      {pv.level1?.status === 'ok' ? (
+        <div className="text-violet-300/90 space-y-0.5">
+          <div>
+            L1 Ollaya：{prereviewRecLabel(pv.level1.choice) || pv.level1.choice}
+            {concernZh ? ` · 主因 ${concernZh}${pv.level1.concern_fallback ? '（模型未给主因，已降级）' : ''}` : ''}
+            {fmtPct(pv.level1.confidence) ? (
+              <span title="把握=分布尖锐度，不是「该选项的概率」">
+                {` · 把握 ${fmtPct(pv.level1.confidence)}`}
+              </span>
+            ) : ''}
+            {fmtPct(pv.level1.passable_noul) ? (
+              <span title="可过关是另一道题（noul），可与行动建议不一致">
+                {` · 可过关 ${fmtPct(pv.level1.passable_noul)}`}
+              </span>
+            ) : ''}
+            {(() => {
+              const rs = typeof pv.level1.risk_score === 'number'
+                ? pv.level1.risk_score
+                : Number(pv.level1.risk_score);
+              if (!Number.isFinite(rs)) return '';
+              return ` · 风险 ${rs.toFixed(2)}${riskZh ? `（${riskZh}）` : ''}`;
+            })()}
+          </div>
+          {pv.level1.probs && Object.keys(pv.level1.probs).length > 0 ? (
+            <div className="text-violet-300/70">
+              行动概率{' '}
+              {(['approve', 'revise', 'reject'] as const)
+                .filter((k) => pv.level1?.probs?.[k] != null)
+                .map((k) => `${prereviewRecLabel(k)} ${fmtPct(pv.level1?.probs?.[k])}`)
+                .join(' · ')}
+            </div>
+          ) : null}
+          {pv.level1.note ? <div className="text-gray-400">{pv.level1.note}</div> : null}
+        </div>
+      ) : pv.level1?.status === 'skipped' ? (
+        <div className="text-gray-500">
+          {(() => {
+            const r = String(pv.level1?.reason || '').toLowerCase();
+            if (r === 'skip_l1') {
+              return 'L1 Ollaya：补算中（刷新后可见；或尚未写完 sidecar）';
+            }
+            if (r === 'judge_off') {
+              return 'L1 Ollaya：已关闭（AIPLAT_FACTORY_PREREVIEW_JUDGE=off）';
+            }
+            if (r.includes('endpoint') || r.includes('unconfigured')) {
+              return 'L1 Ollaya：未配置 endpoint（decision_shadow）';
+            }
+            if (r.includes('timeout')) {
+              return `L1 Ollaya：超时 — ${pv.level1?.note || r}（刷新可重试）`;
+            }
+            if (r === 'error' || r.includes('drop')) {
+              return `L1 Ollaya：瞬时失败 — ${pv.level1?.note || r}（刷新可重试）`;
+            }
+            return `L1 Ollaya：暂无结果 — ${pv.level1?.note || pv.level1?.reason || 'skipped'}`;
+          })()}
+        </div>
+      ) : (
+        <div className="text-gray-500">L1 Ollaya：尚未生成（刷新或等阶段落盘后补齐）</div>
+      )}
+    </div>
+  );
+}
+
 /** 阶段进度表：executing / HITL / 跑完后共用，保留每步 token·模型。 */
 function TeamStageProgressList(props: {
   stages: StageLite[];
   stageOutputs: Record<string, any> | null;
   runTokens: RunTokenObs | null;
+  /** 按产物键的自动预审（卡住/正常完成都可回看） */
+  prereviews?: Record<string, ArtifactPrereviewLite | undefined>;
   /** 当前执行/人审阶段下标；HITL 时即暂停阶段；≥ stages.length 表示整管已跑完 */
   focusIdx: number;
   /** HITL 暂停：当前阶段显示「待审批」而非旋转中 */
@@ -726,7 +954,7 @@ function TeamStageProgressList(props: {
    */
   archiveMode?: boolean;
 }) {
-  const { stages, stageOutputs, runTokens, focusIdx, hitlMode, archiveMode } = props;
+  const { stages, stageOutputs, runTokens, prereviews, focusIdx, hitlMode, archiveMode } = props;
   if (!stages.length) return null;
   const runningIdx = focusIdx;
   // 为什么：archiveMode 曾被当成 allDone，熔断时测试经理/执行器也会绿勾 —— 仅 focus 越界才算整管完成
@@ -784,6 +1012,27 @@ function TeamStageProgressList(props: {
               {name}
             </span>
             <span className="ml-auto text-[10px] text-gray-500 flex items-center gap-2">
+              {(() => {
+                const pv = key && prereviews ? prereviews[key] : undefined;
+                if (!pv || typeof pv !== 'object') return null;
+                const n = (pv.findings || []).length;
+                const sev = String(pv.severity || 'info');
+                const rec = prereviewRecLabel(pv.recommendation);
+                const color =
+                  sev === 'block'
+                    ? 'text-red-300'
+                    : sev === 'warn'
+                      ? 'text-amber-300'
+                      : 'text-violet-300';
+                return (
+                  <span
+                    className={color}
+                    title={(pv.findings || []).map((f) => f.message || f.code).filter(Boolean).join('；') || '自动预审'}
+                  >
+                    预审·{sev}{rec ? `·${rec}` : ''}{n ? `·${n}` : ''}
+                  </span>
+                );
+              })()}
               {tokHint ? (
                 <span className="font-mono text-gray-400">{tokHint}</span>
               ) : isFocus && hitlMode ? (
@@ -907,7 +1156,7 @@ const ProjectPanel: React.FC<{
   const [assetInvLoading, setAssetInvLoading] = useState(false);
   const [backfillBomLoading, setBackfillBomLoading] = useState(false);
   const [showAssetInv, setShowAssetInv] = useState(true);
-  /** HITL 自动预审（L0+可选 L1）；只供参考，不自动驳回 */
+  /** HITL 当前预审指针（仅暂停阶段）；只供参考，不自动驳回 */
   const [hitlPrereview, setHitlPrereview] = useState<{
     severity?: string;
     recommendation?: string;
@@ -915,7 +1164,23 @@ const ProjectPanel: React.FC<{
     feedback_blob?: string;
     level1?: { status?: string; choice?: string; note?: string; reason?: string };
     adopt_mode?: string;
+    artifact_key?: string;
   } | null>(null);
+  /** 按产物键归档的预审（L0+Ollaya L1），阶段产出卡回看用 */
+  const [hitlPrereviews, setHitlPrereviews] = useState<
+    Record<
+      string,
+      {
+        severity?: string;
+        recommendation?: string;
+        findings?: Array<{ code?: string; severity?: string; message?: string }>;
+        feedback_blob?: string;
+        level1?: { status?: string; choice?: string; note?: string; reason?: string };
+        adopt_mode?: string;
+        artifact_key?: string;
+      }
+    >
+  >({});
   useEffect(() => {
     if (!project.project_id || !onPhaseSync) return;
     onPhaseSync(project.project_id, phase);
@@ -1172,6 +1437,10 @@ const ProjectPanel: React.FC<{
             if (hitlArtifact) setHitlOutputArtifact(hitlArtifact);
             const prevw = (s as any)._hitl_prereview;
             setHitlPrereview(prevw && typeof prevw === 'object' ? prevw : null);
+            const prevBucket = (s as any)._hitl_prereviews;
+            if (prevBucket && typeof prevBucket === 'object') {
+              setHitlPrereviews(prevBucket as Record<string, any>);
+            }
             if (!hitlId && !hitlArtifact && s._current_stage_idx != null) {
               // Fallback: Core hasn't written HITL fields yet — 用当前 idx，禁止用团队末阶段冒充
               const idx = s._current_stage_idx as number;
@@ -1191,6 +1460,16 @@ const ProjectPanel: React.FC<{
           setHitlStageId(null);
           setHitlOutputArtifact(null);
           setHitlPrereview(null);
+          // 归档预审不随 HITL 指针清空：跑完/失败仍可在产物卡回看
+          const prevBucket = (s as any)._hitl_prereviews;
+          if (prevBucket && typeof prevBucket === 'object') {
+            setHitlPrereviews(prevBucket as Record<string, any>);
+          }
+        } else {
+          const prevBucket = (s as any)._hitl_prereviews;
+          if (prevBucket && typeof prevBucket === 'object') {
+            setHitlPrereviews(prevBucket as Record<string, any>);
+          }
         }
         // Detect Agent mode: generated agent is deployed
         if (s._generated_agent && !agentMode) {
@@ -1205,6 +1484,10 @@ const ProjectPanel: React.FC<{
         const _hitlArtifact = String(s._hitl_output_artifact || '').trim();
         const keys = stageOutputKeys(teamStages, _hitlArtifact);
         const outputs = collectStageOutputs(s, keys);
+        {
+          const previewBucket = collectArtifactPrereviews(s, outputs);
+          if (Object.keys(previewBucket).length > 0) setHitlPrereviews(previewBucket);
+        }
         if (Object.keys(outputs).length > 0) {
           if (p === 'done' || p === 'failed') {
             // Full reveal on terminal phase (no progressive hide)
@@ -1300,6 +1583,10 @@ const ProjectPanel: React.FC<{
           const lastArt = [...(project.team_stages || [])].reverse().find((ts: any) => ts.output_artifact)?.output_artifact;
           if (lastArt) setHitlOutputArtifact(String(lastArt));
         }
+        {
+          const prevw = state._hitl_prereview;
+          setHitlPrereview(prevw && typeof prevw === 'object' ? prevw : null);
+        }
         setProgressState(state._progress || null);
         setRunTokens(extractRunTokenObs(state));
         {
@@ -1333,6 +1620,8 @@ const ProjectPanel: React.FC<{
         const hitlArt = String(state._hitl_output_artifact || '').trim();
         const keys = stageOutputKeys(mountStages, hitlArt);
         const outputs = collectStageOutputs(state, keys);
+        const previewBucket = collectArtifactPrereviews(state, outputs);
+        if (Object.keys(previewBucket).length > 0) setHitlPrereviews(previewBucket);
         if (Object.keys(outputs).length > 0) {
           if (realPhase === 'executing' || isHitlWaitPhase(realPhase)) {
             const forceKeys = hitlArt ? [hitlArt] : [];
@@ -1692,7 +1981,7 @@ const ProjectPanel: React.FC<{
             : mode === 'deterministic_agent_as_skill_remap'
             ? `已把 Agent 名改写成 Skill（${remapN}）并重测 ${plan}（覆盖 ${total} 个 Bug）`
             : mode === 'deterministic_invoke_skill_realign'
-            ? `已按题意角色改写 invoke.skill（${Number((result as any)?.realigned_invokes ?? remapN) || remapN}）并重测 ${plan}（覆盖 ${total} 个 Bug）`
+            ? `已改写测试用例技能绑定（${Number((result as any)?.realigned_invokes ?? remapN) || remapN}）并仅重测 ${plan}（问题在测试经理用例，未重建该阶段；覆盖 ${total} 个 Bug）`
             : mode === 'deterministic_media_remap'
             ? (remapN > 0
               ? `已确定性映射 ${remapN} 个 Skill 名并重跑 ${plan}（覆盖 ${total} 个 Bug）`
@@ -2341,6 +2630,14 @@ const ProjectPanel: React.FC<{
     const _hitlArtifact = String(s._hitl_output_artifact || '').trim();
     const keys = stageOutputKeys(teamStages as StageLite[], _hitlArtifact);
     const outputs = collectStageOutputs(s, keys);
+    {
+      const prevw = (s as any)._hitl_prereview;
+      if (isHitlWaitPhase(p) && prevw && typeof prevw === 'object') {
+        setHitlPrereview(prevw);
+      }
+      const previewBucket = collectArtifactPrereviews(s, outputs);
+      if (Object.keys(previewBucket).length > 0) setHitlPrereviews(previewBucket);
+    }
     if (Object.keys(outputs).length > 0) {
       if (p === 'done' || p === 'failed') {
         setStageOutputs(prev => ({ ...prev, ...outputs }));
@@ -2357,6 +2654,8 @@ const ProjectPanel: React.FC<{
                   o2, s2._current_stage_idx || 0, teamStages, forceKeys,
                 );
                 if (Object.keys(filtered).length > 0) setStageOutputs(filtered);
+                const b2 = collectArtifactPrereviews(s2, o2);
+                if (Object.keys(b2).length > 0) setHitlPrereviews(b2);
               }
             } catch {}
           }, 400);
@@ -3806,14 +4105,28 @@ const ProjectPanel: React.FC<{
                           || b.reason === 'deterministic_assert_align'
                           || b.reason === 'wrong_invoke_skill'
                         );
+                      const fixPlanIds = (fixBlame.fix_plan || [])
+                        .map((x) => String(x || '').trim())
+                        .filter(Boolean);
+                      const rerunLabel = fixPlanIds
+                        .map((aid) => (
+                          (teamStages.find((s) => (s as any).agent_id === aid) as any)?.agent_name
+                          || (aid === 'test_executor' ? '测试执行器' : aid)
+                        ))
+                        .join('、') || '测试执行器';
+                      const blameOwnerLabel = recLabel || '测试经理';
                       const deterministicCta =
                         blameMode === 'deterministic_assert_align'
-                          ? '一键对齐断言并重测'
+                          ? `对齐断言 · 仅重测「${rerunLabel}」`
                           : blameMode === 'deterministic_agent_as_skill_remap'
-                            ? '一键改写用例并重测'
+                            ? `改写用例 · 仅重测「${rerunLabel}」`
                             : blameMode === 'deterministic_invoke_skill_realign'
-                              ? '一键按角色改写技能并重测'
-                              : '一键改写技能绑定并重测';
+                              ? `改写用例技能绑定 · 仅重测「${rerunLabel}」`
+                              : `改写技能绑定 · 仅重测「${rerunLabel}」`;
+                      const deterministicHint =
+                        `问题阶段：${blameOwnerLabel}（用例写错）。`
+                        + `不会从该阶段重建；只改写测试用例后重跑「${rerunLabel}」。`
+                        + `不重跑 Agent 工程师。`;
                       const otherEntries = Object.entries(fixBlame.stage_counts || {})
                         .filter(([aid]) => aid !== recAid);
                       const fallbackPlan = (!recAid && (fixBlame.fix_plan || []).length)
@@ -3827,7 +4140,7 @@ const ProjectPanel: React.FC<{
                               disabled={fixingBugs || !!blameRegenAgent}
                               onClick={() => void handleFixBugs()}
                               className="inline-flex items-center gap-1.5 text-[12px] px-3 py-1.5 rounded bg-amber-500/25 text-amber-50 hover:bg-amber-500/40 border border-amber-400/40 disabled:opacity-50 font-medium"
-                              title={recWhy || '确定性改写用例（技能绑定/断言）后重跑测真，不重跑 Agent 工程师'}
+                              title={deterministicHint}
                             >
                               {fixingBugs
                                 ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -3866,19 +4179,21 @@ const ProjectPanel: React.FC<{
                           )}
                           {recWhy || isDeterministicFix ? (
                             <div className="text-[11px] text-amber-100/80 leading-relaxed" title={recWhy || humanizeBlameReason(blameMode || 'agent_as_skill')}>
-                              <span className="text-gray-500">为何重跑：</span>
-                              {recWhy || humanizeBlameReason(blameMode || 'agent_as_skill')}
+                              <span className="text-gray-500">问题阶段：</span>
+                              {isDeterministicFix
+                                ? `${blameOwnerLabel} — ${recWhy || humanizeBlameReason(blameMode || 'agent_as_skill')}`
+                                : (recWhy || humanizeBlameReason(blameMode || 'agent_as_skill'))}
                             </div>
                           ) : null}
                           <div className="text-[10px] text-gray-500">
                             {isDeterministicFix
-                              ? `只需点上方按钮（改写用例并重测，不重跑 Agent 工程师）。置信 ${fixBlame.confidence || 'high'}${
+                              ? `${deterministicHint} 置信 ${fixBlame.confidence || 'high'}${
                                   blameMode === 'deterministic_invoke_skill_realign' && otherBugCnt > 0
                                     ? ` · 本按钮仅覆盖可改绑 ${recCnt} 条，另有 ${otherBugCnt} 条非角色错绑`
                                     : ''
                                 }`
                               : recAid
-                              ? `只需点上方按钮。置信 ${fixBlame.confidence || 'low'}${fixBlame.ambiguous ? ' · 另有次要责任已收折' : ''}`
+                              ? `只需点上方按钮（从「${recLabel}」重跑本阶段及下游）。置信 ${fixBlame.confidence || 'low'}${fixBlame.ambiguous ? ' · 另有次要责任已收折' : ''}`
                               : '未能锁定唯一阶段，可试一键修复或展开其他选项'}
                             {fixBlame.ollaya_note ? ` · Ollaya：${fixBlame.ollaya_note}` : ''}
                           </div>
@@ -4009,6 +4324,13 @@ const ProjectPanel: React.FC<{
               const isHITL = Boolean(hitlOutputArtifact && key === hitlOutputArtifact && isHitlWaitPhase(phase));
               const isMissingFile = String((val as any)?.status || '') === 'missing_file'
                 || (typeof rw === 'string' && rw.startsWith('[missing artifact file:'));
+              // 每个产物回看预审：归档表 → 产物.prereview → HITL 当前指针
+              const cardPrereview: ArtifactPrereviewLite | null =
+                (hitlPrereviews[key] as ArtifactPrereviewLite | undefined)
+                || ((val as any)?.prereview && typeof (val as any).prereview === 'object'
+                  ? ((val as any).prereview as ArtifactPrereviewLite)
+                  : null)
+                || (isHITL && hitlPrereview ? hitlPrereview : null);
               let summary = '';
 
               // ── Structural detection (not key-name matching) ──
@@ -4107,8 +4429,8 @@ const ProjectPanel: React.FC<{
 
               return (
                 <React.Fragment key={key}>
-                  {/* 为什么：有全屏/编辑后默认不展开正文，避免占屏；点标题行仍可展开 */}
-                  <details
+                  {/* 为什么：预审常显在 details 外，折叠正文时仍能看见 L0 findings */}
+                  <div
                     className={`text-xs rounded border bg-dark-hover/30 ${
                       isHITL
                         ? 'border-amber-500/50 ring-1 ring-amber-500/20'
@@ -4119,11 +4441,25 @@ const ProjectPanel: React.FC<{
                             : 'border-dark-border'
                     }`}
                   >
+                  <details>
                   <summary className="p-2 cursor-pointer text-gray-300 font-medium flex items-center justify-between">
                     <span>
                       {isHITL ? <span className="text-amber-300 mr-1">⏳ 待审</span> : null}
                       {isMissingFile ? <span className="text-orange-300 mr-1">⚠ 文件缺失</span> : null}
                       {isBlameRecommended ? <span className="text-amber-300 mr-1">建议修复点</span> : null}
+                      {cardPrereview ? (
+                        <span
+                          className="text-violet-300 mr-1"
+                          title={(cardPrereview.findings || []).map((f) => f.message || f.code).filter(Boolean).join('；') || '已有自动预审'}
+                        >
+                          预审{cardPrereview.severity ? `·${cardPrereview.severity}` : ''}
+                          {cardPrereview.level1?.status === 'ok' ? '·L1' : ''}
+                          {(cardPrereview.findings || []).length
+                            ? ` ·${(cardPrereview.findings || []).length}条`
+                            : ''}
+                        </span>
+                      ) : null}
+                      {' '}
                       {label} ({typeof rw === 'string' ? rw.length : 0} 字符{elapsed ? ` · ⏱ ${elapsed}s` : ''}{summary ? ' · ' + summary : ''})
                     </span>
                     <div className="flex items-center gap-1 flex-shrink-0 ml-2">
@@ -4149,49 +4485,10 @@ const ProjectPanel: React.FC<{
                             className="text-[10px] px-1.5 py-0.5 rounded bg-red-500/20 text-red-300 hover:bg-red-500/30 hover:text-red-200 transition-colors">
                             ❌ 驳回重做
                           </button>
-                          {hitlPrereview?.feedback_blob ? (
-                            <button
-                              onClick={(e) => {
-                                e.preventDefault();
-                                // §10.4：同意预审=驳回并附反馈，不自动改产物
-                                setRejectFeedback(String(hitlPrereview.feedback_blob || ''));
-                                setShowRejectModal(true);
-                              }}
-                              className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 hover:bg-amber-500/30 transition-colors"
-                              title="驳回并附带预审意见；不会自动采纳改稿"
-                            >
-                              同意预审建议并驳回
-                            </button>
-                          ) : null}
                         </>
                       )}
                     </div>
                   </summary>
-                  {isHITL && hitlPrereview && (
-                    <div className="mx-2 mb-1 rounded border border-violet-500/30 bg-violet-500/5 p-2 text-[10px] text-gray-300 space-y-1">
-                      <div className="font-medium text-violet-200">
-                        自动预审
-                        {hitlPrereview.severity ? ` · ${hitlPrereview.severity}` : ''}
-                        {hitlPrereview.recommendation ? ` · 建议 ${hitlPrereview.recommendation}` : ''}
-                        <span className="text-gray-500 font-normal">（仅参考，不自动通过/驳回）</span>
-                      </div>
-                      {(hitlPrereview.findings || []).slice(0, 8).map((f, i) => (
-                        <div key={`${f.code || 'f'}-${i}`}>
-                          [{f.severity || 'info'}] {f.code}: {f.message}
-                        </div>
-                      ))}
-                      {hitlPrereview.level1?.status === 'ok' ? (
-                        <div className="text-violet-300/90">
-                          L1 Ollaya：{hitlPrereview.level1.choice}
-                          {hitlPrereview.level1.note ? ` — ${hitlPrereview.level1.note}` : ''}
-                        </div>
-                      ) : hitlPrereview.level1?.status === 'skipped' ? (
-                        <div className="text-gray-500">
-                          L1 未启用：{hitlPrereview.level1.reason || hitlPrereview.level1.note || '未配置独立裁决'}
-                        </div>
-                      ) : null}
-                    </div>
-                  )}
                   <div className="p-2 max-h-72 overflow-y-auto border-t border-dark-border text-gray-300 text-xs max-w-none">
                     {qaParsed ? (
                       <table className="w-full text-[10px] border-collapse">
@@ -4366,6 +4663,18 @@ const ProjectPanel: React.FC<{
                     ) : '(空)'}
                   </div>
                 </details>
+                  {cardPrereview ? (
+                    <ArtifactPrereviewPanel
+                      prereview={cardPrereview}
+                      hitlActions={Boolean(isHITL && isHitlWaitPhase(phase))}
+                      onAdoptReject={() => {
+                        // §10.4：同意预审=驳回并附反馈，不自动改产物
+                        setRejectFeedback(String(cardPrereview.feedback_blob || ''));
+                        setShowRejectModal(true);
+                      }}
+                    />
+                  ) : null}
+                  </div>
                 </React.Fragment>
               );
             })}

@@ -95,7 +95,7 @@ class DecisionClient:
             }
         except urllib.error.URLError as e:
             latency = int((time.perf_counter() - t0) * 1000)
-            reason = "timeout" if "timed out" in str(e).lower() else "endpoint_down"
+            reason = "timeout" if _is_timeout_exc(e) else "endpoint_down"
             logger.debug("DecisionClient URLError: %s", e, exc_info=True)
             return {
                 "ok": False,
@@ -105,10 +105,12 @@ class DecisionClient:
             }
         except Exception as e:
             latency = int((time.perf_counter() - t0) * 1000)
+            # http.client / socket 有时直接抛 TimeoutError，未被包成 URLError
+            reason = "timeout" if _is_timeout_exc(e) else "error"
             logger.debug("DecisionClient score failed: %s", e, exc_info=True)
             return {
                 "ok": False,
-                "drop_reason": "error",
+                "drop_reason": reason,
                 "shadow_latency_ms": latency,
                 "model": model,
             }
@@ -197,6 +199,95 @@ def build_decide_request(
             "keep_alive": "5m",
         }
 
+    # 工厂 HITL 预审：行动 + 主因 + 可过关 noul + 风险 score（均为 typed，非自由文本）
+    if kind == "factory_hitl_prereview" or trigger == "factory_hitl_prereview":
+        labels = payload.get("candidate_labels")
+        label_map = labels if isinstance(labels, dict) else {}
+        action_criteria = {
+            "approve": str(
+                label_map.get("approve")
+                or "Human may approve: artifact is coherent enough to proceed"
+            ),
+            "revise": str(
+                label_map.get("revise")
+                or "Ask human to reject-with-feedback for targeted fixes; not fatal"
+            ),
+            "reject": str(
+                label_map.get("reject")
+                or "Human should reject: material defects; redo the stage"
+            ),
+        }
+        return {
+            "model": model,
+            "state": state,
+            "questions": {
+                "hitl_action": {
+                    "type": "choice",
+                    "instructions": (
+                        "Advisory HITL only (does not auto-approve). "
+                        "Same evidence as generate: UPSTREAM (input_artifacts) + "
+                        "ARTIFACT UNDER REVIEW. Independent typed judge — "
+                        "does the artifact fulfill upstream? "
+                        "L0 notes are annotations only. Do not invent facts."
+                    ),
+                    "criteria": action_criteria,
+                },
+                "primary_concern": {
+                    "type": "choice",
+                    "instructions": (
+                        "Pick the SINGLE main concern explaining your hitl_action. "
+                        "If hitl_action is approve → choose none. "
+                        "If hitl_action is revise or reject → MUST NOT choose none; "
+                        "prefer upstream_gap / upstream_mismatch when the artifact "
+                        "fails to fulfill or contradicts UPSTREAM; else thin_spec / "
+                        "weak_ac / scope_unclear / incoherent / downstream_risk / other. "
+                        "Do not invent facts beyond state."
+                    ),
+                    "criteria": {
+                        "none": "Only when approving: no material concern",
+                        "upstream_gap": (
+                            "Missing or incomplete vs UPSTREAM input_artifacts "
+                            "(requirements / constraints not fulfilled)"
+                        ),
+                        "upstream_mismatch": (
+                            "Contradicts or drifts from UPSTREAM input_artifacts"
+                        ),
+                        "thin_spec": "Spec too thin / shell-like / missing substance",
+                        "weak_ac": "Acceptance criteria weak, vague, or untestable",
+                        "scope_unclear": "Scope / boundaries / non-goals unclear",
+                        "incoherent": "Internal inconsistency or contradictory claims",
+                        "downstream_risk": "Looks OK structurally but risky for later stages",
+                        "other": "Other quality concern not listed above",
+                    },
+                },
+                "passable": {
+                    "type": "noul",
+                    "instructions": (
+                        "Probability that this artifact fulfills UPSTREAM enough "
+                        "for the human to approve and continue (not perfect, but passable)."
+                    ),
+                    "criteria": {
+                        "true": "Passable for human approve / continue",
+                        "false": "Not passable; needs revise or reject",
+                    },
+                },
+                "review_risk": {
+                    "type": "score",
+                    "instructions": (
+                        "How risky is approving this artifact as-is for downstream "
+                        "given UPSTREAM fulfillment?"
+                    ),
+                    "criteria": [
+                        "Low risk — safe to approve",
+                        "Mild issues — revise recommended",
+                        "Material defects — reject likely",
+                        "Severe / blocking — must reject",
+                    ],
+                },
+            },
+            "keep_alive": "5m",
+        }
+
     candidates = _as_str_list(payload.get("candidates"))
     if len(candidates) >= 2:
         criteria = {c: f"Domain {c}" for c in candidates[:64]}
@@ -257,6 +348,42 @@ def parse_decide_response(
         "probs": probs if isinstance(probs, dict) else {},
         "confidence": ans.get("confidence"),
     }
+    # 工厂预审多题：附带 concern / noul / score（有则解析，无则忽略）
+    if isinstance(answers, Mapping):
+        concern = answers.get("primary_concern")
+        if isinstance(concern, Mapping) and str(concern.get("type") or "") == "choice":
+            c = str(concern.get("choice") or "").strip()
+            if c:
+                out["primary_concern"] = c
+            cp = concern.get("probabilities")
+            if isinstance(cp, dict) and cp:
+                out["concern_probs"] = cp
+            if concern.get("confidence") is not None:
+                out["concern_confidence"] = concern.get("confidence")
+        passable = answers.get("passable")
+        if isinstance(passable, Mapping) and str(passable.get("type") or "") == "noul":
+            try:
+                pn = float(passable.get("noul"))
+            except (TypeError, ValueError):
+                pn = None
+            if pn is not None:
+                out["passable_noul"] = pn
+        risk = answers.get("review_risk")
+        if isinstance(risk, Mapping) and str(risk.get("type") or "") == "score":
+            try:
+                rs = float(risk.get("score"))
+            except (TypeError, ValueError):
+                rs = None
+            if rs is not None:
+                out["risk_score"] = rs
+            if risk.get("confidence") is not None:
+                out["risk_confidence"] = risk.get("confidence")
+            rp = risk.get("probabilities")
+            if isinstance(rp, dict):
+                out["risk_probs"] = rp
+            leg = risk.get("legend")
+            if isinstance(leg, dict):
+                out["risk_legend"] = leg
     return out
 
 
@@ -267,6 +394,8 @@ def _question_id_for(payload: Mapping[str, Any]) -> str:
         return "audit_status"
     if kind == "factory_blame" or trigger == "factory_blame":
         return "owner_agent"
+    if kind == "factory_hitl_prereview" or trigger == "factory_hitl_prereview":
+        return "hitl_action"
     return "domain_id"
 
 
@@ -287,6 +416,28 @@ def _as_str_list(value: Any) -> List[str]:
     if isinstance(value, Sequence) and not isinstance(value, (str, bytes)):
         return [str(x).strip() for x in value if str(x).strip()]
     return []
+
+
+def _is_timeout_exc(exc: BaseException) -> bool:
+    """识别超时（URLError / TimeoutError / socket.timeout / 文案含 timed out）。"""
+    if isinstance(exc, TimeoutError):
+        return True
+    try:
+        import socket
+    except ImportError:  # noqa: optional-dependency
+        socket = None  # type: ignore[assignment]
+    if socket is not None and isinstance(exc, getattr(socket, "timeout", ())):
+        return True
+    text = str(exc).lower()
+    if "timed out" in text or "timeout" in text:
+        return True
+    reason = getattr(exc, "reason", None)
+    if reason is not None and reason is not exc:
+        try:
+            return _is_timeout_exc(reason)  # type: ignore[arg-type]
+        except Exception:
+            return "timed out" in str(reason).lower()
+    return False
 
 
 def _http_post_json(

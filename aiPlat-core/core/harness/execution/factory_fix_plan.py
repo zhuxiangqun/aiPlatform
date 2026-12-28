@@ -376,6 +376,9 @@ def _resolve_team_agents(
         "qa": _agent_for_artifacts(
             team_stages, ("test_cases", "test_questions"), ""
         ),
+        # 测执：只认 skill_name / output_artifact=test_report。
+        # 禁止用 test_execution_mode.startswith("agent_")——QA 也是 agent_true_test，
+        # 会把「测试经理」误当成执行器，一键修复变成从 QA 重建。
         "executor": next(
             (
                 str(s.get("agent_id") or "").strip()
@@ -383,10 +386,12 @@ def _resolve_team_agents(
                 if isinstance(s, dict)
                 and (
                     str(s.get("skill_name") or "") == "test_executor"
-                    or str(s.get("test_execution_mode") or "").startswith("agent_")
                     or str(s.get("output_artifact") or "") == "test_report"
+                    or str(s.get("agent_id") or "").strip() == "test_executor"
                 )
                 and str(s.get("agent_id") or "").strip()
+                and str(s.get("output_artifact") or "") != "test_cases"
+                and str(s.get("skill_name") or "") != "test_case_generation"
             ),
             "",
         ),

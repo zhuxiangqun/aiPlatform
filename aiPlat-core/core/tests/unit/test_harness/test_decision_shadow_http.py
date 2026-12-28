@@ -62,6 +62,108 @@ def test_parse_decide_response_choice():
     assert out["probs"]["partial"] == 0.7
 
 
+def test_independent_decide_requires_kind_and_state():
+    from core.harness.decision_shadow import independent_decide
+
+    assert independent_decide(kind="", decision_state="x")["drop_reason"] == "kind_empty"
+    assert independent_decide(kind="answer_audit_tri_state", decision_state="")[
+        "drop_reason"
+    ] == "state_empty"
+
+
+def test_independent_decide_uses_client(monkeypatch):
+    from core.harness.decision_shadow import independent_decide
+    from core.harness.decision_shadow.config import DecisionShadowConfig
+
+    class _Fake:
+        def __init__(self, cfg):
+            assert cfg.enabled is True
+
+        def score(self, payload):
+            assert payload["kind"] == "answer_audit_tri_state"
+            return {
+                "ok": True,
+                "shadow_choice": "partial",
+                "confidence": 0.5,
+                "probs": {"trusted": 0.2, "partial": 0.5, "untrusted": 0.3},
+            }
+
+    monkeypatch.setattr(
+        "core.harness.decision_shadow.client.DecisionClient",
+        _Fake,
+    )
+    monkeypatch.setattr(
+        "core.harness.decision_shadow.config.load_decision_shadow_config",
+        lambda: DecisionShadowConfig(endpoint="http://127.0.0.1:11435", model="laya"),
+    )
+    out = independent_decide(
+        kind="answer_audit_tri_state",
+        decision_state="rule_status=partial",
+        options=["trusted", "partial", "untrusted"],
+    )
+    assert out["ok"] is True
+    assert out["shadow_choice"] == "partial"
+
+
+def test_build_decide_request_factory_hitl_prereview_multi_question():
+    body = build_decide_request(
+        {
+            "kind": "factory_hitl_prereview",
+            "trigger": "factory_hitl_prereview",
+            "decision_state": "artifact=test_cases\nL0 findings:\n(none)",
+            "candidates": ["approve", "revise", "reject"],
+        },
+        model="laya",
+    )
+    assert body is not None
+    qs = body["questions"]
+    assert qs["hitl_action"]["type"] == "choice"
+    assert set(qs["hitl_action"]["criteria"].keys()) == {"approve", "revise", "reject"}
+    assert qs["primary_concern"]["type"] == "choice"
+    assert "thin_spec" in qs["primary_concern"]["criteria"]
+    assert "upstream_gap" in qs["primary_concern"]["criteria"]
+    assert "upstream_mismatch" in qs["primary_concern"]["criteria"]
+    assert "UPSTREAM" in qs["hitl_action"]["instructions"]
+    assert qs["passable"]["type"] == "noul"
+    assert qs["review_risk"]["type"] == "score"
+    assert len(qs["review_risk"]["criteria"]) == 4
+
+
+def test_parse_decide_response_factory_hitl_extras():
+    raw = {
+        "model": "laya",
+        "answers": {
+            "hitl_action": {
+                "type": "choice",
+                "choice": "revise",
+                "confidence": 0.62,
+                "probabilities": {"approve": 0.2, "revise": 0.55, "reject": 0.25},
+            },
+            "primary_concern": {
+                "type": "choice",
+                "choice": "weak_ac",
+                "confidence": 0.5,
+                "probabilities": {"none": 0.1, "weak_ac": 0.6, "thin_spec": 0.3},
+            },
+            "passable": {"type": "noul", "noul": 0.41},
+            "review_risk": {
+                "type": "score",
+                "score": 0.58,
+                "confidence": 0.7,
+                "probabilities": {"0": 0.1, "1": 0.3, "2": 0.4, "3": 0.2},
+            },
+        },
+    }
+    out = parse_decide_response(raw, question_id="hitl_action")
+    assert out["ok"] is True
+    assert out["shadow_choice"] == "revise"
+    assert out["confidence"] == 0.62
+    assert out["primary_concern"] == "weak_ac"
+    assert out["passable_noul"] == 0.41
+    assert out["risk_score"] == 0.58
+    assert out["probs"]["revise"] == 0.55
+
+
 def test_score_http_success(monkeypatch):
     cfg = DecisionShadowConfig(
         enabled=True,

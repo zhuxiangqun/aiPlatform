@@ -413,6 +413,45 @@ for i in 1 2 3 4 5; do
     sleep 1
 done
 
+# ===== Ollaya 独立裁决探测（软警告；不启动、不打开影子采样）=====
+# 小朱答审 / 工厂 HITL L1 经 independent_decide → POST /api/decide。
+# 配置以 ~/.aiplat/decision_shadow.yaml 的 endpoint 为准；此处只探测可达性。
+echo ""
+echo "============================================================"
+echo "  Ollaya 独立裁决探测（软检查）"
+echo "============================================================"
+OLLAYA_ENDPOINT="${AIPLAT_DECISION_SHADOW_ENDPOINT:-}"
+if [ -z "$OLLAYA_ENDPOINT" ] && [ -f "$AIPLAT_HOME/decision_shadow.yaml" ]; then
+  OLLAYA_ENDPOINT="$(
+    "$PY" - "$AIPLAT_HOME/decision_shadow.yaml" <<'PY' 2>/dev/null || true
+import sys
+try:
+    import yaml
+    data = yaml.safe_load(open(sys.argv[1], encoding="utf-8")) or {}
+    print(str(data.get("endpoint") or "").strip())
+except Exception:
+    print("")
+PY
+  )"
+fi
+OLLAYA_ENDPOINT="${OLLAYA_ENDPOINT:-http://127.0.0.1:11435}"
+OLLAYA_ENDPOINT="${OLLAYA_ENDPOINT%/}"
+OLLAYA_OK=0
+if curl -sS --connect-timeout 1 --max-time 2 "$OLLAYA_ENDPOINT/" 2>/dev/null | grep -qi 'ollaya'; then
+  OLLAYA_OK=1
+  echo "✓ Ollaya 可达: $OLLAYA_ENDPOINT （小朱答审 / 工厂 L1 可用）"
+elif curl -sS -o /dev/null -w "%{http_code}" --connect-timeout 1 --max-time 2 \
+  "$OLLAYA_ENDPOINT/api/version" 2>/dev/null | grep -qE '^[23]'; then
+  OLLAYA_OK=1
+  echo "✓ Ollaya 可达: $OLLAYA_ENDPOINT （小朱答审 / 工厂 L1 可用）"
+else
+  echo "⚠ Ollaya 未就绪: $OLLAYA_ENDPOINT"
+  echo "  → 小朱独立裁决 / 工厂 HITL L1 将 unavailable（不会偷换 LLM；默认 JUDGE=ollaya）"
+  echo "  → 请先打开 Ollaya.app 或执行: ollaya serve"
+  echo "  → 行为配置: $AIPLAT_HOME/decision_shadow.yaml （勿设 AIPLAT_DECISION_SHADOW_ENABLED=1 当默认）"
+fi
+# 不 export ENABLED=1：影子采样仍默关；独立裁决只看 endpoint
+
 # ===== Step 2: aiPlat-core =====
 echo ""
 echo "============================================================"
@@ -692,6 +731,11 @@ echo "  - management:  http://localhost:8000"
 echo "  - 前端:        http://localhost:5173"
 if [ -n "${AIPLAT_EVAL_SERVICE_URL:-}" ]; then
   echo "  - eval proxy:  $AIPLAT_EVAL_SERVICE_URL (job plane)"
+fi
+if [ "${OLLAYA_OK:-0}" = "1" ]; then
+  echo "  - ollaya:      $OLLAYA_ENDPOINT (独立裁决 OK)"
+else
+  echo "  - ollaya:      ⚠ 未就绪 → $OLLAYA_ENDPOINT（小朱/工厂 L1 暂不可用）"
 fi
 echo ""
 echo "停止: ./stop.sh"

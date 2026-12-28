@@ -5409,10 +5409,11 @@ _TRUE_TEST_ALLOWED_ASSERT_TYPES: frozenset = frozenset(
 
 
 def _infer_true_test_role(q: Dict[str, Any]) -> str:
-    """从 modalities / 断言针 / action / status 推断 Path0 role（配置驱动）。
+    """从 modalities / analysis / 断言针 / 字段归属 / action / status 推断 Path0 role。
 
-    信号来自 ``asset_boundary_rules.yaml → true_test_role_signals`` + Path0
-    ``default_by_role``。禁止扫题干产品中文；禁止裸子串 ``ask``（会命中 task_id）。
+    信号来自 ``true_test_role_signals`` + pack ``media_pack_true_test.role_signals``
+    + ``media_pack_field_policy.field_owner_roles``。禁止扫题干产品中文；
+    禁止裸子串 ``ask``（会命中 task_id）。
 
     Args:
         q: 单条 test_question。
@@ -5426,6 +5427,24 @@ def _infer_true_test_role(q: Dict[str, Any]) -> str:
     if isinstance(mods_raw, str):
         mods_raw = [mods_raw]
     mods = {str(m).strip().lower() for m in (mods_raw or []) if str(m).strip()}
+    # QA 常用 params.analysis 而非 modalities；与 YAML modalities 对齐
+    analysis_raw = params.get("analysis")
+    if isinstance(analysis_raw, str):
+        analysis_raw = [analysis_raw]
+    if isinstance(analysis_raw, (list, tuple)):
+        mods |= {str(m).strip().lower() for m in analysis_raw if str(m).strip()}
+    try:
+        aliases = _agent_field_aliases()
+        mapped = set()
+        for tok in list(mods):
+            alt = str(aliases.get(tok) or "").strip().lower()
+            if alt:
+                mapped.add(alt)
+        mods |= mapped
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "analysis alias map skipped", exc_info=True
+        )
     action = str(params.get("action") or "").strip().lower()
 
     assert_fields: set = set()
@@ -5471,12 +5490,37 @@ def _infer_true_test_role(q: Dict[str, Any]) -> str:
     if assert_fields & agg_fields:
         return "aggregator"
 
-    # 2) 分析侧断言针 / modalities（多 role 时针优先，避免报告字段枚举误绑）
+    # 2) 分析侧断言针 / 字段归属 / modalities（多 role 时针优先，避免报告字段枚举误绑）
     analysis_roles = ("vision", "subtitle", "speech", "qa")
+    mod_hits: List[str] = []
+    for role in ("vision", "subtitle", "speech"):
+        role_mods = {str(x).lower() for x in (_spec(role).get("modalities") or [])}
+        if mods & role_mods:
+            mod_hits.append(role)
+    # 一次请求多个分析 role（如 analysis=[speech, frame, subtitle]）→ aggregator
+    # 为什么：单一 speech/vision 默认 skill 不会产出其它模态字段（TQ-013 类假失败）
+    if len(mod_hits) >= 2:
+        return "aggregator"
+
     needle_hits: Dict[str, int] = {}
+    owners = _field_owner_roles()
+    for fld in set(assert_fields) | set(assert_needles):
+        for role in owners.get(str(fld).strip()) or ():
+            r = str(role).strip().lower()
+            if r in analysis_roles:
+                needle_hits[r] = int(needle_hits.get(r) or 0) + 1
     for role in analysis_roles:
         needles = {str(x).lower() for x in (_spec(role).get("assert_needles") or [])}
-        hit = sum(1 for n in needles if n and n in assert_needles)
+        hit = 0
+        for n in needles:
+            if not n:
+                continue
+            if n in assert_needles:
+                hit += 1
+                continue
+            # transcript ⊆ transcript_segments；keyframe ⊆ keyframes
+            if any(n in x or x in n for x in assert_needles if x and len(n) >= 3):
+                hit += 1
         # skip_reason 需配合 modality 消歧
         if role in ("subtitle", "speech") and (
             "skip_reason" in assert_needles or "skipped_reason" in assert_needles
@@ -5485,18 +5529,13 @@ def _infer_true_test_role(q: Dict[str, Any]) -> str:
             if mods & role_mods:
                 hit += 1
         if hit:
-            needle_hits[role] = hit
+            needle_hits[role] = int(needle_hits.get(role) or 0) + hit
     if needle_hits:
         best = max(needle_hits.values())
         winners = [r for r, c in needle_hits.items() if c == best]
         if len(winners) == 1:
             return winners[0]
 
-    mod_hits: List[str] = []
-    for role in ("vision", "subtitle", "speech"):
-        role_mods = {str(x).lower() for x in (_spec(role).get("modalities") or [])}
-        if mods & role_mods:
-            mod_hits.append(role)
     if len(mod_hits) == 1:
         return mod_hits[0]
 
@@ -5705,17 +5744,24 @@ def strengthen_true_test_guardrail_asserts(
                 a2 = dict(a)
                 typ = str(a2.get("type") or "").lower()
                 needle = str(a2.get("text") or a2.get("value") or "").strip()
+                # 合同字段用 skip_reason（YAML alias）；禁止再注入 PRD 别名 skipped_reason
+                _skip_canon = str(
+                    (_agent_field_aliases().get("skipped_reason") or "skip_reason")
+                ).strip() or "skip_reason"
                 if typ in ("result.contains", "contains") and needle.lower() in (
                     "skipped",
                     "skip",
+                    "skipped_reason",
                 ):
                     only_weak_skipped = True
-                    # upgrade
-                    a2["text"] = "skipped_reason"
+                    # upgrade → 规范名
+                    a2["text"] = _skip_canon
                     a2["type"] = "result.contains"
                     only_weak_skipped = False
                     has_strong = True
-                    meta["strengthened"].append(f"{qid}:skipped→skipped_reason")
+                    meta["strengthened"].append(
+                        f"{qid}:skipped→{_skip_canon}"
+                    )
                 if any(n.lower() in needle for n in skip_needles) or typ in (
                     "result.field_equals",
                     "field_equals",
@@ -5727,10 +5773,13 @@ def strengthen_true_test_guardrail_asserts(
                 and not has_strong
                 and _blob_hits_tokens(blob, skip_tokens)
             ):
+                _skip_canon = str(
+                    (_agent_field_aliases().get("skipped_reason") or "skip_reason")
+                ).strip() or "skip_reason"
                 new_asserts.append(
-                    {"type": "result.contains", "text": "skipped_reason"}
+                    {"type": "result.contains", "text": _skip_canon}
                 )
-                meta["strengthened"].append(f"{qid}:inject_skipped_reason")
+                meta["strengthened"].append(f"{qid}:inject_{_skip_canon}")
             asserts = new_asserts
 
         # --- vision：补出参 keyframes；interval 只写 invoke.params（垂直语义在 pack）---
@@ -6335,11 +6384,24 @@ def enforce_true_test_assert_schema(
                 )
                 continue
             if needle in prd_aliases:
+                # 出生门禁：别名直接改写为规范名（不再只 blocking 卡住流水线）
+                want = str(_agent_field_aliases().get(needle) or "").strip()
+                if want and want != needle:
+                    a2 = dict(a)
+                    if "text" in a2:
+                        a2["text"] = want
+                    if "value" in a2 and str(a2.get("value") or "").strip() == needle:
+                        a2["value"] = want
+                    meta["warnings"].append(
+                        f"assert:{q2.get('id') or '?'} alias `{needle}`→`{want}`"
+                    )
+                    kept.append(a2)
+                    continue
                 meta["blocking"].append(
                     f"assert:{q2.get('id') or '?'} contains `{needle}` "
                     f"(PRD alias; want `{_agent_field_aliases().get(needle)}`)"
                 )
-                kept.append(a)  # 保留原文，供上游 rewrite；仅 blocking
+                kept.append(a)
                 continue
             if needle in _TRUE_TEST_CROSS_CUTTING_NEEDLES or needle in alias_targets:
                 kept.append(a)
@@ -6517,8 +6579,8 @@ def sanitize_test_cases_artifact(
                     meta["media_invoke_enrich"] = emeta
                 cur = _apply_agent_as_skill(cur)
                 cur = _apply_wizard_smoke(cur)
-                cur = _apply_suite_quality(cur)
                 cur = _apply_field_aliases(cur)
+                cur = _apply_suite_quality(cur)
                 cur = _apply_assert_schema(cur)
                 obj["test_questions"] = _apply_skill_test_contracts(cur)
             meta["mode"] = str(obj.get("mode") or agent_out_mode)
@@ -6533,8 +6595,8 @@ def sanitize_test_cases_artifact(
             meta["media_invoke_enrich"] = emeta
             qs = _apply_agent_as_skill(qs)
             qs = _apply_wizard_smoke(qs)
-            qs = _apply_suite_quality(qs)
             qs = _apply_field_aliases(qs)
+            qs = _apply_suite_quality(qs)
             qs = _apply_assert_schema(qs)
             qs = _apply_skill_test_contracts(qs)
         out = {
@@ -7277,6 +7339,7 @@ def apply_stage_output_sanitizers(
             or tmeta.get("field_aliases")
             or tmeta.get("assert_schema")
             or tmeta.get("contract_blocking")
+            or tmeta.get("guardrail_asserts")
         ):
             out = fixed
             art = {"raw_output": out, "elapsed_sec": elapsed_sec, "sanitize": tmeta}

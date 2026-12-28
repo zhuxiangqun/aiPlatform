@@ -230,6 +230,124 @@ def test_page_data_excerpt_keeps_voice_stack_form_value():
     assert "Java" not in out
 
 
+def test_audit_judge_mode_defaults_to_ollaya(monkeypatch):
+    from core.apps.digital_human.service.answer_audit import audit_judge_mode
+
+    monkeypatch.delenv("AIPLAT_ANSWER_AUDIT_JUDGE", raising=False)
+    assert audit_judge_mode() == "ollaya"
+
+
+@pytest.mark.asyncio
+async def test_independent_ollaya_judge_via_platform_entry(monkeypatch):
+    """默认 ollaya：经 independent_decide，不走 LLM。"""
+    import core.harness.decision_shadow as ds
+    from core.apps.digital_human.service.answer_audit import run_answer_audit
+
+    monkeypatch.setenv("AIPLAT_ANSWER_AUDIT_JUDGE", "ollaya")
+    monkeypatch.setattr(
+        ds,
+        "independent_decide",
+        lambda **kwargs: {
+            "ok": True,
+            "shadow_choice": "untrusted",
+            "confidence": 0.8,
+            "probs": {"trusted": 0.05, "partial": 0.15, "untrusted": 0.8},
+        },
+    )
+
+    page = "seeker_id name phone " + ("证据填充 " * 20)
+    cites = [
+        Citation(source_id="page_data", excerpt=page, excerpt_hash="h"),
+    ]
+
+    async def _should_not_llm(_prompt: str):
+        raise AssertionError("ollaya mode must not call LLM judge")
+
+    v = await run_answer_audit(
+        question="要什么字段",
+        answer="必填 seeker_id、name、phone，以及 passport_scan 与 bank_statement。",
+        citations=cites,
+        page_data=page,
+        llm_generate=_should_not_llm,
+        skip_llm=False,
+    )
+    assert v.status == "untrusted"
+    assert any(
+        c.id == "independent_judge" and c.ok and c.detail == "ollaya" for c in v.checks
+    )
+    monkeypatch.delenv("AIPLAT_ANSWER_AUDIT_JUDGE", raising=False)
+
+
+@pytest.mark.asyncio
+async def test_ollaya_mode_failure_does_not_fallback_to_llm(monkeypatch):
+    """强制 ollaya：decide 失败 → unavailable，禁止偷换 LLM。"""
+    import core.harness.decision_shadow as ds
+    from core.apps.digital_human.service.answer_audit import run_answer_audit
+
+    monkeypatch.setenv("AIPLAT_ANSWER_AUDIT_JUDGE", "ollaya")
+    monkeypatch.setattr(
+        ds,
+        "independent_decide",
+        lambda **kwargs: {"ok": False, "drop_reason": "timeout"},
+    )
+    page = "seeker_id name phone " + ("证据填充 " * 20)
+    cites = [Citation(source_id="page_data", excerpt=page, excerpt_hash="h")]
+
+    async def _should_not_llm(_prompt: str):
+        raise AssertionError("ollaya mode must not fall back to LLM")
+
+    v = await run_answer_audit(
+        question="要什么字段",
+        answer="必填 seeker_id、name、phone。",
+        citations=cites,
+        page_data=page,
+        llm_generate=_should_not_llm,
+        skip_llm=False,
+    )
+    assert v.status == "partial"
+    assert "不可用" in (v.reason or "")
+    assert any(
+        c.id == "independent_judge" and (not c.ok) and c.detail == "unavailable"
+        for c in v.checks
+    )
+    monkeypatch.delenv("AIPLAT_ANSWER_AUDIT_JUDGE", raising=False)
+
+
+@pytest.mark.asyncio
+async def test_ollaya_mode_failure_does_not_fallback_to_llm(monkeypatch):
+    """强制 ollaya：decide 失败 → unavailable，禁止偷换 LLM。"""
+    import core.harness.decision_shadow as ds
+    from core.apps.digital_human.service.answer_audit import run_answer_audit
+
+    monkeypatch.setenv("AIPLAT_ANSWER_AUDIT_JUDGE", "ollaya")
+    monkeypatch.setattr(
+        ds,
+        "independent_decide",
+        lambda **kwargs: {"ok": False, "drop_reason": "timeout"},
+    )
+    page = "seeker_id name phone " + ("证据填充 " * 20)
+    cites = [Citation(source_id="page_data", excerpt=page, excerpt_hash="h")]
+
+    async def _should_not_llm(_prompt: str):
+        raise AssertionError("ollaya mode must not fall back to LLM")
+
+    v = await run_answer_audit(
+        question="要什么字段",
+        answer="必填 seeker_id、name、phone。",
+        citations=cites,
+        page_data=page,
+        llm_generate=_should_not_llm,
+        skip_llm=False,
+    )
+    assert v.status == "partial"
+    assert "不可用" in (v.reason or "")
+    assert any(
+        c.id == "independent_judge" and (not c.ok) and c.detail == "unavailable"
+        for c in v.checks
+    )
+    monkeypatch.delenv("AIPLAT_ANSWER_AUDIT_JUDGE", raising=False)
+
+
 @pytest.mark.asyncio
 async def test_independent_llm_judge_sets_status(monkeypatch):
     monkeypatch.setenv("AIPLAT_ANSWER_AUDIT_JUDGE", "llm")
