@@ -1955,7 +1955,7 @@ async def auto_ontology_pipeline_for_doc(
     if _os.getenv("AIPLAT_AUTO_ONTOLOGY_PIPELINE", "true").lower() not in ("true", "1", "yes"):
         return {"status": "disabled", "reason": "AIPLAT_AUTO_ONTOLOGY_PIPELINE env var not enabled"}
 
-    from core.harness.knowledge.domain_router import DomainRouter
+    # 为什么：禁止函数内再 import DomainRouter——默认参已用模块级符号，再 import 会 UnboundLocalError
     from core.harness.ontology_engine.engine import load_engine
     from core.api.core_facade import kb_parse_document, kb_chunk_elements
 
