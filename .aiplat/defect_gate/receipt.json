@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-29T01:39:12+08:00",
+  "reviewed_at": "2026-12-29T06:34:01+08:00",
   "base_ref": "origin/main",
   "merge_base": "ef6ea6a5eaf8c40f1aa8e74b501854266d1a1f30",
-  "diff_sha256": "65eb7e790d6007e54b8f683889659837be8984a56b054f0e5e2df6bc1aeddeae",
-  "head_sha": "49bb5ee6d65ab48e56b5596a463a3840e3193367",
+  "diff_sha256": "1029abc22771ae881e70e9ac3d5a4ae9ac514ba6891ea8029e70f1aea6d2b5e6",
+  "head_sha": "cc6a0df28c569bd3f8fe365f0f8186e7a75e9ac3",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Team auto_wire SSOT via CoreFacade only; Xiaozhu menu_nav forces full brief; answer_audit/factory_blame multi-axis Ollaya. Local lock only."
+  "note": "clause-sync system+core contracts for team wire / Xiaozhu menu audit. Local lock only."
 }
