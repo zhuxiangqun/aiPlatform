@@ -26416,19 +26416,31 @@ def factory_hitl_prereview(artifact_key: str = "", payload=None, stage_id: str =
     )
 
 
-def hydrate_artifact_prereviews(state, *, skip_l1: bool = False, fill_missing_l1: bool = True):
+def hydrate_artifact_prereviews(
+    state,
+    *,
+    skip_l1: bool = False,
+    fill_missing_l1: bool = True,
+    stages=None,
+):
     """读时补齐工厂产物预审（sidecar + L0；缺 L1 时补跑 Ollaya 并落盘）。
 
     Args:
         state: pipeline state。
         skip_l1: True 时本趟绝不调 Ollaya。
         fill_missing_l1: 非 skip_l1 时对 skip_l1 占位/缺失 L1 补跑独立裁决。
+        stages: 可选阶段配置（空 input_artifacts 时回退 Agent 契约）。
     """
     from core.harness.execution.factory_hitl_prereview import (
         hydrate_artifact_prereviews as _fn,
     )
 
-    return _fn(state, skip_l1=skip_l1, fill_missing_l1=fill_missing_l1)
+    return _fn(
+        state,
+        skip_l1=skip_l1,
+        fill_missing_l1=fill_missing_l1,
+        stages=stages,
+    )
 
 
 def promote_factory_assets_to_workspace(project_id: str, app_name: str, items=None, **kwargs):

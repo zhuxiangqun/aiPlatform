@@ -513,10 +513,13 @@ def test_resolve_stage_input_artifact_keys_prefers_input_then_depends():
     stage = SimpleNamespace(
         input_artifacts=["prd"],
         depends_on=["pm_agent"],
+        agent_id="architect_agent",
     )
     assert resolve_stage_input_artifact_keys(stage) == ["prd"]
 
-    stage2 = SimpleNamespace(input_artifacts=[], depends_on=["pm_agent"])
+    stage2 = SimpleNamespace(
+        input_artifacts=[], depends_on=["pm_agent"], agent_id="architect_agent"
+    )
     stages = [
         SimpleNamespace(id="pm_agent", agent_id="pm_agent", output_artifact="prd"),
         SimpleNamespace(id="architect_agent", agent_id="architect_agent", output_artifact="architecture"),
@@ -525,6 +528,24 @@ def test_resolve_stage_input_artifact_keys_prefers_input_then_depends():
     assert resolve_stage_input_artifact_keys(
         stage2, stages=stages, stored_keys=["architecture"]
     ) == ["architecture"]
+
+
+def test_resolve_stage_input_artifact_keys_falls_back_to_agent_contract(monkeypatch):
+    """团队 stage 空声明时回退 Agent AGENT.md 契约（如 pm→prd_data）。"""
+    from types import SimpleNamespace
+
+    from core.harness.execution import factory_hitl_prereview as mod
+
+    monkeypatch.setattr(
+        "core.harness.execution.team_stage_wiring.load_agent_wiring_contract",
+        lambda aid: {
+            "input_artifacts": ["prd_data"] if aid == "pm_agent" else [],
+            "depends_on": [],
+            "output_artifact": "prd",
+        },
+    )
+    stage = SimpleNamespace(agent_id="pm_agent", input_artifacts=[], depends_on=[])
+    assert mod.resolve_stage_input_artifact_keys(stage) == ["prd_data"]
 
 
 def test_l1_decision_state_includes_upstream_same_as_generate(monkeypatch):

@@ -379,15 +379,29 @@ class PipelineSkillRunnerMixin:
                 "Before generating your final output, ensure each issue is resolved.\n\n"
                 f"{_reject_feedback}\n\n---\n"
             )
-        # 上游 SSOT：团队配置 input_artifacts（可多键；含阶段产物 + 项目基线如 prd_data）
+        # 上游 SSOT：与 HITL 同一 resolve（stage 声明 → depends_on → Agent 契约）
         # 按键从 state 取正文，不要求键必须是某 stage.output_artifact。
         import json as _ctx_json
 
-        _input_artifacts = [
-            str(k or "").strip()
-            for k in (getattr(stage, "input_artifacts", None) or [])
-            if str(k or "").strip()
-        ]
+        try:
+            from core.harness.execution.factory_hitl_prereview import (
+                resolve_stage_input_artifact_keys,
+            )
+
+            _input_artifacts = resolve_stage_input_artifact_keys(
+                stage,
+                stages=self._config.stages if self._config else None,
+            )
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "resolve_stage_input_artifact_keys failed; use stage.input_artifacts",
+                exc_info=True,
+            )
+            _input_artifacts = [
+                str(k or "").strip()
+                for k in (getattr(stage, "input_artifacts", None) or [])
+                if str(k or "").strip()
+            ]
         _own_out = str(getattr(stage, "output_artifact", "") or "").strip()
         _loaded_keys: set = set()
 

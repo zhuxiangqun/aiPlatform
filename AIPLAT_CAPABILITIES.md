@@ -691,7 +691,7 @@ scan_hash: 8f9548ec24f4
 | judge_factory_blame_owner | `core/harness/execution/factory_blame_judge.py` | ✅ | 多责任歧义时 Ollaya **多轴** decide（owner+concern+passable+risk）；无 endpoint 回落 None；fix_plan 已接线 | 本批 |
 | auto_wire_team_stages | `core/harness/execution/team_stage_wiring.py` | ✅ | 任意团队：Agent 契约（input_artifacts∪depends_on）∪前序产出；create/update/对话组装/TeamAssembly 同 SSOT；生成物适用：已接线 | 本批 |
 | diff_team_stage_wiring | `core/harness/execution/team_stage_wiring.py` | ✅ | 存量团队接线 dry-run；`scripts/rewire_team_stages.py`；生成物适用：已接线 | 本批 |
-| load_agent_wiring_contract | `core/harness/execution/team_stage_wiring.py` | ✅ | 读 AGENT.md 接线契约；CoreFacade 再导出；生成物适用：已接线 | 本批 |
+| load_agent_wiring_contract | `core/harness/execution/team_stage_wiring.py` | ✅ | 读 AGENT.md 接线契约；home 空字段时种子 fill-empty（如 `prd_data`）；CoreFacade 再导出；生成物适用：已接线 | 本批 |
 | app_page_skill_inject | `harness/execution/app_page_skill_inject.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | list_boundary_fail_codes | `core/harness/maintenance/asset_boundary.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | team_bodies_from_agent_app_text | `core/harness/maintenance/asset_admit.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -2343,9 +2343,9 @@ scan_hash: 8f9548ec24f4
 | list_promotable_factory_assets | `asset_admit.py` + CoreFacade + GET …/promotable-assets | ✅ | P4：列出工厂 app 可晋升项（Path0 媒体 Skill 标 skip）；生成物适用：已接线 | 本批 |
 | list_factory_app_asset_inventory | `asset_admit.py` + CoreFacade + GET …/asset-inventory + 工厂「应用资产」面板 | ✅ | 本应用 Agent/Skill/Tool/MCP/Team(Workflow) 只读清单（落盘∪BOM，标注新建/复用）；`disk_only`/`deploy_blocked`（`AIPLAT_FACTORY_ASSET_SSOT` 默认 hard）；生成物适用：已接线 | 本批 |
 | backfill_capability_bom / backfill_factory_capability_bom | `asset_admit.py` + CoreFacade + POST …/asset-inventory/backfill-bom + 工厂「一键补开 BOM」 | ✅ | §10：仅落盘→补 create 进 capability_bom 并写回 architecture.json；部署 hard 门拦截；生成物适用：**已接线** | 本批 |
-| factory_hitl_prereview / attach_hitl_prereview / record_stage_artifact_prereview / hydrate_artifact_prereviews | `factory_hitl_prereview.py` + HITL pause + sidecar `_hitl_prereviews.json` + get_full_state 读时补齐 L0/L1 + Factory 每产物预审卡 | ✅ | L0 含 invoke.skill↔role；缺 L1 时读路径补跑 Ollaya 并落盘（预算 AIPLAT_FACTORY_PREREVIEW_HYDRATE_L1_MAX）；默认不自动驳回；生成物适用：**已接线** | 本批 |
+| factory_hitl_prereview / attach_hitl_prereview / record_stage_artifact_prereview / hydrate_artifact_prereviews | `factory_hitl_prereview.py` + HITL pause + sidecar `_hitl_prereviews.json` + get_full_state 读时补齐 L0/L1 + Factory 每产物预审卡 | ✅ | L0 含 invoke.skill↔role；缺 L1 时读路径补跑 Ollaya 并落盘；存量空 `input_artifacts` 若 Agent 契约有键则强制重算；默认不自动驳回；生成物适用：**已接线** | 本批 |
 | factory_hitl_prereview L1 Ollaya 多题校准 | `decision_shadow.build_decide_request(factory_hitl_prereview)` + `_run_l1` + Factory 预审卡 | ✅ | 一次 decide=hitl_action + primary_concern + passable noul + review_risk；透传 confidence/probs/noul/risk/主因；L0≠L1 时 UI 冲突提示；「同意预审并驳回」=反馈重生成≠就地改稿；生成物适用：**已接线** | 本批 |
-| factory_hitl_prereview L1 证据与生成对齐 | `resolve_stage_input_artifact_keys` + `assemble_l1_upstream_excerpts` + hydrate 复用落盘 `input_artifacts` | ✅ | 与生成同一 `input_artifacts`（可多键：阶段产物 + `prd_data`）；L1 只换 typed decide；无上游键禁 upstream_*；生成物适用：**已接线** | 本批 |
+| factory_hitl_prereview L1 证据与生成对齐 | `resolve_stage_input_artifact_keys` + `assemble_l1_upstream_excerpts` + hydrate 复用落盘 `input_artifacts` | ✅ | 与生成同一 resolve（stage→depends_on→Agent 契约 fill-empty，含 `prd_data`）；L1 只换 typed decide；无上游键禁 upstream_*；生成物适用：**已接线** | 本批 |
 | sync_architecture bom_disk_backfill | `factory_artifact_sanitize.sync_architecture_from_agent_app` | ✅ | AE 落地 Skill 回写 capability_bom（消灭仅落盘）；生成物适用：已接线 | 本批 |
 | finalize_upstream_test_cases_invoke_gate | `factory_artifact_sanitize.py` + `teams/default.yaml` quality_gate + 测执入口 | ✅ | §A.2：Executor 入口对上游 test_cases 再跑 invoke warn+写回；requirements 经 `find_structured_requirements`（无 prd 硬键）；生成物适用：**已接线** | 本批 |
 | plan_fix invoke fixable_scope | `factory_fix_plan.plan_fix_from_report` + Factory 一键 CTA | ✅ | §S3：wrong_invoke 按 test_id 归因；`fixable_count`/`other_bug_count`；一键不把整包失败说成角色不一致；生成物适用：已接线 | 本批 |

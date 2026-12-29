@@ -67,39 +67,55 @@ def load_agent_wiring_contract(agent_id: str) -> Dict[str, Any]:
         return empty
 
     agent_home = get_aiplat_data_dir(f"agents/{aid}/AGENT.md")
-    seeds = os.getenv(
-        "AIPLAT_WORKSPACE_SEEDS",
-        get_aiplat_data_dir("workspace_seeds"),
-    )
-    seeds_path = os.path.join(seeds, "agents", aid, "AGENT.md")
-    found = None
-    for p in (agent_home, seeds_path):
-        if os.path.exists(p):
-            found = p
-            break
-    if not found:
-        return empty
     try:
-        with open(found, "r", encoding="utf-8") as f:
-            raw = f.read()
+        from core.utils.paths import get_workspace_seeds_dir
+
+        seeds_root = get_workspace_seeds_dir()
     except Exception:
-        logger.debug("read AGENT.md failed path=%s", found, exc_info=True)
-        return empty
-    fm: Dict[str, Any] = {}
-    if raw.startswith("---"):
+        seeds_root = os.getenv(
+            "AIPLAT_WORKSPACE_SEEDS",
+            get_aiplat_data_dir("workspace_seeds"),
+        )
+    seeds_path = os.path.join(seeds_root, "agents", aid, "AGENT.md")
+
+    def _read_fm(path: str) -> Dict[str, Any]:
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                raw = f.read()
+        except Exception:
+            logger.debug("read AGENT.md failed path=%s", path, exc_info=True)
+            return {}
+        if not raw.startswith("---"):
+            return {}
         parts = raw.split("---", 2)
-        if len(parts) >= 3:
-            try:
-                loaded = yaml.safe_load(parts[1]) or {}
-                if isinstance(loaded, dict):
-                    fm = loaded
-            except Exception:
-                logger.debug("parse AGENT.md yaml failed", exc_info=True)
-                return empty
+        if len(parts) < 3:
+            return {}
+        try:
+            loaded = yaml.safe_load(parts[1]) or {}
+            return loaded if isinstance(loaded, dict) else {}
+        except Exception:
+            logger.debug("parse AGENT.md yaml failed path=%s", path, exc_info=True)
+            return {}
+
+    # home 优先；接线字段空时用种子 fill-empty（避免旧安装挡住 prd_data 等契约）
+    home_fm = _read_fm(agent_home) if os.path.exists(agent_home) else {}
+    seed_fm = _read_fm(seeds_path) if os.path.exists(seeds_path) else {}
+    if not home_fm and not seed_fm:
+        return empty
+
+    def _filled(key: str) -> List[str]:
+        a = _as_str_list(home_fm.get(key))
+        if a:
+            return a
+        return _as_str_list(seed_fm.get(key))
+
+    out_art = str(home_fm.get("output_artifact") or "").strip() or str(
+        seed_fm.get("output_artifact") or ""
+    ).strip()
     return {
-        "input_artifacts": _as_str_list(fm.get("input_artifacts")),
-        "depends_on": _as_str_list(fm.get("depends_on")),
-        "output_artifact": str(fm.get("output_artifact") or "").strip(),
+        "input_artifacts": _filled("input_artifacts"),
+        "depends_on": _filled("depends_on"),
+        "output_artifact": out_art,
     }
 
 
