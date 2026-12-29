@@ -754,6 +754,8 @@ type ArtifactPrereviewLite = {
     concern_label?: string;
     /** revise/reject 却未给出主因时的降级标记 */
     concern_fallback?: boolean;
+    /** 相对上游的可核对缺口要点（确定性对照 id/标题） */
+    gap_points?: string[];
   };
   adopt_mode?: string;
   artifact_key?: string;
@@ -777,7 +779,7 @@ function concernLabelZh(code?: string, fallback?: string): string {
   if (fallback) return fallback;
   const m: Record<string, string> = {
     none: '无明显问题',
-    upstream_gap: '相对上游漏实现/未兑现',
+    upstream_gap: '相对上游漏覆盖/未兑现',
     upstream_mismatch: '与上游不一致/漂移',
     thin_spec: '规格过薄/像壳子',
     weak_ac: '验收标准弱或不可测',
@@ -920,6 +922,14 @@ function ArtifactPrereviewPanel(props: {
                 .filter((k) => pv.level1?.probs?.[k] != null)
                 .map((k) => `${prereviewRecLabel(k)} ${fmtPct(pv.level1?.probs?.[k])}`)
                 .join(' · ')}
+            </div>
+          ) : null}
+          {Array.isArray(pv.level1.gap_points) && pv.level1.gap_points.length > 0 ? (
+            <div className="text-amber-100/95 bg-amber-500/10 rounded px-1.5 py-1 space-y-0.5">
+              <div className="font-medium text-amber-200/90">可核对缺口</div>
+              {pv.level1.gap_points.slice(0, 8).map((g, i) => (
+                <div key={`gap-${i}`}>· {String(g || '').trim()}</div>
+              ))}
             </div>
           ) : null}
           {pv.level1.note ? <div className="text-gray-400">{pv.level1.note}</div> : null}
