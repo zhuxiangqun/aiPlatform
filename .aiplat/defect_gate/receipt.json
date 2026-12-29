@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-29T08:49:14+08:00",
+  "reviewed_at": "2026-12-29T09:33:21+08:00",
   "base_ref": "origin/main",
   "merge_base": "f9e5522120cde8b1cfa5a45b2051b95611b15d5c",
-  "diff_sha256": "5eb88faf92fbb817c4466eec20041769fc30b9437698fcb3b4bc38cfcb3737c6",
-  "head_sha": "eb97963624f5f250a2852157a15a1896fbbf69fd",
+  "diff_sha256": "f063e8ccf637db2b498848918a35f332ddb1a59bdfe42d21fa271d4bc4b8cc04",
+  "head_sha": "746946041675212b34bc673934bf923a234bbb14",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "HITL empty input_artifacts falls back to Agent contract (prd_data seed fill-empty); hydrate recomputes stale empty prerviews. Local lock only."
+  "note": "test fix: empty-upstream HITL isolates agent contract. Local lock only."
 }
