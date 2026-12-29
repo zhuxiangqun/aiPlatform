@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6145
+total_capabilities: 6152
 last_updated: 2026-12-29
 version: "30.22"
 auto_sync: true
@@ -640,6 +640,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| upstream_id_coverage | `harness/execution/upstream_id_coverage.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | team_stage_wiring | `harness/execution/team_stage_wiring.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | factory_asset_ssot_mode | `core/harness/maintenance/asset_admit.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | factory_hitl_prereview | `harness/execution/factory_hitl_prereview.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -2349,7 +2350,10 @@ scan_hash: 8f9548ec24f4
 | factory_hitl_prereview / attach_hitl_prereview / record_stage_artifact_prereview / hydrate_artifact_prereviews | `factory_hitl_prereview.py` + HITL pause + sidecar `_hitl_prereviews.json` + get_full_state 读时补齐 L0/L1 + Factory 每产物预审卡 | ✅ | L0 含 invoke.skill↔role；缺 L1 时读路径补跑 Ollaya 并落盘；存量空 `input_artifacts` 若 Agent 契约有键则强制重算；默认不自动驳回；生成物适用：**已接线** | 本批 |
 | factory_hitl_prereview L1 Ollaya 多题校准 | `decision_shadow.build_decide_request(factory_hitl_prereview)` + `_run_l1` + Factory 预审卡 | ✅ | 一次 decide=hitl_action + primary_concern + passable noul + review_risk；透传 confidence/probs/noul/risk/主因；L0≠L1 时 UI 冲突提示；「同意预审并驳回」=反馈重生成≠就地改稿；生成物适用：**已接线** | 本批 |
 | factory_hitl_prereview L1 证据与生成对齐 | `resolve_stage_input_artifact_keys` + `assemble_l1_upstream_excerpts` + hydrate 复用落盘 `input_artifacts` | ✅ | 与生成同一 resolve（stage→depends_on→Agent 契约 fill-empty，含 `prd_data`）；L1 只换 typed decide；无上游键禁 upstream_*；生成物适用：**已接线** | 本批 |
-| factory_hitl_prereview L1 可核对缺口 | `list_upstream_coverage_gaps` → `level1.gap_points` + Factory 预审卡「可核对缺口」+ feedback_blob | ✅ | 确定性对照上游 FR/US/BOM id·标题；`prd_data` 主因文案用「确认基线」；定性遗漏仍提示打开全文；生成物适用：**已接线** | 本批 |
+| factory_hitl_prereview L1 可核对缺口 | `list_upstream_coverage_gaps` → `level1.gap_points` + Factory 预审卡「可核对缺口」+ feedback_blob | ✅ | 确定性对照上游 FR/US/BOM id·标题；`prd_data` 主因文案用 confirmed baseline；定性遗漏仍提示打开全文；生成物适用：**已接线** | 本批 |
+| formatL1SkippedMessage / filterConcreteGapPoints / shouldShowAdoptReject | `prereviewPanelHelpers.ts` + Factory 预审卡 | ✅ | L1 skipped 文案 / 可核对缺口过滤 / 采纳驳回钮显隐；生成物适用：**已接线** | 本批 |
+| collect_upstream_id_coverage_gaps / format_upstream_coverage_feedback | `upstream_id_coverage.py` + `pipeline_skill_runner` quality_gate.fail_on_upstream_id_coverage | ✅ | 同阶段确定性上游 FR/US 覆盖闸（非 L0/L1）；缺基线不执法；生成物适用：**已接线** | 本批 |
+| materialize_workspace_agent_seeds / install_workspace_agent_seed / agent_seeds_dir / runtime_agents_dir | `agent_seed_sync.py` + server 启动物化 + workspace_agents 创建路径 | ✅ | workspace_seeds/agents → 运行时 agents 目录；升级可 refresh；生成物适用：**已接线** | 本批 |
 | sync_architecture bom_disk_backfill | `factory_artifact_sanitize.sync_architecture_from_agent_app` | ✅ | AE 落地 Skill 回写 capability_bom（消灭仅落盘）；生成物适用：已接线 | 本批 |
 | finalize_upstream_test_cases_invoke_gate | `factory_artifact_sanitize.py` + `teams/default.yaml` quality_gate + 测执入口 | ✅ | §A.2：Executor 入口对上游 test_cases 再跑 invoke warn+写回；requirements 经 `find_structured_requirements`（无 prd 硬键）；生成物适用：**已接线** | 本批 |
 | plan_fix invoke fixable_scope | `factory_fix_plan.plan_fix_from_report` + Factory 一键 CTA | ✅ | §S3：wrong_invoke 按 test_id 归因；`fixable_count`/`other_bug_count`；一键不把整包失败说成角色不一致；生成物适用：已接线 | 本批 |
@@ -2445,6 +2449,9 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| prereviewPanelHelpers | `aiPlat-management/frontend/src/pages/App/Factory/prereviewPanelHelpers.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| prereviewPanelHelpers.test | `aiPlat-management/frontend/src/pages/App/Factory/prereviewPanelHelpers.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| agent_seed_sync | `management/agent_seed_sync.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | teamsPageData | `aiPlat-management/frontend/src/pages/App/Builder/teamsPageData.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | TeamAssemblyPage | `aiPlat-management/frontend/src/pages/App/Builder/TeamAssemblyPage.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | AppPage | `aiPlat-management/frontend/src/pages/App/AppPage.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -4164,14 +4171,14 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 722 | 462 | 59 | 1243 |
+| Harness 执行引擎 | 722 | 462 | 60 | 1244 |
 | 记忆子系统 | 40 | 55 | 0 | 95 |
 | 知识引擎（本体） | 291 | 641 | 24 | 956 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
 | 知识基础设施 | 31 | 0 | 59 | 90 |
 | Agent 系统 | 249 | 913 | 2 | 1164 |
-| Skill 系统 | 199 | 114 | 15 | 328 |
-| 安全与治理 | 154 | 75 | 33 | 262 |
+| Skill 系统 | 202 | 114 | 15 | 331 |
+| 安全与治理 | 154 | 75 | 36 | 265 |
 | 可观测性 | 30 | 14 | 1 | 45 |
 | 模型基础设施 | 46 | 7 | 6 | 59 |
 | 部署与运维 | 22 | 1 | 3 | 26 |
@@ -4209,10 +4216,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2899** | **3009** | **237** | **6145** |
+| **总计** | **2902** | **3009** | **241** | **6152** |
 
-> 人工确认占比：**2899/6145 = 47.2%**（回执 3009 + 待确认 237 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2899** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2902/6152 = 47.2%**（回执 3009 + 待确认 241 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2902** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

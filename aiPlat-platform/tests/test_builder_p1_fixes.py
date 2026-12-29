@@ -307,6 +307,8 @@ class TestP1_12StateReadConverged:
         fake_store.get_full_state.return_value = {
             "phase": "done", "project_id": "prj_x", "some": "data",
         }
+        fake_store.get_run_by_project.return_value = {"run_id": "run_x", "phase": "done"}
+        fake_store.list_run_events.return_value = []
 
         async def _run():
             with patch("core.api.core_facade.get_pipeline_run_store", return_value=fake_store):
@@ -318,6 +320,91 @@ class TestP1_12StateReadConverged:
         assert result["phase"] == "incomplete"
         assert result["state"]["some"] == "data"
         fake_store.get_full_state.assert_called_once_with("prj_x")
+
+    def test_demote_recovers_unresolved_architect_hitl(self):
+        """假 done + 事件末 hitl_paused(canvas_node_2) → 恢复架构待审，而非 incomplete。"""
+        from builder.builder_project_service import _demote_false_done_phase
+        from unittest.mock import MagicMock
+
+        store = MagicMock()
+        store.list_run_events.return_value = [
+            {
+                "event_type": "pipeline_hitl",
+                "stage_id": "canvas_node_2",
+                "payload": {"action": "hitl_paused"},
+            },
+            {
+                "event_type": "pipeline_finished",
+                "stage_id": "0",
+                "payload": {"phase": "done", "current_stage_idx": 0, "tokens_used": 52181},
+            },
+        ]
+        store.load_stages_config.return_value = [
+            {"stage_id": "canvas_node_1", "output_artifact": "prd", "agent_id": "pm_agent"},
+            {
+                "stage_id": "canvas_node_2",
+                "output_artifact": "architecture",
+                "agent_id": "architect_agent",
+            },
+        ]
+        state = {
+            "phase": "done",
+            "_hitl_stage_id": "",
+            "_hitl_output_artifact": "",
+            "architecture": {"raw_output": "{}"},
+        }
+        assert _demote_false_done_phase(state, store=store, run_id="run_x") is True
+        assert state["phase"] == "paused"
+        assert state["_hitl_stage_id"] == "canvas_node_2"
+        assert state["_hitl_output_artifact"] == "architecture"
+        assert state["_current_stage_idx"] == 1
+
+    def test_demote_does_not_restore_hitl_after_pipeline_advanced(self):
+        """审批漏写 hitl_approved 但已推进到下游/失败 → 不得再拉回架构待审。"""
+        from builder.builder_project_service import _demote_false_done_phase
+        from unittest.mock import MagicMock
+
+        store = MagicMock()
+        store.list_run_events.return_value = [
+            {
+                "seq": 1,
+                "event_type": "pipeline_hitl",
+                "stage_id": "canvas_node_2",
+                "payload": {"action": "hitl_paused"},
+            },
+            {
+                "seq": 2,
+                "event_type": "pipeline_progress",
+                "stage_id": "2",
+                "payload": {"phase": "executing", "current_stage_idx": 2},
+            },
+            {
+                "seq": 3,
+                "event_type": "pipeline_failed",
+                "stage_id": "2",
+                "payload": {
+                    "phase": "failed",
+                    "current_stage_idx": 2,
+                    "error": "bom_product_mismatch",
+                },
+            },
+            {
+                "seq": 4,
+                "event_type": "pipeline_finished",
+                "stage_id": "1",
+                "payload": {"phase": "done", "current_stage_idx": 1},
+            },
+        ]
+        store.load_stages_config.return_value = []
+        state = {
+            "phase": "done",
+            "_hitl_stage_id": "",
+            "_hitl_output_artifact": "",
+            "error": "bom_product_mismatch",
+        }
+        assert _demote_false_done_phase(state, store=store, run_id="run_adv") is True
+        assert state["phase"] == "incomplete"
+        assert not str(state.get("_hitl_stage_id") or "").strip()
 
     def test_get_state_via_core_keeps_done_when_test_approved(self):
         """有明确测真通过时，done 不被降级。"""

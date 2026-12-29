@@ -54,7 +54,7 @@ def resolve_stage_max_completion_tokens(stage: Any) -> int:
     return DEFAULT_MAX_COMPLETION_TOKENS
 
 
-# 逻辑 purpose → llm_profile 已有 purpose（避免新建选模分叉）
+# 逻辑 purpose → llm_profile 已有 purpose（禁止为工厂另开选模分叉）
 _PURPOSE_ALIAS = {
     "factory_codegen": "code_gen",
     "factory_scaffold": "skill_execution",

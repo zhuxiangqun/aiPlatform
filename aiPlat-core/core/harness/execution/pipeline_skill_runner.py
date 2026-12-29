@@ -11,7 +11,7 @@ import logging
 import os
 import time
 from pathlib import Path
-from typing import Any, Dict, Optional, TYPE_CHECKING
+from typing import Any, Dict, List, Optional, Sequence, TYPE_CHECKING
 
 from core.harness.execution.phase import PipelinePhase
 from core.harness.execution.pipeline_deploy_paths import (
@@ -27,6 +27,36 @@ if TYPE_CHECKING:
 else:
     # Runtime: annotations are strings (future); keep name for older introspection.
     PipelineState = Dict[str, Any]  # type: ignore[misc, assignment]
+
+
+def format_generation_contract_feedback(
+    blocking: Sequence[Any],
+    *,
+    attempt: int = 1,
+    max_attempts: int = 1,
+) -> str:
+    """把 admit/契约 blocking 编成同阶段打回反馈（非 L0/L1 人审意见）。
+
+    Args:
+        blocking: ``contract_blocking`` 条目（如 ``bom_product_mismatch:name``）。
+        attempt: 当前打回序号（1-based）。
+        max_attempts: 配置的最大打回次数。
+
+    Returns:
+        以 ``GENERATION_CONTRACT:`` 开头的反馈正文，供 ``_reject_feedback`` 注入。
+    """
+    items: List[str] = []
+    for x in blocking or []:
+        s = str(x or "").strip()
+        if s:
+            items.append(s)
+    body = "; ".join(items[:16]) if items else "capability_bom vs ## FILE: product mismatch"
+    return (
+        f"GENERATION_CONTRACT: attempt {attempt}/{max_attempts}. "
+        f"BOM create/bind names must match ## FILE: stems exactly (no near-synonym invent). "
+        f"Missing or drifted: {body}. "
+        "Re-emit the full agent_app with every BOM item covered by a same-named FILE."
+    )
 
 
 class PipelineSkillRunnerMixin:
@@ -370,15 +400,34 @@ class PipelineSkillRunnerMixin:
         _project_id = state.get("project_id", "")
         if _project_id:
             _context += f"## project_id (must use this value, do not rename)\n{_project_id}\n\n"
-        # Regenerate feedback — injected so the stage re-runs with the human/Bug fix instructions
+        # Regenerate feedback — HITL L0/L1 或同阶段 GENERATION_CONTRACT 打回
         _reject_feedback = state.get("_reject_feedback", "")
         if _reject_feedback:
-            _context += (
-                "\n## 🛑 REGENERATE WITH FEEDBACK — YOU MUST FIX THESE ISSUES\n"
-                "You were rejected and must regenerate. Address EVERY issue below.\n"
-                "Before generating your final output, ensure each issue is resolved.\n\n"
-                f"{_reject_feedback}\n\n---\n"
-            )
+            _rf = str(_reject_feedback)
+            if _rf.lstrip().startswith("GENERATION_CONTRACT:"):
+                _context += (
+                    "\n## GENERATION CONTRACT — FIX BEFORE DELIVERING\n"
+                    "Platform admit found BOM↔FILE mismatch. This is NOT human L0/L1 review.\n"
+                    "Re-generate the full artifact so every BOM create/bind has a same-named ## FILE:.\n"
+                    "Do not invent near-synonym skill/agent names.\n\n"
+                    f"{_rf}\n\n---\n"
+                )
+            elif _rf.lstrip().startswith("UPSTREAM_COVERAGE:"):
+                _context += (
+                    "\n## UPSTREAM ID COVERAGE — FIX BEFORE DELIVERING\n"
+                    "Platform found upstream requirement ids missing from this output. "
+                    "This is NOT human L0/L1 review.\n"
+                    "Every FR/US (and other requirement ids) from input_artifacts / "
+                    "confirmed baseline must appear verbatim — no drop, no renumber.\n\n"
+                    f"{_rf}\n\n---\n"
+                )
+            else:
+                _context += (
+                    "\n## 🛑 REGENERATE WITH FEEDBACK — YOU MUST FIX THESE ISSUES\n"
+                    "You were rejected and must regenerate. Address EVERY issue below.\n"
+                    "Before generating your final output, ensure each issue is resolved.\n\n"
+                    f"{_rf}\n\n---\n"
+                )
         # 上游 SSOT：与 HITL 同一 resolve（stage 声明 → depends_on → Agent 契约）
         # 按键从 state 取正文，不要求键必须是某 stage.output_artifact。
         import json as _ctx_json
@@ -1112,6 +1161,7 @@ class PipelineSkillRunnerMixin:
         state[_artifact_key] = {"raw_output": _result, "elapsed_sec": _elapsed}
 
         # Config-driven artifact sanitizers (quality_gate / architecture_mode / test_execution_mode)
+        _smeta: Dict[str, Any] = {}
         try:
             from core.harness.execution.factory_artifact_sanitize import (
                 apply_stage_output_sanitizers,
@@ -1146,22 +1196,187 @@ class PipelineSkillRunnerMixin:
                 logging.getLogger(__name__).debug(
                     "write_stage_handoff after sanitize skipped", exc_info=True
                 )
+            # 上游 FR/US 等 id 覆盖（quality_gate.fail_on_upstream_id_coverage；配置驱动，非 agent_id）
+            if _gate.get("fail_on_upstream_id_coverage"):
+                try:
+                    from core.harness.execution.upstream_id_coverage import (
+                        collect_upstream_id_coverage_gaps,
+                        format_upstream_coverage_feedback,
+                    )
+
+                    _cov_keys = _gate.get("upstream_coverage_keys")
+                    if isinstance(_cov_keys, str) and _cov_keys.strip():
+                        _cov_keys = [_cov_keys.strip()]
+                    elif not isinstance(_cov_keys, (list, tuple)):
+                        _cov_keys = None
+                    _gaps = collect_upstream_id_coverage_gaps(
+                        state,
+                        stage=stage,
+                        artifact=state.get(_artifact_key),
+                        stages=self._config.stages if self._config else None,
+                        coverage_keys=_cov_keys,
+                    )
+                except Exception:
+                    logging.getLogger(__name__).debug(
+                        "upstream_id_coverage check skipped", exc_info=True
+                    )
+                    _gaps = []
+                if _gaps:
+                    _msg = "upstream id coverage blocking: " + "; ".join(
+                        str(x) for x in _gaps[:8]
+                    )
+                    _retry_key = (
+                        f"_upstream_cov_retry_{getattr(stage, 'id', '') or _skill_name}"
+                    )
+                    _used = int(state.get(_retry_key) or 0)
+                    try:
+                        _max_retry = int(_gate.get("upstream_coverage_retries") or 0)
+                    except (TypeError, ValueError):
+                        _max_retry = 0
+                    if _max_retry > 0 and _used < _max_retry:
+                        _next = _used + 1
+                        state[_retry_key] = _next
+                        state["_reject_feedback"] = format_upstream_coverage_feedback(
+                            _gaps[:16],
+                            attempt=_next,
+                            max_attempts=_max_retry,
+                        )
+                        state.pop(_artifact_key, None)
+                        state["error"] = ""
+                        state["phase"] = PipelinePhase.EXECUTING
+                        state["_constraint_retry_pending"] = True
+                        state["_last_action_reason"] = "upstream_coverage_retry"
+                        state["_progress"] = {
+                            "stage": _skill_name,
+                            "status": "running",
+                            "backend": "upstream_coverage_retry",
+                            "attempt": _next,
+                            "max_attempts": _max_retry,
+                        }
+                        state["_upstream_coverage_defect"] = {
+                            "gaps": [str(x) for x in _gaps[:16]],
+                            "attempt": _next,
+                            "max_attempts": _max_retry,
+                            "message": _msg,
+                        }
+                        logging.getLogger("pipeline_engine").warning(
+                            "upstream_coverage_retry stage=%s attempt=%s/%s gaps=%s",
+                            getattr(stage, "id", ""),
+                            _next,
+                            _max_retry,
+                            _gaps[:6],
+                        )
+                        return state
+                    if isinstance(state.get(_artifact_key), dict):
+                        state[_artifact_key]["status"] = "failed"
+                        state[_artifact_key]["error"] = _msg
+                    state["phase"] = PipelinePhase.FAILED
+                    state["error"] = _msg
+                    state["_last_action_reason"] = "quality_gate_upstream_coverage"
+                    state["_upstream_coverage_defect"] = {
+                        "gaps": [str(x) for x in _gaps[:16]],
+                        "attempt": _used,
+                        "max_attempts": _max_retry,
+                        "message": _msg,
+                        "exhausted": True,
+                    }
+                    state["_progress"] = {
+                        "stage": _skill_name,
+                        "status": "failed",
+                        "backend": "quality_gate",
+                    }
+                    try:
+                        from core.harness.execution.stage_handoff import write_stage_handoff
+
+                        write_stage_handoff(
+                            state,
+                            stage=stage,
+                            artifact_key=_artifact_key,
+                            artifact=state.get(_artifact_key),
+                            status="failed",
+                            error=_msg,
+                            stages=self._config.stages if self._config else None,
+                        )
+                    except Exception:
+                        logging.getLogger(__name__).debug(
+                            "write_stage_handoff on upstream coverage skipped",
+                            exc_info=True,
+                        )
+                    return state
             # AGENT↔SKILL↔manifest 交叉契约阻断（quality_gate.fail_on_agent_app_contract）
             _blocking = (
-                (_smeta or {}).get("contract_blocking")
+                list((_smeta or {}).get("contract_blocking") or [])
                 if isinstance(_smeta, dict)
-                else None
+                else []
             )
+            # 为什么：无 ## FILE: 时 sanitize 跳过契约扫描，查询改写残稿会以 338 字过 min_length
+            if (
+                (
+                    bool(getattr(stage, "uses_file_output", False))
+                    or bool(getattr(stage, "deploy_files_to_disk", False))
+                )
+                and "## FILE:" not in str(_result or "")
+            ):
+                _blocking.append("missing_file_blob")
             if _blocking:
                 _msg = "agent_app contract blocking: " + "; ".join(
                     str(x) for x in _blocking[:8]
                 )
+                _retry_key = f"_contract_gen_retry_{getattr(stage, 'id', '') or _skill_name}"
+                _used = int(state.get(_retry_key) or 0)
+                try:
+                    _max_retry = int(_gate.get("contract_generation_retries") or 0)
+                except (TypeError, ValueError):
+                    _max_retry = 0
+                # 同阶段打回：注入 GENERATION_CONTRACT，经 _constraint_retry_pending 再跑本阶段
+                # 为什么：契约对齐是生成 Agent 责任；打回在阶段内完成，不产品化为用户「重做」
+                if _max_retry > 0 and _used < _max_retry:
+                    _next = _used + 1
+                    state[_retry_key] = _next
+                    state["_reject_feedback"] = format_generation_contract_feedback(
+                        list(_blocking)[:16],
+                        attempt=_next,
+                        max_attempts=_max_retry,
+                    )
+                    state.pop(_artifact_key, None)
+                    state["error"] = ""
+                    state["phase"] = PipelinePhase.EXECUTING
+                    state["_constraint_retry_pending"] = True
+                    state["_last_action_reason"] = "contract_generation_retry"
+                    state["_progress"] = {
+                        "stage": _skill_name,
+                        "status": "running",
+                        "backend": "contract_generation_retry",
+                        "attempt": _next,
+                        "max_attempts": _max_retry,
+                    }
+                    state["_generation_contract_defect"] = {
+                        "blocking": [str(x) for x in list(_blocking)[:16]],
+                        "attempt": _next,
+                        "max_attempts": _max_retry,
+                        "message": _msg,
+                    }
+                    logging.getLogger("pipeline_engine").warning(
+                        "contract_generation_retry stage=%s attempt=%s/%s blocking=%s",
+                        getattr(stage, "id", ""),
+                        _next,
+                        _max_retry,
+                        list(_blocking)[:8],
+                    )
+                    return state
                 if isinstance(state.get(_artifact_key), dict):
                     state[_artifact_key]["status"] = "failed"
                     state[_artifact_key]["error"] = _msg
                 state["phase"] = PipelinePhase.FAILED
                 state["error"] = _msg
                 state["_last_action_reason"] = "quality_gate_contract_blocking"
+                state["_generation_contract_defect"] = {
+                    "blocking": [str(x) for x in list(_blocking)[:16]],
+                    "attempt": _used,
+                    "max_attempts": _max_retry,
+                    "message": _msg,
+                    "exhausted": True,
+                }
                 state["_progress"] = {
                     "stage": _skill_name,
                     "status": "failed",
@@ -1185,6 +1400,12 @@ class PipelineSkillRunnerMixin:
                         exc_info=True,
                     )
                 return state
+            # 契约已齐：清掉同阶段生成契约反馈，避免混入后续 L0/L1 人审
+            _rf_clear = str(state.get("_reject_feedback") or "")
+            if _rf_clear.lstrip().startswith(
+                ("GENERATION_CONTRACT:", "UPSTREAM_COVERAGE:")
+            ):
+                state.pop("_reject_feedback", None)
             # 每个产物归档预审（L0+可选 L1 Ollaya），供 UI 按卡片回看
             try:
                 from core.harness.execution.factory_hitl_prereview import (

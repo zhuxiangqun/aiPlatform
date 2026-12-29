@@ -1408,6 +1408,28 @@ def auto_wire_team_stages(stages: Any, *, resolve_contract: Any = None) -> Any:
     return _fn(stages, resolve_contract=resolve_contract)
 
 
+def apply_agent_mode_defaults_to_stage_list(stages: Any) -> Any:
+    """对阶段列表 setdefault Agent 工厂质量门（upstream/BOM 等；按 output_artifact）。
+
+    Args:
+        stages: 阶段 dict / PipelineStageConfig 列表。
+    """
+    from core.schemas_builder import apply_agent_mode_defaults_to_stage_list as _fn
+
+    return _fn(stages)
+
+
+def merge_agent_mode_stage_defaults_into_dict(stage: Any) -> Any:
+    """对单个阶段 dict 做 agent mode quality_gate setdefault。
+
+    Args:
+        stage: 阶段配置字典。
+    """
+    from core.schemas_builder import merge_agent_mode_stage_defaults_into_dict as _fn
+
+    return _fn(stage)
+
+
 def diff_team_stage_wiring(stages: Any, *, resolve_contract: Any = None) -> Any:
     """Dry-run 团队接线 diff（不改入参）。
 
@@ -11611,6 +11633,10 @@ from core.harness.team.factory_seeds import (  # noqa: boundary — CoreFacade r
     resolve_team_yaml_candidates,
     rollback_team_factory_seeds,
     sync_coding_closed_loop_team_seeds,
+)
+from core.management.agent_seed_sync import (  # noqa: boundary — CoreFacade re-export
+    install_workspace_agent_seed,
+    materialize_workspace_agent_seeds,
 )
 from core.harness.team.friction import (  # noqa: boundary — CoreFacade re-export
     attach_friction_cta,
@@ -24397,6 +24423,7 @@ from core.harness.execution.prd_quality_gate import factory_finalize_prd  # noqa
 from core.harness.execution.prd_quality_gate import materialize_prd_artifact  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.prd_quality_gate import set_prd_markdown_parser  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.prd_quality_gate import seed_confirmed_prd_into_state  # noqa: boundary — CoreFacade canonical re-export
+from core.harness.execution.prd_quality_gate import restore_prd_data_baseline  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.prd_quality_gate import collect_decision_enum_catalog  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.prd_quality_gate import followup_questions_from_report  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.prd_quality_gate import format_decision_enum_catalog  # noqa: boundary — CoreFacade canonical re-export
@@ -26441,6 +26468,54 @@ def hydrate_artifact_prereviews(
         fill_missing_l1=fill_missing_l1,
         stages=stages,
     )
+
+
+def collect_upstream_id_coverage_gaps(
+    state,
+    *,
+    stage=None,
+    artifact=None,
+    stages=None,
+    coverage_keys=None,
+    max_points: int = 12,
+):
+    """上游 FR/US 等 id 相对本阶段产物的确定性覆盖缺口（生成契约，非 L0/L1）。
+
+    Args:
+        state: pipeline state。
+        stage: 当前阶段。
+        artifact: 本阶段产物。
+        stages: 团队 stages。
+        coverage_keys: 显式上游键。
+        max_points: 最多条数。
+    """
+    from core.harness.execution.upstream_id_coverage import (
+        collect_upstream_id_coverage_gaps as _fn,
+    )
+
+    return _fn(
+        state,
+        stage=stage,
+        artifact=artifact,
+        stages=stages,
+        coverage_keys=coverage_keys,
+        max_points=max_points,
+    )
+
+
+def format_upstream_coverage_feedback(gaps, *, attempt: int = 1, max_attempts: int = 1):
+    """把上游覆盖缺口编成同阶段打回反馈（``UPSTREAM_COVERAGE:`` 前缀）。
+
+    Args:
+        gaps: 缺口短句列表。
+        attempt: 打回序号。
+        max_attempts: 最大打回次数。
+    """
+    from core.harness.execution.upstream_id_coverage import (
+        format_upstream_coverage_feedback as _fn,
+    )
+
+    return _fn(gaps, attempt=attempt, max_attempts=max_attempts)
 
 
 def promote_factory_assets_to_workspace(project_id: str, app_name: str, items=None, **kwargs):

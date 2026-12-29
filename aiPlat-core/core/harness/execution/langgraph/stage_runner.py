@@ -157,15 +157,28 @@ class StageRunner:
         s = stage if stage is not None else self._stage
         # Determine model_name from stage config or purpose-based routing
         model_name = ""
+        _stage_purpose = "agent"
         if s:
+            try:
+                from core.harness.execution.generation_protocol import resolve_stage_purpose
+
+                _stage_purpose = resolve_stage_purpose(s) or "agent"
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "StageRunner resolve_stage_purpose failed", exc_info=True
+                )
+                _stage_purpose = "agent"
             if s.model:
                 model_name = s.model
-            elif s.generate_test_plan:
+            elif s.generate_test_plan and not str(
+                getattr(s, "skill_model_purpose", "") or ""
+            ).strip():
                 from core.harness.utils.model_injection import best_model_for_purpose
                 model_name = best_model_for_purpose("agent")
         if not model_name:
             from core.harness.utils.model_injection import best_model_for_purpose
-            model_name = best_model_for_purpose("agent")
+            # 唯一选模入口：purpose → best_model_for_purpose → infra ModelManager
+            model_name = best_model_for_purpose(_stage_purpose)
         max_steps = getattr(self._config, 'max_steps_per_stage', 10) if self._config else 1
         # max_tokens: per-stage token budget, derived from pipeline config
         raw_budget = getattr(self._config, 'max_tokens_per_run', 100000) if self._config else 100000
@@ -241,11 +254,14 @@ class StageRunner:
             if isinstance(_loop_model, str) and _loop_model.strip() and not model_name:
                 model_name = _loop_model.strip()
             _loop_model = None
+        if model_name:
+            # 为什么：PipelineEngine 常注入 purpose=agent 的 adapter；阶段须按 model_name 重选
+            _loop_model = None
         if not model_name:
             try:
                 from core.harness.utils.model_injection import best_model_for_purpose
 
-                model_name = best_model_for_purpose("agent") or ""
+                model_name = best_model_for_purpose(_stage_purpose) or ""
             except Exception:
                 logging.getLogger(__name__).debug(
                     "StageRunner fallback model name resolve failed", exc_info=True
@@ -285,10 +301,16 @@ class StageRunner:
                 "_agent_id": state.get("_agent_id") or (str(s.agent_id or s.id) if s else ""),
                 "_agent_namespace": str(s.agent_id or s.id) if s else "",
                 "_shared_state_board": state.get("_shared_state_board", []),
-                "_enable_query_rewrite": bool(
-                    state.get("_enable_query_rewrite")
-                    if "_enable_query_rewrite" in state
-                    else (getattr(s, "enable_query_rewrite", False) if s else False)
+                "_llm_purpose": _stage_purpose,
+                "skill_model_purpose": _stage_purpose,
+                "_enable_query_rewrite": (
+                    False
+                    if s and bool(getattr(s, "uses_file_output", False))
+                    else bool(
+                        state.get("_enable_query_rewrite")
+                        if "_enable_query_rewrite" in state
+                        else (getattr(s, "enable_query_rewrite", False) if s else False)
+                    )
                 ),
                 "_max_consecutive_llm_failures": getattr(s, 'max_consecutive_llm_failures', 3),
                 "_knowledge_bases": getattr(s, 'knowledge_bases', []) if s else [],
@@ -637,21 +659,19 @@ class StageRunner:
                 state, tokens_used, stage_key=_sk, also_keys=_aliases
             )
         elif _already and _sk:
-            # rollup 常只写 progress.stage（artifact）；镜像到 id/skill/agent 供进度表查找
+            # rollup 常只写 progress.stage（artifact）；组内取 max 写回全部键，防 15.7k/8.4k 分叉
             try:
-                _src = None
-                for _k in [_sk, *_aliases]:
+                _keys = [k for k in [_sk, *_aliases] if k]
+                _best: dict = {}
+                for _k in _keys:
                     _e = _bucket.get(_k)
-                    if isinstance(_e, dict) and int(_e.get("tokens") or 0) > 0:
-                        _src = dict(_e)
-                        break
-                if _src is not None:
-                    for _k in [_sk, *_aliases]:
-                        if not _k:
-                            continue
-                        _cur = _bucket.get(_k)
-                        if not isinstance(_cur, dict) or int(_cur.get("tokens") or 0) <= 0:
-                            _bucket[_k] = dict(_src)
+                    if not isinstance(_e, dict):
+                        continue
+                    if int(_e.get("tokens") or 0) > int(_best.get("tokens") or 0):
+                        _best = dict(_e)
+                if _best:
+                    for _k in _keys:
+                        _bucket[_k] = dict(_best)
             except Exception:
                 logging.getLogger(__name__).debug(
                     "stage_tokens alias mirror skipped", exc_info=True

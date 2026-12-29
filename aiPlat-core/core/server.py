@@ -792,24 +792,17 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         logging.debug(str(e), exc_info=True)
 
-    # Workspace agent seeds (user-facing). Best-effort materialization into ~/.aiplat/agents (do NOT overwrite).
+    # Workspace agent seeds：平台创建/启动物化；缺失安装，种子 version 更高则升级重导入
     try:
-        from pathlib import Path
+        from core.management.agent_seed_sync import materialize_workspace_agent_seeds
 
-        seeds_dir = Path(__file__).resolve().parent / "workspace_seeds" / "agents"
-        workspace_dir = Path(get_aiplat_data_dir("agents"))
-        if seeds_dir.exists():
-            workspace_dir.mkdir(parents=True, exist_ok=True)
-            for item in seeds_dir.iterdir():
-                if not item.is_dir():
-                    continue
-                dst = workspace_dir / item.name
-                if dst.exists():
-                    continue
-                try:
-                    shutil.copytree(item, dst)
-                except Exception as e:
-                    logging.debug(str(e), exc_info=True)
+        _agent_seed_sync = materialize_workspace_agent_seeds(refresh_newer=True)
+        if _agent_seed_sync.get("refreshed") or _agent_seed_sync.get("installed"):
+            logging.getLogger(__name__).info(
+                "workspace agent seeds: installed=%s refreshed=%s",
+                _agent_seed_sync.get("installed"),
+                _agent_seed_sync.get("refreshed"),
+            )
     except Exception as e:
         logging.debug(str(e), exc_info=True)
 

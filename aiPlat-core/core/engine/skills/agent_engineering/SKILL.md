@@ -5,11 +5,12 @@ description: >-
   根据PRD和架构设计,将应用需求分解为Agent和多个Skill的Agent模型应用。
   输出AGENT.md和多个SKILL.md文件。
 category: generation
-version: 1.4.0
+version: 1.4.1
 status: enabled
 invocation_mode: auto
 execution_mode: prompt
 execution_type: prompt
+uses_file_output: true
 triggers:
   - Agent应用
   - Agent模型
@@ -53,7 +54,8 @@ completion_criterion: |
   5. 每个 SKILL.md frontmatter 含 completion_criterion，且引用来自本轮 PRD 的 FR/AC（不得空泛）
   6. 异步任务状态机按角色一致：仅终态聚合阶段可将任务标 completed；ingress 成功不得 completed
   7. 交付可执行程序：非 LLM 本质的 Skill 须 handler（或 BOM 已 bind 平台能力）；禁止仅靠 prompt 假装 I/O；对外禁止绝对路径出参
-version: 1.4.0
+  8. 输出前 BOM 契约自检：每个 create/bind 实名均有同名落盘文件；禁止 invent 近义名
+version: 1.4.1
 keywords:
   objects:
   - Agent
@@ -201,6 +203,15 @@ Agent 应用 = AGENT.md (编排) + SKILL.md × N (能力单元)。
 7. **交付清单（强制）**：每个 BOM `kind=skill` 的 create/bind 实名 → 对应 `## FILE: …/skills/{stem}/SKILL.md`（bind 可仅契约壳）；禁止 invent 近义名，否则 admit `bom_product_mismatch`。
 8. **列表对齐**：`agent_manifest.skill_routing` ≡ BOM skill 名（及 owner）；`agents[].skills` ≡ `required_skills` ≡ 同集合按 owner 分组（禁止只写子集）。
 9. **勿再 invent `*_guard` Tool**：若 architecture BOM 已剔除未进 ToolRegistry 的防护空壳，本步**不要**手写同名 draft；安全叙述写入 `security` 章或已 bind 能力的契约。
+
+### Step 1.8: 输出前 BOM 契约自检（强制 — 确定性勾检，首稿即齐）
+
+在写出最终 `## FILE:` 集合之前，必须完成下列勾检（可写在推理中，但**产物必须已满足**；未齐不得收工）。平台会在同阶段用 admit/`validate_capability_bom` 再验一遍，失败则注入 `GENERATION_CONTRACT` 打回再生成，**不要指望用户点「重做」碰运气**。
+
+1. 从上游 architecture 抄出 `capability_bom[]` 全表（kind / name / bind_or_create）。
+2. 对每个 `create`（及需落盘壳的 `bind` skill）：核对将输出的 `## FILE:` 路径 stem **等于** BOM `name`（禁止近义 invent）。
+3. 核对 `agent_manifest.json` 的 `skill_routing` keys ≡ BOM skill 名；各 AGENT `required_skills` 无漏无多。
+4. 若任一 BOM create 缺 FILE，或 FILE 名 ≠ BOM name → 先补齐/改名再输出，禁止带着缺口交付。
 
 ### Step 2: 分解功能为 Skills
 对 PRD 的每个 `functional_requirement`:

@@ -71,6 +71,24 @@ def test_sum_external_from_stage_map_and_run_state():
     assert external_tokens_from_run_state({"tokens_used": 9999}) == 0
 
 
+def test_sum_external_dedupes_alias_mirrors():
+    st = {
+        "architecture_design": {
+            "tokens": 13582, "prompt": 7501, "completion": 6081, "route_external": 13582,
+        },
+        "canvas_node_2": {
+            "tokens": 13582, "prompt": 7501, "completion": 6081, "route_external": 13582,
+        },
+        "architecture": {
+            "tokens": 13582, "prompt": 7501, "completion": 6081, "route_external": 13582,
+        },
+        "requirement_analysis": {
+            "tokens": 15755, "prompt": 9727, "completion": 6028, "route_external": 7305,
+        },
+    }
+    assert sum_external_tokens_from_stage_map(st) == 13582 + 7305
+
+
 def test_build_and_compare_baseline_receipt():
     r = build_external_baseline_receipt([100, 200, 300], label="before", team_id="default")
     assert r["n"] == 3

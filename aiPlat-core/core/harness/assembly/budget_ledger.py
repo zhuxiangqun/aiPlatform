@@ -258,6 +258,9 @@ def median_external_tokens(samples: List[int]) -> int:
 def sum_external_tokens_from_stage_map(stage_tokens: Any) -> int:
     """从 persist 的 ``stage_tokens`` 合计 ``route_external``（§F 可复算）。
 
+    同阶段别名键（prd/canvas_node_1/pm_agent）常镜像同一 ``route_external``；
+    按 (route_external, tokens, prompt, completion) 去重后再加，避免虚高。
+
     Args:
         stage_tokens: ``state["stage_tokens"]`` 或 ``tokens_json`` 解析结果。
 
@@ -266,11 +269,24 @@ def sum_external_tokens_from_stage_map(stage_tokens: Any) -> int:
     """
     if not isinstance(stage_tokens, Mapping):
         return 0
+    seen: set = set()
     total = 0
     for entry in stage_tokens.values():
         if not isinstance(entry, Mapping):
             continue
-        total += int(entry.get("route_external") or 0)
+        ext = int(entry.get("route_external") or 0)
+        if ext <= 0:
+            continue
+        sig = (
+            ext,
+            int(entry.get("tokens") or 0),
+            int(entry.get("prompt") or 0),
+            int(entry.get("completion") or 0),
+        )
+        if sig in seen:
+            continue
+        seen.add(sig)
+        total += ext
     return total
 
 
@@ -420,6 +436,19 @@ def rollup_ledger_to_stage_tokens(
                 entry["route_class"] = ledger.route_class
                 rc_key = f"route_{ledger.route_class}"
                 entry[rc_key] = int(entry.get(rc_key) or 0) + int(ledger.total or 0)
+                # 别名键同步 route_*，否则 skill 有 external、id 镜像无字段
+                for ak in list(also_keys or []):
+                    t = str(ak or "").strip()
+                    if not t or t == key:
+                        continue
+                    other = bucket.get(t)
+                    if isinstance(other, dict):
+                        other["route_class"] = entry.get("route_class")
+                        other[rc_key] = entry.get(rc_key)
+                        if entry.get("model") and not other.get("model"):
+                            other["model"] = entry["model"]
+                    else:
+                        bucket[t] = dict(entry)
         # §F：同步 run 级 budget_rollups.external 合计（中位数在跨 N run 回执上算）
         roll = state.get("budget_rollups")
         if not isinstance(roll, dict):

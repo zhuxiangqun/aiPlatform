@@ -2202,34 +2202,29 @@ async def list_agent_seeds():
 
 
 @router.post("/workspace/agents/seeds/{seed_id}/install", response_model=Dict[str, Any])
-async def install_agent_seed(seed_id: str):
-    """Install a workspace agent seed template into ~/.aiplat/agents/.
+async def install_agent_seed(seed_id: str, force: bool = False):
+    """从 ``workspace_seeds/agents`` 安装到运行时 agents 目录（平台创建/升级导入入口）。
 
     Args:
         seed_id: seed 标识。
+        force: True 时覆盖已安装副本（种子更新后重导入；默认仍 409 防误覆盖）。
     """
-    import shutil as _shutil
-    from pathlib import Path as _P
+    from core.management.agent_seed_sync import install_workspace_agent_seed
 
-    seeds_dir = _P(__file__).resolve().parents[2] / "workspace_seeds" / "agents"
-    seed_dir = seeds_dir / seed_id
-    if not seed_dir.exists():
-        raise HTTPException(status_code=404, detail=f"Seed template '{seed_id}' not found")
-
-    workspace_dir = _P.home() / ".aiplat" / "agents"
-    dst = workspace_dir / seed_id
-    if dst.exists():
-        raise HTTPException(status_code=409, detail=f"Agent '{seed_id}' already installed")
-
-    try:
-        workspace_dir.mkdir(parents=True, exist_ok=True)
-        _shutil.copytree(seed_dir, dst)
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to install seed: {str(e)}")
-
-    return {"status": "installed", "id": seed_id}
+    res = install_workspace_agent_seed(seed_id, force=bool(force))
+    if not res.get("ok"):
+        status = str(res.get("status") or "")
+        detail = str(res.get("detail") or status)
+        if status == "exists":
+            raise HTTPException(status_code=409, detail=detail)
+        if "not found" in detail:
+            raise HTTPException(status_code=404, detail=detail)
+        raise HTTPException(status_code=500, detail=detail)
+    return {
+        "status": res.get("status"),
+        "id": res.get("id"),
+        "force": bool(force),
+    }
 
 
 @router.get("/workspace/agents/{agent_id}", response_model=Dict[str, Any])

@@ -1581,6 +1581,80 @@ def materialize_prd_artifact(
     return art
 
 
+# 确认基线落盘名：get_full_state 只还原阶段产物，须用此文件回填 prd_data。
+_PRD_DATA_BASENAME = "prd_data.json"
+
+
+def _prd_data_file_path(state: Dict[str, Any]) -> str:
+    """``output_dir/prd_data.json``；无 output_dir 则空串。
+
+    Args:
+        state: pipeline state。
+    """
+    base = str((state or {}).get("output_dir") or "").strip()
+    if not base:
+        return ""
+    return os.path.join(base, _PRD_DATA_BASENAME)
+
+
+def _persist_prd_data_file(state: Dict[str, Any], prd_data: Dict[str, Any]) -> None:
+    """把确认基线写到 output_dir，供读路径 / 跨 worker 恢复。
+
+    Args:
+        state: pipeline state（取 output_dir）。
+        prd_data: 确认 PRD dict。
+    """
+    path = _prd_data_file_path(state)
+    if not path:
+        return
+    try:
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(prd_data, fh, ensure_ascii=False, indent=2, default=str)
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "persist prd_data.json skipped", exc_info=True
+        )
+
+
+def restore_prd_data_baseline(state: Dict[str, Any]) -> bool:
+    """若 state 无可用 ``prd_data``，从 ``output_dir/prd_data.json`` 回填。
+
+    为什么：``get_full_state`` / DB 恢复不带项目基线，hydrate 与 L1 会误报
+    「确认基线在 state 中缺失」，驳回反馈也变成接线噪音。
+
+    Args:
+        state: pipeline state（原地修改）。
+
+    Returns:
+        True 表示 state 现已有可用基线（原本就有或刚回填）。
+    """
+    if not isinstance(state, dict):
+        return False
+    existing = state.get("prd_data")
+    if isinstance(existing, dict) and (
+        existing.get("title") or looks_like_prd(existing)
+    ):
+        return True
+    path = _prd_data_file_path(state)
+    if not path or not os.path.isfile(path):
+        return False
+    try:
+        with open(path, encoding="utf-8") as fh:
+            loaded = json.load(fh)
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "restore prd_data.json skipped", exc_info=True
+        )
+        return False
+    if not isinstance(loaded, dict):
+        return False
+    if not (loaded.get("title") or looks_like_prd(loaded)):
+        return False
+    state["prd_data"] = loaded
+    return True
+
+
 def seed_confirmed_prd_into_state(state: Dict[str, Any], prd_data: Any) -> bool:
     """Attach confirmed PRD as ``prd_data`` baseline for rebuild regeneration.
 
@@ -1593,6 +1667,7 @@ def seed_confirmed_prd_into_state(state: Dict[str, Any], prd_data: Any) -> bool:
     if not (prd_data.get("title") or looks_like_prd(prd_data)):
         return False
     state["prd_data"] = prd_data
+    _persist_prd_data_file(state, prd_data)
     desc = state.get("description")
     title = prd_data.get("title")
     if isinstance(desc, str) and title and "confirmed_prd" not in desc:

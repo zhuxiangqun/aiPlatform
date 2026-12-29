@@ -65,6 +65,8 @@ def _stage_token_alias_keys(stg: Any) -> tuple:
 def _lookup_stage_token_entry(bucket: Dict[str, Any], stg: Any) -> int:
     """按阶段别名（含 skill 模糊）取用量；与工厂页 lookupStageTokens 对齐。
 
+    同一阶段常有 id/skill/artifact/agent 多键；取其中最大，避免先命中镜像键漏掉 skill 累加。
+
     Args:
         bucket: ``stage_tokens`` 字典。
         stg: 阶段配置或 store 行。
@@ -73,18 +75,17 @@ def _lookup_stage_token_entry(bucket: Dict[str, Any], stg: Any) -> int:
         该阶段 tokens；未命中为 0。
     """
     aliases = [str(a or "").strip() for a in _stage_token_alias_keys(stg) if str(a or "").strip()]
+    best = 0
     for ak in aliases:
         entry = bucket.get(ak)
         if isinstance(entry, dict):
-            n = int(entry.get("tokens") or 0)
-            if n > 0:
-                return n
-        elif isinstance(entry, (int, float)) and int(entry) > 0:
-            return int(entry)
+            best = max(best, int(entry.get("tokens") or 0))
+        elif isinstance(entry, (int, float)):
+            best = max(best, int(entry))
     # 为什么：ledger 常以 skill 名入账（如 app_page_generation），而阶段 id 是 canvas_node_N
     hints = [a.lower() for a in aliases if a]
     if not hints:
-        return 0
+        return best
     for key, entry in bucket.items():
         low = str(key or "").lower()
         if not low:
@@ -92,12 +93,10 @@ def _lookup_stage_token_entry(bucket: Dict[str, Any], stg: Any) -> int:
         if not any(h == low or h in low or low in h for h in hints):
             continue
         if isinstance(entry, dict):
-            n = int(entry.get("tokens") or 0)
-            if n > 0:
-                return n
-        elif isinstance(entry, (int, float)) and int(entry) > 0:
-            return int(entry)
-    return 0
+            best = max(best, int(entry.get("tokens") or 0))
+        elif isinstance(entry, (int, float)):
+            best = max(best, int(entry))
+    return best
 
 
 def _sum_tokens_from_stage_map(state: Dict[str, Any], stages: Any) -> int:
@@ -115,14 +114,9 @@ def _sum_tokens_from_stage_map(state: Dict[str, Any], stages: Any) -> int:
         return int(state.get("tokens_used") or 0)
     stages_list = list(stages or [])
     if not stages_list:
-        # 无 stages 配置时（单测/早期 persist）：直接汇总 bucket，避免合计恒为 0
-        total = 0
-        for entry in bucket.values():
-            if isinstance(entry, dict):
-                total += int(entry.get("tokens") or 0)
-            elif isinstance(entry, (int, float)):
-                total += int(entry)
-        return total if total > 0 else int(state.get("tokens_used") or 0)
+        # 为什么：无 stages 时若把 bucket 全键相加，会把 prd/canvas_node_1/pm_agent
+        # 等同值镜像计 3～4 遍（本 run 曾把 22k 虚报成 95k）。
+        return int(state.get("tokens_used") or 0)
     total = 0
     for stg in stages_list:
         total += _lookup_stage_token_entry(bucket, stg)
@@ -575,6 +569,7 @@ def _make_store_callback(run_id: str, store):
                     _live_map = {}
             # 为什么：tokens_used+_stage_tokens_used 会与分阶段表脱节；以去重阶段合计为准
             _from_map = 0
+            _stages_cfg: list = []
             try:
                 _stages_cfg = store.load_stages_config(run_id) or []
                 _from_map = _sum_tokens_from_stage_map(
@@ -583,6 +578,7 @@ def _make_store_callback(run_id: str, store):
                 )
             except Exception:
                 _from_map = 0
+                _stages_cfg = []
             _live_tokens = max(
                 int(state.get("tokens_used") or 0),
                 int(state.get("_stage_tokens_used") or 0),
@@ -595,6 +591,12 @@ def _make_store_callback(run_id: str, store):
                 _db_tok = 0
             if _live_tokens <= 0 and _db_tok > 0:
                 _tokens_used_arg = -1  # skip column update
+            elif _from_map > 0 and _stages_cfg:
+                # 有阶段表时写回去重合计，纠正别名全加造成的虚高（勿再 max 死锁旧 95k）
+                _tokens_used_arg = max(
+                    int(_from_map),
+                    int(state.get("_stage_tokens_used") or 0),
+                )
             else:
                 _tokens_used_arg = max(_live_tokens, _db_tok)
             if _tokens_used_arg >= 0:
@@ -1061,9 +1063,9 @@ async def pipeline_hitl_resolve(project_id: str, request: Request) -> Dict[str, 
             )
         return {"status": "resolved", "project_id": project_id, "action": action}
 
-    # Cross-worker fallback: write action to DB — engine polls it
+    # Cross-worker fallback: write action (+ reject feedback) to DB — engine polls it
     store = get_pipeline_run_store()
-    ok = store.write_hitl_action(project_id, action)
+    ok = store.write_hitl_action(project_id, action, feedback=feedback)
     if ok:
         # 为什么：跨 worker 时本机无 engine._audit_hitl，须直接写 Session
         try:

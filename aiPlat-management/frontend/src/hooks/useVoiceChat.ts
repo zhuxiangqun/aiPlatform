@@ -7,6 +7,14 @@ export type AnswerAudit = {
   reason?: string;
   refetch_excerpts?: Array<{ source_id?: string; title?: string; excerpt?: string }>;
   checks?: Array<{ id?: string; ok?: boolean; detail?: string }>;
+  primary_concern?: string;
+  concern_label?: string;
+  passable_noul?: number;
+  risk_score?: number;
+  confidence?: number;
+  soft_advisory?: boolean;
+  curation_suitable?: 'recommend' | 'caution' | 'avoid' | string;
+  curation_hint?: string;
 };
 
 export type Message = {

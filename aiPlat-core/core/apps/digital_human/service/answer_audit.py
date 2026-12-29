@@ -98,6 +98,19 @@ _CONCERN_LABELS = {
 }
 
 
+# 策展入库提示（人点「有用」才真正入库；机器只给旁证）
+_CURATION_HINTS = {
+    "recommend": "建议可策展：依据可背书；点「有用」才入库",
+    "caution": "谨慎策展：仅部分可采信或低把握；确认后再点「有用」",
+    "avoid": "不建议入库：依据不足或硬冲突；勿直接点「有用」",
+}
+_SOFT_AUDIT_CONCERNS = frozenset({"overclaim", "thin_evidence", "other"})
+_HARD_AUDIT_CONCERNS = frozenset({"wrong_scope", "menu_miss", "conflict"})
+_HYGIENE_HARD_CHECK_IDS = frozenset(
+    {"citation_exists", "citation_ids", "citation_closed_set", "refetch_nonempty"}
+)
+
+
 @dataclass
 class AuditVerdict:
     """用户可见的依据审计结果。
@@ -110,6 +123,10 @@ class AuditVerdict:
         primary_concern: Ollaya 主因（可空）。
         passable_noul: 可采信概率 0–1（可空）。
         risk_score: 误导操作风险分（可空）。
+        confidence: 独立裁决把握 0–1（可空；≠通过率）。
+        soft_advisory: 低把握弱裁决，勿当硬不可背书。
+        curation_suitable: recommend | caution | avoid（进化素材旁证）。
+        curation_hint: 给人看的策展一句提示。
     """
 
     status: AuditStatus = "partial"
@@ -119,6 +136,10 @@ class AuditVerdict:
     primary_concern: str = ""
     passable_noul: Optional[float] = None
     risk_score: Optional[float] = None
+    confidence: Optional[float] = None
+    soft_advisory: bool = False
+    curation_suitable: str = "caution"
+    curation_hint: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
         """序列化为 API/WS 字段。"""
@@ -127,6 +148,10 @@ class AuditVerdict:
             "reason": self.reason,
             "checks": [c.to_dict() for c in self.checks],
             "refetch_excerpts": list(self.refetch_excerpts),
+            "soft_advisory": bool(self.soft_advisory),
+            "curation_suitable": self.curation_suitable or "caution",
+            "curation_hint": self.curation_hint
+            or _CURATION_HINTS.get(self.curation_suitable or "caution", ""),
         }
         if (self.primary_concern or "").strip():
             out["primary_concern"] = self.primary_concern.strip()
@@ -137,6 +162,8 @@ class AuditVerdict:
             out["passable_noul"] = self.passable_noul
         if self.risk_score is not None:
             out["risk_score"] = self.risk_score
+        if self.confidence is not None:
+            out["confidence"] = self.confidence
         return out
 
 
@@ -546,8 +573,8 @@ def _reconcile_audit_axes(
     c = (concern or "").strip() or "other"
     status: AuditStatus = choice
     notes: List[str] = []
-    hard = {"wrong_scope", "menu_miss", "conflict"}
-    soft = {"overclaim", "thin_evidence", "other"}
+    hard = _HARD_AUDIT_CONCERNS
+    soft = _SOFT_AUDIT_CONCERNS
     if status == "trusted" and c in hard:
         status = "untrusted" if c == "menu_miss" else "partial"
         notes.append(f"concern={c}→{status}")
@@ -579,6 +606,81 @@ def _reconcile_audit_axes(
     if status == "trusted":
         c = "none"
     return status, c, ";".join(notes)
+
+
+def _hygiene_hard_failed(checks: Sequence[AuditCheck]) -> bool:
+    """卫生门硬失败（无引用/非法源/重查空）→ 不可作进化素材。
+
+    Args:
+        checks: 审计检查列表。
+    """
+    for c in checks or []:
+        if not isinstance(c, AuditCheck):
+            continue
+        if c.id in _HYGIENE_HARD_CHECK_IDS and not c.ok:
+            return True
+    return False
+
+
+def apply_audit_curation_policy(
+    verdict: AuditVerdict,
+    *,
+    confidence: Optional[float] = None,
+) -> AuditVerdict:
+    """弱裁决降级 + 策展旁证（≠自动入库；人点「有用」才进样本）。
+
+    Args:
+        verdict: 已有审计结果。
+        confidence: Ollaya/LLM 把握；未传则用 ``verdict.confidence``。
+    """
+    if not isinstance(verdict, AuditVerdict):
+        return verdict
+    conf = confidence if confidence is not None else verdict.confidence
+    try:
+        conf_f = float(conf) if conf is not None else None
+    except (TypeError, ValueError):
+        conf_f = None
+    concern = str(verdict.primary_concern or "").strip()
+    hygiene_fail = _hygiene_hard_failed(verdict.checks)
+    soft = False
+    status = str(verdict.status or "partial")
+    # 低把握 + 软主因 + 卫生未硬挂：勿当硬「不可背书」
+    if (
+        not hygiene_fail
+        and status in ("partial", "untrusted")
+        and conf_f is not None
+        and conf_f < 0.4
+        and concern in _SOFT_AUDIT_CONCERNS | {"", "none"}
+    ):
+        soft = True
+        if status == "untrusted":
+            status = "partial"
+    # 硬主因 + 高把握才维持 untrusted 的「不建议入库」
+    if hygiene_fail:
+        suitable = "avoid"
+    elif status == "trusted" and not soft:
+        suitable = "recommend"
+    elif status == "untrusted" and not soft:
+        suitable = "avoid"
+    else:
+        suitable = "caution"
+    reason = str(verdict.reason or "")
+    if soft and "低把握" not in reason:
+        tip = "独立裁决把握偏低，仅作参考，非硬不可背书。"
+        reason = f"{reason} · {tip}".strip(" ·") if reason else tip
+    return AuditVerdict(
+        status=status,  # type: ignore[arg-type]
+        reason=reason,
+        checks=list(verdict.checks),
+        refetch_excerpts=list(verdict.refetch_excerpts),
+        primary_concern=verdict.primary_concern,
+        passable_noul=verdict.passable_noul,
+        risk_score=verdict.risk_score,
+        confidence=conf_f,
+        soft_advisory=soft,
+        curation_suitable=suitable,
+        curation_hint=_CURATION_HINTS[suitable],
+    )
 
 
 def _try_ollaya_judge(
@@ -661,9 +763,14 @@ def _try_ollaya_judge(
             bits.append(f"passable={pn:.2f}")
         if rs is not None:
             bits.append(f"risk={rs:.2f}")
+        conf_f: Optional[float] = None
         conf = scored.get("confidence")
-        if conf is not None:
-            bits.append(f"confidence={conf}")
+        try:
+            if conf is not None:
+                conf_f = float(conf)
+                bits.append(f"confidence={conf_f:.2f}")
+        except (TypeError, ValueError):
+            conf_f = None
         if recon:
             bits.append(recon)
         note = " ".join(b for b in bits if b).strip()
@@ -673,6 +780,7 @@ def _try_ollaya_judge(
             "primary_concern": concern,
             "passable_noul": pn,
             "risk_score": rs,
+            "confidence": conf_f,
             "raw_choice": choice,
         }
     except Exception:
@@ -858,10 +966,14 @@ async def run_answer_audit(
             if c.source_id and c.source_id not in catalog_ids()
         ]
         if bad:
-            return AuditVerdict(
-                status="untrusted",
-                reason="依据含未接线源，不可背书",
-                checks=[AuditCheck("citation_closed_set", False, ",".join(bad[:6]))],
+            return apply_audit_curation_policy(
+                AuditVerdict(
+                    status="untrusted",
+                    reason="依据含未接线源，不可背书",
+                    checks=[
+                        AuditCheck("citation_closed_set", False, ",".join(bad[:6]))
+                    ],
+                )
             )
 
         refetch_rows: List[Dict[str, Any]] = []
@@ -926,6 +1038,7 @@ async def run_answer_audit(
 
         # 仅卫生硬失败（空 citation / 非法源 / 重查空）才跳过独立裁决
         if hygiene.status == "untrusted" and not menu_nav_missing_brief:
+            hygiene = apply_audit_curation_policy(hygiene)
             _maybe_enqueue_audit_shadow(
                 question=question,
                 answer=answer,
@@ -942,6 +1055,7 @@ async def run_answer_audit(
         judge_concern = ""
         judge_passable: Optional[float] = None
         judge_risk: Optional[float] = None
+        judge_confidence: Optional[float] = None
 
         if do_judge:
             want_ollaya = mode in ("auto", "ollaya")
@@ -964,6 +1078,11 @@ async def run_answer_audit(
                     judge_concern = str(ollaya_hit.get("primary_concern") or "")
                     judge_passable = ollaya_hit.get("passable_noul")  # type: ignore[assignment]
                     judge_risk = ollaya_hit.get("risk_score")  # type: ignore[assignment]
+                    try:
+                        if ollaya_hit.get("confidence") is not None:
+                            judge_confidence = float(ollaya_hit.get("confidence"))  # type: ignore[arg-type]
+                    except (TypeError, ValueError):
+                        judge_confidence = None
                     judge_via = "ollaya"
             if judged is None and want_llm:
                 llm_hit = await _llm_independent_judge(
@@ -1059,6 +1178,7 @@ async def run_answer_audit(
                     float(judge_passable) if judge_passable is not None else None
                 ),
                 risk_score=float(judge_risk) if judge_risk is not None else None,
+                confidence=judge_confidence,
             )
         elif skip_llm or not do_judge:
             verdict = AuditVerdict(
@@ -1077,6 +1197,9 @@ async def run_answer_audit(
                 refetch_excerpts=list(hygiene.refetch_excerpts),
             )
 
+        verdict = apply_audit_curation_policy(
+            verdict, confidence=judge_confidence
+        )
         _maybe_enqueue_audit_shadow(
             question=question,
             answer=answer,
@@ -1086,10 +1209,12 @@ async def run_answer_audit(
         return verdict
     except Exception as e:
         logger.warning("run_answer_audit failed: %s", e)
-        return AuditVerdict(
-            status="partial",
-            reason="审计暂不可用",
-            checks=[AuditCheck("audit_error", False, str(e)[:120])],
+        return apply_audit_curation_policy(
+            AuditVerdict(
+                status="partial",
+                reason="审计暂不可用",
+                checks=[AuditCheck("audit_error", False, str(e)[:120])],
+            )
         )
 
 
@@ -1099,10 +1224,12 @@ def unavailable_verdict(reason: str = "审计暂不可用") -> AuditVerdict:
     Args:
         reason: 展示给用户的短理由。
     """
-    return AuditVerdict(
-        status="partial",
-        reason=reason,
-        checks=[AuditCheck("audit_skipped", False, reason)],
+    return apply_audit_curation_policy(
+        AuditVerdict(
+            status="partial",
+            reason=reason,
+            checks=[AuditCheck("audit_skipped", False, reason)],
+        )
     )
 
 

@@ -3,7 +3,7 @@ name: architect_agent
 display_name: 系统架构师
 description: 根据PRD完成系统架构设计（Agent 模式以 capability_bom 为能力真源）
 agent_type: conversational
-version: 1.1.0
+version: 1.2.2
 required_skills:
 - architecture_design
 output_artifact: architecture
@@ -20,7 +20,7 @@ required_tools:
 - search
 - file_operations
 config:
-  system_prompt: '调用 architecture_design 输出完整架构 JSON。Agent 模式必填：context、design_decisions、agents、capability_bom、data_flow、security、ui_bindings。能力只写 capability_bom（skill_routing 由平台派生）。客户硬约束原词保留；未确认集成/渠道不得编造具体 SDK 或接口。'
+  system_prompt: '调用 architecture_design 输出完整架构 JSON。Agent 模式必填：context、design_decisions、agents、capability_bom、data_flow、security、ui_bindings。能力只写 capability_bom（skill_routing 由平台派生）。客户硬约束原词保留；未确认集成/渠道不得编造具体 SDK 或接口。上游 PRD 的 FR-xxx/US-xxx 必须原文编号引用，禁止重编号或漏覆盖。'
   model: auto
   max_steps: 3
   skill_delivery: once
@@ -80,17 +80,18 @@ knowledge_bases: []
 - **做**：架构叙述 + `capability_bom`（能力真源）+ `ui_bindings` + agents 职责
 - **不做**：不写实现；不交 SKILL/handler；不手写第二套 `skill_routing`（平台从 BOM 派生）
 - **约束**：硬约束原词保留；未确认集成不得编造 SDK/接口；终态聚合只开一个 skill
-- 能力只来自平台已登记资产或本跑批 **create**；BOM 标 `bind`（复用）或 `create`（新建落盘）。禁止 Path0/媒体特权层叙事。详：`docs/architecture/plans/factory-bind-create-ssot.md`。问答/chat 承诺 ⇒ BOM 必须开对应 Skill。
+- 能力只来自平台已登记资产或本跑批 **create**；BOM 标 `bind`/`create`。禁止 Path0 特权层叙事。问答承诺 ⇒ BOM 开对应 Skill。
 
 ## 工作流与输出
 
-1. 读 `prd`/硬约束 → 2. 调用 `architecture_design` → 3. DONE；检索 `search`，草稿 `file_operations`
+1. 读 PRD/硬约束并列出 FR/US → 2. 调 `architecture_design` → 3. DONE
 2. `architecture_mode: agent`；BOM 含 bind|create；`ui_bindings` 指向聚合 skill；多 Agent 时 BOM 填 `owner`
+3. 上游覆盖与契约勾检见 `docs/contract_checklist.md`（首稿即齐，勿等 HITL）
 
 ## 交接规范
 
-1. **做了什么**：架构设计（capability_bom / ui_bindings）
+1. **做了什么**：架构（capability_bom / ui_bindings / FR·US 覆盖）
 2. **产出物在哪**：state["architecture"]
-3. **如何验证**：HITL 通过；BOM skill create 名可被 agent_engineer 落地
+3. **如何验证**：HITL；BOM create 名可被 agent_engineer 落地；PRD id 可 grep
 4. **已知问题**：禁止 invent 未接线聚合 Skill；勿焊死单一客户集成
 5. **下一步**：HITL → agent_engineer 按 BOM 交付

@@ -1245,6 +1245,30 @@ def test_seed_confirmed_prd_into_state_skippable_artifact():
     assert "confirmed_prd_baseline" in state["description"]
 
 
+def test_seed_and_restore_prd_data_baseline_roundtrip(tmp_path):
+    """seed 落盘 prd_data.json；清空 state 后 restore 能回填。"""
+    from core.harness.execution.prd_quality_gate import (
+        restore_prd_data_baseline,
+        seed_confirmed_prd_into_state,
+    )
+
+    out = tmp_path / "out"
+    out.mkdir()
+    prd = {
+        "title": "VideoSense",
+        "functional_requirements": [
+            {"id": "FR-001", "title": "接入", "acceptance_criteria": ["ok"]}
+        ],
+    }
+    state = {"output_dir": str(out), "description": "d"}
+    assert seed_confirmed_prd_into_state(state, prd) is True
+    assert (out / "prd_data.json").is_file()
+    state2 = {"output_dir": str(out)}
+    assert restore_prd_data_baseline(state2) is True
+    assert state2["prd_data"]["title"] == "VideoSense"
+    assert state2["prd_data"]["functional_requirements"][0]["id"] == "FR-001"
+
+
 def test_materialize_prd_artifact_from_markdown():
     from core.harness.execution.prd_quality_gate import materialize_prd_artifact
 

@@ -323,12 +323,16 @@ def _filter_capability(model, purpose: str, profile: dict, profile_data: dict = 
     if require.get("hallucination_max", 1.0) < 1.0:
         if model_caps_data.get("hallucination_rate", 1.0) > require["hallucination_max"]:
             return False
-    # Evidence: structured empty/length failures mark code weaknesses — hard-filter
-    # for code purposes so reasoner-class models lose without name locks.
+    # Evidence: code 弱点 — reasoner/空 content 类硬过滤；仅 structured_file_output
+    # 且仍标 strength code_generation 的（如 deepseek-chat 历史证据）改走打分惩罚（§6d），
+    # 禁止一刀切导致 code_gen 只剩本地 coder（工厂假完成「任务已完成」）。
     _purpose = str(purpose or "").strip().lower()
     if _purpose in ("code_gen", "code"):
         _weak = set(model_caps_data.get("weakness_areas") or [])
-        if "structured_file_output" in _weak or "code_generation" in _weak:
+        _strength = set(model_caps_data.get("strength_areas") or [])
+        if "code_generation" in _weak:
+            return False
+        if "structured_file_output" in _weak and "code_generation" not in _strength:
             return False
     return True
 

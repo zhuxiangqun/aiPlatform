@@ -54,16 +54,30 @@ class BuilderTeamService:
             s.model_dump() if hasattr(s, "model_dump") else s for s in (stages or [])
         ]
         try:
-            from core.api.core_facade import auto_wire_team_stages
+            from core.api.core_facade import (
+                apply_agent_mode_defaults_to_stage_list,
+                auto_wire_team_stages,
+            )
 
-            return list(auto_wire_team_stages(raw))
+            wired = list(auto_wire_team_stages(raw))
+            # 对话/落盘团队也要挂上游覆盖、BOM 等默认闸（按 output_artifact setdefault）
+            return list(apply_agent_mode_defaults_to_stage_list(wired))
         except Exception:
             # 为什么：platform 禁止直导 core.harness；失败只经 CoreFacade，勿静默当成功
             logging.getLogger(__name__).error(
                 "auto_wire_team_stages via CoreFacade failed; stages saved without rewire",
                 exc_info=True,
             )
-            return raw
+            try:
+                from core.api.core_facade import apply_agent_mode_defaults_to_stage_list
+
+                return list(apply_agent_mode_defaults_to_stage_list(raw))
+            except Exception:
+                logging.getLogger(__name__).debug(
+                    "apply_agent_mode_defaults_to_stage_list fallback skipped",
+                    exc_info=True,
+                )
+                return raw
 
     @staticmethod
     def _agent_fingerprint(stages: Any) -> tuple:

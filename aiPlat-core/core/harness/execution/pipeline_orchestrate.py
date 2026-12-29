@@ -99,6 +99,7 @@ class PipelineOrchestrateMixin:
                                     break
                                 if self._reject_feedback:
                                     self._invalidate_downstream(idx)
+                                    self._state["_reject_feedback"] = self._reject_feedback
                                     break
                                 if is_schema_gate_pause(self._state):
                                     _res = try_resume_schema_gate(
@@ -135,6 +136,46 @@ class PipelineOrchestrateMixin:
                     self._state = await self._run_stage_skill(stage, self._state)
                 else:
                     self._state = await self._exec_stage(stage, self._state)
+                # 为什么：run() 直调 skill，不经 _exec_single_stage 的 while；
+                # upstream_coverage / generation_contract 打回会 pop 产物并设
+                # _constraint_retry_pending——此处必须同阶段重跑，否则空推进下一阶段
+                # （表现：系统架构师「被跳过」、无 architecture 卡/无 HITL）。
+                _constraint_retries = 0
+                try:
+                    _max_constraint = int(
+                        os.getenv("AIPLAT_MAX_CONSTRAINT_RETRIES", "3") or "3"
+                    )
+                except (TypeError, ValueError):
+                    _max_constraint = 3
+                while (
+                    self._state.get("_constraint_retry_pending")
+                    and _constraint_retries < _max_constraint
+                    and not self._shutdown_requested
+                ):
+                    self._state.pop("_constraint_retry_pending", None)
+                    self._state["error"] = ""
+                    _constraint_retries += 1
+                    self._state["_constraint_retry_count"] = _constraint_retries
+                    logging.getLogger("pipeline_engine").warning(
+                        "run() constraint_retry stage=%s attempt=%s/%s reason=%s",
+                        getattr(stage, "id", ""),
+                        _constraint_retries,
+                        _max_constraint,
+                        self._state.get("_last_action_reason") or "",
+                    )
+                    if getattr(stage, "skill_name", ""):
+                        self._state = await self._run_stage_skill(stage, self._state)
+                    else:
+                        self._state = await self._exec_stage(stage, self._state)
+                if self._state.get("_constraint_retry_pending"):
+                    # 打回次数用尽仍未收敛：fail-closed，禁止空产物放行
+                    self._state.pop("_constraint_retry_pending", None)
+                    self._state["phase"] = PipelinePhase.FAILED
+                    self._state["error"] = (
+                        str(self._state.get("error") or "").strip()
+                        or "constraint_retry_exhausted"
+                    )
+                    self._state["_last_action_reason"] = "constraint_retry_exhausted"
                 # C1: output gate after direct skill/exec (event-driven path)
                 try:
                     from core.harness.execution.stage_handoff import (
@@ -160,6 +201,10 @@ class PipelineOrchestrateMixin:
                     )
                 # Check for HITL pause (stage.hitl review OR C2 schema_gate)
                 if self._state.get("phase") == "paused":
+                    # 为什么：上轮驳回反馈已注入本阶段重跑；暂停后人审给新意见，旧反馈一次性清掉
+                    self._reject_feedback = ""
+                    if isinstance(self._state, dict):
+                        self._state.pop("_reject_feedback", None)
                     if self._persist_callback:
                         self._persist_callback(dict(self._state))
                     _log_engine = __import__("logging").getLogger("pipeline_engine")
@@ -192,6 +237,8 @@ class PipelineOrchestrateMixin:
                                 "v3.3 HITL rejected: invalidating from idx=%d", idx
                             )
                             self._invalidate_downstream(idx)
+                            # 确保重跑读得到驳回意见（instance ↔ state）
+                            self._state["_reject_feedback"] = self._reject_feedback
                             # idx stays — re-run current stage
                             break
                         if _schema_out_pause or is_schema_gate_pause(self._state):
@@ -214,8 +261,33 @@ class PipelineOrchestrateMixin:
                 elif str(self._state.get("phase") or "") == "failed":
                     break
                 else:
+                    # 为什么：HITL 阶段若产物被 coverage/contract 打回 pop 掉且未重跑成功，
+                    # phase 仍可能是 executing——禁止空推进（架构师卡消失）。
+                    _art_key = str(getattr(stage, "output_artifact", "") or "").strip()
+                    if (
+                        bool(getattr(stage, "hitl", False))
+                        and _art_key
+                        and not self._state.get(_art_key)
+                    ):
+                        self._state["phase"] = PipelinePhase.FAILED
+                        self._state["error"] = (
+                            str(self._state.get("error") or "").strip()
+                            or f"missing artifact after stage {stage.id}: {_art_key}"
+                        )
+                        self._state["_last_action_reason"] = "missing_artifact_after_stage"
+                        logging.getLogger("pipeline_engine").error(
+                            "run() refuse advance: stage=%s missing artifact=%s",
+                            getattr(stage, "id", ""),
+                            _art_key,
+                        )
+                        break
                     idx += 1
-            if not self._shutdown_requested:
+            # 为什么：缺产物/打回耗尽已标 failed 时禁止再盖成 done（否则 UI 像「跑完」实则无 architecture）
+            if (
+                not self._shutdown_requested
+                and str(self._state.get("phase") or "") != "failed"
+                and self._state.get("phase") != PipelinePhase.FAILED
+            ):
                 self._state["phase"] = "done"
                 # F5a: generation bloat metrics (LOC / new_deps / new_files)
                 try:
@@ -388,22 +460,35 @@ class PipelineOrchestrateMixin:
         if self._reject_feedback:
             _log_engine.warning("v3.2 HITL recovery: rejected — invalidating from idx=%d", idx)
             self._invalidate_downstream(idx)
+            self._state["_reject_feedback"] = self._reject_feedback
             # idx stays same — re-run current stage
         else:
             idx += 1  # Approved — move to next
             _log_engine.warning("v3.2 HITL recovery: approved — continuing from idx=%d", idx)
-        # Continue with remaining stages
+        # Continue with remaining stages（_run_stages_from 会在后续 HITL 处等待，禁止误标 done）
         self._state["phase"] = "executing"
-        await self._run_stages_from(idx, self._state)
+        result = await self._run_stages_from(idx, self._state)
+        if isinstance(result, dict):
+            self._state = result
         if not self._shutdown_requested:
-            self._state["phase"] = "done"
-            if self._persist_callback:
+            _ph = str(self._state.get("phase") or "")
+            # 为什么：下游再 HITL 暂停时绝不能写成 done+unregister，否则审批写入 DB 无人消费
+            if _ph not in ("paused", "failed", "cancelled", "done"):
+                self._state["phase"] = "done"
+                _ph = "done"
+            if _ph != "paused" and self._persist_callback:
                 self._persist_callback(dict(self._state))
-        # Unregister when done
-        try:
-            unregister_pipeline(self._state.get("project_id", ""))
-        except Exception:
-            pass  # noqa: cleanup-best-effort
+        # Unregister when done（仍 paused 则保持注册，由 _run_stages_from 内等待）
+        if str(self._state.get("phase") or "") != "paused":
+            try:
+                unregister_pipeline(self._state.get("project_id", ""))
+            except Exception:
+                pass  # noqa: cleanup-best-effort
+        elif not self._shutdown_requested:
+            # _run_stages_from 应已在 HITL wait 内阻塞到结束；若仍 paused 说明异常返回
+            _log_engine.warning(
+                "v3.3 HITL recovery: still paused after _run_stages_from — keep registered"
+            )
 
 
     async def _run_stages_from(self, start_idx: int, state: PipelineState) -> PipelineState:
@@ -430,8 +515,12 @@ class PipelineOrchestrateMixin:
             return await self._run_dynamic_routing(stages, state)
         # Compute dependency layers for parallel execution (P0-3)
         layers = self._compute_dependency_layers(stages, start_idx)
-        for layer in layers:
+        # 为什么：用下标循环，HITL 批准/驳回后可重算 layers 并从 0 续跑
+        _li = 0
+        while _li < len(layers):
+            layer = layers[_li]
             if not layer:
+                _li += 1
                 continue
             # Check cancel signal
             if _pipeline_cancels.get(state.get("session_id", "")):
@@ -526,6 +615,7 @@ class PipelineOrchestrateMixin:
             if route_to is not None and isinstance(route_to, int) and 0 <= route_to < len(stages):
                 # Re-compute layers from the routing target, skipping already-done stages
                 layers = self._compute_dependency_layers(stages, route_to)
+                _li = 0
                 continue
             # Live state push for frontend polling
             get_event_bus().emit(state.get("session_id", ""), "layer_after", {"state": dict(state)})
@@ -558,7 +648,73 @@ class PipelineOrchestrateMixin:
             except Exception:
                 logging.getLogger(__name__).debug('_stage_with_sem failed', exc_info=True)
             if paused:
+                # 为什么：不得直接 return paused——recovery/approve_session 会误标 done 并卸注册，
+                # 导致前端审批只写入 DB、引擎已不在等（VideoSense 架构师审批「跑一会儿又回来」）。
+                _log_hitl = logging.getLogger("pipeline_engine")
+                self._reject_feedback = ""
+                state.pop("_reject_feedback", None)
+                self._state = state
+                if self._persist_callback:
+                    self._persist_callback(dict(state))
+                _log_hitl.warning(
+                    "v3.3 _run_stages_from HITL wait: stage=%s idx=%s",
+                    state.get("_hitl_stage_id"),
+                    state.get("_current_stage_idx"),
+                )
+                _resumed = False
+                while not self._shutdown_requested:
+                    await self._wait_for_hitl()
+                    if self._shutdown_requested:
+                        break
+                    if str(self._state.get("phase") or "") == "failed":
+                        state = dict(self._state)
+                        return state
+                    state = dict(self._state)
+                    _fb = (
+                        self._reject_feedback
+                        or str(state.get("_reject_feedback") or "")
+                    ).strip()
+                    if _fb:
+                        paused_idx = int(state.get("_current_stage_idx", 0) or 0)
+                        _log_hitl.warning(
+                            "v3.3 _run_stages_from HITL reject: re-run idx=%d",
+                            paused_idx,
+                        )
+                        self._invalidate_downstream(paused_idx)
+                        state = dict(self._state)
+                        state["_reject_feedback"] = _fb
+                        self._reject_feedback = _fb
+                        state["phase"] = "executing"
+                        self._state = state
+                        layers = self._compute_dependency_layers(stages, paused_idx)
+                        _li = 0
+                        _resumed = True
+                        break
+                    paused_idx = int(state.get("_current_stage_idx", 0) or 0)
+                    nxt = paused_idx + 1
+                    _log_hitl.warning(
+                        "v3.3 _run_stages_from HITL approve: continue idx=%d",
+                        nxt,
+                    )
+                    state["phase"] = "executing"
+                    self._state = state
+                    if nxt >= len(stages):
+                        state["phase"] = PipelinePhase.DONE
+                        self._state = state
+                        layers = []
+                        _li = 0
+                        _resumed = True
+                        break
+                    layers = self._compute_dependency_layers(stages, nxt)
+                    _li = 0
+                    _resumed = True
+                    break
+                if self._shutdown_requested:
+                    return state
+                if _resumed:
+                    continue
                 return state
+            _li += 1
 
         if state.get("phase") == PipelinePhase.EXECUTING:
             state["phase"] = PipelinePhase.DONE
@@ -1101,6 +1257,15 @@ class PipelineOrchestrateMixin:
             constraint_retries += 1
             local_state["_constraint_retry_count"] = constraint_retries
             local_state = await self._dispatch_execute(stage, local_state)
+        if local_state.get("_constraint_retry_pending"):
+            # 与 run() 一致：打回次数用尽仍未收敛 → fail-closed，禁止空产物放行
+            local_state.pop("_constraint_retry_pending", None)
+            local_state["phase"] = PipelinePhase.FAILED
+            local_state["error"] = (
+                str(local_state.get("error") or "").strip()
+                or "constraint_retry_exhausted"
+            )
+            local_state["_last_action_reason"] = "constraint_retry_exhausted"
         t_end = time.time()
         local_state[f"_stage_{stage.id}_done"] = True
         # Evaluate stage health from scoring_dimensions (heuristic, zero-LLM-cost)

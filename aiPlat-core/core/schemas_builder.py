@@ -6,6 +6,7 @@ v2: Added HITL approval phases, BugFixRecord, stagnation detection.
 
 from __future__ import annotations
 
+import logging
 import os
 from enum import Enum
 from typing import Any, Dict, List, Optional
@@ -286,8 +287,15 @@ def apply_architecture_profile(stage: "PipelineStageConfig") -> "PipelineStageCo
 # Agent 工厂模式：按 output_artifact 注入 quality_gate / 落盘默认（仅 setdefault，
 # 不覆盖团队 YAML 显式配置）。自定义 canvas 团队常缺这些键 → 产物过门禁但未同步/未部署。
 _AGENT_MODE_QG_DEFAULTS: Dict[str, Dict[str, Any]] = {
+    # 有确认基线/上游需求 id 时：确定性覆盖核对 + 同阶段打回（通用，非 agent_id）
+    "prd": {
+        "fail_on_upstream_id_coverage": True,
+        "upstream_coverage_retries": 2,
+    },
     "architecture": {
         "sanitize_architecture": True,
+        "fail_on_upstream_id_coverage": True,
+        "upstream_coverage_retries": 2,
     },
     "agent_app": {
         "ensure_ui_binding_pair": ["file_upload", "data_form"],
@@ -298,6 +306,8 @@ _AGENT_MODE_QG_DEFAULTS: Dict[str, Dict[str, Any]] = {
         "ensure_agent_app_skill_consistency": True,
         "ensure_agent_app_cross_artifact_consistency": True,
         "fail_on_agent_app_contract": True,
+        # 同阶段契约打回（非 UI 碰运气）；用尽后仍 fail-closed
+        "contract_generation_retries": 2,
         "sync_architecture_from_agent_app": True,
     },
     "test_report": {
@@ -593,7 +603,84 @@ def pipeline_stage_from_store_row(sr: Any) -> "PipelineStageConfig":
     # Legacy rows (pre-config_json): restore coding closed-loop from team seeds.
     if not overlay:
         backfill_stage_from_team_templates(stage)
+    else:
+        # 为什么：有 config_json 的旧行也要 setdefault 新闸（如 upstream_id_coverage），
+        # 否则续跑永远吃不到 agent mode 默认质量门。
+        apply_agent_mode_stage_defaults(stage)
     return stage
+
+
+def merge_agent_mode_stage_defaults_into_dict(stage: Dict[str, Any]) -> Dict[str, Any]:
+    """对阶段 **dict** 做与 ``apply_agent_mode_stage_defaults`` 相同的 setdefault。
+
+    供对话建队 / 团队落盘等仍持有 dict 的路径使用（不按 agent_id 分支）。
+
+    Args:
+        stage: 阶段配置字典（原地更新并返回同一引用）。
+
+    Returns:
+        同一 dict。
+    """
+    if not isinstance(stage, dict):
+        return stage
+    aid = str(stage.get("agent_id") or "stage").strip() or "stage"
+    sid = str(stage.get("id") or aid).strip() or aid
+    try:
+        cfg = PipelineStageConfig(
+            id=sid,
+            agent_id=aid,
+            output_artifact=str(stage.get("output_artifact") or "").strip(),
+            architecture_mode=str(stage.get("architecture_mode") or "").strip(),
+            quality_gate=(
+                dict(stage["quality_gate"])
+                if isinstance(stage.get("quality_gate"), dict)
+                else {}
+            ),
+            deploy_files_to_disk=bool(stage.get("deploy_files_to_disk", False)),
+            uses_file_output=bool(stage.get("uses_file_output", False)),
+            test_execution_mode=str(stage.get("test_execution_mode") or "").strip(),
+        )
+    except Exception:
+        logging.getLogger(__name__).debug(
+            "merge_agent_mode_stage_defaults_into_dict build skipped", exc_info=True
+        )
+        return stage
+    apply_agent_mode_stage_defaults(cfg)
+    stage["architecture_mode"] = getattr(cfg, "architecture_mode", None) or stage.get(
+        "architecture_mode"
+    )
+    qg = getattr(cfg, "quality_gate", None)
+    if isinstance(qg, dict):
+        stage["quality_gate"] = dict(qg)
+    if bool(getattr(cfg, "deploy_files_to_disk", False)):
+        stage["deploy_files_to_disk"] = True
+    if bool(getattr(cfg, "uses_file_output", False)):
+        stage["uses_file_output"] = True
+    tem = str(getattr(cfg, "test_execution_mode", "") or "").strip()
+    if tem:
+        stage["test_execution_mode"] = tem
+    return stage
+
+
+def apply_agent_mode_defaults_to_stage_list(stages: Any) -> List[Any]:
+    """对阶段列表（dict 或 PipelineStageConfig）批量 setdefault agent mode 闸。
+
+    Args:
+        stages: 阶段序列。
+
+    Returns:
+        同序列表（dict 原地改；model 原地改）。
+    """
+    out: List[Any] = []
+    for s in stages or []:
+        if isinstance(s, dict):
+            out.append(merge_agent_mode_stage_defaults_into_dict(s))
+        elif hasattr(s, "output_artifact"):
+            apply_agent_mode_stage_defaults(s)
+            out.append(s)
+        else:
+            out.append(s)
+    return out
 
 
 def stage_uses_react_loop(stage: Any, agent_type: str = "") -> bool:
@@ -1187,7 +1274,7 @@ class PipelineStageConfig(BaseModel):
     failure_mode_constraints: List[Dict[str, Any]] = Field(default_factory=list)
     # [{failure_type, constraint_action, max_escalation}] — targeted recovery per failure type
     # Empty list = use system DEFAULT_FAILURE_MODE_CONSTRAINTS
-    enable_query_rewrite: bool = True  # rewrite ambiguous follow-up queries before retrieval
+    enable_query_rewrite: bool = False  # RAG 多轮指代消解；工厂生成阶段必须关（否则任务被改写成检索问句）
     scoring_dimensions: List[Dict[str, Any]] = Field(default_factory=lambda: [
         {"name": "completeness", "weight": 0.4},
         {"name": "accuracy", "weight": 0.3},

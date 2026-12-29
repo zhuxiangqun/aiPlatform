@@ -80,7 +80,7 @@ def test_full_state_event_cross_check(tmp_path):
 
 
 def test_store_callback_persists_stage_tokens(tmp_path):
-    """Factory polling reads tokens_used from pipeline_runs, not in-memory state."""
+    """有 stages 配置时 tokens_used 以分阶段去重合计为准（防别名虚高）。"""
     sys.path.insert(0, ".")
     from core.harness.execution.pipeline_run_store import PipelineRunStore
     from core.api.routers.pipeline_execution import _make_store_callback
@@ -89,6 +89,16 @@ def test_store_callback_persists_stage_tokens(tmp_path):
     db.parent.mkdir(parents=True)
     store = PipelineRunStore(db_path=str(db))
     store.create_run("run-tok", "proj-tok", total_stages=2)
+    # 为什么：无 skill 配置行时 callback 故意不把 bucket 全键相加（防镜像键虚高）
+    store.upsert_stage(
+        "run-tok",
+        stage_id="s1",
+        stage_idx=0,
+        agent_id="a1",
+        skill_name="skill_s1",
+        artifact_key="s1",
+        output_artifact="s1",
+    )
 
     cb = _make_store_callback("run-tok", store)
     cb({
@@ -117,6 +127,15 @@ def test_store_callback_never_wipes_tokens_on_hitl_zero(tmp_path):
     db.parent.mkdir(parents=True)
     store = PipelineRunStore(db_path=str(db))
     store.create_run("run-hitl-tok", "proj-hitl-tok", total_stages=2)
+    store.upsert_stage(
+        "run-hitl-tok",
+        stage_id="qa_agent",
+        stage_idx=1,
+        agent_id="qa_agent",
+        skill_name="test_case_generation",
+        artifact_key="test_cases",
+        output_artifact="test_cases",
+    )
     cb = _make_store_callback("run-hitl-tok", store)
     cb({
         "phase": "executing",
@@ -169,6 +188,39 @@ def test_store_callback_inlines_hitl_artifact(tmp_path):
     assert not str(hit.get("artifact_output") or "").endswith("test_cases.json")
     state = store.get_full_state("proj-hitl-art")
     assert "TC1" in str((state.get("test_cases") or {}).get("raw_output") or "")
+
+
+def test_atomic_update_refuses_stale_done_over_hitl_pause(tmp_path):
+    """陈旧 done（更低 tokens、空 HITL）不得盖掉进行中的 HITL 暂停。"""
+    sys.path.insert(0, ".")
+    from core.harness.execution.pipeline_run_store import PipelineRunStore
+
+    db = tmp_path / "data" / "pipeline_runs.db"
+    db.parent.mkdir(parents=True)
+    store = PipelineRunStore(db_path=str(db))
+    store.create_run("run-stale", "proj-stale", total_stages=2)
+    store.atomic_update_phase_and_hitl(
+        "run-stale",
+        phase="paused",
+        current_stage_idx=1,
+        hitl_stage_id="canvas_node_2",
+        hitl_phase_name="review",
+        hitl_output_artifact="architecture",
+        tokens_used=90000,
+    )
+    store.atomic_update_phase_and_hitl(
+        "run-stale",
+        phase="done",
+        current_stage_idx=0,
+        hitl_stage_id="",
+        hitl_phase_name="",
+        hitl_output_artifact="",
+        tokens_used=52181,
+    )
+    run = store.get_run("run-stale") or store.get_run_by_project("proj-stale")
+    assert run["phase"] == "paused"
+    assert run["_hitl_output_artifact"] == "architecture"
+    assert int(run["tokens_used"] or 0) == 90000
 
 
 def test_full_state_missing_file_stub(tmp_path):
@@ -319,3 +371,28 @@ def test_list_forked_runs_multiple_children(tmp_path):
     assert children == ["child_b", "child_a"]  # seq DESC → newest first
     assert store.list_forked_runs("other_1") == ["child_c"]
     assert store.list_forked_runs("parent_1", limit=1) == ["child_b"]
+
+
+def test_parse_hitl_action_encodes_reject_feedback():
+    """跨 worker 驳回须把 feedback 编进 _hitl_action。"""
+    from core.harness.execution.pipeline_run_store import PipelineRunStore
+
+    assert PipelineRunStore.parse_hitl_action("approve") == ("approve", "")
+    assert PipelineRunStore.parse_hitl_action("reject") == ("reject", "")
+    assert PipelineRunStore.parse_hitl_action("reject\x1fcover FR-001") == (
+        "reject",
+        "cover FR-001",
+    )
+    assert PipelineRunStore.parse_hitl_action("") == ("", "")
+
+
+def test_write_hitl_action_persists_reject_feedback(tmp_path):
+    sys.path.insert(0, ".")
+    store = _fresh_store(tmp_path)
+    store.create_run("run_hitl_fb", "proj_hitl_fb", total_stages=1)
+    store.update_run_phase("run_hitl_fb", "paused")
+    assert store.write_hitl_action("proj_hitl_fb", "reject", feedback="gap: FR-001")
+    raw = store.poll_hitl_action("run_hitl_fb")
+    action, fb = store.parse_hitl_action(raw)
+    assert action == "reject"
+    assert "FR-001" in fb

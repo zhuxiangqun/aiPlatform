@@ -102,6 +102,13 @@ def record_stage_tokens(
         "prompt": int(prev.get("prompt") or 0) + prompt,
         "completion": int(prev.get("completion") or 0) + completion,
     }
+    # 保留 route_* / route_class 等账本字段（rollup 写在主键上）
+    for _rk, _rv in prev.items():
+        if _rk in entry:
+            continue
+        if _rk == "model" or _rk == "estimated":
+            continue
+        entry[_rk] = _rv
     keep_model = str(model or prev.get("model") or "").strip()
     if keep_model:
         entry["model"] = keep_model
@@ -117,18 +124,22 @@ def record_stage_tokens(
         t = str(extra or "").strip()
         if t and t != primary and t not in aliases:
             aliases.append(t)
-    for key in aliases:
+    # 组内取 tokens 最大的一条写回全部键，避免 skill=15.7k 而 id=8.4k 长期分叉
+    group_keys = [primary] + aliases
+    best = dict(entry)
+    for key in group_keys:
         other = bucket.get(key) if isinstance(bucket.get(key), dict) else {}
-        # 镜像：别名取更高用量，并补模型名
-        mirrored = dict(entry)
-        if int(other.get("tokens") or 0) > int(mirrored.get("tokens") or 0):
-            mirrored = {**mirrored, **other}
-            if entry.get("model") and not mirrored.get("model"):
-                mirrored["model"] = entry["model"]
-        elif other.get("model") and not mirrored.get("model"):
-            mirrored["model"] = other["model"]
-        bucket[key] = mirrored
-
+        if int(other.get("tokens") or 0) > int(best.get("tokens") or 0):
+            best = dict(other)
+        elif int(other.get("tokens") or 0) == int(best.get("tokens") or 0):
+            # 同量时合并 route_* 等附加字段
+            for _rk, _rv in other.items():
+                if _rk not in best or best.get(_rk) in (None, "", 0):
+                    best[_rk] = _rv
+    if keep_model and not best.get("model"):
+        best["model"] = keep_model
+    for key in group_keys:
+        bucket[key] = dict(best)
 
 class PipelineStageMixin:
     """Stage dispatch tables, capability profiling, isolated/health execution."""

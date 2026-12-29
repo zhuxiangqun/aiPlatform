@@ -75,3 +75,82 @@ def test_sum_tokens_fuzzy_matches_skill_key():
         ),
     ]
     assert _sum_tokens_from_stage_map(state, stages) == 48000
+
+
+def test_sum_tokens_empty_stages_does_not_sum_alias_keys():
+    """无 stages 时禁止把 prd/canvas/agent 镜像键全加（曾虚报 95k）。"""
+    from core.api.routers.pipeline_execution import _sum_tokens_from_stage_map
+
+    state = {
+        "tokens_used": 22000,
+        "stage_tokens": {
+            "requirement_analysis": {"tokens": 15755},
+            "canvas_node_1": {"tokens": 8450},
+            "prd": {"tokens": 8450},
+            "pm_agent": {"tokens": 8450},
+            "architecture_design": {"tokens": 13582},
+            "canvas_node_2": {"tokens": 13582},
+            "architecture": {"tokens": 13582},
+            "architect_agent": {"tokens": 13582},
+        },
+    }
+    assert _sum_tokens_from_stage_map(state, []) == 22000
+    assert _sum_tokens_from_stage_map(state, None) == 22000
+
+
+def test_sum_tokens_takes_max_among_stage_aliases():
+    from core.api.routers.pipeline_execution import _sum_tokens_from_stage_map
+    from types import SimpleNamespace
+
+    state = {
+        "tokens_used": 95433,
+        "stage_tokens": {
+            "requirement_analysis": {"tokens": 15755},
+            "canvas_node_1": {"tokens": 8450},
+            "prd": {"tokens": 8450},
+            "architecture_design": {"tokens": 13582},
+            "canvas_node_2": {"tokens": 13582},
+        },
+    }
+    stages = [
+        SimpleNamespace(
+            id="canvas_node_1",
+            output_artifact="prd",
+            skill_name="requirement_analysis",
+            agent_id="pm_agent",
+        ),
+        SimpleNamespace(
+            id="canvas_node_2",
+            output_artifact="architecture",
+            skill_name="architecture_design",
+            agent_id="architect_agent",
+        ),
+    ]
+    assert _sum_tokens_from_stage_map(state, stages) == 15755 + 13582
+
+
+def test_sum_tokens_mixed_progress_rows_must_be_filtered_by_caller():
+    """进度行（无 skill）若混进 stages，会把 prd/requirement_analysis 再计一遍。"""
+    from core.api.routers.pipeline_execution import _sum_tokens_from_stage_map
+
+    state = {
+        "stage_tokens": {
+            "requirement_analysis": {"tokens": 15755},
+            "canvas_node_1": {"tokens": 8450},
+            "prd": {"tokens": 8450},
+            "architecture_design": {"tokens": 13582},
+        },
+    }
+    # 模拟 load_stages_config 过滤前：配置行 + 进度行
+    mixed = [
+        {"stage_id": "canvas_node_1", "stage_idx": 0, "skill_name": "requirement_analysis",
+         "output_artifact": "prd", "agent_id": "pm_agent"},
+        {"stage_id": "canvas_node_2", "stage_idx": 1, "skill_name": "architecture_design",
+         "output_artifact": "architecture", "agent_id": "architect_agent"},
+        {"stage_id": "prd", "stage_idx": 0, "skill_name": "", "output_artifact": "", "agent_id": ""},
+        {"stage_id": "requirement_analysis", "stage_idx": 0, "skill_name": "", "output_artifact": "", "agent_id": ""},
+    ]
+    inflated = _sum_tokens_from_stage_map(state, mixed)
+    assert inflated > 15755 + 13582
+    cfg_only = [r for r in mixed if str(r.get("skill_name") or "").strip()]
+    assert _sum_tokens_from_stage_map(state, cfg_only) == 15755 + 13582

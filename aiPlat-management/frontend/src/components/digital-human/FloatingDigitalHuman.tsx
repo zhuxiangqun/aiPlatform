@@ -602,6 +602,29 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
                           type="button"
                           disabled={!!ratedLast}
                           onClick={() => {
+                            const audit = m.audit;
+                            const suitable = String(audit?.curation_suitable || '').trim();
+                            const st = String(audit?.status || '').trim();
+                            const soft = Boolean(audit?.soft_advisory);
+                            const risky =
+                              suitable === 'avoid'
+                              || (st === 'untrusted' && !soft);
+                            if (risky) {
+                              const okConfirm = window.confirm(
+                                '依据审计不建议把本句当进化素材入库。\n'
+                                + '仍要点「有用」强制记入策展吗？\n'
+                                + (audit?.curation_hint
+                                  ? `\n（${audit.curation_hint}）`
+                                  : ''),
+                              );
+                              if (!okConfirm) return;
+                            } else if (suitable === 'caution' || soft) {
+                              const okConfirm = window.confirm(
+                                '依据审计提示谨慎策展（部分可采信或低把握）。\n'
+                                + '确认后才会记入策展样本。继续？',
+                              );
+                              if (!okConfirm) return;
+                            }
                             void sendFeedback('good').then((ok) => {
                               if (ok) setRatedLast('good');
                             });
@@ -615,7 +638,7 @@ export default function FloatingDigitalHuman({ currentRoute }: { currentRoute?: 
                             color: '#6EE7B7',
                             cursor: ratedLast ? 'default' : 'pointer',
                           }}
-                          title="答得有用，记入策展样本"
+                          title="答得有用，记入策展样本（审计仅旁证；不建议入库时会二次确认）"
                         >
                           有用
                         </button>

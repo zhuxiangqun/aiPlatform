@@ -3,7 +3,7 @@ name: agent_engineer
 display_name: Agent 工程师
 description: 根据PRD和架构BOM生成可执行Agent应用（apps/{app} 下落盘），而非传统业务代码
 agent_type: conversational
-version: 1.1.0
+version: 1.2.0
 required_skills:
 - agent_engineering
 output_artifact: agent_app
@@ -15,6 +15,8 @@ input_artifacts:
 phase: agent_construction
 phase_description: Agent应用构建
 status: enabled
+enable_query_rewrite: false
+skill_model_purpose: factory_codegen
 required_tools:
 - file_operations
 config:
@@ -59,6 +61,17 @@ scoring_dimensions:
 2. 调用 `agent_engineering` 生成完整 `## FILE:` 产物
 3. 每个 BOM skill create/bind 实名对应 `skills/{name}/SKILL.md`（及 handler 若需要）
 4. 自检：routing / required_skills / FILE stem 三一致；无仅落盘
+
+## 生成完成前契约勾检（强制 — 首稿即齐，勿等硬闸/人审）
+
+交付前必须逐项勾完；缺一项 = 未完成（平台 admit 会 `bom_product_mismatch`，同阶段会打回再生成）：
+
+1. 列出 architecture `capability_bom[]` 全部 `create`/`bind` 项（kind + name）
+2. 每个 `kind=skill` → 存在 `## FILE: …/skills/{name}/SKILL.md`，且 frontmatter `name:` ≡ `{name}`（禁止近义 invent）
+3. 每个 `kind=agent` create → 存在对应 `## FILE: …/agents/{name}/AGENT.md`
+4. 每个 `kind=team` create → 存在 `## FILE: …/teams/{name}.yaml`，且 stage agent_id ⊆ 本轮 Agent
+5. `agent_manifest.skill_routing` keys ≡ BOM skill 名集合；`required_skills` 同集合按 owner 分组
+6. 无「仅落盘、BOM 无」的额外 skill/agent 目录
 
 ## 输出位置（工厂 app 内）
 
