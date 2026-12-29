@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-29T09:33:21+08:00",
+  "reviewed_at": "2026-12-29T10:31:36+08:00",
   "base_ref": "origin/main",
   "merge_base": "f9e5522120cde8b1cfa5a45b2051b95611b15d5c",
-  "diff_sha256": "f063e8ccf637db2b498848918a35f332ddb1a59bdfe42d21fa271d4bc4b8cc04",
-  "head_sha": "746946041675212b34bc673934bf923a234bbb14",
+  "diff_sha256": "d13dc54679e86c5737a279ea305ded7a64ba1fa4e2d956640cc4e608c6d274b3",
+  "head_sha": "8ead9215338f86341589ea7e287b996ab70704e5",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "test fix: empty-upstream HITL isolates agent contract. Local lock only."
+  "note": "gap_points: hydrate patches old sidecar without re-Ollaya; empty structured gaps keep qualitative tip for upstream_gap/mismatch. Residual: id/title match only (qualitative misses still need human full-text). FE Factory ArtifactPrereviewPanel is the only UI surface."
 }
