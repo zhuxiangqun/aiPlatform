@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-29T06:34:01+08:00",
+  "reviewed_at": "2026-12-29T08:49:14+08:00",
   "base_ref": "origin/main",
-  "merge_base": "ef6ea6a5eaf8c40f1aa8e74b501854266d1a1f30",
-  "diff_sha256": "1029abc22771ae881e70e9ac3d5a4ae9ac514ba6891ea8029e70f1aea6d2b5e6",
-  "head_sha": "cc6a0df28c569bd3f8fe365f0f8186e7a75e9ac3",
+  "merge_base": "f9e5522120cde8b1cfa5a45b2051b95611b15d5c",
+  "diff_sha256": "5eb88faf92fbb817c4466eec20041769fc30b9437698fcb3b4bc38cfcb3737c6",
+  "head_sha": "eb97963624f5f250a2852157a15a1896fbbf69fd",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,5 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "clause-sync system+core contracts for team wire / Xiaozhu menu audit. Local lock only."
+  "note": "HITL empty input_artifacts falls back to Agent contract (prd_data seed fill-empty); hydrate recomputes stale empty prerviews. Local lock only."
 }
