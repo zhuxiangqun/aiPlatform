@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-29T10:31:36+08:00",
+  "reviewed_at": "2026-12-30T06:38:30+08:00",
   "base_ref": "origin/main",
-  "merge_base": "f9e5522120cde8b1cfa5a45b2051b95611b15d5c",
-  "diff_sha256": "d13dc54679e86c5737a279ea305ded7a64ba1fa4e2d956640cc4e608c6d274b3",
-  "head_sha": "8ead9215338f86341589ea7e287b996ab70704e5",
+  "merge_base": "24d56a87505e1bf4060b52107796a79399a28eda",
+  "diff_sha256": "3d2e9cc895e9d24d1d9e03d09c45c8de639c50f0d52dab6fd16455582f5af114",
+  "head_sha": "b9063a28bef6d37836e06af2a14c31e6fc1fbb9d",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,5 +16,22 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "gap_points: hydrate patches old sidecar without re-Ollaya; empty structured gaps keep qualitative tip for upstream_gap/mismatch. Residual: id/title match only (qualitative misses still need human full-text). FE Factory ArtifactPrereviewPanel is the only UI surface."
+  "note": "L2 import test-only fix: pin oneshot + StageRunner stub. Injection production path unchanged. Local lock only.",
+  "norm_checklist_pass": "not_applicable",
+  "norm_ids_checked": [
+    "NORM-MODEL-001",
+    "NORM-MODEL-002",
+    "NORM-RUNTIME-002",
+    "NORM-LAYER-001",
+    "NORM-KERNEL-001",
+    "NORM-KERNEL-003",
+    "NORM-API-001",
+    "NORM-CONTENT-003",
+    "NORM-MGMT-001",
+    "NORM-DOC-001",
+    "NORM-COST-001",
+    "NORM-GATE-001",
+    "NORM-HITL-001"
+  ],
+  "arch_guard_pass": true
 }
