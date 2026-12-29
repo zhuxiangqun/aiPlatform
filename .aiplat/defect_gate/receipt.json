@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-30T06:38:30+08:00",
+  "reviewed_at": "2026-12-30T07:02:30+08:00",
   "base_ref": "origin/main",
-  "merge_base": "24d56a87505e1bf4060b52107796a79399a28eda",
-  "diff_sha256": "3d2e9cc895e9d24d1d9e03d09c45c8de639c50f0d52dab6fd16455582f5af114",
-  "head_sha": "b9063a28bef6d37836e06af2a14c31e6fc1fbb9d",
+  "merge_base": "9af5b1e6d942a9eec75893fbe43d81e865220244",
+  "diff_sha256": "119ff335e2c2dc2c28c7d4d472bcc0ba0d29781c2254716b23ecde3a52768f25",
+  "head_sha": "b8f67356e79107883417b7ba4745f0da829b7f94",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,22 +16,10 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "L2 import test-only fix: pin oneshot + StageRunner stub. Injection production path unchanged. Local lock only.",
+  "note": "Ops-only shell helpers; does not enable decision_shadow sampling or alter start.sh. Local lock only.",
   "norm_checklist_pass": "not_applicable",
   "norm_ids_checked": [
-    "NORM-MODEL-001",
-    "NORM-MODEL-002",
-    "NORM-RUNTIME-002",
-    "NORM-LAYER-001",
-    "NORM-KERNEL-001",
-    "NORM-KERNEL-003",
-    "NORM-API-001",
-    "NORM-CONTENT-003",
-    "NORM-MGMT-001",
-    "NORM-DOC-001",
-    "NORM-COST-001",
-    "NORM-GATE-001",
-    "NORM-HITL-001"
+    "NORM-GATE-001"
   ],
-  "arch_guard_pass": true
+  "arch_guard_pass": false
 }
