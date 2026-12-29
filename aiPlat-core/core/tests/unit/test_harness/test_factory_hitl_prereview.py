@@ -613,12 +613,21 @@ def test_l1_decision_state_includes_upstream_same_as_generate(monkeypatch):
 
 
 def test_l1_empty_input_artifacts_remaps_upstream_concern(monkeypatch):
-    """未配置 input_artifacts：题面标 ROOT；upstream_* 主因降级为 thin_spec。"""
+    """无上游键（stage 空 + Agent 契约空）：题面标 ROOT；upstream_*→thin_spec。"""
     from types import SimpleNamespace
 
     from core.harness.execution.factory_hitl_prereview import factory_hitl_prereview
 
     monkeypatch.setenv("AIPLAT_FACTORY_PREREVIEW_JUDGE", "ollaya")
+    # 为什么：避免 pm_agent 种子契约 fill-empty 成 prd_data，本用例专测真·无上游
+    monkeypatch.setattr(
+        "core.harness.execution.team_stage_wiring.load_agent_wiring_contract",
+        lambda aid: {
+            "input_artifacts": [],
+            "depends_on": [],
+            "output_artifact": "",
+        },
+    )
     captured = {}
 
     def _fake_decide(**kwargs):
@@ -639,7 +648,8 @@ def test_l1_empty_input_artifacts_remaps_upstream_concern(monkeypatch):
         _fake_decide,
     )
     stage = SimpleNamespace(
-        id="pm_agent",
+        id="root_agent",
+        agent_id="root_agent",
         output_artifact="prd",
         input_artifacts=[],
     )
@@ -657,7 +667,7 @@ def test_l1_empty_input_artifacts_remaps_upstream_concern(monkeypatch):
     result = factory_hitl_prereview(
         artifact_key="prd",
         payload=state["prd"],
-        stage_id="pm_agent",
+        stage_id="root_agent",
         state=state,
         stage=stage,
     )
