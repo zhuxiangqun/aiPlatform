@@ -68,6 +68,7 @@ _ontology_entities_produced|OK|engine-internal
 _ontology_entities_used|OK|engine-internal
 _paused_for_approval|OK|engine-internal
 _pipeline_goal|OK|engine-internal
+_pipeline_stages|OK|engine-internal
 _plan_stage_ids|OK|engine-internal
 _postprocess_applied|OK|engine-internal
 _predicted_fixes_and_regressions|OK|engine-internal

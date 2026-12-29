@@ -9,9 +9,24 @@ from __future__ import annotations
 import json
 import logging
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Set
 
 _log = logging.getLogger(__name__)
+
+
+def _stage_agent_id(stage: Any) -> str:
+    """从 stage dict / 对象取 agent_id。
+
+    Args:
+        stage: PipelineStageConfig 或 dict。
+    """
+    if stage is None:
+        return ""
+    if isinstance(stage, dict):
+        return str(stage.get("agent_id") or stage.get("id") or "").strip()
+    return str(
+        getattr(stage, "agent_id", "") or getattr(stage, "id", "") or ""
+    ).strip()
 
 
 def resolve_stage_input_artifact_keys(
@@ -23,12 +38,13 @@ def resolve_stage_input_artifact_keys(
     """与生成侧同一规则解析上游产物键（配置驱动，不硬编码业务名）。
 
     优先 ``stored_keys``（预审落盘复用）→ ``stage.input_artifacts`` →
-    ``stage.depends_on`` 映射到各依赖阶段的 ``output_artifact``。
+    ``stage.depends_on`` 映射到各依赖阶段的 ``output_artifact`` →
+    Agent AGENT.md 契约（``input_artifacts`` ∪ ``depends_on``，与 auto_wire 同 SSOT）。
 
     Args:
         stage: PipelineStageConfig 或 dict。
         stages: 可选全阶段列表（depends_on → output_artifact 映射用）。
-        stored_keys: 已落盘的 input_artifacts（hydrate 复跑优先）。
+        stored_keys: 已落盘的 input_artifacts（hydrate 复跑优先；空列表不短路）。
 
     Returns:
         去重后的上游产物键列表（顺序保留）。
@@ -52,6 +68,13 @@ def resolve_stage_input_artifact_keys(
     inputs = getattr(stage, "input_artifacts", None)
     if inputs is None and isinstance(stage, dict):
         inputs = stage.get("input_artifacts")
+    # DB 偶发把 list 存成 JSON 字符串
+    if isinstance(inputs, str):
+        try:
+            parsed = json.loads(inputs)
+            inputs = parsed if isinstance(parsed, list) else []
+        except Exception:
+            inputs = []
     _push(inputs)
     if out:
         return out
@@ -59,39 +82,54 @@ def resolve_stage_input_artifact_keys(
     deps = getattr(stage, "depends_on", None)
     if deps is None and isinstance(stage, dict):
         deps = stage.get("depends_on")
-    if not isinstance(deps, (list, tuple)) or not deps:
-        return out
-    if not stages:
-        # 无阶段表时无法把 stage id 映射到 output_artifact
-        return out
+    if isinstance(deps, (list, tuple)) and deps and stages:
+        by_ref: Dict[str, str] = {}
+        for st in stages:
+            if st is None:
+                continue
+            if isinstance(st, dict):
+                sid = str(st.get("id") or "").strip()
+                aid = str(st.get("agent_id") or "").strip()
+                oat = str(st.get("output_artifact") or "").strip()
+            else:
+                sid = str(getattr(st, "id", "") or "").strip()
+                aid = str(getattr(st, "agent_id", "") or "").strip()
+                oat = str(getattr(st, "output_artifact", "") or "").strip()
+            if not oat:
+                continue
+            if sid:
+                by_ref[sid] = oat
+            if aid:
+                by_ref[aid] = oat
+            by_ref[oat] = oat
 
-    by_ref: Dict[str, str] = {}
-    for st in stages:
-        if st is None:
-            continue
-        if isinstance(st, dict):
-            sid = str(st.get("id") or "").strip()
-            aid = str(st.get("agent_id") or "").strip()
-            oat = str(st.get("output_artifact") or "").strip()
-        else:
-            sid = str(getattr(st, "id", "") or "").strip()
-            aid = str(getattr(st, "agent_id", "") or "").strip()
-            oat = str(getattr(st, "output_artifact", "") or "").strip()
-        if not oat:
-            continue
-        if sid:
-            by_ref[sid] = oat
-        if aid:
-            by_ref[aid] = oat
-        by_ref[oat] = oat
+        mapped: List[str] = []
+        for d in deps:
+            ds = str(d or "").strip()
+            oat = by_ref.get(ds, "")
+            if oat and oat not in mapped:
+                mapped.append(oat)
+        if mapped:
+            return mapped
 
-    mapped: List[str] = []
-    for d in deps:
-        ds = str(d or "").strip()
-        oat = by_ref.get(ds, "")
-        if oat and oat not in mapped:
-            mapped.append(oat)
-    return mapped
+    # 团队 stage 空声明：回退 Agent 契约（存量团队未 auto_wire 时仍能拿到 prd_data）
+    aid = _stage_agent_id(stage)
+    if aid:
+        try:
+            from core.harness.execution.team_stage_wiring import (
+                load_agent_wiring_contract,
+            )
+
+            contract = load_agent_wiring_contract(aid) or {}
+            _push(contract.get("input_artifacts"))
+            _push(contract.get("depends_on"))
+        except Exception:
+            _log.debug(
+                "resolve input_artifacts agent contract failed agent=%s",
+                aid,
+                exc_info=True,
+            )
+    return out
 
 
 def factory_hitl_prereview(
@@ -805,6 +843,167 @@ def assemble_l1_upstream_excerpts(
     }
 
 
+def _extract_req_anchors(obj: Any) -> List[Dict[str, str]]:
+    """从产物 dict 抽出可核对锚点（id + 短标题）。
+
+    Args:
+        obj: 解析后的产物 dict。
+
+    Returns:
+        ``[{kind, id, title}, ...]``；无结构化字段则空。
+    """
+    if not isinstance(obj, dict):
+        return []
+    out: List[Dict[str, str]] = []
+    fields = (
+        ("functional_requirements", "FR"),
+        ("requirements", "FR"),
+        ("user_stories", "US"),
+        ("acceptance_criteria", "AC"),
+        ("capability_bom", "BOM"),
+    )
+    for field, kind in fields:
+        items = obj.get(field)
+        if not isinstance(items, list):
+            continue
+        for item in items[:48]:
+            if isinstance(item, str) and item.strip():
+                out.append(
+                    {"kind": kind, "id": "", "title": item.strip()[:120]}
+                )
+                continue
+            if not isinstance(item, dict):
+                continue
+            if kind == "BOM":
+                iid = str(item.get("name") or item.get("id") or "").strip()
+                title = str(item.get("kind") or item.get("title") or "")[:80]
+            else:
+                iid = str(
+                    item.get("id")
+                    or item.get("fr_id")
+                    or item.get("us_id")
+                    or item.get("name")
+                    or ""
+                ).strip()
+                title = str(
+                    item.get("title")
+                    or item.get("name")
+                    or item.get("description")
+                    or ""
+                ).strip()[:120]
+            if not iid and not title:
+                continue
+            out.append({"kind": kind, "id": iid, "title": title})
+    return out
+
+
+def _artifact_haystack(
+    text: str,
+    obj: Optional[Dict[str, Any]],
+) -> str:
+    """待审产物可检索正文（原文 + 结构化 id/标题）。
+
+    Args:
+        text: 产物原文。
+        obj: 解析后的产物 dict。
+    """
+    parts: List[str] = [str(text or "")]
+    for a in _extract_req_anchors(obj):
+        if a.get("id"):
+            parts.append(str(a["id"]))
+        if a.get("title"):
+            parts.append(str(a["title"]))
+    return "\n".join(parts).lower()
+
+
+def _token_in_hay(needle: str, hay: str) -> bool:
+    """整词匹配，避免 ``FR-1`` 误命中 ``FR-10``。
+
+    Args:
+        needle: id 或标题。
+        hay: 已小写的检索正文。
+    """
+    n = str(needle or "").strip().lower()
+    if not n or not hay:
+        return False
+    return (
+        re.search(
+            r"(?<![A-Za-z0-9_])" + re.escape(n) + r"(?![A-Za-z0-9_])",
+            hay,
+        )
+        is not None
+    )
+
+
+def list_upstream_coverage_gaps(
+    state: Optional[Dict[str, Any]],
+    input_keys: Optional[List[str]],
+    *,
+    artifact_text: str = "",
+    artifact_obj: Optional[Dict[str, Any]] = None,
+    max_points: int = 8,
+) -> List[str]:
+    """确定性对照上游结构化锚点，列出待审产物未覆盖的可核对缺口。
+
+    不依赖 Ollaya 自由文本；有 id/标题才可列点。定性遗漏仍靠人审全文。
+
+    Args:
+        state: pipeline state。
+        input_keys: 与生成相同的上游键。
+        artifact_text: 待审产物原文。
+        artifact_obj: 待审产物 dict。
+        max_points: 最多返回条数。
+
+    Returns:
+        中文短句列表（可空）。
+    """
+    keys = [
+        str(k or "").strip()
+        for k in (input_keys or [])
+        if str(k or "").strip()
+    ]
+    if not keys or not isinstance(state, dict):
+        return []
+    hay = _artifact_haystack(artifact_text, artifact_obj)
+    points: List[str] = []
+    seen: Set[str] = set()
+    for uk in keys:
+        raw = _state_artifact_raw_text(state, uk)
+        uobj = _try_obj(state.get(uk)) if state.get(uk) is not None else None
+        if uobj is None and raw:
+            uobj = _try_obj(raw)
+        src = _GAP_COPY["baseline_src"] if uk == "prd_data" else uk
+        if not (raw or "").strip():
+            msg = _GAP_COPY["missing_key"].format(src=src, uk=uk)
+            if msg not in seen and len(points) < max(1, int(max_points)):
+                seen.add(msg)
+                points.append(msg)
+            continue
+        for a in _extract_req_anchors(uobj):
+            if len(points) >= max(1, int(max_points)):
+                return points
+            iid = str(a.get("id") or "").strip()
+            title = str(a.get("title") or "").strip()
+            kind = str(a.get("kind") or "REQ").strip() or "REQ"
+            hit = False
+            if iid and _token_in_hay(iid, hay):
+                hit = True
+            elif title and len(title) >= 4 and _token_in_hay(title, hay):
+                hit = True
+            if hit:
+                continue
+            label = iid or title[:48] or "?"
+            tip = title[:48] if iid and title and title != iid else ""
+            msg = _GAP_COPY["not_covered"].format(src=src, kind=kind, label=label)
+            if tip:
+                msg += _GAP_COPY["tip_paren"].format(tip=tip)
+            if msg in seen:
+                continue
+            seen.add(msg)
+            points.append(msg)
+    return points
+
+
 def _run_l1(
     key: str,
     text: str,
@@ -1061,18 +1260,42 @@ def _run_l1(
         concern = "thin_spec"
     if concern:
         out["primary_concern"] = concern
-        out["concern_label"] = _concern_label(concern)
+        out["concern_label"] = _concern_label(concern, input_keys=input_keys)
     if concern_probs:
         out["concern_probs"] = concern_probs
     if scored.get("concern_confidence") is not None:
         out["concern_confidence"] = scored.get("concern_confidence")
+    # 确定性可核对缺口（与 Ollaya 主因互补；有 id/标题才列点）
+    if has_upstream:
+        gaps = list_upstream_coverage_gaps(
+            state,
+            input_keys,
+            artifact_text=text or "",
+            artifact_obj=obj,
+            max_points=8,
+        )
+        if gaps:
+            out["gap_points"] = gaps
+        elif concern in {"upstream_gap", "upstream_mismatch"}:
+            out["gap_points"] = [_GAP_COPY["qualitative"]]
     return out
 
 
+# UI 短文案集中在「键: 值」字典行（§78b 允许），禁止散落 return/f-string 内联 CJK。
+_GAP_COPY = {
+    "baseline_src": "确认基线",
+    "missing_key": "{src}（键 {uk}）在 state 中缺失或为空",
+    "not_covered": "{src} {kind}「{label}」未在待审产物中出现",
+    "tip_paren": "（{tip}）",
+    "qualitative": "结构化核对未检出明确 id/标题缺口（可能为定性遗漏；请打开全文对照上游）",
+}
+
 _CONCERN_LABELS = {
     "none": "无明显问题",
-    "upstream_gap": "相对上游漏实现/未兑现",
+    "upstream_gap": "相对上游漏覆盖/未兑现",
+    "upstream_gap_baseline": "相对确认基线漏覆盖/未兑现",
     "upstream_mismatch": "与上游不一致/漂移",
+    "upstream_mismatch_baseline": "与确认基线口径冲突",
     "thin_spec": "规格过薄/像壳子",
     "weak_ac": "验收标准弱或不可测",
     "scope_unclear": "范围/边界不清",
@@ -1082,9 +1305,25 @@ _CONCERN_LABELS = {
 }
 
 
-def _concern_label(code: str) -> str:
-    """主因码 → 中文短标签。"""
-    return _CONCERN_LABELS.get(str(code or "").strip(), str(code or ""))
+def _concern_label(
+    code: str,
+    *,
+    input_keys: Optional[List[str]] = None,
+) -> str:
+    """主因码 → 中文短标签。
+
+    Args:
+        code: primary_concern 枚举。
+        input_keys: 上游键；仅 ``prd_data`` 时用「确认基线」措辞。
+    """
+    c = str(code or "").strip()
+    keys = [str(k).strip() for k in (input_keys or []) if str(k).strip()]
+    baseline_only = bool(keys) and all(k == "prd_data" for k in keys)
+    if c == "upstream_gap" and baseline_only:
+        return _CONCERN_LABELS["upstream_gap_baseline"]
+    if c == "upstream_mismatch" and baseline_only:
+        return _CONCERN_LABELS["upstream_mismatch_baseline"]
+    return _CONCERN_LABELS.get(c, c)
 
 
 def _safe_float(v: Any) -> Optional[float]:
@@ -1150,6 +1389,11 @@ def _format_feedback(
             bits.append(str(l1.get("note")))
         head, *rest = bits
         lines.append(head + (" — " + "; ".join(rest) if rest else ""))
+        gaps = l1.get("gap_points") if isinstance(l1.get("gap_points"), list) else []
+        for gp in gaps[:8]:
+            s = str(gp or "").strip()
+            if s:
+                lines.append(f"  gap: {s}")
         # L0 通过但 L1 不通过：写明冲突，方便人审
         l0_rec = str(recommendation or "").strip().lower()
         l1_ch = str(l1.get("choice") or "").strip().lower()
@@ -1326,28 +1570,113 @@ def _hydrate_l1_budget() -> int:
     return max(0, min(n, 12))
 
 
+def _find_stage_for_artifact(
+    artifact_key: str,
+    stages: Optional[List[Any]],
+) -> Any:
+    """按 output_artifact 在阶段表中找 stage。
+
+    Args:
+        artifact_key: 产物键。
+        stages: 阶段列表。
+    """
+    key = str(artifact_key or "").strip()
+    if not key or not stages:
+        return None
+    for st in stages:
+        if st is None:
+            continue
+        if isinstance(st, dict):
+            oat = str(st.get("output_artifact") or "").strip()
+        else:
+            oat = str(getattr(st, "output_artifact", "") or "").strip()
+        if oat == key:
+            return st
+    return None
+
+
+def _patch_gap_points_if_missing(
+    pv: Dict[str, Any],
+    *,
+    state: Dict[str, Any],
+    payload: Any,
+) -> Optional[Dict[str, Any]]:
+    """旧 sidecar 无 ``gap_points`` 时确定性补点，不重跑 Ollaya。
+
+    Args:
+        pv: 已有预审 dict。
+        state: pipeline state。
+        payload: 产物 payload。
+
+    Returns:
+        补过的新 dict；无需补则 None。
+    """
+    l1 = pv.get("level1") if isinstance(pv.get("level1"), dict) else None
+    if not l1 or "gap_points" in l1:
+        return None
+    keys = pv.get("input_artifacts")
+    input_keys = [str(k).strip() for k in (keys or []) if str(k).strip()] if isinstance(keys, list) else []
+    if not input_keys:
+        return None
+    text = ""
+    if isinstance(payload, dict):
+        text = str(payload.get("raw_output") or "")
+    obj = _try_obj(payload)
+    gaps = list_upstream_coverage_gaps(
+        state,
+        input_keys,
+        artifact_text=text,
+        artifact_obj=obj,
+        max_points=8,
+    )
+    concern = str(l1.get("primary_concern") or "").strip()
+    if not gaps and concern in {"upstream_gap", "upstream_mismatch"}:
+        gaps = [_GAP_COPY["qualitative"]]
+    if not gaps:
+        return None
+    out = dict(pv)
+    l1n = dict(l1)
+    l1n["gap_points"] = gaps
+    out["level1"] = l1n
+    out["feedback_blob"] = _format_feedback(
+        out.get("level0") or {},
+        l1n,
+        recommendation=str(out.get("recommendation") or "revise"),
+    )
+    return out
+
+
 def hydrate_artifact_prereviews(
     state: Dict[str, Any],
     *,
     skip_l1: bool = False,
     fill_missing_l1: bool = True,
+    stages: Optional[List[Any]] = None,
 ) -> Dict[str, Any]:
     """读时补齐 ``_hitl_prereviews``：sidecar 优先，缺则现算；缺 L1 则补 Ollaya。
 
     为什么：``get_full_state`` 只还原 ``{raw_output, elapsed_sec}``，内存预审会丢。
     用户要求随时能看 Ollaya：读路径对 ``skip_l1`` 占位 / 缺失 L1 补跑一次并写 sidecar，
     之后轮询只读盘，不再打网。
+    存量预审若 ``input_artifacts=[]`` 但 Agent 契约有键（如 ``prd_data``），强制重算以免
+    UI 永久显示「未配置 input_artifacts」。
 
     Args:
         state: pipeline state（原地修改）。
         skip_l1: True 时本趟绝不调 Ollaya（仅 L0 / sidecar）。
         fill_missing_l1: 非 skip_l1 时，对缺 L1 的产物补跑独立裁决。
+        stages: 可选阶段配置（用于解析/回退 Agent 契约）。
 
     Returns:
         ``{ok, hydrated, from_sidecar, l1_filled}``。
     """
     if not isinstance(state, dict):
         return {"ok": False, "hydrated": [], "from_sidecar": 0, "l1_filled": []}
+    stage_list = stages if isinstance(stages, list) else None
+    if stage_list is None:
+        raw_stages = state.get("_pipeline_stages") or state.get("stages")
+        if isinstance(raw_stages, list):
+            stage_list = raw_stages
     bucket = state.get("_hitl_prereviews")
     if not isinstance(bucket, dict):
         bucket = {}
@@ -1380,21 +1709,44 @@ def hydrate_artifact_prereviews(
         if not (val.get("raw_output") or val.get("test_questions")):
             continue
         existing = bucket.get(k) if isinstance(bucket.get(k), dict) else None
-        need_create = existing is None
-        need_l1 = bool(existing) and _needs_ollaya_fill(existing)
+        stage_for_key = _find_stage_for_artifact(k, stage_list)
+        # 存量空上游：Agent 契约有键则强制重算（否则 UI 永久「未配置」）
+        need_upstream_refresh = False
+        if isinstance(existing, dict):
+            old_keys = existing.get("input_artifacts")
+            old_empty = not (isinstance(old_keys, list) and old_keys)
+            if old_empty and stage_for_key is not None:
+                resolved = resolve_stage_input_artifact_keys(
+                    stage_for_key, stages=stage_list
+                )
+                if resolved:
+                    need_upstream_refresh = True
+        need_create = existing is None or need_upstream_refresh
+        need_l1 = bool(existing) and (
+            _needs_ollaya_fill(existing) or need_upstream_refresh
+        )
         if not need_create and not need_l1:
-            if not val.get("prereview"):
+            patched = (
+                _patch_gap_points_if_missing(existing, state=state, payload=val)
+                if isinstance(existing, dict)
+                else None
+            )
+            if patched:
+                bucket[k] = patched
+                val["prereview"] = patched
+                hydrated.append(k)
+            elif not val.get("prereview"):
                 val["prereview"] = existing
             continue
         # 缺整份 → 现算；仅缺 L1 → 在预算内带 Ollaya 重算（覆盖 skip_l1 占位）
         do_l1 = (need_create or need_l1) and l1_budget > 0 and not skip_l1
-        if need_l1 and not do_l1 and existing is not None:
+        if need_l1 and not do_l1 and existing is not None and not need_upstream_refresh:
             # 预算用尽：保留现有（含 skip_l1 占位），下轮再补
             val["prereview"] = existing
             continue
-        # 与生成同一证据：优先复用已落盘的 input_artifacts 键集
+        # 与生成同一证据：优先复用已落盘的非空 input_artifacts；空则让 resolve 回退契约
         stored_inputs = None
-        if isinstance(existing, dict):
+        if isinstance(existing, dict) and not need_upstream_refresh:
             raw_in = existing.get("input_artifacts")
             if isinstance(raw_in, (list, tuple)) and raw_in:
                 stored_inputs = list(raw_in)
@@ -1403,10 +1755,14 @@ def hydrate_artifact_prereviews(
                 artifact_key=k,
                 payload=val,
                 stage_id=str(
-                    (existing or {}).get("stage_id") or k
+                    (existing or {}).get("stage_id")
+                    or _stage_agent_id(stage_for_key)
+                    or k
                 ),
                 state=state,
                 skip_l1=not do_l1,
+                stage=stage_for_key,
+                stages=stage_list,
                 input_artifacts=stored_inputs,
             )
         except Exception:

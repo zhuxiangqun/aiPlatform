@@ -1111,7 +1111,13 @@ class PipelineRunStore:
             )
 
             # 缺 Ollaya 时补跑并写 sidecar；已有 L1 只读盘，不反复打网
-            hydrate_artifact_prereviews(state, skip_l1=False, fill_missing_l1=True)
+            # 传 stages：空 input_artifacts 可回退 Agent 契约（如 prd_data）
+            hydrate_artifact_prereviews(
+                state,
+                skip_l1=False,
+                fill_missing_l1=True,
+                stages=self.load_stages_config(run["run_id"]) or [],
+            )
         except Exception:
             logging.getLogger(__name__).debug(
                 "hydrate_artifact_prereviews skipped", exc_info=True
@@ -1233,7 +1239,12 @@ class PipelineRunStore:
                 hydrate_artifact_prereviews,
             )
 
-            hydrate_artifact_prereviews(state, skip_l1=False, fill_missing_l1=True)
+            hydrate_artifact_prereviews(
+                state,
+                skip_l1=False,
+                fill_missing_l1=True,
+                stages=stages if isinstance(stages, list) else [],
+            )
         except Exception:
             logging.getLogger(__name__).debug(
                 "hydrate_artifact_prereviews skipped", exc_info=True

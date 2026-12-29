@@ -513,10 +513,13 @@ def test_resolve_stage_input_artifact_keys_prefers_input_then_depends():
     stage = SimpleNamespace(
         input_artifacts=["prd"],
         depends_on=["pm_agent"],
+        agent_id="architect_agent",
     )
     assert resolve_stage_input_artifact_keys(stage) == ["prd"]
 
-    stage2 = SimpleNamespace(input_artifacts=[], depends_on=["pm_agent"])
+    stage2 = SimpleNamespace(
+        input_artifacts=[], depends_on=["pm_agent"], agent_id="architect_agent"
+    )
     stages = [
         SimpleNamespace(id="pm_agent", agent_id="pm_agent", output_artifact="prd"),
         SimpleNamespace(id="architect_agent", agent_id="architect_agent", output_artifact="architecture"),
@@ -525,6 +528,24 @@ def test_resolve_stage_input_artifact_keys_prefers_input_then_depends():
     assert resolve_stage_input_artifact_keys(
         stage2, stages=stages, stored_keys=["architecture"]
     ) == ["architecture"]
+
+
+def test_resolve_stage_input_artifact_keys_falls_back_to_agent_contract(monkeypatch):
+    """团队 stage 空声明时回退 Agent AGENT.md 契约（如 pm→prd_data）。"""
+    from types import SimpleNamespace
+
+    from core.harness.execution import factory_hitl_prereview as mod
+
+    monkeypatch.setattr(
+        "core.harness.execution.team_stage_wiring.load_agent_wiring_contract",
+        lambda aid: {
+            "input_artifacts": ["prd_data"] if aid == "pm_agent" else [],
+            "depends_on": [],
+            "output_artifact": "prd",
+        },
+    )
+    stage = SimpleNamespace(agent_id="pm_agent", input_artifacts=[], depends_on=[])
+    assert mod.resolve_stage_input_artifact_keys(stage) == ["prd_data"]
 
 
 def test_l1_decision_state_includes_upstream_same_as_generate(monkeypatch):
@@ -592,12 +613,21 @@ def test_l1_decision_state_includes_upstream_same_as_generate(monkeypatch):
 
 
 def test_l1_empty_input_artifacts_remaps_upstream_concern(monkeypatch):
-    """未配置 input_artifacts：题面标 ROOT；upstream_* 主因降级为 thin_spec。"""
+    """无上游键（stage 空 + Agent 契约空）：题面标 ROOT；upstream_*→thin_spec。"""
     from types import SimpleNamespace
 
     from core.harness.execution.factory_hitl_prereview import factory_hitl_prereview
 
     monkeypatch.setenv("AIPLAT_FACTORY_PREREVIEW_JUDGE", "ollaya")
+    # 为什么：避免 pm_agent 种子契约 fill-empty 成 prd_data，本用例专测真·无上游
+    monkeypatch.setattr(
+        "core.harness.execution.team_stage_wiring.load_agent_wiring_contract",
+        lambda aid: {
+            "input_artifacts": [],
+            "depends_on": [],
+            "output_artifact": "",
+        },
+    )
     captured = {}
 
     def _fake_decide(**kwargs):
@@ -618,7 +648,8 @@ def test_l1_empty_input_artifacts_remaps_upstream_concern(monkeypatch):
         _fake_decide,
     )
     stage = SimpleNamespace(
-        id="pm_agent",
+        id="root_agent",
+        agent_id="root_agent",
         output_artifact="prd",
         input_artifacts=[],
     )
@@ -636,7 +667,7 @@ def test_l1_empty_input_artifacts_remaps_upstream_concern(monkeypatch):
     result = factory_hitl_prereview(
         artifact_key="prd",
         payload=state["prd"],
-        stage_id="pm_agent",
+        stage_id="root_agent",
         state=state,
         stage=stage,
     )
@@ -689,13 +720,14 @@ def test_l1_pm_prd_data_baseline_is_upstream(monkeypatch):
             "functional_requirements": [
                 {"id": "FR-1", "title": "download video"},
             ],
-            "user_stories": [{"id": "US-1"}],
         },
         "prd": {
             "raw_output": json.dumps(
                 {
                     "title": "VideoSense",
-                    "functional_requirements": [{"id": "FR-1"}],
+                    "functional_requirements": [
+                        {"id": "FR-1", "title": "download video"},
+                    ],
                 },
                 ensure_ascii=False,
             )
@@ -718,6 +750,183 @@ def test_l1_pm_prd_data_baseline_is_upstream(monkeypatch):
     l1 = result.get("level1") or {}
     assert l1.get("primary_concern") == "upstream_gap"
     assert not l1.get("concern_fallback")
+    assert "确认基线" in str(l1.get("concern_label") or "")
+    # FR-1 已覆盖；无 id 级缺口时仍给定性提示
+    gaps = l1.get("gap_points") or []
+    assert gaps
+    assert any("定性" in str(g) or "全文" in str(g) for g in gaps)
+    assert "gap:" in str(result.get("feedback_blob") or "")
+
+
+def test_list_upstream_coverage_gaps_lists_missing_fr():
+    """上游 FR 未出现在待审产物 → 可核对缺口句。"""
+    from core.harness.execution.factory_hitl_prereview import (
+        list_upstream_coverage_gaps,
+    )
+
+    state = {
+        "prd_data": {
+            "functional_requirements": [
+                {"id": "FR-1", "title": "download video"},
+                {"id": "FR-2", "title": "transcribe audio"},
+            ],
+        },
+    }
+    art = {
+        "functional_requirements": [
+            {"id": "FR-1", "title": "download video"},
+        ],
+    }
+    gaps = list_upstream_coverage_gaps(
+        state,
+        ["prd_data"],
+        artifact_text=json.dumps(art, ensure_ascii=False),
+        artifact_obj=art,
+    )
+    assert any("FR-2" in g for g in gaps)
+    assert any("确认基线" in g for g in gaps)
+    assert not any("FR-1" in g and "未在" in g for g in gaps)
+
+
+def test_list_upstream_coverage_gaps_fr1_not_covered_by_fr10():
+    """``FR-1`` 不得因 ``FR-10`` 子串而算已覆盖。"""
+    from core.harness.execution.factory_hitl_prereview import (
+        list_upstream_coverage_gaps,
+    )
+
+    state = {
+        "prd_data": {
+            "functional_requirements": [
+                {"id": "FR-1", "title": "download video"},
+            ],
+        },
+    }
+    art = {
+        "functional_requirements": [
+            {"id": "FR-10", "title": "export report"},
+        ],
+    }
+    gaps = list_upstream_coverage_gaps(
+        state,
+        ["prd_data"],
+        artifact_text=json.dumps(art, ensure_ascii=False),
+        artifact_obj=art,
+    )
+    assert any("FR-1" in g and "未在" in g for g in gaps)
+
+
+def test_l1_gap_points_when_upstream_fr_missing(monkeypatch):
+    """upstream_gap + 缺 FR → level1.gap_points 含具体 id。"""
+    from types import SimpleNamespace
+
+    from core.harness.execution.factory_hitl_prereview import factory_hitl_prereview
+
+    monkeypatch.setenv("AIPLAT_FACTORY_PREREVIEW_JUDGE", "ollaya")
+
+    def _fake_decide(**kwargs):
+        return {
+            "ok": True,
+            "shadow_choice": "revise",
+            "confidence": 0.7,
+            "probs": {"approve": 0.2, "revise": 0.6, "reject": 0.2},
+            "primary_concern": "upstream_gap",
+            "passable_noul": 0.35,
+            "risk_score": 1.5,
+        }
+
+    monkeypatch.setattr(
+        "core.harness.decision_shadow.independent_decide",
+        _fake_decide,
+    )
+    stage = SimpleNamespace(
+        id="pm_agent",
+        output_artifact="prd",
+        input_artifacts=["prd_data"],
+    )
+    state = {
+        "prd_data": {
+            "functional_requirements": [
+                {"id": "FR-9", "title": "voice QA"},
+                {"id": "FR-10", "title": "export report"},
+            ],
+        },
+        "prd": {
+            "raw_output": json.dumps(
+                {
+                    "title": "thin",
+                    "functional_requirements": [
+                        {"id": "FR-9", "title": "voice QA"},
+                    ],
+                },
+                ensure_ascii=False,
+            )
+        },
+    }
+    result = factory_hitl_prereview(
+        artifact_key="prd",
+        payload=state["prd"],
+        stage_id="pm_agent",
+        state=state,
+        stage=stage,
+    )
+    l1 = result.get("level1") or {}
+    gaps = l1.get("gap_points") or []
+    assert any("FR-10" in g for g in gaps)
+    assert "确认基线漏覆盖" in str(l1.get("concern_label") or "")
+
+
+def test_hydrate_patches_gap_points_on_old_sidecar(tmp_path):
+    """旧 L1 无 gap_points 时 hydrate 确定性补点，不重跑 Ollaya。"""
+    from core.harness.execution.factory_hitl_prereview import (
+        hydrate_artifact_prereviews,
+    )
+
+    prd_payload = {
+        "title": "thin",
+        "functional_requirements": [
+            {"id": "FR-9", "title": "voice QA"},
+        ],
+    }
+    state = {
+        "output_dir": str(tmp_path),
+        "prd_data": {
+            "functional_requirements": [
+                {"id": "FR-9", "title": "voice QA"},
+                {"id": "FR-10", "title": "export report"},
+            ],
+        },
+        "prd": {
+            "raw_output": json.dumps(prd_payload, ensure_ascii=False),
+        },
+        "_hitl_prereviews": {
+            "prd": {
+                "ok": True,
+                "artifact_key": "prd",
+                "stage_id": "pm_agent",
+                "input_artifacts": ["prd_data"],
+                "level0": {"ok": True, "findings": [], "severity": "info"},
+                "level1": {
+                    "ok": True,
+                    "status": "ok",
+                    "choice": "revise",
+                    "primary_concern": "upstream_gap",
+                    "concern_label": "相对确认基线漏覆盖/未兑现",
+                    "confidence": 0.6,
+                },
+                "recommendation": "revise",
+                "findings": [],
+            }
+        },
+    }
+    out = hydrate_artifact_prereviews(state, skip_l1=True, fill_missing_l1=False)
+    assert "prd" in (out.get("hydrated") or [])
+    pv = (state.get("_hitl_prereviews") or {}).get("prd") or {}
+    gaps = ((pv.get("level1") or {}).get("gap_points")) or []
+    assert any("FR-10" in g for g in gaps)
+    assert "gap:" in str(pv.get("feedback_blob") or "")
+    # 二次 hydrate 不因已有 gap_points 再改
+    out2 = hydrate_artifact_prereviews(state, skip_l1=True, fill_missing_l1=False)
+    assert "prd" not in (out2.get("hydrated") or [])
 
 
 def test_hydrate_reuses_stored_input_artifacts_for_l1(tmp_path, monkeypatch):

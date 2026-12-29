@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5168
+total_capabilities: 5169
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -21,7 +21,7 @@ domains:
   harness-execution-engine:
     section: "一"
     section_name: "Harness 执行引擎"
-    caps_count: 1144
+    caps_count: 1145
     provides:
       - symbol: "format_react_capability_blocks"
         module: aiPlat-core/core/harness/utils/prompt_loader.py
@@ -2942,6 +2942,10 @@ domains:
       - symbol: assemble_l1_upstream_excerpts
         type: function
         signature: 'assemble_l1_upstream_excerpts(state, input_keys, *, total_budget?)→{text,keys,truncated,missing}'
+        module: aiPlat-core/core/harness/execution/factory_hitl_prereview.py
+      - symbol: list_upstream_coverage_gaps
+        type: function
+        signature: 'list_upstream_coverage_gaps(state, input_keys, *, artifact_text?, artifact_obj?, max_points?)→[gap_zh]; id/title anchors vs artifact'
         module: aiPlat-core/core/harness/execution/factory_hitl_prereview.py
       - symbol: attach_hitl_prereview
         type: function

@@ -178,7 +178,7 @@
     "model: frontmatter 硬编码模型名 'deepseek-reasoner'（§12——走 skill_model_purpose 路由）"
   ],
   "pm_agent": [
-    "max_lines: 136 行超过预算 100（§5.27 规则 3——超限拆分 docs/）"
+    "max_lines: 139 行超过预算 100（§5.27 规则 3——超限拆分 docs/）"
   ],
   "product_agent": [
     "model: frontmatter 硬编码模型名 'auto'（§12——走 skill_model_purpose 路由）",
