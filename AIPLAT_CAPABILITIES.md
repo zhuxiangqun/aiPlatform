@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6142
+total_capabilities: 6145
 last_updated: 2026-12-29
 version: "30.22"
 auto_sync: true
@@ -2074,6 +2074,9 @@ scan_hash: 8f9548ec24f4
 | Agent 选型纪律（禁平行框架） | `arch_guard_rules.yaml` `no_parallel_agent_framework_*` + Factory 代码模式提示 + core CLAUDE §5.23 对照表 | ✅ | 依赖/import/package.json 命中平行 Agent 框架 → error；工厂代码应用模式旁提示勿硬堆编排；生成物适用：不适用（工程横切） | 本批 |
 | 借口注释 ratchet | `scripts/check_excuse_comments.py` + `baselines/excuse_comments_baseline.txt` + arch_guard §99b + pre-commit | ✅ | 禁新增 workaround/for-now/HACK 等借口注释样板；`excuse-ok:` 豁免；过期 temporary until 硬拦；存量 8 条已清、基线 ratchet 至 0；生成物适用：不适用（工程横切） | 本批 |
 | arch_guard message ratchet | `scripts/check_arch_guard_messages.py` + `baselines/arch_guard_messages_baseline.txt` + arch_guard §99c + pre-commit | ✅ | 新规则 message 须 ≥40 字且含正确路径指引（应/走/Use/via/CoreFacade…）；存量弱文案已清零（123→0，201 条规则均有强 message）；基线 ratchet 至 0；生成物适用：不适用（工程横切） | 本批 |
+| 规范↔守卫对齐（norm_index） / collect_warnings / load_rule_ids / load_index_mappings / write_map_and_baseline / load_map / load_baseline / write_reports / print_summary | `scripts/norm_index.yaml` + `norm_index.schema.md` + `arch_guard_norm_map.yaml` + `report_norm_guard_p0.py` + `check_norm_guard_drift.py` + arch_guard §99d + pre-commit 5.57 | ✅ | 规范唯一裁决源；索引只存引用/投影元数据；map 全覆盖（rule_id→norm_id\｜legacy_unmapped）；漂移检查**默认 STRICT**（`AIPLAT_NORM_GUARD_DRIFT_STRICT=0` 降级）；生成物适用：不适用（平台横切治理） | 本批 |
+| 规范改动面清单（defect-gate） / match_norms / path_matches / load_norms / changed_paths / receipt_fields / format_human | `scripts/norm_checklist_for_diff.py` + `defect_gate_validate.py` 回执三字段 + defect-gate SKILL | ✅ | 按 `touch_globs` 提示 `agent_checks`；回执 `norm_checklist_pass` / `arch_guard_pass` / `norm_ids_checked`（**默认 STRICT**，`AIPLAT_NORM_CHECKLIST_STRICT=0` 降级）；架构守卫绿≠规范门；生成物适用：不适用（工程横切） | 本批 |
+| 注入语料↔规范对齐（boundary_rules） / iter_boundary_inject_nodes / collect_inject_rows / write_inject_only_report | `architecture/boundary_rules.yaml` + `check_norm_guard_drift.py` + `inject_only.yaml` | ✅ | 注入节点挂 `norm_id`（pending 已转正 NORM-CONTENT-003 / NORM-MGMT-001）；禁止注入冒充 CI；生成物适用：不适用（工程横切） | 本批 |
 | FDE Ontology三层 + 旁路 + AI-Native诚实门 + 回灌 | `fdeOntologyLayers*` / `fdeLegacyBoundary*` / `fdeAiNativeHonesty*` / `fdeBackprop*` | ✅ | 语义/控制/服务探针；CRM/ERP 旁路；无签收·Eval·三层禁宣称闭环；回灌卡→Evolve 建议；生成物适用：已接线 | 本批 |
 | FDE 动作安全条 + 多镜审阅 | `fdeActionSafety*` / `fdeReviewLenses*` + `fdeActionCards` | ✅ | 执行回执映射安全条；业务/产品/技术/交付镜勾选摘要；生成物适用：已接线 | 本批 |
 | compliance_presets SSOT | `srs_delivery_review/compliance_presets.json` ↔ `Diagnostics/compliancePresets.json` | ✅ | 评估合规勾选字面量前后端镜像；sync 单测；生成物适用：已接线 | 本批 |
@@ -4166,7 +4169,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 291 | 641 | 24 | 956 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
 | 知识基础设施 | 31 | 0 | 59 | 90 |
-| Agent 系统 | 246 | 913 | 2 | 1161 |
+| Agent 系统 | 249 | 913 | 2 | 1164 |
 | Skill 系统 | 199 | 114 | 15 | 328 |
 | 安全与治理 | 154 | 75 | 33 | 262 |
 | 可观测性 | 30 | 14 | 1 | 45 |
@@ -4206,10 +4209,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2896** | **3009** | **237** | **6142** |
+| **总计** | **2899** | **3009** | **237** | **6145** |
 
-> 人工确认占比：**2896/6142 = 47.2%**（回执 3009 + 待确认 237 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2896** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2899/6145 = 47.2%**（回执 3009 + 待确认 237 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2899** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

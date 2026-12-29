@@ -66,7 +66,7 @@ ALL_PIDS=()
 # ══════════════════════════════════════════════════════════════
 echo ""; sep; echo "  GUARD SCRIPTS: ast_behavior + frontend + architecture + capability + evidence (bg)"; sep
 
-FAIL_AST=0; FAIL_FE=0; FAIL_ARCH=0; FAIL_CAP=0; FAIL_EV=0; FAIL_UNDEF=0; FAIL_RULE=0; FAIL_LADDER=0; FAIL_YAML_DRIFT=0
+FAIL_AST=0; FAIL_FE=0; FAIL_ARCH=0; FAIL_CAP=0; FAIL_EV=0; FAIL_UNDEF=0; FAIL_RULE=0; FAIL_LADDER=0; FAIL_YAML_DRIFT=0; FAIL_NORM_DRIFT=0
 
 python3 scripts/guard_ast_behavior.py "$@" &
 PID_AST=$!
@@ -104,6 +104,10 @@ else
 fi
 PID_YAML_DRIFT=$!
 
+# Norm↔Guard drift（默认 STRICT 硬拦；AIPLAT_NORM_GUARD_DRIFT_STRICT=0 降为 WARNING）
+python3 scripts/check_norm_guard_drift.py >/tmp/aiplat_norm_drift.txt 2>&1 &
+PID_NORM_DRIFT=$!
+
 wait $PID_AST || FAIL_AST=1
 wait $PID_UNDEF || FAIL_UNDEF=1
 wait $PID_FE || FAIL_FE=1
@@ -113,6 +117,7 @@ wait $PID_EV || FAIL_EV=1
 wait $PID_RULE || FAIL_RULE=1
 wait $PID_LADDER || FAIL_LADDER=1
 wait $PID_YAML_DRIFT || FAIL_YAML_DRIFT=1
+wait $PID_NORM_DRIFT || FAIL_NORM_DRIFT=1
 [ "$FAIL_AST" -ne 0 ] && FAIL=1
 [ "$FAIL_FE" -ne 0 ] && FAIL=1
 [ "$FAIL_ARCH" -ne 0 ] && FAIL=1
@@ -123,6 +128,10 @@ wait $PID_YAML_DRIFT || FAIL_YAML_DRIFT=1
 [ "$FAIL_LADDER" -ne 0 ] && FAIL=1
 # O2: only fail the guard when strict mode is explicitly enabled
 [ "${AIPLAT_YAML_DRIFT_STRICT:-}" = "1" ] && [ "$FAIL_YAML_DRIFT" -ne 0 ] && FAIL=1
+# Norm drift: default STRICT; set AIPLAT_NORM_GUARD_DRIFT_STRICT=0 to warn-only
+if [ "${AIPLAT_NORM_GUARD_DRIFT_STRICT:-1}" != "0" ]; then
+  [ "$FAIL_NORM_DRIFT" -ne 0 ] && FAIL=1
+fi
 
 # ── §0.4b: 证据树落盘（HarnessEval Evidence Tree 借鉴——层级化证据 + known_gaps） ──
 # 由 AIPLAT_EVIDENCE_TREE_OUT 环境变量启用；默认关闭，不影响现有门禁行为。
@@ -835,6 +844,22 @@ else
     echo "   message ≥40 chars + 应/走/Use/via/CoreFacade/fix root/…; rebuild only after cleaning"
     head -20 /tmp/aiplat_guard_msg_s99c.txt 2>/dev/null | sed 's/^/   /'
     FAIL=1
+fi
+
+# ── §99d: 规范↔守卫漂移（默认 STRICT；AIPLAT_NORM_GUARD_DRIFT_STRICT=0 仅 WARNING）──
+# map 全覆盖 + schema + legacy ratchet + inject；不自动增殖业务规则。
+echo -n "§99d: norm↔guard drift: "
+if python3 scripts/check_norm_guard_drift.py >/tmp/aiplat_norm_drift_s99d.txt 2>&1; then
+    echo "✅"
+else
+    if [ "${AIPLAT_NORM_GUARD_DRIFT_STRICT:-1}" = "0" ]; then
+        echo "⚠️ (warn-only; AIPLAT_NORM_GUARD_DRIFT_STRICT=0)"
+    else
+        echo "❌ drift findings (STRICT default; set =0 to warn-only)"
+        FAIL=1
+    fi
+    echo "   Run: python3 scripts/check_norm_guard_drift.py"
+    head -30 /tmp/aiplat_norm_drift_s99d.txt 2>/dev/null | sed 's/^/   /'
 fi
 
 # ── §73: Capability consumer verification (replaces deprecated caller_verify.sh) ──

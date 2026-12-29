@@ -10,6 +10,12 @@
 #   symbols:     Exact symbol names shown to the model as forbidden-in-layer
 #   patterns:    Regex patterns described to the model
 #   severity:    "error" | "warning" (advisory in prompt text)
+#
+# P3 norm alignment (metadata; not injected as prose):
+#   norm_id:     NORM-* from scripts/norm_index.yaml, OR "pending"
+#   owner:       required when norm_id=pending
+#   expires_on:  YYYY-MM-DD required when norm_id=pending
+# Drift: scripts/check_norm_guard_drift.py (inject_only / pending expiry)
 
 version: "1.0.0"
 
@@ -23,24 +29,30 @@ layers:
       - type: "权限配置"
         symbols: [SYSTEMROLE, ROUTE_PERMISSIONS, SIDEBAR_MENUS, METHOD_RESTRICTIONS]
         reason: "platform 是身份与权限的唯一权威 (CLAUDE.md §5.2)"
+        norm_id: NORM-POLICY-001
       - type: "角色定义"
         symbols: [SystemRole, Role]
         reason: "角色定义属于身份管理范畴"
+        norm_id: NORM-POLICY-001
       - type: "API路由"
         patterns: ["@router\\.(get|post|put|delete|patch)"]
         reason: "API 端点定义属于网关层"
+        norm_id: NORM-LAYER-003
       - type: "身份认证"
         symbols: [JWT, oauth, authenticator, identity_provider]
         reason: "platform 是唯一身份解析/签发方"
+        norm_id: NORM-POLICY-001
     forbidden_in:
       - layer: core
         symbols: [ROUTE_PERMISSIONS, SIDEBAR_MENUS, METHOD_RESTRICTIONS, SystemRole]
         severity: "warning"
         reason: "权限/路由/角色配置属于平台层权威 — core仅允许兼容性重新导出"
+        norm_id: NORM-POLICY-001
       - layer: infra
         symbols: [ROUTE_PERMISSIONS, SystemRole, ROUTE, MENU]
         severity: "error"
         reason: "infra 完全独立，不含应用层概念"
+        norm_id: NORM-KERNEL-002
 
   # ── Layer 1: AI Core Layer ──
   core:
@@ -50,27 +62,34 @@ layers:
     owns:
       - type: "Agent系统"
         symbols: [ReActLoop, sys_llm_generate, sys_skill_call, sys_tool_call]
+        norm_id: NORM-RUNTIME-002
       - type: "Skill系统"
         symbols: [SkillRegistry, SkillExecutor]
+        norm_id: NORM-CONTENT-002
       - type: "Harness内核"
         patterns: ["class PipelineEngine", "class StageRunner", "class BaseLoop"]
+        norm_id: NORM-RUNTIME-002
     forbidden_in:
       - layer: infra
         symbols: [agent_name, business_role, customer_name, fde_]
         severity: "error"
         reason: "infra 必须内核无关 (CLAUDE.md §5.29)"
+        norm_id: NORM-KERNEL-002
       - layer: platform
         symbols: [sys_llm_generate, ReActLoop, PipelineEngine, SkillRegistry]
         severity: "error"
         reason: "platform 不能直接访问 core 内部实现，必须通过 CoreFacade"
+        norm_id: NORM-RUNTIME-003
       - layer: platform
         patterns: ["from core\\.apps\\.", "from core\\.harness\\.", "from core\\.services\\.", "from core\\.management\\.", "from core\\.engine\\.", "from core\\.api\\.routers\\.", "from core\\.orchestration\\.", "from core\\.security\\."]
         severity: "warning"
         reason: "platform→core 内部导入 — 建议通过 CoreFacade (存量违规, Phase 3-4 逐步清理)"
+        norm_id: NORM-RUNTIME-003
       - layer: platform
         symbols: ["from core\\.harness\\.infrastructure\\.crypto", "from core\\.harness\\.kernel\\.runtime", "from core\\.harness\\.integration"]
         severity: "error"
         reason: "platform 直接访问 core harness 内部基础设施，必须通过 CoreFacade"
+        norm_id: NORM-RUNTIME-003
 
   # ── Layer 0: Infrastructure Layer ──
   infra:
@@ -80,13 +99,16 @@ layers:
     owns:
       - type: "模型管理"
         symbols: [ModelManager, LLMClient, EmbeddingClient]
+        norm_id: NORM-MODEL-001
       - type: "存储"
         patterns: ["create_database", "vector_store", "cache"]
+        norm_id: NORM-KERNEL-002
     forbidden_in:
       - layer: core
         symbols: [model_registry, load_model]
         severity: "error"
         reason: "模型发现必须走 infra ModelManager (CLAUDE.md §5.31)"
+        norm_id: NORM-MODEL-001
 
   # ── Management Plane (Cross-cutting) ──
   management:
@@ -97,6 +119,7 @@ layers:
       - type: "侧边栏UI"
         symbols: [ROLE_MENUS]
         reason: "侧边栏可见性属于管理端 UI 定义"
+        norm_id: NORM-MGMT-001
     forbidden_in: []
 
   # ── Application Modules (v2.5) ──
@@ -108,14 +131,17 @@ layers:
       - type: "REST端点"
         patterns: ["@router\\.(get|post|put|delete)"]
         reason: "应用模块的API路由定义在 platform/apps/{module}/api/"
+        norm_id: NORM-LAYER-001
       - type: "业务逻辑"
         patterns: ["class.*Service|class.*Manager|class.*Controller"]
         reason: "应用模块的非HTTP业务逻辑在 core/apps/{module}/service/"
+        norm_id: NORM-LAYER-001
     forbidden_in:
       - layer: core
-        patterns: ["core/api/routers/.*router"]  
+        patterns: ["core/api/routers/.*router"]
         severity: "warning"
         reason: "应用模块不应在 core/api/routers/ 下定义路由 — 应放在 platform/apps/{module}/api/"
+        norm_id: NORM-LAYER-004
     modules:
       fde:
         name: "FDE 现场交付引擎"
@@ -124,7 +150,7 @@ layers:
         name: "用户工作台"
         api_path: "/api/platform/apps/workbench"
       value:
-        name: "价值中心"  
+        name: "价值中心"
         api_path: "/api/platform/apps/value"
       learning:
         name: "学习引擎"
@@ -150,6 +176,7 @@ global_rules:
       - "\\b_TARGET_DOMAIN"
       - "\\b_TARGET_SKILL"
     severity: "error"
+    norm_id: NORM-KERNEL-001
 
   - name: "配置驱动 (config_driven)"
     applies_to: [core]
@@ -158,6 +185,7 @@ global_rules:
       - "if agent_id\\s*==\\s*['\"].*['\"]"
       - "if domain_id\\s+in\\s*\\("
     severity: "error"
+    norm_id: NORM-KERNEL-001
 
   - name: "内容归属 (content_attribution)"
     applies_to: [core, platform, infra]
@@ -165,3 +193,4 @@ global_rules:
     description: >
       SOP in AGENT.md, output format in SKILL.md, domain data in registry.json,
       prompt templates in prompt_loader, permission config in platform layer.
+    norm_id: NORM-CONTENT-003
