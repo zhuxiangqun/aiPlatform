@@ -162,10 +162,21 @@ class PipelineStageCoreMixin:
             usage = getattr(resp, 'usage', None)
             if isinstance(usage, dict):
                 from core.harness.execution.pipeline_stage import record_stage_tokens
+                _sk = str(getattr(stage, "id", "") or node_type or "llm_node")
+                _aliases = []
+                for _a in (
+                    getattr(stage, "output_artifact", None),
+                    getattr(stage, "skill_name", None),
+                    getattr(stage, "agent_id", None),
+                ):
+                    _t = str(_a or "").strip()
+                    if _t and _t != _sk and _t not in _aliases:
+                        _aliases.append(_t)
                 record_stage_tokens(
                     state,
                     int(usage.get("total_tokens", 0) or 0),
-                    stage_key=str(getattr(stage, "id", "") or node_type or "llm_node"),
+                    stage_key=_sk,
+                    also_keys=_aliases,
                     prompt=int(usage.get("prompt_tokens", 0) or 0),
                     completion=int(usage.get("completion_tokens", 0) or 0),
                 )

@@ -20,11 +20,25 @@ class _StubModel:
     """Minimal model stub — avoids ModelManager hardware detection in tests."""
 
 
-def _make_engine() -> PipelineEngine:
+def _pin_oneshot_llm(monkeypatch) -> None:
+    """Keep L2 injection unit tests on the oneshot LLM path.
+
+    ``uses_file_output`` coding defaults (autoreview → react_tools) otherwise
+    force StageRunner; this suite asserts prompt text via ``sys_llm_generate``.
+    """
+    monkeypatch.setenv("AIPLAT_CODING_STAGE_AUTOREVIEW", "false")
+    monkeypatch.setenv("AIPLAT_CODING_STAGE_REQUIRE_REVIEW", "false")
+    monkeypatch.setenv("AIPLAT_CODING_STAGE_REFACTOR_SOP", "false")
+
+
+def _make_engine(monkeypatch, *, inject: bool = True) -> PipelineEngine:
+    _pin_oneshot_llm(monkeypatch)
     stage = PipelineStageConfig(
         id="s1", agent_id="programmer", skill_name="code_generation",
         output_artifact="code", uses_file_output=True,
-        inject_imported_context=True,
+        inject_imported_context=inject,
+        architecture_profile="oneshot",
+        execution_backend="llm",
     )
     cfg = PipelineConfig(stages=[stage], max_tokens_per_run=10000, max_retry_attempts=1)
     return PipelineEngine(config=cfg, model=_StubModel())
@@ -47,6 +61,37 @@ def _imported_payload(root: str) -> dict:
     }
 
 
+def _install_prompt_capture(monkeypatch, engine: PipelineEngine) -> dict:
+    """Capture injected stage prompt from llm *or* agent backend."""
+    captured: dict = {}
+
+    async def fake_llm(*args, **kwargs):
+        msgs = kwargs.get("messages") or (args[1] if len(args) > 1 else None)
+        # user message (index 1) carries the stage context incl. imported_repo injection
+        captured["system"] = (
+            msgs[1].get("content", "")
+            if isinstance(msgs, list) and len(msgs) > 1
+            else str(msgs)
+        )
+        return type("R", (), {"content": "ok", "usage": {}})()
+
+    async def fake_runner_run(prompt, state, stage=None, tools=None):
+        captured["system"] = str(prompt or "")
+        return type("R", (), {"final_answer": "ok"})()
+
+    monkeypatch.setattr(
+        "core.harness.syscalls.llm.sys_llm_generate", fake_llm)
+    monkeypatch.setattr(
+        "core.harness.utils.model_injection.best_model_for_purpose",
+        lambda purpose, messages=None: "test-model")
+    monkeypatch.setattr(
+        "core.harness.execution.pipeline_engine.best_model_for_purpose",
+        lambda purpose, messages=None: "test-model")
+    # Belt: coding defaults may still force agent; capture StageRunner prompt.
+    monkeypatch.setattr(engine._stage_runner, "run", fake_runner_run)
+    return captured
+
+
 class TestImportedContextInjection:
     """_run_stage_skill appends imported context when inject_imported_context=true."""
 
@@ -57,24 +102,8 @@ class TestImportedContextInjection:
         (src / "login.py").write_text("def login():\n    return 'legacy'\n")
         (src / "user.py").write_text("class User: pass\n")
 
-        captured = {}
-
-        async def fake_llm(*args, **kwargs):
-            msgs = kwargs.get("messages") or (args[1] if len(args) > 1 else None)
-            # user message (index 1) carries the stage context incl. imported_repo injection
-            captured["system"] = msgs[1].get("content", "") if isinstance(msgs, list) and len(msgs) > 1 else str(msgs)
-            return type("R", (), {"content": "ok", "usage": {}})()
-
-        monkeypatch.setattr(
-            "core.harness.syscalls.llm.sys_llm_generate", fake_llm)
-        monkeypatch.setattr(
-            "core.harness.utils.model_injection.best_model_for_purpose",
-            lambda purpose, messages=None: "test-model")
-        monkeypatch.setattr(
-            "core.harness.execution.pipeline_engine.best_model_for_purpose",
-            lambda purpose, messages=None: "test-model")
-
-        engine = _make_engine()
+        engine = _make_engine(monkeypatch, inject=True)
+        captured = _install_prompt_capture(monkeypatch, engine)
         state = {
             "session_id": "t1", "phase": "executing",
             "output_dir": str(tmp_path / "out"), "description": "需求",
@@ -100,37 +129,16 @@ class TestImportedContextInjection:
         src = tmp_path / "src"
         src.mkdir()
         (src / "login.py").write_text("def login(): pass\n")
-        captured = {}
 
-        async def fake_llm(*args, **kwargs):
-            msgs = kwargs.get("messages") or (args[1] if len(args) > 1 else None)
-            # user message (index 1) carries the stage context incl. imported_repo injection
-            captured["system"] = msgs[1].get("content", "") if isinstance(msgs, list) and len(msgs) > 1 else str(msgs)
-            return type("R", (), {"content": "ok", "usage": {}})()
-
-        monkeypatch.setattr(
-            "core.harness.syscalls.llm.sys_llm_generate", fake_llm)
-        monkeypatch.setattr(
-            "core.harness.utils.model_injection.best_model_for_purpose",
-            lambda purpose, messages=None: "test-model")
-        monkeypatch.setattr(
-            "core.harness.execution.pipeline_engine.best_model_for_purpose",
-            lambda purpose, messages=None: "test-model")
-
-        stage = PipelineStageConfig(
-            id="s1", agent_id="programmer", skill_name="code_generation",
-            output_artifact="code", uses_file_output=True,
-            inject_imported_context=False,
-        )
-        cfg = PipelineConfig(stages=[stage], max_tokens_per_run=10000, max_retry_attempts=1)
-        engine = PipelineEngine(config=cfg, model=_StubModel())
+        engine = _make_engine(monkeypatch, inject=False)
+        captured = _install_prompt_capture(monkeypatch, engine)
         state = {
             "session_id": "t2", "phase": "executing",
             "output_dir": str(tmp_path / "out"), "description": "需求",
             "imported_repo": _imported_payload(str(tmp_path)),
             "skip_pytest_gate": False,
         }
-        await engine._run_stage_skill(stage, state)
+        await engine._run_stage_skill(engine._config.stages[0], state)
         ctx = captured.get("system") or ""
         assert "imported existing code" not in ctx
         assert "def login():" not in ctx

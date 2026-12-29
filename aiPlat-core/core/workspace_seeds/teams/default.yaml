@@ -15,6 +15,9 @@ stages:
       min_output_length: 100
       finalize_structured_doc: true
       finalize_prd: true
+      # 相对 prd_data 确认基线：FR/US id 必须字面覆盖；同阶段打回（非人审碰运气）
+      fail_on_upstream_id_coverage: true
+      upstream_coverage_retries: 2
     hitl: true
     hitl_phase: review
   - agent_id: architect_agent
@@ -28,6 +31,8 @@ stages:
       min_output_length: 100
       sanitize_architecture: true
       requirements_artifact: prd
+      fail_on_upstream_id_coverage: true
+      upstream_coverage_retries: 2
     hitl: true
     hitl_phase: review
   - agent_id: agent_engineer
@@ -55,12 +60,15 @@ stages:
       emit_bom_capability_drafts: true
       admit_agent_app_receipt: true
       fail_on_agent_app_contract: true
+      # 同阶段契约打回次数（非 UI 碰运气重做）；用尽后仍 fail-closed
+      contract_generation_retries: 2
       sync_architecture_from_agent_app: true
       architecture_artifact: architecture
     max_completion_tokens: 12000
     generation_chunks: 2
     fingerprint_skip: true
     skill_model_purpose: factory_codegen
+    enable_query_rewrite: false
   - agent_id: frontend_developer
     order: 3
     output_artifact: frontend_pages

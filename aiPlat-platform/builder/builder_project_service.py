@@ -790,24 +790,186 @@ def _has_approved_test_report(state: Dict[str, Any]) -> bool:
     return rec in _APPROVED_TEST_RECS
 
 
-def _demote_false_done_phase(state: Dict[str, Any]) -> Dict[str, Any]:
-    """假 done（无测真通过）降级为 paused/incomplete，避免列表卡「已完成/执行失败」。
+def _map_hitl_stage_to_artifact(
+    store: Any,
+    run_id: str,
+    stage_id: str,
+) -> str:
+    """把 HITL stage_id 映射到 output_artifact（无则空串）。
 
     Args:
-        state: 可变 pipeline state；原地改 phase 后原样返回。
+        store: PipelineRunStore。
+        run_id: 运行 ID。
+        stage_id: 如 canvas_node_2。
+    """
+    sid = str(stage_id or "").strip()
+    if not sid or store is None or not run_id:
+        return ""
+    try:
+        cfg = store.load_stages_config(run_id) or []
+    except Exception:
+        cfg = []
+    for st in cfg:
+        if not isinstance(st, dict):
+            continue
+        if str(st.get("stage_id") or st.get("id") or "").strip() != sid:
+            continue
+        art = str(st.get("output_artifact") or st.get("artifact_key") or "").strip()
+        if art:
+            return art
+    # 常见默认团队：canvas_node_1→prd，canvas_node_2→architecture
+    fallback = {
+        "canvas_node_1": "prd",
+        "canvas_node_2": "architecture",
+        "canvas_node_5": "test_cases",
+    }
+    return fallback.get(sid, "")
+
+
+def _recover_unresolved_hitl_pause(
+    state: Dict[str, Any],
+    *,
+    store: Any = None,
+    run_id: str = "",
+) -> bool:
+    """假 done 后事件末仍有未解决 ``hitl_paused`` 时，恢复 paused + HITL 指针。
+
+    为什么：陈旧 ``pipeline_finished`` 曾在架构 HITL 暂停后 ~60ms 内把 phase
+    盖成 done 并清空 HITL，导致 UI 落到 incomplete/产品经理续跑。
+
+    Args:
+        state: 可变 pipeline state。
+        store: PipelineRunStore（读事件）。
+        run_id: 运行 ID。
+
+    Returns:
+        是否已恢复 HITL。
+    """
+    if store is None or not run_id:
+        return False
+    try:
+        evs = store.list_run_events(run_id, limit=5000) or []
+    except Exception:
+        return False
+    last_pause: Optional[Dict[str, Any]] = None
+    pause_seq = -1
+    pause_idx = -1
+    for e in evs:
+        if not isinstance(e, dict):
+            continue
+        et = str(e.get("event_type") or "")
+        payload = e.get("payload") if isinstance(e.get("payload"), dict) else {}
+        seq = int(e.get("seq") or 0)
+        if et == "pipeline_hitl":
+            action = str(payload.get("action") or "").strip()
+            if action == "hitl_paused":
+                last_pause = e
+                pause_seq = seq
+                pause_idx = -1
+                sid0 = str(e.get("stage_id") or "").strip()
+                try:
+                    import re as _re
+
+                    m = _re.match(r"canvas_node_(\d+)$", sid0)
+                    if m:
+                        pause_idx = max(0, int(m.group(1)) - 1)
+                except Exception:
+                    pause_idx = -1
+            elif action in {
+                "hitl_approved",
+                "hitl_human_input",
+                "hitl_rejected",
+                "hitl_reject",
+            }:
+                last_pause = None
+                pause_seq = -1
+                pause_idx = -1
+        elif last_pause is not None and seq > pause_seq:
+            # 为什么：事件驱动 approve 曾漏写 hitl_approved；若暂停后已推进/失败，视为已解决
+            if et in ("pipeline_progress", "pipeline_failed", "pipeline_paused"):
+                try:
+                    nxt = int(payload.get("current_stage_idx"))
+                except (TypeError, ValueError):
+                    nxt = -1
+                if pause_idx >= 0 and nxt > pause_idx:
+                    last_pause = None
+                    pause_seq = -1
+                    pause_idx = -1
+                elif et == "pipeline_failed" and pause_idx >= 0 and nxt >= pause_idx:
+                    last_pause = None
+                    pause_seq = -1
+                    pause_idx = -1
+        # 为什么：不因后续 stale pipeline_finished 清掉 last_pause
+    if not last_pause:
+        return False
+    sid = str(last_pause.get("stage_id") or "").strip()
+    if not sid:
+        return False
+    art = _map_hitl_stage_to_artifact(store, run_id, sid)
+    state["phase"] = "paused"
+    state["_hitl_stage_id"] = sid
+    state["_hitl_phase_name"] = "review"
+    if art:
+        state["_hitl_output_artifact"] = art
+    # 团队阶段下标：canvas_node_N → N-1（load_stages_config 混有 skill 别名行，不能直接 enumerate）
+    try:
+        import re as _re
+
+        m = _re.match(r"canvas_node_(\d+)$", sid)
+        if m:
+            state["_current_stage_idx"] = max(0, int(m.group(1)) - 1)
+        else:
+            cfg = [
+                st
+                for st in (store.load_stages_config(run_id) or [])
+                if isinstance(st, dict) and str(st.get("agent_id") or "").strip()
+            ]
+            for i, st in enumerate(cfg):
+                if str(st.get("stage_id") or st.get("id") or "").strip() == sid:
+                    state["_current_stage_idx"] = i
+                    break
+                if art and str(st.get("output_artifact") or "").strip() == art:
+                    state["_current_stage_idx"] = i
+                    break
+    except Exception:
+        logger.debug("restore current stage idx from HITL fields failed", exc_info=True)
+    return True
+
+
+def _demote_false_done_phase(
+    state: Dict[str, Any],
+    *,
+    store: Any = None,
+    run_id: str = "",
+) -> bool:
+    """假 done（无测真通过）降级为 paused/incomplete；可恢复未解决 HITL。
+
+    Args:
+        state: 可变 pipeline state；原地改 phase。
+        store: 可选 PipelineRunStore（用于事件恢复）。
+        run_id: 运行 ID。
+
+    Returns:
+        是否改写了 phase / HITL 字段。
     """
     if not isinstance(state, dict):
-        return state
+        return False
     if str(state.get("phase") or "") != "done":
-        return state
+        return False
     if _has_approved_test_report(state):
-        return state
+        return False
     hitl_left = str(
         state.get("_hitl_output_artifact") or state.get("_hitl_stage_id") or ""
     ).strip()
-    # 为什么：HITL 字段仍在 → 人审中；已清空但仍无测真 → 未跑完（非失败）
-    state["phase"] = "paused" if hitl_left else "incomplete"
-    return state
+    if hitl_left:
+        # 为什么：HITL 字段仍在 → 人审中
+        state["phase"] = "paused"
+        return True
+    if _recover_unresolved_hitl_pause(state, store=store, run_id=run_id):
+        return True
+    # 已清空但仍无测真 → 未跑完（非失败）
+    state["phase"] = "incomplete"
+    return True
 
 
 def _sync_pass_rate_from_test_report(state: Dict[str, Any]) -> bool:
@@ -4419,11 +4581,14 @@ class BuilderProjectService(BuilderL2L5Mixin, BuilderDeployMixin):
                         persist = _sync_pass_rate_from_test_report(state) or persist
                 except Exception:
                     pass  # noqa: best-effort display sync
-                # 为什么：存量假 done（如 videosense pass_rate=0 无测真）读时降级，勿等前端归一
-                _demote_false_done_phase(state)
+                # 为什么：存量假 done（如 videosense pass_rate=0 无测真）读时降级，勿等前端归一；
+                # 若事件末仍有未解决 HITL，恢复架构等人审指针（防陈旧 finished 盖掉暂停）。
+                run = store.get_run_by_project(project_id)
+                run_id = str((run or {}).get("run_id") or "")
+                if _demote_false_done_phase(state, store=store, run_id=run_id):
+                    persist = True
                 if persist:
                     try:
-                        run = store.get_run_by_project(project_id)
                         if run and run.get("run_id"):
                             store.atomic_update_phase_and_hitl(
                                 run["run_id"],

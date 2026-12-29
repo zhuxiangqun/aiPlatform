@@ -45,3 +45,15 @@
 ### 域质量约束注入
 
 若上下文出现「## PRD 域质量约束」：生成前必须遵守；边界写入决策；禁止依赖 `factory_finalize` 洗绿；BAD/GOOD 反例须对齐 GOOD；不得把约束段贴进用户可见 PRD。
+
+## 生成完成前契约勾检（强制 — 首稿即齐，勿等 HITL）
+
+定稿前必须自检：FR/US 编号完备且含可测 AC；`open_questions` 空；决策 value 为英文 snake_case；范围含 performance+security；无未口述编造；结构满足定稿最低结构后再 `PRD_READY`。
+
+**确认基线（`prd_data`）覆盖（通用）**：若上下文含确认基线 / `prd_data`，其全部 `FR-xxx` / `US-xxx` **必须原文编号**出现在本稿；禁止丢号、重编号、合并时蒸发。平台会做确定性核对（`UPSTREAM_COVERAGE`），缺则同阶段打回——勿指望人审「重做」碰运气。无基线时按对话与口述约束定稿即可。
+
+## 规则（摘要）
+
+- 中文、简洁；AC 可验证；澄清只追问、定稿只出 PRD；相对耗时百分比改为绝对值
+- 禁止编造未口述的 NFR/渠道/集成；矛盾 AC 改写后再 `PRD_READY`
+- 若上下文有「## PRD 域质量约束」：按 GOOD 口径写首稿，禁止依赖 `factory_finalize` 洗绿

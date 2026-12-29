@@ -29,6 +29,18 @@ Trust model:
 
 Do not skip because unit tests or `architecture_guard.sh` passed.
 
+**架构守卫绿 ≠ 规范门通过。** Before or during the review, run the
+touch_globs checklist tip (P2, non-blocking by default):
+
+```bash
+python3 scripts/norm_checklist_for_diff.py
+# or machine-readable:
+python3 scripts/norm_checklist_for_diff.py --json
+```
+
+Fill the three receipt fields after reading the checklist. Missing fields
+fail validation by default; set `AIPLAT_NORM_CHECKLIST_STRICT=0` for warn-only.
+
 ## Review rules
 
 Review the merge diff only (`git merge-base` → `HEAD`). Do not modify product
@@ -81,7 +93,10 @@ Schema (must match exactly):
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "brief residual risk if any"
+  "note": "brief residual risk if any",
+  "norm_checklist_pass": "not_applicable",
+  "arch_guard_pass": false,
+  "norm_ids_checked": []
 }
 ```
 
@@ -95,6 +110,11 @@ Rules for the file:
   contain that commit's SHA.
 - Any later product commit changes the diff and invalidates the receipt.
 - If findings remain, set `"status": "fail"`, list them under `findings`, and do not open a PR.
+- **Norm gate (P2):** after `norm_checklist_for_diff.py`, set:
+  - `norm_checklist_pass`: `true` | `false` | `not_applicable`
+  - `arch_guard_pass`: `true` | `false` (true only after arch_guard green)
+  - `norm_ids_checked`: matched `NORM-*` ids (may be `[]` when not_applicable)
+  - STRICT by default; `AIPLAT_NORM_CHECKLIST_STRICT=0` makes missing fields WARNING only.
 
 ## Hard stops
 
@@ -103,3 +123,4 @@ Rules for the file:
 - Do not treat a local pass receipt as CI green — merge still needs non-author
   Approve when the repo has another write collaborator.
 - Architecture guard green ≠ defect-gate pass.
+- Architecture guard green ≠ norm checklist pass (`arch_guard_pass` vs `norm_checklist_pass`).

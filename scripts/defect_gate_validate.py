@@ -7,6 +7,12 @@ Local only: Cursor hook + agents. CI「Zero-findings」默认不强制非作者 
 Exit 0 only when status=pass, findings_count=0, all five checks pass,
 diff_sha256 matches `git diff <merge-base> HEAD` with the receipt excluded,
 and the worktree is clean outside the receipt (unless --allow-dirty).
+
+规范清单回执字段（默认必填；``AIPLAT_NORM_CHECKLIST_STRICT=0`` 时缺省仅 WARNING）::
+
+    norm_checklist_pass: true | false | not_applicable
+    arch_guard_pass: true | false
+    norm_ids_checked: [NORM-…]
 """
 
 from __future__ import annotations
@@ -29,8 +35,12 @@ REQUIRED_CHECKS = (
     "second_implementation",
     "self_certifying_health",
 )
+NORM_CHECKLIST_VALUES = ("true", "false", "not_applicable")
 DEFAULT_RECEIPT = Path(".aiplat/defect_gate/receipt.json")
 RECEIPT_REL = ".aiplat/defect_gate/receipt.json"
+_SCRIPTS = Path(__file__).resolve().parent
+if str(_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS))
 
 
 def _repo_root() -> Path:
@@ -169,22 +179,105 @@ def _load(path: Path) -> Dict[str, Any]:
     return data
 
 
+def _norm_fields_present(data: Dict[str, Any]) -> bool:
+    return all(
+        k in data
+        for k in ("norm_checklist_pass", "arch_guard_pass", "norm_ids_checked")
+    )
+
+
+def validate_norm_receipt_fields(
+    data: Dict[str, Any],
+    *,
+    strict: bool = False,
+) -> Tuple[List[str], List[str]]:
+    """校验规范门回执三字段。
+
+    Args:
+        data: receipt JSON。
+        strict: True 时缺字段进 errors；False 时仅 warnings。
+
+    Returns:
+        (errors, warnings)
+    """
+    errors: List[str] = []
+    warnings: List[str] = []
+    present = _norm_fields_present(data)
+    if not present:
+        msg = (
+            "norm fields missing "
+            "(norm_checklist_pass / arch_guard_pass / norm_ids_checked); "
+            "run: python3 scripts/norm_checklist_for_diff.py"
+        )
+        if strict:
+            errors.append(msg)
+        else:
+            warnings.append(msg)
+        return errors, warnings
+
+    ncp = str(data.get("norm_checklist_pass") or "").strip().lower()
+    # 允许 JSON bool
+    if isinstance(data.get("norm_checklist_pass"), bool):
+        ncp = "true" if data["norm_checklist_pass"] else "false"
+    if ncp not in NORM_CHECKLIST_VALUES:
+        errors.append(
+            "norm_checklist_pass must be true|false|not_applicable "
+            f"(got {data.get('norm_checklist_pass')!r})"
+        )
+
+    agp = data.get("arch_guard_pass")
+    if isinstance(agp, bool):
+        pass
+    elif str(agp).strip().lower() in ("true", "false"):
+        pass
+    else:
+        errors.append("arch_guard_pass must be true or false")
+
+    ids = data.get("norm_ids_checked")
+    if not isinstance(ids, list):
+        errors.append("norm_ids_checked must be a list")
+    else:
+        for i, nid in enumerate(ids):
+            if not str(nid).startswith("NORM-"):
+                errors.append(f"norm_ids_checked[{i}] must look like NORM-*")
+
+    # 可审计区分：守卫绿 ≠ 规范门
+    if (
+        ncp == "true"
+        and isinstance(agp, bool)
+        and agp
+        and isinstance(ids, list)
+        and not ids
+    ):
+        warnings.append(
+            "norm_checklist_pass=true but norm_ids_checked empty — "
+            "prefer not_applicable when no touch_globs hit"
+        )
+    return errors, warnings
+
+
 def validate_receipt(
     data: Dict[str, Any],
     *,
     expect_diff: str,
     expect_merge_base: str,
     allow_fail: bool = False,
-) -> Tuple[bool, List[str]]:
-    """validate_receipt。
+    norm_strict: bool = False,
+) -> Tuple[bool, List[str], List[str]]:
+    """校验 defect-gate 回执。
 
     Args:
-        data: data 参数。
-        expect_diff: expect_diff 参数。
-        expect_merge_base: expect_merge_base 参数。
-        allow_fail: allow_fail 参数。
+        data: receipt 对象。
+        expect_diff: 期望的 diff_sha256。
+        expect_merge_base: 期望的 merge_base。
+        allow_fail: 允许 status=fail 的格式校验。
+        norm_strict: 规范三字段是否硬拦。
+
+    Returns:
+        (ok, errors, warnings)
     """
     errors: List[str] = []
+    warnings: List[str] = []
     if data.get("schema") != SCHEMA:
         errors.append(f"schema must be {SCHEMA!r}, got {data.get('schema')!r}")
 
@@ -249,7 +342,11 @@ def validate_receipt(
     elif status == "fail" and not allow_fail:
         errors.append("receipt status=fail — fix findings before PR/push")
 
-    return (len(errors) == 0), errors
+    n_err, n_warn = validate_norm_receipt_fields(data, strict=norm_strict)
+    errors.extend(n_err)
+    warnings.extend(n_warn)
+
+    return (len(errors) == 0), errors, warnings
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -290,6 +387,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     root = _repo_root()
     os.chdir(root)
 
+    # 默认 STRICT；显式 =0 才降级为缺字段 WARNING
+    _ncs = os.environ.get("AIPLAT_NORM_CHECKLIST_STRICT", "1").strip().lower()
+    norm_strict = _ncs not in ("0", "false", "no", "off")
+
     # Template before bypass so AIPLAT_DEFECT_GATE=0 cannot swallow --print-template.
     if args.print_template:
         try:
@@ -302,6 +403,33 @@ def main(argv: Optional[List[str]] = None) -> int:
                 file=sys.stderr,
             )
             return 2
+        # P2：按 touch_globs 预填规范门字段（默认 not_applicable / arch_guard_pass=false）
+        norm_fields: Dict[str, Any] = {
+            "norm_checklist_pass": "not_applicable",
+            "arch_guard_pass": False,
+            "norm_ids_checked": [],
+        }
+        try:
+            from norm_checklist_for_diff import (  # type: ignore
+                changed_paths,
+                match_norms,
+                receipt_fields,
+            )
+
+            paths = changed_paths(base=args.base)
+            hits = match_norms(paths)
+            norm_fields = receipt_fields(
+                hits,
+                checklist_pass="not_applicable",
+                arch_guard_pass=False,
+            )
+            # 去掉仅提示用 note，回执保持三字段干净
+            norm_fields.pop("arch_guard_pass_note", None)
+        except Exception as e:  # noqa: BLE001 — 模板仍可生成
+            print(
+                f"defect_gate: norm checklist tip skipped: {e}",
+                file=sys.stderr,
+            )
         template = {
             "schema": SCHEMA,
             "status": "pass",
@@ -317,8 +445,11 @@ def main(argv: Optional[List[str]] = None) -> int:
             "note": (
                 "Local lock only. CI Zero-findings soft by default "
                 "(AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1 to harden). "
-                "head_sha informational; diff_sha256 is the lock."
+                "head_sha informational; diff_sha256 is the lock. "
+                "架构守卫绿 ≠ 规范门：对照 norm_checklist_for_diff.py 后填写 "
+                "norm_checklist_pass / arch_guard_pass / norm_ids_checked。"
             ),
+            **norm_fields,
         }
         print(json.dumps(template, ensure_ascii=False, indent=2))
         return 0
@@ -369,16 +500,38 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"defect_gate: cannot read receipt: {e}", file=sys.stderr)
         return 1
 
-    ok, errors = validate_receipt(
+    # P2 提示：宣称完成前打印改动面规范清单（非阻塞）
+    try:
+        from norm_checklist_for_diff import (  # type: ignore
+            changed_paths,
+            format_human,
+            match_norms,
+        )
+
+        tip_paths = changed_paths(base=args.base)
+        tip_hits = match_norms(tip_paths)
+        if tip_hits:
+            print(format_human(tip_hits, tip_paths), file=sys.stderr)
+    except Exception:  # noqa: BLE001
+        pass
+
+    ok, errors, warnings = validate_receipt(
         data,
         expect_diff=expect_diff,
         expect_merge_base=merge_base,
         allow_fail=args.allow_fail,
+        norm_strict=norm_strict,
     )
+    for w in warnings:
+        print(f"defect_gate: WARNING {w}", file=sys.stderr)
+
     if ok and str(data.get("status")).lower() == "pass":
+        ncp = data.get("norm_checklist_pass", "«missing»")
+        agp = data.get("arch_guard_pass", "«missing»")
         print(
             f"defect_gate: PASS diff={expect_diff[:12]} "
-            f"merge_base={merge_base[:12]} receipt={path}"
+            f"merge_base={merge_base[:12]} receipt={path} "
+            f"norm_checklist_pass={ncp} arch_guard_pass={agp}"
         )
         return 0
 

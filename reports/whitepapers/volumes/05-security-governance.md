@@ -4,19 +4,19 @@ volume_id: security-governance
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-29T02:28:15Z"
+generated_at: "2026-12-29T15:49:17Z"
 audience: "CISO、合规、风控"
 core_question: "如何可信可控？"
 priority: P0
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "f87c02e28e6fed3e02444497e54a4acbb459fa70a1f59016144967baaeebcd2f"
+caps_sha256: "d1fe710578e294c34ffe7ea5ea375db53d48e7fd55f3404b180d180205180078"
 scores_sha256: "bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=f87c02e28e6fed3e02444497e54a4acbb459fa70a1f59016144967baaeebcd2f scores_sha256=bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2 -->
+<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=d1fe710578e294c34ffe7ea5ea375db53d48e7fd55f3404b180d180205180078 scores_sha256=bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2 -->
 
 # aiPlat 安全与治理白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 如何可信可控？ |
 | 优先级 | P0 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-29T02:28:15Z` |
-| CAPABILITIES sha256 | `f87c02e28e6f…` |
+| 生成时间 (UTC) | `2026-12-29T15:49:17Z` |
+| CAPABILITIES sha256 | `d1fe710578e2…` |
 | assessment-scores sha256 | `bd7da6b9e880…` |
 
 ## 1. 本卷论证目标
@@ -186,6 +186,9 @@ rules:
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| prereviewPanelHelpers | `aiPlat-management/frontend/src/pages/App/Factory/prereviewPanelHelpers.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| prereviewPanelHelpers.test | `aiPlat-management/frontend/src/pages/App/Factory/prereviewPanelHelpers.test.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| agent_seed_sync | `management/agent_seed_sync.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | teamsPageData | `aiPlat-management/frontend/src/pages/App/Builder/teamsPageData.ts` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | TeamAssemblyPage | `aiPlat-management/frontend/src/pages/App/Builder/TeamAssemblyPage.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | AppPage | `aiPlat-management/frontend/src/pages/App/AppPage.tsx` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -254,9 +257,7 @@ rules:
 | fdeGlossary | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
 | fdeGlossary.test | （已退役） | ⚠️ | 已退役：名词表/画布答法 SSOT 删除；词义走知识层 | 本批 |
 | Runs | `aiPlat-management/frontend/src/pages/Diagnostics/Runs/Runs.tsx` | ✅ | 生产接线；非测试 caller≈47（如 aiPlat-management/management/api/core.py）；生成物适用：已接线 | 本批 |
-| ProductionDepth | `aiPlat-management/frontend/src/pages/Diagnostics/ProductionDepth.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/App.tsx）；生成物适用：已接线 | 本批 |
-| ObservabilityDashboard | `aiPlat-management/frontend/src/pages/Diagnostics/ObservabilityDashboard.tsx` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-management/frontend/src/App.tsx）；生成物适用：已接线 | 本批 |
-| Diagnostics | `aiPlat-management/frontend/src/pages/Diagnostics/Diagnostics.ts
+| ProductionDepth | `aiPlat-management/frontend/src/pages/Diagnostics/P
 
 …
 

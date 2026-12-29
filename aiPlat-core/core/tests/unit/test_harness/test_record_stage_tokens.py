@@ -61,6 +61,29 @@ def test_record_stage_tokens_also_keys_mirror_no_double_count():
     assert state["stage_tokens"]["test_cases"]["tokens"] == 250
 
 
+def test_record_stage_tokens_heals_diverged_aliases():
+    """历史分叉：skill=15k、id=8k；再记一笔后组内全部抬到 max。"""
+    state = {
+        "stage_tokens": {
+            "requirement_analysis": {"tokens": 15755, "prompt": 9727, "completion": 6028},
+            "canvas_node_1": {"tokens": 8450, "prompt": 5486, "completion": 2964},
+            "prd": {"tokens": 8450, "prompt": 5486, "completion": 2964},
+        },
+        "_stage_tokens_used": 0,
+    }
+    record_stage_tokens(
+        state,
+        1,
+        stage_key="canvas_node_1",
+        also_keys=["requirement_analysis", "prd", "pm_agent"],
+        prompt=1,
+        completion=0,
+    )
+    # 组内抬到历史 max(skill=15755)；主键 +1 仍低于 skill，故全员 15755
+    for k in ("canvas_node_1", "requirement_analysis", "prd", "pm_agent"):
+        assert state["stage_tokens"][k]["tokens"] == 15755
+
+
 def test_tokens_from_llm_response_estimates_when_empty():
     total, prompt, completion, model, estimated = tokens_from_llm_response(
         _Resp(),

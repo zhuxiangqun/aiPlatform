@@ -17,7 +17,7 @@ import os
 import sqlite3
 import time as _time
 from functools import wraps
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from core.utils.paths import get_aiplat_data_dir
 
@@ -614,6 +614,41 @@ class PipelineRunStore:
             tokens_budget: 预算上限；``<0`` 表示不改（续跑提预算须写回）。
         """
         now = _time.strftime("%Y-%m-%dT%H:%M:%S")
+        # 为什么：陈旧 worker 的 done（更低 tokens、空 HITL）不得盖掉进行中的 HITL 暂停
+        if str(phase or "") == "done" and not str(hitl_stage_id or hitl_output_artifact or "").strip():
+            row = None
+            try:
+                conn = sqlite3.connect(self._db_path, timeout=10)
+                try:
+                    conn.execute(f"PRAGMA busy_timeout={_BUSY_TIMEOUT_MS}")
+                    row = conn.execute(
+                        """SELECT phase, tokens_used, _hitl_stage_id, _hitl_output_artifact
+                           FROM pipeline_runs WHERE run_id = ?""",
+                        (run_id,),
+                    ).fetchone()
+                finally:
+                    conn.close()
+            except Exception:
+                _log.debug("stale-done guard read failed", exc_info=True)
+                row = None
+            if row:
+                cur_phase = str(row[0] or "")
+                cur_tok = int(row[1] or 0)
+                cur_hitl = str(row[2] or "").strip() or str(row[3] or "").strip()
+                incoming_tok = int(tokens_used) if int(tokens_used) >= 0 else -1
+                if (
+                    cur_phase in ("paused", "awaiting_approval")
+                    and cur_hitl
+                    and (incoming_tok < 0 or incoming_tok < cur_tok)
+                ):
+                    _log.warning(
+                        "refuse stale done overwrite of HITL pause run=%s cur_tok=%s in_tok=%s hitl=%s",
+                        run_id,
+                        cur_tok,
+                        incoming_tok,
+                        cur_hitl,
+                    )
+                    return
         finished = now if phase in ("done", "failed", "cancelled", "expired") else ""
         self._execute(
             """UPDATE pipeline_runs
@@ -686,14 +721,22 @@ class PipelineRunStore:
 
     # ── v3.3: Cross-worker HITL (DB-signalled approve/reject) ──
 
-    def write_hitl_action(self, project_id: str, action: str) -> bool:
+    def write_hitl_action(
+        self, project_id: str, action: str, feedback: str = ""
+    ) -> bool:
         """Write a HITL action to the latest paused pipeline for a project.
 
         Args:
             project_id: project 标识。
-            action: action 参数。
+            action: ``approve`` / ``reject``。
+            feedback: 驳回意见；跨 worker 时编码进 ``_hitl_action``，避免丢反馈。
         """
         now = _time.strftime("%Y-%m-%dT%H:%M:%S")
+        payload = str(action or "").strip().lower()
+        fb = str(feedback or "").strip()
+        # 编码：reject\\x1f{feedback}；approve 不带正文
+        if payload == "reject" and fb:
+            payload = f"reject\x1f{fb[:8000]}"
         conn = self._get_conn()
         try:
             conn.execute(
@@ -704,7 +747,7 @@ class PipelineRunStore:
                        WHERE project_id = ? AND phase = 'paused'
                        ORDER BY updated_at DESC LIMIT 1
                    )""",
-                (action, now, project_id),
+                (payload, now, project_id),
             )
             conn.commit()
             return conn.total_changes > 0
@@ -716,6 +759,9 @@ class PipelineRunStore:
 
         Args:
             run_id: 运行 ID。
+
+        Returns:
+            原始 ``_hitl_action`` 字符串（可能含 ``reject\\x1f…`` 反馈编码）。
         """
         conn = self._get_conn()
         try:
@@ -726,6 +772,30 @@ class PipelineRunStore:
             return (row["_hitl_action"] or "") if row else ""
         finally:
             conn.close()
+
+    @staticmethod
+    def parse_hitl_action(raw: str) -> Tuple[str, str]:
+        """解析 ``poll_hitl_action`` 原始值。
+
+        Args:
+            raw: DB 中的 ``_hitl_action``。
+
+        Returns:
+            ``(action, feedback)``；action 为 ``approve``/``reject``/``""``。
+        """
+        s = str(raw or "")
+        if not s:
+            return "", ""
+        if s.startswith("reject\x1f"):
+            return "reject", s.split("\x1f", 1)[1]
+        if s == "reject" or s.startswith("reject"):
+            # 兼容旧值或误拼
+            if "\x1f" in s:
+                return "reject", s.split("\x1f", 1)[1]
+            return "reject", ""
+        if s == "approve" or s.startswith("approve"):
+            return "approve", ""
+        return s, ""
 
     def clear_hitl_action(self, run_id: str) -> None:
         """Clear the HITL action flag after processing.
@@ -974,7 +1044,8 @@ class PipelineRunStore:
             "_hitl_output_artifact": run.get("_hitl_output_artifact", "") or "",
         }
         # 为什么：tokens_used 列可能滞后于 tokens_json；精确键未命中时再模糊匹配 skill 名
-        # （如 app_page_generation 仅入账 skill 键，阶段 id=canvas_node_4）
+        # （如 app_page_generation 仅入账 skill 键，阶段 id=canvas_node_4）。
+        # 同阶段多别名取 max，禁止先命中镜像键就 break（否则 15.7k skill 被 8.4k id 盖掉）。
         try:
             _cfg = self.load_stages_config(run["run_id"]) or []
             _bucket = state.get("stage_tokens")
@@ -994,13 +1065,11 @@ class PipelineRunStore:
                             continue
                         _hints.append(_ak.lower())
                         _ent = _bucket.get(_ak)
-                        if isinstance(_ent, dict) and int(_ent.get("tokens") or 0) > 0:
-                            _hit = int(_ent.get("tokens") or 0)
-                            break
-                        if isinstance(_ent, (int, float)) and int(_ent) > 0:
-                            _hit = int(_ent)
-                            break
-                    if _hit <= 0 and _hints:
+                        if isinstance(_ent, dict):
+                            _hit = max(_hit, int(_ent.get("tokens") or 0))
+                        elif isinstance(_ent, (int, float)):
+                            _hit = max(_hit, int(_ent))
+                    if _hints:
                         for _bk, _bv in _bucket.items():
                             _low = str(_bk or "").lower()
                             if not _low:
@@ -1008,14 +1077,13 @@ class PipelineRunStore:
                             if not any(h == _low or h in _low or _low in h for h in _hints):
                                 continue
                             if isinstance(_bv, dict):
-                                _hit = int(_bv.get("tokens") or 0)
+                                _hit = max(_hit, int(_bv.get("tokens") or 0))
                             elif isinstance(_bv, (int, float)):
-                                _hit = int(_bv)
-                            if _hit > 0:
-                                break
+                                _hit = max(_hit, int(_bv))
                     if _hit > 0:
                         _sum += _hit
-                if _sum > int(state.get("tokens_used") or 0):
+                # 有阶段配置时始终用去重合计覆盖——纠正别名键全加虚高的 tokens_used 列
+                if _sum > 0:
                     state["tokens_used"] = _sum
         except Exception:
             pass  # noqa: schema-idempotent
@@ -1105,6 +1173,15 @@ class PipelineRunStore:
             state["_progress"] = _progress
 
         # 为什么：SQLite 重建只有 raw_output，预审在内存/sidecar；读时补齐给工厂卡
+        # 确认基线 prd_data 不在 runs 表：先从 output_dir/prd_data.json 回填再 hydrate
+        try:
+            from core.harness.execution.prd_quality_gate import restore_prd_data_baseline
+
+            restore_prd_data_baseline(state)
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "restore_prd_data_baseline skipped", exc_info=True
+            )
         try:
             from core.harness.execution.factory_hitl_prereview import (
                 hydrate_artifact_prereviews,
@@ -1235,6 +1312,14 @@ class PipelineRunStore:
         except Exception as _e:  # noqa: BLE001
             logging.getLogger(__name__).debug("replay cross-check failed: %s", _e)
         try:
+            from core.harness.execution.prd_quality_gate import restore_prd_data_baseline
+
+            restore_prd_data_baseline(state)
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "restore_prd_data_baseline skipped", exc_info=True
+            )
+        try:
             from core.harness.execution.factory_hitl_prereview import (
                 hydrate_artifact_prereviews,
             )
@@ -1243,7 +1328,7 @@ class PipelineRunStore:
                 state,
                 skip_l1=False,
                 fill_missing_l1=True,
-                stages=stages if isinstance(stages, list) else [],
+                stages=self.load_stages_config(run_id) or [],
             )
         except Exception:
             logging.getLogger(__name__).debug(
@@ -1284,12 +1369,26 @@ class PipelineRunStore:
             conn.close()
 
     def load_stages_config(self, run_id: str) -> List[Dict[str, Any]]:
-        """Load full stage config from pipeline_stages for engine reconstruction.
+        """Load team stage config rows for engine reconstruction / token 去重。
+
+        ``pipeline_stages`` 混有配置行与进度行（如 ``prd`` / ``requirement_analysis``
+        无 ``skill_name``）。进度行若参与 ``_sum_tokens_from_stage_map``，会把
+        别名键再加一遍（本 run 曾把 ~29k 虚报成 95k+）。
 
         Args:
             run_id: 运行 ID。
         """
-        return self.get_stages(run_id)
+        rows = self.get_stages(run_id)
+        cfg = [r for r in rows if str(r.get("skill_name") or "").strip()]
+        if not cfg:
+            return rows
+        # 按 stage_idx 去重，保留带 skill 的配置行
+        by_idx: Dict[Any, Dict[str, Any]] = {}
+        for r in cfg:
+            idx = r.get("stage_idx")
+            key = idx if idx is not None else r.get("stage_id")
+            by_idx[key] = r
+        return [by_idx[k] for k in sorted(by_idx.keys(), key=lambda x: (x is None, x))]
 
     def list_orphan_runs(self) -> List[str]:
         """Return run_ids stuck in non-terminal phases (for crash recovery)."""

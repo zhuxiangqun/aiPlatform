@@ -1,0 +1,4 @@
+kind: inject_only
+count: 0
+items: []
+notes: P3：注入语料须挂 norm_id；pending 必填 owner+expires_on；禁止注入冒充 CI（SSOT 仍为 arch_guard_rules.yaml）

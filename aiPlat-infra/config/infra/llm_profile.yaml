@@ -36,15 +36,17 @@ purpose_profiles:
       resource_pressure: 2.5
       cost: -0.5
   code_gen:
-    description: 代码生成 — 编码能力优先；本地同样忌过大模型卡死；有云端 coder 时应优先质量
+    description: 代码生成 — 编码能力优先；有云端时勿被 latency 罚到只剩本地 coder 短答假完成
     require:
       reasoning_quality: 2
       context_window: 16000
     weights:
       reasoning: 1.5
-      latency: -2.0
+      # 过重 latency 罚会使 API(-20) 输给本地 14b，工厂 ## FILE 落到「任务已完成」
+      latency: -1.0
       resource_pressure: 2.0
-      api_credential: 1.0
+      # 与默认 api_credential=3 对齐：有凭证时云端 coder 应赢过本地 mid-tier
+      api_credential: 3.0
     # false：接入 DeepSeek/云端 coder 后允许凭能力赢过本地 7b（当前机无 API 时仍只能落到 coder:7b）
     prefer_local: false
   reasoning:
@@ -237,7 +239,8 @@ model_capabilities:
     reasoning_quality: 3
     hallucination_rate: 0.05
     strength_areas: ["fact_lookup", "code_generation"]
-    weakness_areas: ["long_form_summary"]
+    # 证据：工厂 AE 长 prompt → 70-token「您的任务已完成。」无 ## FILE（prj_2a281451）
+    weakness_areas: ["long_form_summary", "structured_file_output", "long_prompt_local"]
     routing_rules:
       min_complexity: 0
       max_complexity: 3

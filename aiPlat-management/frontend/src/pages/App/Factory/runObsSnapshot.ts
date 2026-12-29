@@ -1,5 +1,14 @@
 /** Factory run observability: 跑到哪 / 为何卡 (no new backend). */
 
+/**
+ * 从第一步重开流水线的唯一按钮文案（列表/详情/pageData 同串）。
+ * 禁止再用「从头重跑」近义，避免顾问 wrong_scope。
+ */
+export const REBUILD_FROM_START_LABEL = '从头重新构建';
+
+/** executing 打断重开：前缀「强制」+ 同一主体文案。 */
+export const FORCE_REBUILD_FROM_START_LABEL = `强制${REBUILD_FROM_START_LABEL}`;
+
 export type StageLite = {
   agent_name?: string;
   agent_id?: string;
@@ -28,6 +37,8 @@ export type RunObsSnapshot = {
   hopLine: string;
   canResume: boolean;
   preferRegenerate: boolean;
+  /** 生成契约硬闸失败（admit/BOM）；非 L0/L1，产品态不作「重做」主路径 */
+  contractDefect: boolean;
 };
 
 /** HITL wait phases — Core may emit ``paused`` or ``awaiting_approval``. */
@@ -60,6 +71,55 @@ export function isBudgetFusePause(
 export function isStoppedPhase(phase?: string | null): boolean {
   if (!phase) return false;
   return phase === 'failed' || phase === 'cancelled' || phase === 'pending';
+}
+
+/**
+ * 顾问 pageData：当前相位下重建按钮在哪、是否可见。
+ *
+ * Args:
+ *   phase: 项目/详情 phase。
+ *   selected: 是否已选中项目（详情态）。
+ */
+export function describeRebuildActionPlacement(opts: {
+  phase?: string | null;
+  selected?: boolean;
+}): { label: string; where: string; visible: boolean } {
+  const phase = String(opts.phase || '');
+  const selected = Boolean(opts.selected);
+  const label = REBUILD_FROM_START_LABEL;
+  if (phase === 'executing') {
+    return {
+      label: FORCE_REBUILD_FROM_START_LABEL,
+      where: selected ? '详情进度条旁' : '项目卡片（执行中）',
+      visible: true,
+    };
+  }
+  if (isHitlWaitPhase(phase)) {
+    return {
+      label,
+      where: selected
+        ? '详情「跑到哪」→展开「其他选项（一般不用）」；列表卡片亦有同文案'
+        : '项目卡片底栏',
+      visible: true,
+    };
+  }
+  if (isStoppedPhase(phase) || phase === 'incomplete') {
+    return {
+      label,
+      where: selected
+        ? '详情「跑到哪」→展开「其他选项（一般不用）」；有推荐续跑/重做时重建不占主钮'
+        : '项目卡片底栏',
+      visible: true,
+    };
+  }
+  if (phase === 'done' || phase === 'team_ready') {
+    return {
+      label,
+      where: selected ? '详情底栏 Actions' : '（选中项目后见详情底栏）',
+      visible: selected,
+    };
+  }
+  return { label, where: '（当前相位无重建入口）', visible: false };
 }
 
 /** 卡点是否为测真执行阶段（报告修复优先于「跑到哪」重做）。 */
@@ -390,18 +450,159 @@ export function buildRunObsSnapshot(
     hopLine = `${hopLine} · 厂级晋升另计（非本阶段卡点）`;
   }
 
-  const canResume = Boolean(stageId) && (
-    isStoppedPhase(phase) || isHitlWaitPhase(phase) || phase === 'paused' || phase === 'incomplete'
+  // 为什么：cancelled 文案推「从头重新构建」；若 canResume=true，UI 会误亮「继续」。
+  const canResume = Boolean(stageId) && phase !== 'cancelled' && (
+    phase === 'failed'
+    || phase === 'pending'
+    || isHitlWaitPhase(phase)
+    || phase === 'paused'
+    || phase === 'incomplete'
   );
-  // incomplete：默认继续；契约/阻塞错误须抬「从这里重做」（继续无法消 blocking）
-  const contractBlock = /contract\s*blocking|bom_product_mismatch|bom_orphan|quality_gate/i.test(
+  // 契约硬败 = 生成 Agent 缺陷；产品「重做」只留给 L0/L1，不把 contract 抬成主 CTA
+  const contractDefect = /contract\s*blocking|bom_product_mismatch|bom_orphan|GENERATION_CONTRACT|upstream\s*id\s*coverage|UPSTREAM_COVERAGE/i.test(
     `${failHint}\n${whyStuck}`,
+  ) || Boolean(
+    state && typeof state === 'object'
+      && (
+        (state as Record<string, unknown>)._generation_contract_defect
+        || (state as Record<string, unknown>)._upstream_coverage_defect
+      ),
   );
+  // 为什么：failed + 超时/模型错若仍 preferResume，主钮「继续」与「改为重做」像重复且选错默认。
+  // incomplete 仍优先续跑（假 done、产物可保留）；cancelled 只推重建不进重做。
   const preferRegenerate =
-    (Boolean(next || issues.length) && phase !== 'incomplete')
-    || (incompleteOrStopped && contractBlock);
+    !contractDefect
+    && phase !== 'incomplete'
+    && phase !== 'cancelled'
+    && (
+      Boolean(next || issues.length)
+      || (phase === 'failed' && Boolean(failHint))
+    );
 
-  return { stageLabel, stageId, whyStuck, hopLine, canResume, preferRegenerate };
+  return { stageLabel, stageId, whyStuck, hopLine, canResume, preferRegenerate, contractDefect };
+}
+
+/**
+ * 「跑到哪」按钮唯一决策点：同一时刻最多一个主钮，对立动作/重建进「其他选项」。
+ *
+ * Args:
+ *   phase: 归一后的工厂 phase。
+ *   runObs: buildRunObsSnapshot 结果。
+ *   primaryOwner: factoryPrimaryOwner 结果。
+ *   budgetFused: Token 熔断（不是人审）。
+ */
+export type RunObsPrimaryAction = 'resume' | 'regenerate' | 'rebuild' | null;
+
+export type RunObsActionPlan = {
+  /** hitl：只提示去待审卡；pipeline：阶段续跑/重做；report_redirect：测真卡主修 */
+  mode: 'hitl' | 'pipeline' | 'report_redirect' | 'rebuild_only';
+  primary: RunObsPrimaryAction;
+  /** 主钮旁不展示；折叠「其他选项」里的对立动作 */
+  altResume: boolean;
+  altRegenerate: boolean;
+  /** 折叠里放「从头重新构建」（主钮已是 rebuild 时为 false，避免双钮） */
+  rebuildInOther: boolean;
+};
+
+export function resolveRunObsActions(opts: {
+  phase?: string | null;
+  runObs: RunObsSnapshot;
+  primaryOwner: 'pipeline' | 'report' | 'none';
+  budgetFused?: boolean;
+}): RunObsActionPlan {
+  const phase = String(opts.phase || '');
+  const budgetFused = Boolean(opts.budgetFused);
+  const obs = opts.runObs;
+
+  // 预算熔断也是 paused，但不能走人审提示（审批无效）
+  if (isHitlWaitPhase(phase) && !budgetFused) {
+    return {
+      mode: 'hitl',
+      primary: null,
+      altResume: false,
+      altRegenerate: false,
+      rebuildInOther: true,
+    };
+  }
+
+  if (phase === 'done') {
+    return {
+      mode: 'rebuild_only',
+      primary: 'rebuild',
+      altResume: false,
+      altRegenerate: false,
+      rebuildInOther: false,
+    };
+  }
+
+  if (opts.primaryOwner === 'report') {
+    return {
+      mode: 'report_redirect',
+      primary: 'rebuild',
+      altResume: false,
+      altRegenerate: false,
+      rebuildInOther: false,
+    };
+  }
+
+  if (opts.primaryOwner !== 'pipeline' && !budgetFused) {
+    return {
+      mode: 'rebuild_only',
+      primary: 'rebuild',
+      altResume: false,
+      altRegenerate: false,
+      rebuildInOther: false,
+    };
+  }
+
+  if (obs.contractDefect) {
+    return {
+      mode: 'pipeline',
+      primary: 'rebuild',
+      altResume: false,
+      altRegenerate: false,
+      rebuildInOther: false,
+    };
+  }
+
+  // 熔断：必须抬预算再续跑；重做/重建收折
+  if (budgetFused && obs.stageId && obs.canResume) {
+    return {
+      mode: 'pipeline',
+      primary: 'resume',
+      altResume: false,
+      altRegenerate: Boolean(obs.stageId),
+      rebuildInOther: true,
+    };
+  }
+
+  if (obs.stageId && obs.preferRegenerate) {
+    return {
+      mode: 'pipeline',
+      primary: 'regenerate',
+      altResume: Boolean(obs.canResume),
+      altRegenerate: false,
+      rebuildInOther: true,
+    };
+  }
+
+  if (obs.stageId && obs.canResume) {
+    return {
+      mode: 'pipeline',
+      primary: 'resume',
+      altResume: false,
+      altRegenerate: true,
+      rebuildInOther: true,
+    };
+  }
+
+  return {
+    mode: 'pipeline',
+    primary: 'rebuild',
+    altResume: false,
+    altRegenerate: false,
+    rebuildInOther: false,
+  };
 }
 
 export type StageTokenEntry = {
@@ -455,21 +656,29 @@ export function extractRunTokenObs(state: Record<string, unknown> | null | undef
 
 export function lookupStageTokens(stage: StageLite | null | undefined, byStage: Record<string, StageTokenEntry>): StageTokenEntry | null {
   if (!stage || !byStage) return null;
+  const candidates: StageTokenEntry[] = [];
   for (const k of [stage.id, stage.skill_name, stage.output_artifact, stage.agent_id]) {
     const key = String(k || '').trim();
-    if (key && byStage[key]) return byStage[key];
+    if (key && byStage[key]) candidates.push(byStage[key]);
   }
   // 为什么：ledger 有时按 skill/进度名入账，与 stage.id 不完全相等
   const hints = [stage.agent_id, stage.skill_name, stage.id, stage.output_artifact]
     .map((x) => String(x || '').trim().toLowerCase())
     .filter(Boolean);
-  if (!hints.length) return null;
-  for (const [k, v] of Object.entries(byStage)) {
-    const low = String(k || '').toLowerCase();
-    if (!low || !v) continue;
-    if (hints.some((h) => low === h || low.includes(h) || h.includes(low))) return v;
+  if (hints.length) {
+    for (const [k, v] of Object.entries(byStage)) {
+      const low = String(k || '').toLowerCase();
+      if (!low || !v) continue;
+      if (hints.some((h) => low === h || low.includes(h) || h.includes(low))) {
+        candidates.push(v);
+      }
+    }
   }
-  return null;
+  if (!candidates.length) return null;
+  // 同阶段多别名取 tokens 最大的那条（镜像键常落后于 skill 主键）
+  return candidates.reduce((best, cur) =>
+    (Number(cur.tokens) || 0) > (Number(best.tokens) || 0) ? cur : best
+  );
 }
 
 /** 按团队阶段对 byStage 去重求和（与各行展示一致，避免别名键重复计）。 */
@@ -494,9 +703,9 @@ export function formatRunTokenLine(
   if (!obs || (obs.used <= 0 && Object.keys(obs.byStage).length === 0)) {
     return '本 run tokens：暂无计量（旧 run 可能未落库）';
   }
-  // 为什么：tokens_used 列可能滞后；有阶段表时用去重合计，与各行 tok 对齐
+  // 为什么：tokens_used 曾因别名键未去重虚高（8.4k×3+14k×4≈95k）；有阶段表时合计必须与各行一致
   const fromStages = sumStageTokenObs(stages, obs.byStage);
-  const used = Math.max(obs.used, fromStages);
+  const used = fromStages > 0 ? fromStages : obs.used;
   const budget = obs.budget > 0 ? ` / ${formatTokenCount(obs.budget)}` : '';
   const cost = obs.costUsd > 0 ? ` · 约 $${obs.costUsd.toFixed(3)}` : '';
   const est = Object.values(obs.byStage).some((e) => e.estimated) ? '（含估算）' : '';

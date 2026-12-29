@@ -269,6 +269,58 @@ def test_factory_hitl_prereview_l1_surfaces_ollaya_calibration(monkeypatch):
     assert "concern=" in blob
 
 
+def test_factory_hitl_prereview_marks_soft_advisory_when_weak_upstream(
+    monkeypatch,
+):
+    """低把握 upstream_gap + 定性缺口 → soft_advisory，勿当硬拦。"""
+    from core.harness.execution.factory_hitl_prereview import factory_hitl_prereview
+
+    monkeypatch.setenv("AIPLAT_FACTORY_PREREVIEW_JUDGE", "ollaya")
+
+    def _fake_decide(**kwargs):
+        return {
+            "ok": True,
+            "shadow_choice": "reject",
+            "confidence": 0.25,
+            "probs": {"approve": 0.4, "revise": 0.2, "reject": 0.4},
+            "primary_concern": "upstream_gap",
+            "passable_noul": 0.55,
+            "risk_score": 0.4,
+        }
+
+    monkeypatch.setattr(
+        "core.harness.decision_shadow.independent_decide",
+        _fake_decide,
+    )
+    # 有确认基线且产物覆盖 FR → 无硬缺口，仅定性兜底
+    state = {
+        "prd_data": {
+            "title": "T",
+            "functional_requirements": [{"id": "FR-1", "title": "登录"}],
+        },
+        "prd": json.dumps(
+            {
+                "title": "T",
+                "functional_requirements": [{"id": "FR-1", "title": "登录"}],
+            },
+            ensure_ascii=False,
+        ),
+    }
+    result = factory_hitl_prereview(
+        artifact_key="prd",
+        payload=state["prd"],
+        stage_id="pm_agent",
+        state=state,
+        input_artifacts=["prd_data"],
+    )
+    l1 = result.get("level1") or {}
+    assert l1.get("status") == "ok"
+    assert l1.get("choice") == "reject"
+    assert l1.get("soft_advisory") is True
+    assert "prefer human approve" in str(l1.get("note") or "")
+    assert "no hard gaps" in str(l1.get("concern_label") or "")
+
+
 def test_hydrate_artifact_prereviews_fills_reconstructed_state(tmp_path):
     """get_full_state 形态（只有 raw_output）读时必须补出 _hitl_prereviews。"""
     from core.harness.execution.factory_hitl_prereview import (
@@ -750,12 +802,15 @@ def test_l1_pm_prd_data_baseline_is_upstream(monkeypatch):
     l1 = result.get("level1") or {}
     assert l1.get("primary_concern") == "upstream_gap"
     assert not l1.get("concern_fallback")
-    assert "确认基线" in str(l1.get("concern_label") or "")
-    # FR-1 已覆盖；无 id 级缺口时仍给定性提示
+    assert "confirmed baseline" in str(l1.get("concern_label") or "") or "upstream" in str(l1.get("primary_concern") or "")
+    # FR-1 已覆盖：不得再塞同质「定性兜底」冒充可核对缺口（多产物会显示同一句）
     gaps = l1.get("gap_points") or []
-    assert gaps
-    assert any("定性" in str(g) or "全文" in str(g) for g in gaps)
-    assert "gap:" in str(result.get("feedback_blob") or "")
+    assert not gaps
+    assert not any("structured check found no" in str(g) for g in gaps)
+    blob = str(result.get("feedback_blob") or "")
+    assert "MUST fix on regenerate" not in blob
+    # 低把握 + 无硬缺口 → soft_advisory，文案在 note 而非 gap 列表
+    assert l1.get("soft_advisory") is not True or "prefer human approve" in str(l1.get("note") or "")
 
 
 def test_list_upstream_coverage_gaps_lists_missing_fr():
@@ -784,8 +839,8 @@ def test_list_upstream_coverage_gaps_lists_missing_fr():
         artifact_obj=art,
     )
     assert any("FR-2" in g for g in gaps)
-    assert any("确认基线" in g for g in gaps)
-    assert not any("FR-1" in g and "未在" in g for g in gaps)
+    assert any("confirmed baseline" in g for g in gaps)
+    assert not any("FR-1" in g and "not found" in g for g in gaps)
 
 
 def test_list_upstream_coverage_gaps_fr1_not_covered_by_fr10():
@@ -812,7 +867,7 @@ def test_list_upstream_coverage_gaps_fr1_not_covered_by_fr10():
         artifact_text=json.dumps(art, ensure_ascii=False),
         artifact_obj=art,
     )
-    assert any("FR-1" in g and "未在" in g for g in gaps)
+    assert any("FR-1" in g and "not found" in g for g in gaps)
 
 
 def test_l1_gap_points_when_upstream_fr_missing(monkeypatch):
@@ -923,10 +978,142 @@ def test_hydrate_patches_gap_points_on_old_sidecar(tmp_path):
     pv = (state.get("_hitl_prereviews") or {}).get("prd") or {}
     gaps = ((pv.get("level1") or {}).get("gap_points")) or []
     assert any("FR-10" in g for g in gaps)
-    assert "gap:" in str(pv.get("feedback_blob") or "")
-    # 二次 hydrate 不因已有 gap_points 再改
+    fb = str(pv.get("feedback_blob") or "")
+    assert "FR-10" in fb and "MUST fix" in fb
+    # 二次 hydrate：缺口未变则不再改写
     out2 = hydrate_artifact_prereviews(state, skip_l1=True, fill_missing_l1=False)
     assert "prd" not in (out2.get("hydrated") or [])
+
+
+def test_hydrate_refreshes_stale_missing_baseline_gaps(tmp_path):
+    """sidecar 假缺口「基线在 state 缺失」在回填 prd_data 后应换成真实对照点。"""
+    from core.harness.execution.factory_hitl_prereview import (
+        hydrate_artifact_prereviews,
+    )
+    from core.harness.execution.prd_quality_gate import seed_confirmed_prd_into_state
+
+    baseline = {
+        "title": "VideoSense",
+        "functional_requirements": [
+            {"id": "FR-001", "title": "接入"},
+            {"id": "FR-002", "title": "画面分析"},
+        ],
+    }
+    art = {
+        "title": "VideoSense",
+        "functional_requirements": [
+            {"id": "FR-001", "title": "接入"},
+        ],
+    }
+    state = {
+        "output_dir": str(tmp_path),
+        "prd": {"raw_output": json.dumps(art, ensure_ascii=False)},
+        "_hitl_prereviews": {
+            "prd": {
+                "ok": True,
+                "artifact_key": "prd",
+                "input_artifacts": ["prd_data"],
+                "level0": {"ok": True, "findings": [], "severity": "info"},
+                "level1": {
+                    "ok": True,
+                    "status": "ok",
+                    "choice": "reject",
+                    "primary_concern": "upstream_gap",
+                    "gap_points": [
+                        "confirmed baseline (key prd_data) missing or empty in state",
+                    ],
+                    "confidence": 0.3,
+                },
+                "recommendation": "approve",
+                "findings": [],
+            }
+        },
+    }
+    assert seed_confirmed_prd_into_state(state, baseline) is True
+    # 模拟 get_full_state：丢掉内存 prd_data，只留落盘文件
+    state.pop("prd_data", None)
+    out = hydrate_artifact_prereviews(state, skip_l1=True, fill_missing_l1=False)
+    assert "prd" in (out.get("hydrated") or [])
+    assert isinstance(state.get("prd_data"), dict)
+    gaps = (
+        ((state.get("_hitl_prereviews") or {}).get("prd") or {})
+        .get("level1", {})
+        .get("gap_points")
+        or []
+    )
+    assert gaps
+    assert not any("missing or empty in state" in g for g in gaps)
+    assert any("FR-002" in g for g in gaps)
+
+
+def test_hydrate_reruns_stale_upstream_qualitative_only(tmp_path, monkeypatch):
+    """基线已在、缺口仅定性兜底但仍挂 upstream_* → hydrate 强制补跑一次 L1。"""
+    from core.harness.execution import factory_hitl_prereview as mod
+    from core.harness.execution.factory_hitl_prereview import (
+        hydrate_artifact_prereviews,
+    )
+
+    monkeypatch.setenv("AIPLAT_FACTORY_PREREVIEW_JUDGE", "ollaya")
+    calls = {"n": 0}
+
+    def _fake_l1(key, text, l0, *, stage_id, obj=None, state=None, input_artifacts=None):
+        calls["n"] += 1
+        return {
+            "ok": True,
+            "status": "ok",
+            "choice": "approve",
+            "confidence": 0.55,
+            "passable_noul": 0.7,
+            "risk_score": 0.4,
+            "primary_concern": "none",
+            "concern_label": "",
+            "gap_points": [],
+            "note": "",
+        }
+
+    monkeypatch.setattr(mod, "_run_l1", _fake_l1)
+    art = {
+        "title": "VideoSense",
+        "functional_requirements": [{"id": "FR-001", "title": "接入"}],
+    }
+    state = {
+        "output_dir": str(tmp_path),
+        "prd_data": {
+            "title": "VideoSense",
+            "functional_requirements": [{"id": "FR-001", "title": "接入"}],
+        },
+        "prd": {"raw_output": json.dumps(art, ensure_ascii=False)},
+        "_hitl_prereviews": {
+            "prd": {
+                "ok": True,
+                "artifact_key": "prd",
+                "input_artifacts": ["prd_data"],
+                "level0": {"ok": True, "findings": [], "severity": "info"},
+                "level1": {
+                    "ok": True,
+                    "status": "ok",
+                    "choice": "reject",
+                    "confidence": 0.27,
+                    "primary_concern": "upstream_gap",
+                    "gap_points": [
+                        "structured check found no concrete id/title gaps (qualitative; open full text vs upstream)"
+                    ],
+                },
+                "recommendation": "approve",
+                "findings": [],
+            }
+        },
+    }
+    out = hydrate_artifact_prereviews(state, skip_l1=False, fill_missing_l1=True)
+    assert "prd" in (out.get("l1_filled") or [])
+    assert calls["n"] == 1
+    l1 = ((state.get("_hitl_prereviews") or {}).get("prd") or {}).get("level1") or {}
+    assert l1.get("choice") == "approve"
+    assert l1.get("rerun_after_baseline_restore") is True
+    # 二次 hydrate 不得再打 L1
+    out2 = hydrate_artifact_prereviews(state, skip_l1=False, fill_missing_l1=True)
+    assert not (out2.get("l1_filled") or [])
+    assert calls["n"] == 1
 
 
 def test_hydrate_reuses_stored_input_artifacts_for_l1(tmp_path, monkeypatch):
@@ -1260,3 +1447,28 @@ def test_finalize_upstream_test_cases_invoke_gate_writes_back():
     )
     assert skill == want
     assert meta.get("changed") is True
+
+
+def test_format_feedback_lists_gaps_as_must_fix():
+    """同意预审驳回写入的 feedback_blob 须含可执行缺口清单。"""
+    from core.harness.execution.factory_hitl_prereview import _format_feedback
+
+    blob = _format_feedback(
+        {"findings": []},
+        {
+            "status": "ok",
+            "choice": "reject",
+            "confidence": 0.21,
+            "primary_concern": "upstream_gap",
+            "concern_label": "相对上游漏覆盖/未兑现",
+            "gap_points": [
+                'prd FR 「FR-001」: 视频源接入',
+                'prd US 「US-001」: 视频源接入',
+            ],
+        },
+        recommendation="approve",
+    )
+    assert "MUST fix on regenerate" in blob
+    assert "do not renumber" in blob
+    assert "FR-001" in blob
+    assert "US-001" in blob

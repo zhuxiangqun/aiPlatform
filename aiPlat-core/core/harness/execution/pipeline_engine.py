@@ -772,6 +772,16 @@ class PipelineEngine(
         self._state["_hitl_human_feedback"] = ""
         self._state["phase"] = "executing"
         self._reject_feedback = ""
+        # 为什么：事件驱动 approve 也必须写 hitl_approved，否则 getState 的
+        # _recover_unresolved_hitl_pause 只看到末次 hitl_paused，会把已放行阶段又拉回待审
+        try:
+            self._audit_hitl(
+                self._state if isinstance(self._state, dict) else {},
+                "hitl_approved",
+                detail=(feedback or hitl_id or "")[:200],
+            )
+        except Exception:
+            logging.getLogger(__name__).debug("approve hitl_approved audit skipped", exc_info=True)
         # ④ Persist to DB first — single atomic transaction
         if self._persist_callback:
             self._persist_callback(dict(self._state))
@@ -822,13 +832,21 @@ class PipelineEngine(
         except Exception:
             return str(message or "")
     def _invalidate_downstream(self, start_idx: int) -> None:
-        """Clear artifacts for current and all downstream stages."""
+        """Clear artifacts for current and all downstream stages.
+
+        为什么：不得 pop ``_reject_feedback``。事件驱动驳回会先 invalidate 再重跑本阶段；
+        skill/prompt 只从 ``state["_reject_feedback"]`` 注入意见。若在此处清掉，
+        会出现「点同意预审并驳回 → 重生成但内容几乎不变」（反馈从未进 prompt）。
+        反馈在本阶段再次 HITL 暂停时一次性清掉（见 orchestrate）。
+        """
         for i in range(start_idx, len(self._config.stages)):
             key = self._config.stages[i].output_artifact
             if key and key in self._state:
                 self._state.pop(key, None)
         self._state.pop("_progress", None)
-        self._state.pop("_reject_feedback", None)
+        # Keep _reject_feedback for the re-run prompt injection.
+        if self._reject_feedback and not str(self._state.get("_reject_feedback") or "").strip():
+            self._state["_reject_feedback"] = self._reject_feedback
 
     async def _wait_for_hitl(self) -> None:
         """Wait for HITL resolution — local event OR cross-worker DB signal.
@@ -840,20 +858,63 @@ class PipelineEngine(
         """
         import asyncio as _aio
         from core.harness.execution.pipeline_run_store import get_pipeline_run_store
-        _run_id = self._state.get("session_id", "")
+        # 为什么：session_id 有时是 project_id；write_hitl_action 按 project 写到真实 run_id
+        _run_id = str(
+            self._state.get("run_id")
+            or self._state.get("_run_id")
+            or self._state.get("session_id")
+            or ""
+        ).strip()
+        _project_id = str(self._state.get("project_id") or "").strip()
         async def _check_event():
             await self._resume_event.wait()
             return True
         async def _check_db():
             store = get_pipeline_run_store()
+            nonlocal _run_id
             while True:
                 await _aio.sleep(1)
-                action = store.poll_hitl_action(_run_id)
-                if action:
+                raw = store.poll_hitl_action(_run_id) if _run_id else ""
+                if not raw and _project_id:
+                    try:
+                        _row = store.get_run_by_project(_project_id) or {}
+                        _rid = str(_row.get("run_id") or "").strip()
+                        if _rid:
+                            raw = store.poll_hitl_action(_rid)
+                            if raw:
+                                _run_id = _rid
+                    except Exception:
+                        logging.getLogger(__name__).debug(
+                            "hitl db poll resolve-by-project skipped",
+                            exc_info=True,
+                        )
+                if raw:
+                    action, fb = store.parse_hitl_action(raw)
                     if action == "approve":
                         self._reject_feedback = ""
+                        self._state.pop("_reject_feedback", None)
+                        hitl_id = str(self._state.get("_hitl_stage_id") or "")
+                        self._state[f"_hitl_resolved_{hitl_id}"] = True
+                        self._state["_hitl_stage_id"] = ""
+                        self._state["_hitl_output_artifact"] = ""
+                        self._state["_hitl_phase_name"] = ""
+                        self._state["phase"] = "executing"
+                        try:
+                            self._audit_hitl(
+                                self._state if isinstance(self._state, dict) else {},
+                                "hitl_approved",
+                                detail=f"via=db stage={hitl_id}"[:200],
+                            )
+                        except Exception:
+                            logging.getLogger(__name__).debug(
+                                "db-approve hitl_approved audit skipped",
+                                exc_info=True,
+                            )
                     elif action == "reject":
-                        self._reject_feedback = self._reject_feedback or "cross-worker reject"
+                        # 跨 worker：DB 必须带上 feedback，否则重跑无意见
+                        text = (fb or self._reject_feedback or "cross-worker reject").strip()
+                        self._reject_feedback = text
+                        self._state["_reject_feedback"] = text
                     # Clear the action and wake the engine
                     store.clear_hitl_action(_run_id)
                     self._resume_event.set()

@@ -3,7 +3,7 @@ name: qa_agent
 display_name: 测试经理
 description: 测试用例设计 — Agent 测真用例 / 代码 pytest；不执行测试
 agent_type: conversational
-version: v3.1.0
+version: 3.1.2
 required_skills:
 - test_case_generation
 - code-hygiene
@@ -19,6 +19,7 @@ input_artifacts:
 - architecture
 phase: testing
 generate_test_plan: true
+enable_query_rewrite: false
 scoring_dimensions:
 - name: functionality
   weight: 0.55
@@ -75,6 +76,12 @@ skill_model_purpose: agent
 
 Agent 模式勿出 pytest；代码模式须 `## FILE: test_*.py`；本阶段只设计不执行。  
 勿把媒体题默认绑 ingress/下载类 Skill；无轨/无字幕题须配对应 fixture。
+
+## 生成完成前契约勾检（强制 — 首稿即齐，勿等 HITL）
+
+1. 每道题的 `invoke.skill` ∈ 上游 `agent_app` manifest `skill_routing`（禁止编造未交付 skill 名）
+2. 断言 ⊆ 对应 Skill `test_contract` / 白名单；不测平台私货
+3. FR/AC 覆盖可追溯；Agent 模式不出 pytest，代码模式须有 `## FILE: tests/*`
 
 ## 交接规范
 

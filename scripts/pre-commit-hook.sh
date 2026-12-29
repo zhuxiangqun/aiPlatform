@@ -348,6 +348,22 @@ if git diff --cached --name-only | grep -qE 'arch_guard_rules\.yaml$|check_arch_
     fi
 fi
 
+# ── Step 5.57: 规范↔守卫漂移（触达 index/map/rules/CLAUDE/baseline 时；默认 STRICT）──
+if git diff --cached --name-only | grep -qE \
+  'norm_index\.ya?ml$|norm_index\.schema\.md$|arch_guard_norm_map\.ya?ml$|arch_guard_rules\.ya?ml$|arch_guard_legacy_unmapped\.txt$|boundary_rules\.ya?ml$|(^|/)CLAUDE\.md$|check_norm_guard_drift\.py$|report_norm_guard_p0\.py$'; then
+    echo ""
+    echo "  Checking norm↔guard drift (STRICT default; AIPLAT_NORM_GUARD_DRIFT_STRICT=0 to warn-only)..."
+    if ! python3 "$WORKSPACE/scripts/check_norm_guard_drift.py" 2>&1; then
+        if [ "${AIPLAT_NORM_GUARD_DRIFT_STRICT:-1}" = "0" ]; then
+            echo "  ⚠️  Norm↔guard drift warnings (non-blocking via STRICT=0)."
+        else
+            echo ""
+            echo "  ❌ Norm↔guard drift failed. Fix map/index/baseline/boundary_rules before commit."
+            exit 1
+        fi
+    fi
+fi
+
 # ── Step 6: Architecture guard (quick) — catch new violations before commit ──
 echo ""
 echo "  Running architecture guard (quick)..."

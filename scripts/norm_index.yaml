@@ -1,0 +1,520 @@
+# norm_index — 规范条款 ↔ 投影元数据（不复制正文）
+# 裁决见 source 指向的 CLAUDE.md / docs；字段约束见 norm_index.schema.md
+version: 1
+updated: "2026-12-29"
+notes: "P0 首批；enforce=none 须有 owner+review；守卫主键 arch_guard:<rule_id>"
+
+norms:
+  # ─── 选模 / 模型解析 ───
+  - id: NORM-MODEL-001
+    title: 选模中心化（禁平行解析链）
+    source:
+      - "CLAUDE.md#12-模型解析中心化"
+      - "aiPlat-core/CLAUDE.md"
+    class: hard_invariant
+    enforce: guard
+    guards:
+      - arch_guard:model_env_bypass
+      - arch_guard:model_name_hardcode
+      - arch_guard:model_hardcode_dual_path
+      - arch_guard:model_registry_centralized
+      - arch_guard:adapter_no_direct_model_env_var
+      - arch_guard:agent_init_no_direct_create_adapter
+      - arch_guard:platform_no_model_imports
+    touch_globs:
+      - "**/llm_profile.yaml"
+      - "**/model_injection.py"
+      - "**/infra/management/model/**"
+    notes: "section §40 仅注释；主键为 rule_id"
+
+  - id: NORM-MODEL-002
+    title: 禁为同职新开 purpose / 平行选模分叉
+    source:
+      - "CLAUDE.md#核心约束每次注入保持短"
+      - "CLAUDE.md#12-模型解析中心化"
+    class: process
+    enforce: agent_checklist
+    agent_checks:
+      - "改 llm_profile / purpose_profiles 前：优先调权重与 weakness_areas，勿新开同职 purpose"
+      - "选模只走 best_model_for_purpose → unified_pipeline；不另写一套路由"
+      - "任务内锁定后只升不降；敏感/离线用 local_only，不平行造 purpose"
+    touch_globs:
+      - "**/llm_profile.yaml"
+      - "**/purpose_profiles*"
+      - "**/model_injection.py"
+    notes: "P0 抽样：不新增 purpose 分叉类 grep/守卫"
+
+  - id: NORM-MODEL-003
+    title: Core 不直连厂商 LLM SDK
+    source:
+      - "CLAUDE.md#14-模型管理层级"
+    class: hard_invariant
+    enforce: guard
+    guards:
+      - arch_guard:llm_api_bypass
+
+  # ─── 运行时 / 编排 ───
+  - id: NORM-RUNTIME-001
+    title: 禁平行 Agent 框架依赖
+    source:
+      - "CLAUDE.md#核心约束每次注入保持短"
+    class: hard_invariant
+    enforce: guard
+    guards:
+      - arch_guard:no_parallel_agent_framework_deps
+      - arch_guard:no_parallel_agent_framework_imports
+      - arch_guard:no_parallel_agent_framework_npm
+    touch_globs:
+      - "**/requirements*.txt"
+      - "**/pyproject.toml"
+      - "**/package.json"
+
+  - id: NORM-RUNTIME-002
+    title: 线性编排走 PipelineEngine/ReActLoop
+    source:
+      - "CLAUDE.md#核心约束每次注入保持短"
+    class: process
+    enforce: agent_checklist
+    agent_checks:
+      - "无分支/无断点需求勿硬套 Agent 循环"
+      - "编排唯一走 PipelineEngine/ReActLoop；LangGraph 仅透明化"
+    touch_globs:
+      - "**/harness/execution/**"
+
+  - id: NORM-RUNTIME-003
+    title: Platform 禁直构引擎
+    source:
+      - "CLAUDE.md#10-API入口唯一性"
+    class: hard_invariant
+    enforce: guard
+    guards:
+      - arch_guard:platform_no_direct_engine
+      - arch_guard:platform_harness_direct_import
+
+  # ─── 层边界 / 出生 ───
+  - id: NORM-LAYER-001
+    title: 新能力出生目录约束
+    source:
+      - "CLAUDE.md#核心约束每次注入保持短"
+      - "docs/architecture/plans/app-module-layout.md"
+    class: hard_invariant
+    enforce: guard
+    guards:
+      - script:scripts/check_layer_birth.py
+      - arch_guard:app_module_layout_core
+      - arch_guard:app_module_layout_platform
+    touch_globs:
+      - "**/core/apps/**"
+      - "**/platform/apps/**"
+      - "**/registry/apps.yaml"
+
+  - id: NORM-LAYER-002
+    title: 层间导入方向
+    source:
+      - "CLAUDE.md#0-架构守卫与审计铁律"
+    class: hard_invariant
+    enforce: guard
+    guards:
+      - arch_guard:layer_import_app_to_core
+      - arch_guard:layer_import_app_to_infra
+      - arch_guard:layer_import_platform_to_infra
+      - arch_guard:layer_import_infra_to_internal
+      - arch_guard:layer_import_core_to_platform_app
+
+  - id: NORM-LAYER-003
+    title: App 层不自建 API/DB
+    source:
+      - "CLAUDE.md#业务应用模块目录规范"
+    class: hard_invariant
+    enforce: guard
+    guards:
+      - arch_guard:app_no_api_server
+      - arch_guard:app_no_direct_db
+
+  - id: NORM-LAYER-004
+    title: Core 不定义平台路由
+    source:
+      - "CLAUDE.md#业务应用模块目录规范"
+    class: hard_invariant
+    enforce: guard
+    guards:
+      - arch_guard:core_no_platform_routes
+
+  # ─── 内核无关 ───
+  - id: NORM-KERNEL-001
+    title: Harness/引擎去业务化
+    source:
+      - "CLAUDE.md#8-内核无关应用"
+    class: hard_invariant
+    enforce: guard
+    guards:
+      - arch_guard:kernel_agnostic_artifact_keys
+      - arch_guard:kernel_agnostic_business_roles
+      - arch_guard:kernel_agnostic_role_inference
+      - arch_guard:kernel_agnostic_scoring_dims
+      - arch_guard:kernel_agnostic_sop_prompts
+      - arch_guard:kernel_agnostic_channel_adapters
+      - arch_guard:kernel_agnostic_chinese_names
+      - arch_guard:kernel_agnostic_platform_names
+      - arch_guard:kernel_agnostic_prompt_examples
+      - arch_guard:kernel_agnostic_skill_branching
+      - arch_guard:engine_business_agnostic
+      - arch_guard:harness_business_enum_import
+    touch_globs:
+      - "**/harness/execution/**"
+      - "**/harness/**"
+
+  - id: NORM-KERNEL-002
+    title: Infra 去应用化
+    source:
+      - "CLAUDE.md#8-内核无关应用"
+    class: hard_invariant
+    enforce: guard
+    guards:
+      - arch_guard:infra_agnostic_app_names
+      - arch_guard:infra_agnostic_gpu_models
+      - arch_guard:infra_agnostic_dev_paths
+      - arch_guard:infra_agnostic_crypto_salts
+      - arch_guard:infra_no_vendor_strings
+
+  - id: NORM-KERNEL-003
+    title: 引擎绕过前置证明
+    source:
+      - "CLAUDE.md#8b-绕过前置证明"
+    class: hard_invariant
+    enforce: guard
+    guards:
+      - script:scripts/pre-commit-engine-guard.sh
+      - script:scripts/check_pipeline_llm_bypass.py
+    touch_globs:
+      - "**/harness/execution/**"
+
+  # ─── Agent 边界 ───
+  - id: NORM-AGENT-001
+    title: Agent 不直访 Harness 内部 / 不直调他 Agent
+    source:
+      - "CLAUDE.md#15-审计矩阵扩展"
+    class: hard_invariant
+    enforce: guard
+    guards:
+      - arch_guard:agent_no_direct_harness_access
+      - arch_guard:agent_harness_internal_access
+      - arch_guard:agent_direct_execute_other
+      - arch_guard:agent_no_direct_execute_calls
+
+  - id: NORM-AGENT-002
+    title: Agent 配置与 handoff 字段完整
+    source:
+      - "CLAUDE.md"
+    class: process
+    enforce: guard
+    guards:
+      - arch_guard:agent_md_handoff_5fields
+      - arch_guard:agent_md_missing_handoff_fields
+      - arch_guard:agent_md_too_large
+
+  # ─── API / 门面 ───
+  - id: NORM-API-001
+    title: 平台经 CoreFacade；能力入口唯一
+    source:
+      - "CLAUDE.md#10-API入口唯一性"
+    class: process
+    enforce: agent_checklist
+    agent_checks:
+      - "新增能力前 grep 已有实现，禁止平行入口"
+      - "platform 只经 CoreFacade；不直 new PipelineEngine"
+    touch_globs:
+      - "**/core/api/core_facade.py"
+      - "**/aiPlat-platform/**"
+
+  - id: NORM-API-002
+    title: execute 路径唯一性
+    source:
+      - "CLAUDE.md#10-API入口唯一性"
+    class: hard_invariant
+    enforce: guard
+    guards:
+      - arch_guard:execute_path_uniqueness
+
+  - id: NORM-API-003
+    title: 禁 response_model=dict 增长
+    source:
+      - "CLAUDE.md#16-已知例外"
+    class: hard_invariant
+    enforce: guard
+    guards:
+      - arch_guard:response_model_dict_baseline
+      - arch_guard:untyped_response_model
+
+  # ─── 权限 ───
+  - id: NORM-POLICY-001
+    title: 审批单次检查 / PolicyGate 唯一
+    source:
+      - "CLAUDE.md#11-审批单次检查"
+    class: process
+    enforce: agent_checklist
+    agent_checks:
+      - "同一请求同一资源权限检查整链只一次，委托 PolicyGate"
+      - "上游只做身份注入，不做权限判断"
+    touch_globs:
+      - "**/policy_gate*"
+      - "**/auth/**"
+
+  # ─── 内容归属 / Prompt ───
+  - id: NORM-CONTENT-001
+    title: 禁 router/apps 硬编码多行 Prompt
+    source:
+      - "CLAUDE.md#内容归属规范"
+    class: hard_invariant
+    enforce: guard
+    guards:
+      - arch_guard:prompt_hardcode_in_routers_apps
+      - arch_guard:prompt_hardcode_system_role_dict
+      - arch_guard:hardcoded_system_roles
+      - arch_guard:prompt_loader_domain_leak
+
+  - id: NORM-CONTENT-002
+    title: Skill execution_type 真实性
+    source:
+      - "CLAUDE.md#17-技能执行真实性"
+    class: hard_invariant
+    enforce: guard
+    guards:
+      - arch_guard:engine_skill_execution_type
+      - arch_guard:skill_handler_for_scripts
+      - arch_guard:skill_empty_scripts_dir
+
+  - id: NORM-CONTENT-003
+    title: 内容归属单一真相源
+    source:
+      - "CLAUDE.md#内容归属规范"
+    class: process
+    enforce: agent_checklist
+    agent_checks:
+      - "SOP 只在 AGENT.md；输出格式/反模式只在 SKILL.md"
+      - "域数据走 ontology/registry；prompt 正文走 prompt_loader；权限配置在 platform"
+      - "禁止把同一份 SOP/格式同时写进 workflow JSON 与 Agent/Skill"
+    touch_globs:
+      - "**/AGENT.md"
+      - "**/SKILL.md"
+      - "**/prompt_loader.py"
+      - "**/boundary_rules.yaml"
+
+  - id: NORM-MGMT-001
+    title: 管理端菜单/角色可见性归属管理平面
+    source:
+      - "CLAUDE.md#业务应用模块目录规范"
+      - "docs/architecture/system-architecture-contract.md"
+    class: process
+    enforce: agent_checklist
+    agent_checks:
+      - "ROLE_MENUS / 侧边栏可见性定义在 management 平面，不沉到 core/infra"
+      - "改菜单分组先对管理端布局与权限权威，勿在 harness 硬编码菜单"
+    touch_globs:
+      - "**/AppLayout.tsx"
+      - "**/ROLE_MENUS*"
+      - "**/boundary_rules.yaml"
+      - "**/management/**"
+
+  # ─── 文档 / 能力登记 ───
+  - id: NORM-DOC-001
+    title: 新公共符号同步 CAPABILITIES + registry
+    source:
+      - "CLAUDE.md#强制规则代码变更必须同步文档"
+    class: process
+    enforce: agent_checklist
+    agent_checks:
+      - "新增 public 符号：AIPLAT_CAPABILITIES.md 与 capability_registry.yaml 同批更新"
+      - "宣称完成前跑缺陷门禁与相关验证矩阵"
+    touch_globs:
+      - "**/AIPLAT_CAPABILITIES.md"
+      - "**/capability_registry.yaml"
+
+  - id: NORM-DOC-002
+    title: CLAUDE 证据声明可验证
+    source:
+      - "CLAUDE.md#0.4-标记已修复的证据标准"
+    class: hard_invariant
+    enforce: evidence
+    evidence: "script:scripts/verify_claude_md_evidence.py"
+
+  - id: NORM-DOC-003
+    title: 代码-文档映射
+    source:
+      - "CLAUDE.md#21-贡献红线"
+    class: hard_invariant
+    enforce: evidence
+    evidence: "script:scripts/check_code_doc_map.py"
+
+  - id: NORM-DOC-004
+    title: 生成物适用性评估
+    source:
+      - "CLAUDE.md#23-平台能力生成物适用性"
+    class: hard_invariant
+    enforce: guard
+    guards:
+      - script:scripts/check_generated_artifact_wiring.py
+
+  # ─── 纠正 Agent / 注释 ───
+  - id: NORM-AGENT-CORR-001
+    title: 纠正优先可报错检查；禁借口注释
+    source:
+      - "CLAUDE.md#核心约束每次注入保持短"
+    class: hard_invariant
+    enforce: guard
+    guards:
+      - script:scripts/check_excuse_comments.py
+      - script:scripts/check_arch_guard_messages.py
+
+  - id: NORM-DOCSTRING-001
+    title: Python docstring / 为什么注释
+    source:
+      - "CLAUDE.md#通用强制规则"
+    class: hard_invariant
+    enforce: guard
+    guards:
+      - script:scripts/check_python_docstring_guard.py
+
+  # ─── 安全 / 质量 ───
+  - id: NORM-SEC-001
+    title: 密钥与硬编码口令
+    source:
+      - "CLAUDE.md"
+    class: hard_invariant
+    enforce: guard
+    guards:
+      - arch_guard:secret_detection
+      - arch_guard:security_hardcoded_passwords
+      - arch_guard:api_key_direct_env
+
+  - id: NORM-SEC-002
+    title: 静默吞错门禁
+    source:
+      - "CLAUDE.md#16-已知例外"
+    class: hard_invariant
+    enforce: guard
+    guards:
+      - arch_guard:error_swallowing
+      - arch_guard:bare_except_pass_gate
+      - arch_guard:code_quality_bare_except
+
+  - id: NORM-FRONT-001
+    title: 前端路径契约
+    source:
+      - "CLAUDE.md#15-审计矩阵扩展"
+    class: hard_invariant
+    enforce: guard
+    guards:
+      - arch_guard:guard_frontend_path_contract
+      - arch_guard:path_contract_in_arch_guard
+
+  - id: NORM-YAML-001
+    title: YAML frontmatter / F821 ratchet
+    source:
+      - "CLAUDE.md#15-审计矩阵扩展"
+    class: hard_invariant
+    enforce: guard
+    guards:
+      - arch_guard:yaml_frontmatter_parse
+      - arch_guard:ruff_f821_ratchet
+
+  # ─── 接线完成度 ───
+  - id: NORM-WIRE-001
+    title: 禁零 caller / 待接线掩盖
+    source:
+      - "CLAUDE.md#9-接线完成度"
+    class: hard_invariant
+    enforce: guard
+    guards:
+      - arch_guard:zero_caller_todo_wire
+      - arch_guard:complete_module_unwired
+      - arch_guard:caller_verify_script_present
+      - arch_guard:caller_verify_in_arch_guard
+
+  # ─── Prompt cache / 成本（intent / process） ───
+  - id: NORM-CACHE-001
+    title: Prompt Cache 不可侵犯
+    source:
+      - "CLAUDE.md#22-Prompt-Cache-不可侵犯"
+    class: intent
+    enforce: none
+    owner: platform-harness
+    review_cycle: quarterly
+    touch_globs:
+      - "**/harness/syscalls/llm.py"
+      - "**/cache_aware_router*"
+
+  - id: NORM-COST-001
+    title: 新能力成本阶梯
+    source:
+      - "CLAUDE.md#20-新能力成本阶梯"
+    class: process
+    enforce: agent_checklist
+    agent_checks:
+      - "新增能力按阶梯 1→6；跳级须在 PR 论证"
+      - "一次提交勿批量新建 3+ 无 caller 文件"
+    touch_globs:
+      - "**/core/harness/**"
+      - "**/core/engine/**"
+
+  - id: NORM-COST-002
+    title: 成本阶梯脚本投影
+    source:
+      - "CLAUDE.md#20-新能力成本阶梯"
+    class: hard_invariant
+    enforce: guard
+    guards:
+      - arch_guard:extension_cost_hierarchy
+      - script:scripts/check_cost_ladder.py
+
+  # ─── 缺陷门禁 ───
+  - id: NORM-GATE-001
+    title: 宣称完成前缺陷门禁
+    source:
+      - "CLAUDE.md#核心约束每次注入保持短"
+      - ".cursor/skills/defect-gate/SKILL.md"
+    class: process
+    enforce: agent_checklist
+    agent_checks:
+      - "宣称完成/开 PR/push 前：独立缺陷审查 + defect_gate_validate.py"
+      - "架构守卫绿 ≠ 规范门 / 缺陷门通过；回执区分 arch_guard_pass 与 norm_checklist_pass"
+    touch_globs:
+      - "**/*"
+
+  - id: NORM-INJECT-001
+    title: skip_claude_md 使用边界
+    source:
+      - "CLAUDE.md#skip_claude_md-使用规范"
+    class: process
+    enforce: agent_checklist
+    agent_checks:
+      - "写代码/改仓库强制 full 注入；禁止按业务 Agent 名推断 skip"
+      - "仅澄清对话与 prompt-type Skill 允许 skip_claude_md"
+    touch_globs:
+      - "**/harness/syscalls/llm.py"
+      - "**/trace_context*"
+
+  - id: NORM-HITL-001
+    title: Factory/HITL 执行面诚实性
+    source:
+      - "CLAUDE.md"
+    class: process
+    enforce: agent_checklist
+    agent_checks:
+      - "改 pipeline orchestrate / stage 时核对 constraint retry 与 HITL wait 不被覆盖"
+      - "前端 L1 标签与后端 reason_code 对齐，禁止误标未配置"
+    touch_globs:
+      - "**/harness/execution/**"
+      - "**/pages/App/Factory/**"
+
+  - id: NORM-KB-001
+    title: Platform KB 不自建解析/嵌入缓存平行路径
+    source:
+      - "CLAUDE.md#14-模型管理层级"
+    class: hard_invariant
+    enforce: guard
+    guards:
+      - arch_guard:platform_kb_no_parsers
+      - arch_guard:platform_kb_no_embed_cache
+      - arch_guard:platform_query_retrieval_algo
+      - arch_guard:platform_video_retrieval_algo

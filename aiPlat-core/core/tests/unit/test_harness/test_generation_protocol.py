@@ -29,6 +29,7 @@ def test_resolve_max_completion_defaults():
 
 
 def test_resolve_purpose_aliases_factory_names():
+    # 工厂逻辑名并入已有 code_gen；选模质量修 llm_profile.code_gen，不开第二 purpose
     assert resolve_stage_purpose(SimpleNamespace(skill_model_purpose="factory_codegen")) == "code_gen"
     assert resolve_stage_purpose(SimpleNamespace(uses_file_output=True)) == "code_gen"
     assert (

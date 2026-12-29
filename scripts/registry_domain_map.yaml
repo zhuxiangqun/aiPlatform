@@ -122,6 +122,16 @@ mapping:
     domain: knowledge-engine-ontology
   - pattern: "scripts/quick_seed"
     domain: knowledge-engine-ontology
+  - pattern: "scripts/check_norm_guard_drift"
+    domain: skill-system
+  - pattern: "scripts/norm_checklist_for_diff"
+    domain: skill-system
+  - pattern: "scripts/report_norm_guard_p0"
+    domain: skill-system
+  - pattern: "scripts/check_excuse_comments"
+    domain: skill-system
+  - pattern: "scripts/check_arch_guard_messages"
+    domain: skill-system
 
   # ── Frontend ──
   - pattern: "frontend/src/components/"

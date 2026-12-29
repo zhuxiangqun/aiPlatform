@@ -85,7 +85,10 @@ def _resolve_stages(
         )
     # 任意团队：Agent 契约 ∪ 前序产出（与落盘 create_team 同 SSOT）
     try:
-        from core.api.core_facade import auto_wire_team_stages
+        from core.api.core_facade import (
+            apply_agent_mode_defaults_to_stage_list,
+            auto_wire_team_stages,
+        )
 
         def _contract_from_catalog(aid: str) -> Dict[str, Any]:
             a = by_id.get(aid) or by_id.get(aid.lower()) or {}
@@ -99,9 +102,10 @@ def _resolve_stages(
                 "output_artifact": str(a.get("output_artifact") or "").strip(),
             }
 
-        return list(
+        wired = list(
             auto_wire_team_stages(stages, resolve_contract=_contract_from_catalog)
         )
+        return list(apply_agent_mode_defaults_to_stage_list(wired))
     except Exception:
         logging.getLogger(__name__).debug(
             "auto_wire_team_stages in dialog failed; sequential fallback",

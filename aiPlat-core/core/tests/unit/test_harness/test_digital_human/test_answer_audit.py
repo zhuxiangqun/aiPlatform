@@ -8,10 +8,12 @@ from core.apps.digital_human.service.evidence_excerpt import (
     format_page_data_excerpt,
 )
 from core.apps.digital_human.service.answer_audit import (
+    AuditCheck,
     AuditVerdict,
     Citation,
     _reconcile_audit_axes,
     append_citation_footer,
+    apply_audit_curation_policy,
     build_audit_decision_state,
     build_cited_evidence,
     build_independent_judge_prompt,
@@ -478,4 +480,53 @@ async def test_independent_llm_can_trust(monkeypatch):
     assert v.status == "trusted"
     assert v.primary_concern == "none"
     assert "字段均在证据中" in (v.reason or "")
+    assert v.curation_suitable == "recommend"
     monkeypatch.delenv("AIPLAT_ANSWER_AUDIT_JUDGE", raising=False)
+
+
+def test_apply_audit_curation_policy_soft_untrusted_to_caution():
+    """低把握 + 软主因：untrusted→partial，策展 caution，非 avoid。"""
+    v = apply_audit_curation_policy(
+        AuditVerdict(
+            status="untrusted",
+            reason="独立裁决：不可背书",
+            primary_concern="thin_evidence",
+            checks=[AuditCheck("refetch_nonempty", True, "ok")],
+        ),
+        confidence=0.25,
+    )
+    assert v.soft_advisory is True
+    assert v.status == "partial"
+    assert v.curation_suitable == "caution"
+    assert "策展" in (v.curation_hint or "") or "入库" in (v.curation_hint or "")
+    d = v.to_dict()
+    assert d.get("soft_advisory") is True
+    assert d.get("curation_suitable") == "caution"
+
+
+def test_apply_audit_curation_policy_hard_untrusted_avoid():
+    """高把握硬主因：维持 untrusted + avoid。"""
+    v = apply_audit_curation_policy(
+        AuditVerdict(
+            status="untrusted",
+            reason="独立裁决：不可背书",
+            primary_concern="menu_miss",
+            checks=[AuditCheck("refetch_nonempty", True, "ok")],
+        ),
+        confidence=0.85,
+    )
+    assert v.soft_advisory is False
+    assert v.status == "untrusted"
+    assert v.curation_suitable == "avoid"
+
+
+def test_apply_audit_curation_policy_hygiene_fail_avoid():
+    v = apply_audit_curation_policy(
+        AuditVerdict(
+            status="untrusted",
+            reason="无可背书的依据声明",
+            checks=[AuditCheck("citation_exists", False, "empty")],
+        )
+    )
+    assert v.curation_suitable == "avoid"
+    assert v.to_dict().get("curation_hint")

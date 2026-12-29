@@ -42,15 +42,43 @@ def _pass_receipt(diff: str = "abc123", merge_base: str = "def456") -> dict:
     }
 
 
-def test_pass_receipt_ok():
-    ok, errors = mod.validate_receipt(
-        _pass_receipt(), expect_diff="abc123", expect_merge_base="def456"
+def test_pass_receipt_ok_requires_norm_fields_by_default():
+    """默认 STRICT：缺规范三字段则失败。"""
+    ok, errors, warnings = mod.validate_receipt(
+        _pass_receipt(),
+        expect_diff="abc123",
+        expect_merge_base="def456",
+        norm_strict=True,
+    )
+    assert not ok
+    assert any("norm fields missing" in e for e in errors)
+
+
+def test_pass_receipt_with_norm_fields_ok():
+    data = _pass_receipt()
+    data["norm_checklist_pass"] = "not_applicable"
+    data["arch_guard_pass"] = False
+    data["norm_ids_checked"] = []
+    ok, errors, warnings = mod.validate_receipt(
+        data, expect_diff="abc123", expect_merge_base="def456", norm_strict=True
     )
     assert ok, errors
+    assert not any("norm fields missing" in w for w in warnings)
+
+
+def test_norm_fields_soft_missing_warns_only():
+    ok, errors, warnings = mod.validate_receipt(
+        _pass_receipt(),
+        expect_diff="abc123",
+        expect_merge_base="def456",
+        norm_strict=False,
+    )
+    assert ok, errors
+    assert any("norm fields missing" in w for w in warnings)
 
 
 def test_stale_diff_fails():
-    ok, errors = mod.validate_receipt(
+    ok, errors, _w = mod.validate_receipt(
         _pass_receipt("old"), expect_diff="new", expect_merge_base="def456"
     )
     assert not ok
@@ -62,7 +90,7 @@ def test_fail_status_blocked():
     data["status"] = "fail"
     data["findings_count"] = 1
     data["findings"] = [{"severity": "P1", "title": "x", "path": "a.py:1"}]
-    ok, errors = mod.validate_receipt(
+    ok, errors, _w = mod.validate_receipt(
         data, expect_diff="abc123", expect_merge_base="def456"
     )
     assert not ok
@@ -72,7 +100,7 @@ def test_fail_status_blocked():
 def test_missing_check_fails():
     data = _pass_receipt()
     del data["checks"]["old_fallback"]
-    ok, errors = mod.validate_receipt(
+    ok, errors, _w = mod.validate_receipt(
         data, expect_diff="abc123", expect_merge_base="def456"
     )
     assert not ok

@@ -35,6 +35,7 @@ _eval_count|OK|engine-internal
 _execution_decision|OK|engine-internal (E3 path card: profile/backend/execution_type/path)
 _failure_classification|OK|engine-internal
 _force_context_compression|OK|engine-internal
+_generation_contract_defect|OK|engine-internal (GENERATION_CONTRACT same-stage retry telemetry)
 _git_rollback_tag|OK|engine-internal
 _graph_trace|OK|engine-internal
 _has_tests|OK|engine-internal
@@ -99,6 +100,7 @@ _test_pass_rate|OK|engine-internal
 _test_rejected|OK|engine-internal
 _tokens_bonus|OK|engine-internal
 _trace_id|OK|engine-internal
+_upstream_coverage_defect|OK|engine-internal (UPSTREAM_COVERAGE same-stage retry telemetry)
 _upgrade_policy|OK|upgrade_policy telemetry (B1)
 _wake_recovered|OK|engine-internal
 _wake_recovered_from|OK|engine-internal

@@ -3,6 +3,8 @@ import React, { useState } from 'react';
 /** 依据审计三态（与后端 AuditVerdict.status 对齐）。 */
 export type AuditStatus = 'trusted' | 'partial' | 'untrusted';
 
+export type CurationSuitable = 'recommend' | 'caution' | 'avoid';
+
 export type AnswerAuditPayload = {
   status?: AuditStatus | string;
   reason?: string;
@@ -12,6 +14,13 @@ export type AnswerAuditPayload = {
   concern_label?: string;
   passable_noul?: number;
   risk_score?: number;
+  /** 把握 0–1（≠通过率） */
+  confidence?: number;
+  /** 低把握弱裁决，勿当硬不可背书 */
+  soft_advisory?: boolean;
+  /** 进化素材旁证；人点「有用」才入库 */
+  curation_suitable?: CurationSuitable | string;
+  curation_hint?: string;
 };
 
 export type CitationPayload = {
@@ -31,6 +40,12 @@ const STATUS_COLOR: Record<string, { bg: string; border: string; fg: string }> =
   trusted: { bg: 'rgba(52,211,153,0.15)', border: 'rgba(52,211,153,0.4)', fg: '#6EE7B7' },
   partial: { bg: 'rgba(251,191,36,0.12)', border: 'rgba(251,191,36,0.35)', fg: '#FCD34D' },
   untrusted: { bg: 'rgba(248,113,113,0.12)', border: 'rgba(248,113,113,0.35)', fg: '#FCA5A5' },
+};
+
+const CURATION_COLOR: Record<string, string> = {
+  recommend: '#6EE7B7',
+  caution: '#FCD34D',
+  avoid: '#FCA5A5',
 };
 
 const CHECK_LABEL: Record<string, string> = {
@@ -67,8 +82,8 @@ function sourceLabel(row: { source_id?: string; title?: string }): string {
 }
 
 /**
- * 小朱答旁「依据审计」条：三态 + 分析 + 检查项；对照摘单独一节。
- * 禁止「AI 判定正确」类措辞。
+ * 小朱答旁「依据审计」条：三态 + 策展旁证；对照摘单独一节。
+ * 禁止「AI 判定正确」类措辞；不自动入库。
  */
 export default function AnswerAuditBadge({
   audit,
@@ -81,14 +96,26 @@ export default function AnswerAuditBadge({
   const hasAudit = Boolean(audit && audit.status);
   if (!hasAudit && !(citations && citations.length)) return null;
   const st = String(audit?.status || '');
-  const colors = STATUS_COLOR[st] || STATUS_COLOR.partial;
-  const label = STATUS_LABEL[st] || st;
+  const soft = Boolean(audit?.soft_advisory);
+  const displayStatus = soft && st === 'untrusted' ? 'partial' : st;
+  const colors = STATUS_COLOR[displayStatus] || STATUS_COLOR.partial;
+  const label = soft
+    ? '参考（低把握）'
+    : STATUS_LABEL[displayStatus] || displayStatus;
   const excerpts = Array.isArray(audit?.refetch_excerpts) ? audit.refetch_excerpts : [];
   const checks = Array.isArray(audit?.checks) ? audit.checks : [];
   const provenance = (Array.isArray(citations) && citations.length > 0 ? citations : excerpts)
     .map((row) => sourceLabel(row))
     .filter((t, i, arr) => t && arr.indexOf(t) === i)
     .slice(0, 4);
+  const curation = String(audit?.curation_suitable || '').trim() || 'caution';
+  const curationHint =
+    (audit?.curation_hint || '').trim()
+    || (curation === 'recommend'
+      ? '建议可策展：依据可背书；点「有用」才入库'
+      : curation === 'avoid'
+        ? '不建议入库：依据不足或硬冲突；勿直接点「有用」'
+        : '谨慎策展：仅部分可采信或低把握；确认后再点「有用」');
 
   return (
     <div style={{ marginTop: 6 }}>
@@ -116,12 +143,25 @@ export default function AnswerAuditBadge({
           color: colors.fg,
           cursor: 'pointer',
         }}
-        title="依据审计：对照已接线权威源重查后的背书，不是「正确答案」宣告"
+        title="依据审计：对照已接线权威源重查后的背书，不是「正确答案」宣告；策展须人点「有用」"
         data-testid="answer-audit-badge"
       >
         依据审计 · {label}
         {open ? ' ▲' : ' ▼'}
       </button>
+      ) : null}
+      {hasAudit ? (
+        <div
+          style={{
+            marginTop: 4,
+            fontSize: 11,
+            color: CURATION_COLOR[curation] || CURATION_COLOR.caution,
+            lineHeight: 1.45,
+          }}
+          data-testid="answer-curation-hint"
+        >
+          进化素材：{curationHint}
+        </div>
       ) : null}
       {hasAudit && audit?.reason ? (
         <div
@@ -145,7 +185,12 @@ export default function AnswerAuditBadge({
             color: '#D1D5DB',
           }}
         >
-          <div style={{ color: '#9CA3AF', marginBottom: 6 }}>审计结果 · {label}</div>
+          <div style={{ color: '#9CA3AF', marginBottom: 6 }}>
+            审计结果 · {label}
+            {typeof audit?.confidence === 'number'
+              ? ` · 把握 ${Math.round(Math.max(0, Math.min(1, audit.confidence)) * 100)}%（非通过率）`
+              : ''}
+          </div>
           {audit?.concern_label || audit?.primary_concern ? (
             <div style={{ marginBottom: 6, color: '#FCD34D' }}>
               主因：{audit.concern_label || audit.primary_concern}

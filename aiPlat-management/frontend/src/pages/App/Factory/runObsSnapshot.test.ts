@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildRunObsSnapshot,
+  describeRebuildActionPlacement,
   extractRunTokenObs,
   factoryPrimaryOwner,
+  FORCE_REBUILD_FROM_START_LABEL,
   formatCardStuckHint,
   formatExecutingHeadline,
   formatHitlBannerHint,
@@ -18,7 +20,9 @@ import {
   sumStageTokenObs,
   matchStageByKey,
   normalizeFactoryListPhase,
+  REBUILD_FROM_START_LABEL,
   resolveExecutingStage,
+  resolveRunObsActions,
   type RunObsSnapshot,
   type StageLite,
 } from './runObsSnapshot';
@@ -28,6 +32,33 @@ const stages: StageLite[] = [
   { id: 's2', agent_id: 'coder', agent_name: '程序员', output_artifact: 'code', skill_name: 'code_generation' },
   { id: 's3', agent_id: 'qa', agent_name: '测试', output_artifact: 'test_report', skill_name: 'test_executor' },
 ];
+
+describe('rebuild action copy SSOT', () => {
+  it('uses 从头重新构建 only (no 从头重跑 synonym)', () => {
+    expect(REBUILD_FROM_START_LABEL).toBe('从头重新构建');
+    expect(FORCE_REBUILD_FROM_START_LABEL).toBe('强制从头重新构建');
+    expect(REBUILD_FROM_START_LABEL.includes('从头重跑')).toBe(false);
+  });
+
+  it('describeRebuildActionPlacement: HITL detail → 其他选项', () => {
+    const p = describeRebuildActionPlacement({ phase: 'paused', selected: true });
+    expect(p.label).toBe(REBUILD_FROM_START_LABEL);
+    expect(p.visible).toBe(true);
+    expect(p.where).toMatch(/其他选项/);
+  });
+
+  it('describeRebuildActionPlacement: list card when not selected', () => {
+    const p = describeRebuildActionPlacement({ phase: 'failed', selected: false });
+    expect(p.label).toBe(REBUILD_FROM_START_LABEL);
+    expect(p.where).toMatch(/项目卡片/);
+  });
+
+  it('describeRebuildActionPlacement: failed detail → 其他选项（重建不占主钮）', () => {
+    const p = describeRebuildActionPlacement({ phase: 'failed', selected: true });
+    expect(p.label).toBe(REBUILD_FROM_START_LABEL);
+    expect(p.where).toMatch(/其他选项/);
+  });
+});
 
 describe('isHitlWaitPhase', () => {
   it('matches paused / awaiting_approval / *approval*', () => {
@@ -47,6 +78,7 @@ describe('factoryPrimaryOwner', () => {
     hopLine: '',
     canResume: false,
     preferRegenerate: true,
+    contractDefect: false,
   };
   const stagesWithAe: StageLite[] = [
     ...stages.slice(0, 2),
@@ -251,6 +283,52 @@ describe('run token obs', () => {
     expect(formatRunTokenLine(obs, team)).toContain('/ 100k');
   });
 
+  it('ignores alias-inflated tokens_used (8.4k×3+14k×4 ≠ footer)', () => {
+    const obs = extractRunTokenObs({
+      tokens_used: 95433,
+      tokens_budget: 500000,
+      stage_tokens: {
+        requirement_analysis: { tokens: 15755, model: 'deepseek-chat' },
+        canvas_node_1: { tokens: 8450, model: 'deepseek-chat' },
+        prd: { tokens: 8450, model: 'deepseek-chat' },
+        pm_agent: { tokens: 8450, model: 'deepseek-chat' },
+        architecture_design: { tokens: 13582, model: 'deepseek-chat' },
+        canvas_node_2: { tokens: 13582, model: 'deepseek-chat' },
+        architecture: { tokens: 13582, model: 'deepseek-chat' },
+        architect_agent: { tokens: 13582, model: 'deepseek-chat' },
+      },
+    });
+    const team: StageLite[] = [
+      {
+        id: 'canvas_node_1',
+        agent_id: 'pm_agent',
+        skill_name: 'requirement_analysis',
+        output_artifact: 'prd',
+        agent_name: '产品经理',
+      },
+      {
+        id: 'canvas_node_2',
+        agent_id: 'architect_agent',
+        skill_name: 'architecture_design',
+        output_artifact: 'architecture',
+        agent_name: '系统架构师',
+      },
+      {
+        id: 'canvas_node_3',
+        agent_id: 'agent_engineer',
+        skill_name: 'agent_engineering',
+        output_artifact: 'agent_app',
+        agent_name: 'Agent 工程师',
+      },
+    ];
+    // 同阶段取 max：PM 15.7k（skill）+ Arch 13.5k，不含未跑的 AE
+    expect(sumStageTokenObs(team, obs.byStage)).toBe(15755 + 13582);
+    const line = formatRunTokenLine(obs, team);
+    expect(line).toContain('29k tok');
+    expect(line).not.toContain('95k');
+    expect(lookupStageTokens(team[0], obs.byStage)?.tokens).toBe(15755);
+  });
+
   it('empty state shows 暂无计量', () => {
     expect(formatRunTokenLine(extractRunTokenObs({}))).toContain('暂无计量');
   });
@@ -319,7 +397,7 @@ describe('buildRunObsSnapshot stage resolve', () => {
     expect(snap.preferRegenerate).toBe(false);
   });
 
-  it('fake done + contract blocking → incomplete semantics and preferRegenerate', () => {
+  it('fake done + contract blocking → incomplete semantics; contractDefect, not preferRegenerate', () => {
     const snap = buildRunObsSnapshot(
       {
         phase: 'done',
@@ -337,7 +415,8 @@ describe('buildRunObsSnapshot stage resolve', () => {
     );
     expect(snap.stageId).toBe('s3');
     expect(snap.canResume).toBe(true);
-    expect(snap.preferRegenerate).toBe(true);
+    expect(snap.contractDefect).toBe(true);
+    expect(snap.preferRegenerate).toBe(false);
     expect(snap.whyStuck).toMatch(/bom_product_mismatch|contract blocking/i);
   });
 
@@ -355,6 +434,22 @@ describe('buildRunObsSnapshot stage resolve', () => {
     );
     expect(snap.whyStuck).toBe('补齐 API 鉴权');
     expect(snap.preferRegenerate).toBe(true);
+  });
+
+  it('failed + model timeout → preferRegenerate (not resume-as-primary)', () => {
+    const snap = buildRunObsSnapshot(
+      {
+        phase: 'failed',
+        _current_stage_idx: 1,
+        error: 'Model error: operation timed out after 180.0s',
+      },
+      stages,
+      null,
+    );
+    expect(snap.whyStuck).toContain('timed out');
+    expect(snap.canResume).toBe(true);
+    expect(snap.preferRegenerate).toBe(true);
+    expect(snap.contractDefect).toBe(false);
   });
 
   it('uses multi_agent_upgrade.fix_hint only when phase is done', () => {
@@ -444,15 +539,102 @@ describe('buildRunObsSnapshot stage resolve', () => {
     expect(snap.canResume).toBe(true);
   });
 
-  it('cancelled keeps canResume and rebuild-oriented whyStuck', () => {
+  it('cancelled disables canResume (rebuild-only) and rebuild-oriented whyStuck', () => {
     const snap = buildRunObsSnapshot(
       { phase: 'cancelled', _current_stage_idx: 2 },
       stages,
       null,
     );
     expect(snap.stageLabel).toBe('测试');
-    expect(snap.canResume).toBe(true);
+    expect(snap.canResume).toBe(false);
+    expect(snap.preferRegenerate).toBe(false);
     expect(snap.whyStuck).toMatch(/已取消|重新构建/);
+  });
+});
+
+describe('resolveRunObsActions', () => {
+  const baseObs: RunObsSnapshot = {
+    stageLabel: 'Agent 工程师',
+    stageId: 'ae',
+    whyStuck: 'Model error: timed out',
+    hopLine: '',
+    canResume: true,
+    preferRegenerate: true,
+    contractDefect: false,
+  };
+
+  it('HITL: no primary; rebuild only in 其他选项', () => {
+    const p = resolveRunObsActions({
+      phase: 'paused',
+      runObs: baseObs,
+      primaryOwner: 'pipeline',
+      budgetFused: false,
+    });
+    expect(p.mode).toBe('hitl');
+    expect(p.primary).toBeNull();
+    expect(p.rebuildInOther).toBe(true);
+    expect(p.altResume).toBe(false);
+  });
+
+  it('budget fuse: not HITL tip; primary=resume (raise budget)', () => {
+    const p = resolveRunObsActions({
+      phase: 'paused',
+      runObs: { ...baseObs, preferRegenerate: false },
+      primaryOwner: 'pipeline',
+      budgetFused: true,
+    });
+    expect(p.mode).toBe('pipeline');
+    expect(p.primary).toBe('resume');
+    expect(p.altRegenerate).toBe(true);
+    expect(p.rebuildInOther).toBe(true);
+  });
+
+  it('failed+preferRegenerate: primary regenerate; rebuild in other (not twin primary)', () => {
+    const p = resolveRunObsActions({
+      phase: 'failed',
+      runObs: baseObs,
+      primaryOwner: 'pipeline',
+    });
+    expect(p.primary).toBe('regenerate');
+    expect(p.altResume).toBe(true);
+    expect(p.rebuildInOther).toBe(true);
+  });
+
+  it('contractDefect: single rebuild primary, no duplicate in other', () => {
+    const p = resolveRunObsActions({
+      phase: 'incomplete',
+      runObs: { ...baseObs, preferRegenerate: false, contractDefect: true },
+      primaryOwner: 'pipeline',
+    });
+    expect(p.primary).toBe('rebuild');
+    expect(p.rebuildInOther).toBe(false);
+    expect(p.altResume).toBe(false);
+    expect(p.altRegenerate).toBe(false);
+  });
+
+  it('report owner: redirect copy + rebuild secondary', () => {
+    const p = resolveRunObsActions({
+      phase: 'incomplete',
+      runObs: { ...baseObs, stageId: 'qa', preferRegenerate: false },
+      primaryOwner: 'report',
+    });
+    expect(p.mode).toBe('report_redirect');
+    expect(p.primary).toBe('rebuild');
+  });
+
+  it('cancelled: rebuild only', () => {
+    const snap = buildRunObsSnapshot(
+      { phase: 'cancelled', _current_stage_idx: 1 },
+      stages,
+      null,
+    );
+    const p = resolveRunObsActions({
+      phase: 'cancelled',
+      runObs: snap,
+      primaryOwner: 'pipeline',
+    });
+    expect(p.primary).toBe('rebuild');
+    expect(p.rebuildInOther).toBe(false);
   });
 });
 

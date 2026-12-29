@@ -6,7 +6,7 @@ description: >-
   输出必须含 functional_requirements（含 acceptance_criteria）、user_stories、
   constraints（performance+security）、decisions、open_questions=[]。
 category: analysis
-version: 1.3.0
+version: 1.3.1
 status: enabled
 invocation_mode: auto
 execution_mode: prompt
@@ -89,7 +89,8 @@ skip_when: 已有完整PRD文档
 2. 分解 FR（FR-001…），每条含可验证 AC 与 priority
 3. 生成 US，关联 high 优先级 FR
 4. 填写 constraints + decisions + open_questions=[]
-5. 输出 JSON，再输出 Markdown（对话定稿场景可只输出 Markdown + `<!-- PRD_READY -->`）
+5. **上游/确认基线 id 覆盖（强制）**：若输入含 `prd_data` 或 confirmed baseline，逐条抄齐其全部 `FR-xxx`/`US-xxx` 原文编号到本输出；禁止丢号、重编号。无基线则新建连续编号。
+6. 输出 JSON，再输出 Markdown（对话定稿场景可只输出 Markdown + `<!-- PRD_READY -->`）
 
 ## 输出格式
 

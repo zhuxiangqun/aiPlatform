@@ -163,6 +163,15 @@ def factory_hitl_prereview(
     obj = _try_obj(text) if text else (_try_obj(payload) if isinstance(payload, dict) else None)
 
     st = state if isinstance(state, dict) else None
+    if st is not None:
+        try:
+            from core.harness.execution.prd_quality_gate import (
+                restore_prd_data_baseline,
+            )
+
+            restore_prd_data_baseline(st)
+        except Exception:
+            _log.debug("restore_prd_data_baseline skipped", exc_info=True)
     input_keys = resolve_stage_input_artifact_keys(
         stage,
         stages=stages,
@@ -206,6 +215,8 @@ def factory_hitl_prereview(
         auto_reject = False
 
     recommendation = "reject" if severity == "block" else ("revise" if findings else "approve")
+    if isinstance(l1, dict):
+        l1 = _mark_soft_advisory_if_weak(l1)
     feedback_blob = _format_feedback(l0, l1, recommendation=recommendation)
 
     return {
@@ -946,6 +957,7 @@ def list_upstream_coverage_gaps(
     """确定性对照上游结构化锚点，列出待审产物未覆盖的可核对缺口。
 
     不依赖 Ollaya 自由文本；有 id/标题才可列点。定性遗漏仍靠人审全文。
+    覆盖语义（原文编号、禁止重编号）由角色/技能种子约束生成侧，本函数只做字面核对。
 
     Args:
         state: pipeline state。
@@ -1265,7 +1277,9 @@ def _run_l1(
         out["concern_probs"] = concern_probs
     if scored.get("concern_confidence") is not None:
         out["concern_confidence"] = scored.get("concern_confidence")
-    # 确定性可核对缺口（与 Ollaya 主因互补；有 id/标题才列点）
+    # 确定性可核对缺口（与 Ollaya 主因互补；仅列具体 id/标题）。
+    # 为什么：无硬缺口时禁止塞定性兜底句——否则 PRD/架构等多产物会显示相同
+    # 「可核对缺口」，把「未检出」冒充成缺口（截图回归）。
     if has_upstream:
         gaps = list_upstream_coverage_gaps(
             state,
@@ -1276,19 +1290,25 @@ def _run_l1(
         )
         if gaps:
             out["gap_points"] = gaps
-        elif concern in {"upstream_gap", "upstream_mismatch"}:
-            out["gap_points"] = [_GAP_COPY["qualitative"]]
+        else:
+            out["gap_points"] = []
     return out
 
 
-# UI 短文案集中在「键: 值」字典行（§78b 允许），禁止散落 return/f-string 内联 CJK。
+# Gap/soft-advisory copy in English (engine §78b); Factory UI may localize display.
 _GAP_COPY = {
-    "baseline_src": "确认基线",
-    "missing_key": "{src}（键 {uk}）在 state 中缺失或为空",
-    "not_covered": "{src} {kind}「{label}」未在待审产物中出现",
-    "tip_paren": "（{tip}）",
-    "qualitative": "结构化核对未检出明确 id/标题缺口（可能为定性遗漏；请打开全文对照上游）",
+    "baseline_src": "confirmed baseline",
+    "missing_key": "{src} (key {uk}) missing or empty in state",
+    "not_covered": "{src} {kind} '{label}' not found in artifact under review",
+    "tip_paren": "({tip})",
+    "qualitative": (
+        "structured check found no concrete id/title gaps "
+        "(qualitative; open full text vs upstream)"
+    ),
 }
+# Stable substrings for matchers (must stay aligned with _GAP_COPY values).
+_GAP_MISSING_STATE_MARKER = "missing or empty in state"
+_GAP_QUALITATIVE_MARKER = "structured check found no concrete id/title"
 
 _CONCERN_LABELS = {
     "none": "无明显问题",
@@ -1390,10 +1410,23 @@ def _format_feedback(
         head, *rest = bits
         lines.append(head + (" — " + "; ".join(rest) if rest else ""))
         gaps = l1.get("gap_points") if isinstance(l1.get("gap_points"), list) else []
-        for gp in gaps[:8]:
-            s = str(gp or "").strip()
-            if s:
-                lines.append(f"  gap: {s}")
+        # 定性兜底不是可执行缺口，不得进 MUST fix 列表
+        concrete = [
+            str(gp or "").strip()
+            for gp in gaps
+            if str(gp or "").strip()
+            and _GAP_QUALITATIVE_MARKER not in str(gp or "")
+            and str(gp or "").strip() != str(_GAP_COPY.get("qualitative") or "")
+        ]
+        if concrete:
+            # 为什么：驳回重生成时模型常忽略统计行 / 擅自重编号 FR；缺口须可执行且 id 原文照抄
+            lines.append(
+                "MUST fix on regenerate — cover each gap below in the new artifact "
+                "(do not omit; map to concrete sections/APIs/flows). "
+                "Cite PRD requirement IDs verbatim — do not renumber FR/US:"
+            )
+            for s in concrete[:12]:
+                lines.append(f"  - {s}")
         # L0 通过但 L1 不通过：写明冲突，方便人审
         l0_rec = str(recommendation or "").strip().lower()
         l1_ch = str(l1.get("choice") or "").strip().lower()
@@ -1410,7 +1443,7 @@ def _format_feedback(
             )
     elif l1.get("status") == "skipped":
         lines.append(f"L1 skipped: {l1.get('reason') or l1.get('note') or ''}")
-    return "\n".join(lines)[:4000]
+    return "\n".join(lines)[:6000]
 
 
 def _prereview_sidecar_path(state: Dict[str, Any]) -> str:
@@ -1595,13 +1628,186 @@ def _find_stage_for_artifact(
     return None
 
 
+def _gaps_are_missing_baseline(gaps: Any) -> bool:
+    """缺口列表是否全是「state 中基线缺失」类诊断（非真实 FR 漏覆盖）。
+
+    Args:
+        gaps: ``gap_points`` 列表。
+    """
+    if not isinstance(gaps, list) or not gaps:
+        return False
+    return all(_GAP_MISSING_STATE_MARKER in str(g or "") for g in gaps)
+
+
+def _gaps_are_only_qualitative(gaps: Any) -> bool:
+    """缺口是否仅为定性兜底句（无具体 id/标题）。
+
+    Args:
+        gaps: ``gap_points`` 列表。
+    """
+    if not isinstance(gaps, list) or not gaps:
+        return True
+    q = str(_GAP_COPY.get("qualitative") or "")
+    return all(
+        str(g or "").strip() == q or _GAP_QUALITATIVE_MARKER in str(g or "")
+        for g in gaps
+    )
+
+
+_SOFT_ADVISORY_CONCERN_LABEL = "low-confidence qualitative concern (no hard gaps)"
+_SOFT_ADVISORY_TIP = (
+    "No hard id/title gaps and low confidence: prefer human approve; "
+    "do not auto-reject on this alone."
+)
+_SOFT_ADVISORY_FEEDBACK_MARKER = "prefer human approve"
+_SOFT_UPSTREAM_CONCERNS = frozenset(
+    {
+        "upstream_gap",
+        "upstream_mismatch",
+        "upstream_gap_baseline",
+        "upstream_mismatch_baseline",
+    }
+)
+
+
+def _ensure_soft_advisory_concern_label(l1: Dict[str, Any]) -> Dict[str, Any]:
+    """soft_advisory 时把吓人的 upstream_* 文案换成温和标签。
+
+    Args:
+        l1: 已（或将）标记 soft_advisory 的 L1。
+    """
+    concern = str(l1.get("primary_concern") or "").strip()
+    if concern not in _SOFT_UPSTREAM_CONCERNS:
+        return l1
+    if str(l1.get("concern_label") or "").strip() == _SOFT_ADVISORY_CONCERN_LABEL:
+        return l1
+    out = dict(l1)
+    out["concern_label"] = _SOFT_ADVISORY_CONCERN_LABEL
+    out["soft_advisory_reason"] = (
+        out.get("soft_advisory_reason")
+        or "low_confidence_upstream_without_concrete_gaps"
+    )
+    return out
+
+
+def _mark_soft_advisory_if_weak(l1: Dict[str, Any]) -> Dict[str, Any]:
+    """低把握 + 无硬缺口时打 soft_advisory，避免 UI 推「同意预审并驳回」。
+
+    Args:
+        l1: Ollaya L1 dict。
+    """
+    if not isinstance(l1, dict):
+        return l1
+    if str(l1.get("status") or "").strip().lower() != "ok":
+        return l1
+    if l1.get("soft_advisory"):
+        return _ensure_soft_advisory_concern_label(l1)
+    ch = str(l1.get("choice") or "").strip().lower()
+    conf = _safe_float(l1.get("confidence"))
+    if ch not in {"reject", "revise"} or conf is None or conf >= 0.4:
+        return l1
+    if not _gaps_are_only_qualitative(l1.get("gap_points")):
+        return l1
+    out = dict(l1)
+    out["soft_advisory"] = True
+    out = _ensure_soft_advisory_concern_label(out)
+    tip = _SOFT_ADVISORY_TIP
+    note = str(out.get("note") or "").strip()
+    if tip not in note:
+        out["note"] = f"{note}\n{tip}".strip() if note else tip
+    return out
+
+
+def _apply_soft_advisory_to_prereview(pv: Dict[str, Any]) -> Dict[str, Any]:
+    """对整份预审打 soft_advisory 并刷新 feedback_blob。
+
+    Args:
+        pv: 预审 dict。
+    """
+    if not isinstance(pv, dict):
+        return pv
+    l1 = pv.get("level1") if isinstance(pv.get("level1"), dict) else None
+    if not l1:
+        return pv
+    marked = _mark_soft_advisory_if_weak(l1)
+    if marked is l1 and not marked.get("soft_advisory"):
+        return pv
+    label_ok = (
+        str((marked or {}).get("concern_label") or "").strip()
+        == _SOFT_ADVISORY_CONCERN_LABEL
+        or str((marked or {}).get("primary_concern") or "").strip()
+        not in _SOFT_UPSTREAM_CONCERNS
+    )
+    if (
+        marked is l1
+        and l1.get("soft_advisory")
+        and label_ok
+        and _SOFT_ADVISORY_FEEDBACK_MARKER in str(pv.get("feedback_blob") or "")
+    ):
+        return pv
+    out = dict(pv)
+    out["level1"] = marked
+    out["feedback_blob"] = _format_feedback(
+        out.get("level0") or {},
+        marked,
+        recommendation=str(out.get("recommendation") or "revise"),
+    )
+    return out
+
+
+def _should_rerun_l1_after_baseline_restore(
+    old_pv: Dict[str, Any],
+    patched: Dict[str, Any],
+) -> bool:
+    """基线从「state 缺失」假缺口刚修好时，旧 Ollaya upstream_* 不可信，宜补跑一次。
+
+    Args:
+        old_pv: 修补前预审。
+        patched: ``_patch_gap_points_if_missing`` 结果。
+    """
+    old_l1 = old_pv.get("level1") if isinstance(old_pv.get("level1"), dict) else {}
+    new_l1 = patched.get("level1") if isinstance(patched.get("level1"), dict) else {}
+    if not _gaps_are_missing_baseline(old_l1.get("gap_points")):
+        return False
+    if _gaps_are_missing_baseline(new_l1.get("gap_points")):
+        return False
+    concern = str(new_l1.get("primary_concern") or "").strip()
+    return concern in {"upstream_gap", "upstream_mismatch"}
+
+
+def _should_rerun_l1_stale_upstream_no_concrete_gaps(
+    pv: Dict[str, Any],
+    state: Dict[str, Any],
+) -> bool:
+    """已有定性-only 缺口但仍挂 upstream_*：多半是缺基线时的旧裁决，补跑一次。
+
+    Args:
+        pv: 当前预审。
+        state: 已（或应）含 ``prd_data`` 的 state。
+    """
+    l1 = pv.get("level1") if isinstance(pv.get("level1"), dict) else {}
+    if l1.get("rerun_after_baseline_restore"):
+        return False
+    concern = str(l1.get("primary_concern") or "").strip()
+    if concern not in {"upstream_gap", "upstream_mismatch"}:
+        return False
+    if not _gaps_are_only_qualitative(l1.get("gap_points")):
+        return False
+    pd = state.get("prd_data") if isinstance(state, dict) else None
+    if not isinstance(pd, dict):
+        return False
+    return bool(pd.get("title") or pd.get("functional_requirements"))
+
+
 def _patch_gap_points_if_missing(
     pv: Dict[str, Any],
     *,
     state: Dict[str, Any],
     payload: Any,
 ) -> Optional[Dict[str, Any]]:
-    """旧 sidecar 无 ``gap_points`` 时确定性补点，不重跑 Ollaya。
+    """读时重算确定性 ``gap_points``（字面 id/标题核对；种子约束生成侧）。
+
+    不重跑 Ollaya。基线已回填后须刷新，避免驳回反馈继续传播接线噪音。
 
     Args:
         pv: 已有预审 dict。
@@ -1612,8 +1818,9 @@ def _patch_gap_points_if_missing(
         补过的新 dict；无需补则 None。
     """
     l1 = pv.get("level1") if isinstance(pv.get("level1"), dict) else None
-    if not l1 or "gap_points" in l1:
+    if not l1:
         return None
+    old_gaps = l1.get("gap_points") if "gap_points" in l1 else None
     keys = pv.get("input_artifacts")
     input_keys = [str(k).strip() for k in (keys or []) if str(k).strip()] if isinstance(keys, list) else []
     if not input_keys:
@@ -1629,18 +1836,17 @@ def _patch_gap_points_if_missing(
         artifact_obj=obj,
         max_points=8,
     )
-    concern = str(l1.get("primary_concern") or "").strip()
-    if not gaps and concern in {"upstream_gap", "upstream_mismatch"}:
-        gaps = [_GAP_COPY["qualitative"]]
-    if not gaps:
+    # 为什么：读路径也禁止再注入定性兜底；旧 sidecar 里的同质「可核对缺口」应清掉
+    if gaps == list(old_gaps or []):
         return None
     out = dict(pv)
     l1n = dict(l1)
     l1n["gap_points"] = gaps
     out["level1"] = l1n
+    out = _apply_soft_advisory_to_prereview(out)
     out["feedback_blob"] = _format_feedback(
         out.get("level0") or {},
-        l1n,
+        out.get("level1") or l1n,
         recommendation=str(out.get("recommendation") or "revise"),
     )
     return out
@@ -1672,6 +1878,12 @@ def hydrate_artifact_prereviews(
     """
     if not isinstance(state, dict):
         return {"ok": False, "hydrated": [], "from_sidecar": 0, "l1_filled": []}
+    try:
+        from core.harness.execution.prd_quality_gate import restore_prd_data_baseline
+
+        restore_prd_data_baseline(state)
+    except Exception:
+        _log.debug("hydrate restore_prd_data_baseline skipped", exc_info=True)
     stage_list = stages if isinstance(stages, list) else None
     if stage_list is None:
         raw_stages = state.get("_pipeline_stages") or state.get("stages")
@@ -1725,19 +1937,43 @@ def hydrate_artifact_prereviews(
         need_l1 = bool(existing) and (
             _needs_ollaya_fill(existing) or need_upstream_refresh
         )
-        if not need_create and not need_l1:
-            patched = (
-                _patch_gap_points_if_missing(existing, state=state, payload=val)
-                if isinstance(existing, dict)
-                else None
+        force_l1_after_baseline = False  # 基线回填后强制补跑 L1
+        if not need_create and not need_l1 and isinstance(existing, dict):
+            patched = _patch_gap_points_if_missing(
+                existing, state=state, payload=val
             )
             if patched:
                 bucket[k] = patched
                 val["prereview"] = patched
                 hydrated.append(k)
-            elif not val.get("prereview"):
-                val["prereview"] = existing
-            continue
+                if (
+                    _should_rerun_l1_after_baseline_restore(existing, patched)
+                    and l1_budget > 0
+                    and not skip_l1
+                ):
+                    force_l1_after_baseline = True
+                    existing = patched
+                    need_l1 = True
+                else:
+                    existing = patched
+            if (
+                not force_l1_after_baseline
+                and not need_l1
+                and l1_budget > 0
+                and not skip_l1
+                and _should_rerun_l1_stale_upstream_no_concrete_gaps(existing, state)
+            ):
+                force_l1_after_baseline = True
+                need_l1 = True
+            if not need_create and not need_l1:
+                if isinstance(existing, dict):
+                    softened = _apply_soft_advisory_to_prereview(existing)
+                    if softened is not existing:
+                        bucket[k] = softened
+                        existing = softened
+                        hydrated.append(k)
+                    val["prereview"] = existing
+                continue
         # 缺整份 → 现算；仅缺 L1 → 在预算内带 Ollaya 重算（覆盖 skip_l1 占位）
         do_l1 = (need_create or need_l1) and l1_budget > 0 and not skip_l1
         if need_l1 and not do_l1 and existing is not None and not need_upstream_refresh:
@@ -1788,10 +2024,38 @@ def hydrate_artifact_prereviews(
         ):
             result = dict(result)
             result["input_artifacts"] = list(existing["input_artifacts"])
-        merged = _prefer_prereview(existing, result) if existing else result
+        if force_l1_after_baseline and _l1_usable(result):
+            # 基线回填后的补跑：优先用新 L1，勿被旧 upstream_* 校准量粘住
+            merged = dict(result)
+            if (
+                isinstance(existing, dict)
+                and isinstance(existing.get("input_artifacts"), list)
+                and existing.get("input_artifacts")
+                and not (
+                    isinstance(merged.get("input_artifacts"), list)
+                    and merged.get("input_artifacts")
+                )
+            ):
+                merged["input_artifacts"] = list(existing["input_artifacts"])
+        else:
+            merged = _prefer_prereview(existing, result) if existing else result
+        if (
+            force_l1_after_baseline
+            and do_l1
+            and isinstance(merged, dict)
+            and (_l1_usable(merged) or _l1_status(merged) == "skipped")
+        ):
+            # 仅在补跑出可用/诚实跳过结果时打标，失败则下轮还可再试
+            merged = dict(merged)
+            l1m = merged.get("level1") if isinstance(merged.get("level1"), dict) else {}
+            l1m = dict(l1m)
+            l1m["rerun_after_baseline_restore"] = True
+            merged["level1"] = l1m
+        if isinstance(merged, dict):
+            merged = _apply_soft_advisory_to_prereview(merged)
         bucket[k] = merged
         val["prereview"] = merged
-        if need_create:
+        if need_create or force_l1_after_baseline:
             hydrated.append(k)
         if do_l1:
             l1_budget -= 1

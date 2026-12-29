@@ -8,7 +8,7 @@ scope_in: management/app/platform/core/infra 跨层边界与 MUST 契约
 scope_out: 层内实现细节、业务 SOP、生成白皮书
 owner: 朱向群
 version: 2.5
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-30
 review_cycle: 90d
 ---
 
@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2026-12-30：工厂同阶段上游覆盖闸 + Agent 种子物化——`quality_gate.fail_on_upstream_id_coverage` → `collect_upstream_id_coverage_gaps` / `UPSTREAM_COVERAGE` 同阶段打回（非 L0/L1；缺基线不执法）；telemetry `_upstream_coverage_defect` / `_generation_contract_defect`；HITL soft_advisory 匹配串英文化（§78b）；`agent_seed_sync.materialize_workspace_agent_seeds` 启动物化 workspace_seeds→运行时 agents。规范↔守卫：`norm_index`/`arch_guard_norm_map`/§99d STRICT（工程横切，非第二运行时）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。`clause-sync`
 > 2026-12-29：工厂 HITL 上游键 Agent 契约回退——`resolve_stage_input_artifact_keys` 在 stage 空声明时回退 AGENT.md（种子 fill-empty，如 PM→`prd_data`）；hydrate 对存量空上游强制重算；生成与 L1 同 resolve。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。`clause-sync`
 > 2026-12-29：任意团队阶段自动接线 + 小朱菜单导航答审——`auto_wire_team_stages`（Agent `input_artifacts`∪`depends_on` ∪ 前序产出）为 create/update/对话组装/TeamAssembly SSOT（platform 仅经 CoreFacade）；`asks_menu_navigation` 强制全站简报（`/workspace/teams`≠工厂「团队配置」）；answer_audit / factory_blame 对齐 Ollaya 多轴 typed decide。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。`clause-sync`
 > 2026-12-28：应用工厂 HITL L1 证据与生成对齐——L1 Ollaya typed decide 与阶段生成共用 `input_artifacts`/`depends_on→output_artifact` 上游正文（`resolve_stage_input_artifact_keys` + `assemble_l1_upstream_excerpts`）；经 `independent_decide`；sidecar/hydrate 复用落盘键；主因含 upstream_gap/mismatch；「同意预审并驳回」=反馈重生成≠就地改稿；小朱答审默认 Ollaya。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。`clause-sync`
