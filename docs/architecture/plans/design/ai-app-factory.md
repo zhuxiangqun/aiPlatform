@@ -362,9 +362,9 @@ cd aiPlat-management && gunicorn -c gunicorn.conf.py -w 1 --threads 2 management
 - [ ] 驳回 → 上游产出保留 → 当前 stage 重跑
 - [ ] 重启 core → paused 管道状态保留 → approve 正常
 - [ ] npm run build 通过
-- [ ] **P0**: 审批后 `GET /state` 立即返回 `phase=executing` 且 `_hitl_*` 为空（原子事务验证）
-- [ ] **P1**: Stage 切换期间（如 PM→Architect），上游产出（PRD）不闪烁消失（渐进式替换验证）
-- [ ] **P2**: 多条 paused 旧记录清理后，项目卡片显示灰色"已过期"而非红色"失败"
+- [x] **P0**: 审批后 `GET /state` 立即返回 `phase=executing` 且 `_hitl_*` 为空（原子事务验证）— `atomic_update_phase_and_hitl`
+- [x] **P1**: Stage 切换期间（如 PM→Architect），上游产出（PRD）不闪烁消失（渐进式替换验证）— `_applyProgressiveOutputs`
+- [x] **P2**: 多条 paused 旧记录清理后，项目卡片显示灰色"已过期"而非红色"失败" — `phase=expired` + 灰标签
 
 ---
 
