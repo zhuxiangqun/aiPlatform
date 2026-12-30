@@ -1145,6 +1145,27 @@ else
     head -40 /tmp/aiplat_sys_arch_probes.txt 2>/dev/null | sed 's/^/   /'
 fi
 
+# ── §99s: quality-guarantee replay 集（Phase G；默认 STRICT）──
+# AIPLAT_QG_REPLAY_STRICT=0 降 WARNING；正确路径：填满 replay_prs + 夹具绿。
+echo -n "§99s: quality_guarantee replay: "
+if [ "${AIPLAT_QG_REPLAY_STRICT:-1}" != "0" ]; then
+    _QGR_CMD=(python3 scripts/check_quality_guarantee_replay.py --strict)
+else
+    _QGR_CMD=(python3 scripts/check_quality_guarantee_replay.py)
+fi
+if "${_QGR_CMD[@]}" >/tmp/aiplat_qg_replay.txt 2>&1; then
+    if grep -q '^WARNING:' /tmp/aiplat_qg_replay.txt 2>/dev/null; then
+        echo "⚠️ (set AIPLAT_QG_REPLAY_STRICT=0 to warn-only)"
+        head -30 /tmp/aiplat_qg_replay.txt 2>/dev/null | sed 's/^/   /'
+    else
+        echo "✅"
+    fi
+else
+    echo "❌"
+    FAIL=1
+    head -40 /tmp/aiplat_qg_replay.txt 2>/dev/null | sed 's/^/   /'
+fi
+
 # ── §73: Capability consumer verification (replaces deprecated caller_verify.sh) ──
 # Phase 2.5 method-level wiring runs in phase_check.sh (method_verify.sh + wiring tests).
 echo -n "§73: capability consumers wired: "

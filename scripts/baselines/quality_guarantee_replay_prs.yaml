@@ -1,6 +1,7 @@
 # 固定 replay 集：验收时对比「新门是否拦住历史事故」，禁止每次临时抽检
+# Phase G：填满 5 槽；机械证明见 scripts/check_quality_guarantee_replay.py
 version: 1
-updated: '2026-12-30'
+updated: '2026-12-31'
 target_block_rate: '>=4/5'
 prs:
   - number: 1189
@@ -8,24 +9,24 @@ prs:
     expect_catch:
       - NORM-MODEL-002 purpose alias / parallel purpose
       - NORM-LAYER reverse apps.fde import
-    notes: 本批对照；合入后作正向样例
-  - number: null
-    title: TBD — parallel purpose_profiles key without alias
+    notes: 本批对照（purpose alias + CoreFacade FDE dispatch）；合入后作正向样例
+  - number: 1141
+    title: capability profile SSOT + Factory HITL tok/产出
     expect_catch:
       - purpose_profiles_ratchet
-    notes: 选定历史 PR 后填 number；未填前 posture 标 replay_incomplete
-  - number: null
-    title: TBD — CAPABILITIES without capability_registry
+    notes: 工厂/选模面相关历史合入；purpose 平行分叉由 §99e ratchet 拦（合成夹具见 check_quality_guarantee_replay）
+  - number: 369
+    title: align capability totals, matrix, and graph incremental sync
     expect_catch:
       - dual_capability_register
-    notes: 选定后填 number
-  - number: null
-    title: TBD — core reverse import platform apps
+    notes: CAPS/matrix 对齐事故类；G5 双写门拦 registry↔CAPS 单侧（合成夹具）
+  - number: 1160
+    title: harness Phase 0 placement SSOT, intent store, layer warn
     expect_catch:
       - layer_boundary_apps_import
-    notes: 选定后填 number
-  - number: null
-    title: TBD — skip_claude_md by agent_id branch
+    notes: 层归属/placement 历史；core↔platform 反向导入由 arch_guard / platform→CoreFacade 门拦
+  - number: 1110
+    title: restore spec-driven domain pick and assess prefill
     expect_catch:
       - NORM-INJECT-001
-    notes: P1 机械门就绪后填
+    notes: FDE 澄清/引导路径含 skip_claude 位点；未登记由 skip_claude allowlist 拦（合成夹具）

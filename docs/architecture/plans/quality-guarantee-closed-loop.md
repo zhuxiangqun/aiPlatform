@@ -155,6 +155,15 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 | 失败用例 | 既有 tool_correctness + `test_purpose_profiles_ratchet` + 新增 `test_check_dual_capability_register` |
 | 非目标 | 不改 G3 硬独立审查默认；不把 process 改成 hard_invariant |
 
+## Phase G（本切片：`chore/quality-guarantee-phase-g`）
+
+| 项 | 交付 |
+|----|------|
+| replay ≥4/5 | `scripts/baselines/quality_guarantee_replay_prs.yaml` 填满 5 槽（#1189/#1141/#369/#1160/#1110） |
+| 证明 | `scripts/check_quality_guarantee_replay.py`：槽位完整性 + 合成夹具（purpose/dual/skip_claude/layer） |
+| 接线 | `architecture_guard` **§99s** + pre-commit Phase **43o**（默认 STRICT；`AIPLAT_QG_REPLAY_STRICT=0` 降 WARNING） |
+| 非目标 | 不伪造「历史 diff 可复现」；夹具证明门可拦对应事故类 |
+
 ## 裁决（A1 摘要）
 
 1. 架构边界 / 跨层契约：以 `docs/`（含本契约）为准。  
@@ -174,4 +183,5 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 - [x] Phase B+ / C / D / D+ 切片 PR 栈（#1191–#1201）  
 - [x] Phase E 默认 STRICT ratchet（`chore/quality-guarantee-phase-e`）  
 - [x] Phase F checklist ≤5（`chore/quality-guarantee-phase-f`）  
+- [x] Phase G replay ≥4/5 + 夹具（`chore/quality-guarantee-phase-g`）  
 

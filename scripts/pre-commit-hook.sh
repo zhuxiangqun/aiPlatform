@@ -639,6 +639,20 @@ if [ -z "${SKIP_SYS_ARCH_PROBES:-}" ]; then
     echo "  ✅ sys_arch changelog probes"
 fi
 
+# ── Phase 43o: quality-guarantee replay set (Phase G; default STRICT) ──
+if [ -z "${SKIP_QG_REPLAY:-}" ]; then
+    if [ "${AIPLAT_QG_REPLAY_STRICT:-1}" != "0" ]; then
+        if ! python3 "$WORKSPACE/scripts/check_quality_guarantee_replay.py" --strict; then
+            echo "  ❌ quality_guarantee replay incomplete or fixtures failed (Phase G)."
+            echo "  → Fill scripts/baselines/quality_guarantee_replay_prs.yaml (≥4/5); keep fixture catches green"
+            exit 1
+        fi
+    else
+        python3 "$WORKSPACE/scripts/check_quality_guarantee_replay.py" || true
+    fi
+    echo "  ✅ quality_guarantee replay"
+fi
+
 # ── Phase 46: Entity registration guard (agent_type, API key, directory whitelist) ──
 if [ -z "${SKIP_ENTITY_GUARD:-}" ]; then
     ENTITY_ISSUES=0

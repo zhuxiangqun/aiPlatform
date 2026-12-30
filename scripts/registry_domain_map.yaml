@@ -156,6 +156,8 @@ mapping:
     domain: platform-governance
   - pattern: "scripts/check_sys_arch_changelog_probes"
     domain: platform-governance
+  - pattern: "scripts/check_quality_guarantee_replay"
+    domain: platform-governance
   - pattern: "scripts/check_purpose_profiles_ratchet"
     domain: platform-governance
   - pattern: "scripts/check_dual_capability_register"
