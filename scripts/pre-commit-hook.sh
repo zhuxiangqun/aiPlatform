@@ -587,6 +587,30 @@ if [ -z "${SKIP_HITL_L1_REASON:-}" ]; then
     echo "  ✅ hitl L1 reason codes"
 fi
 
+# ── Phase 43k: break-glass expire/schema (fix #5) ──
+if [ -z "${SKIP_BREAK_GLASS:-}" ]; then
+    if ! python3 "$WORKSPACE/scripts/check_break_glass.py"; then
+        echo "  ❌ break_glass invalid/expired."
+        echo "  → Fill .aiplat/break_glass/*.yaml per scripts/baselines/break_glass.schema.md; expired entries need follow_up_pr"
+        exit 1
+    fi
+    echo "  ✅ break_glass"
+fi
+
+# ── Phase 43l: C4 security-review fallback (default WARNING) ──
+if [ -z "${SKIP_SECURITY_REVIEW_FALLBACK:-}" ]; then
+    if [ "${AIPLAT_SECURITY_REVIEW_STRICT:-0}" = "1" ]; then
+        if ! python3 "$WORKSPACE/scripts/check_security_review_fallback.py" --strict; then
+            echo "  ❌ C4: bot unavailable without security-review label."
+            echo "  → Add PR label security-review + human review note; do not comment out guards"
+            exit 1
+        fi
+    else
+        python3 "$WORKSPACE/scripts/check_security_review_fallback.py" || true
+    fi
+    echo "  ✅ security-review fallback"
+fi
+
 # ── Phase 46: Entity registration guard (agent_type, API key, directory whitelist) ──
 if [ -z "${SKIP_ENTITY_GUARD:-}" ]; then
     ENTITY_ISSUES=0

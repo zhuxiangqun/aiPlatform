@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6182
+total_capabilities: 6186
 last_updated: 2026-12-29
 version: "30.22"
 auto_sync: true
@@ -1195,6 +1195,9 @@ scan_hash: 8f9548ec24f4
 | workflow config.prompt 指纹门 | `scripts/check_workflow_prompt_fingerprint.py` + `baselines/workflow_prompt_fingerprint_baseline.yaml` | ✅ | NORM-CONTENT-003：扫 workflow JSON/YAML 多行 `config.prompt`；归一化指纹撞 AGENT.md/SKILL.md → 警告；默认 WARNING；`--strict` / `AIPLAT_WORKFLOW_PROMPT_STRICT=1` 硬拦；§99l + Phase 43h；SOP 归属语义仍 checklist；生成物适用：不适用（工程横切） | 本批 |
 | 管理端菜单平面门 | `scripts/check_mgmt_menu_plane.py` + `baselines/mgmt_menu_plane_allowlist.yaml` | ✅ | NORM-MGMT-001：core/infra `ROLE_MENUS`/`_ROLE_MENU_GROUPS` 须登记或迁 management `roleMenuAccess`；默认 WARNING；`--strict` / `AIPLAT_MGMT_MENU_STRICT=1` 硬拦；§99m + Phase 43i；生成物适用：不适用（工程横切） | 本批 |
 | Factory HITL L1 reason 金标门 | `scripts/check_hitl_l1_reason_codes.py` + `baselines/hitl_l1_reason_codes_golden.yaml` | ✅ | NORM-HITL-001：FE `formatL1SkippedMessage` ↔ BE `drop_reason` 金标；禁 `endpoint_down` 误标未配置；HITL wait 测试锚点；默认 WARNING；`--strict` / `AIPLAT_HITL_L1_STRICT=1` 硬拦；§99n + Phase 43j；constraint retry 语义仍 checklist；生成物适用：不适用（工程横切） | 本批 |
+| 缺陷门敏感面 scope | `scripts/defect_gate_validate.py`（`scope` / `scope_reason`） | ✅ | NORM-GATE-001 修正 #4：`harness`/`policy_gate`/`model_injection`/`api/routers` 须 `sensitive-full` 全覆盖或缩小 diff；禁止 30% 抽样；`AIPLAT_SENSITIVE_SCOPE_STRICT=0` 降级 WARNING；生成物适用：不适用（工程横切） | 本批 |
+| break-glass 豁免过期门 | `scripts/check_break_glass.py` + `baselines/break_glass.schema.md` | ✅ | 修正 #5：`.aiplat/break_glass/*.yaml` schema/reason/owner/expires_on/gates；过期无 `follow_up_pr` 硬拦；§99o + Phase 43k；posture `break_glass_active`；生成物适用：不适用（工程横切） | 本批 |
+| C4 security-review fallback | `scripts/check_security_review_fallback.py` | ✅ | bot 不可用（`AIPLAT_SECURITY_BOT_UNAVAILABLE=1`）须 PR `security-review` label；默认 WARNING；`--strict` / `AIPLAT_SECURITY_REVIEW_STRICT=1` 硬拦；§99p + Phase 43l；生成物适用：不适用（工程横切） | 本批 |
 | Code 元工具偏好（图灵完备出口） | `harness/execution/meta_tool.py` + `ReActLoop._build_tools_desc` + `PipelineStageConfig.meta_tool` + StageRunner/CoreFacade/team_planner 注入 | ✅ | 算术/日期/解析/逃逸舱口 → `[META TOOL]` 提示 + 置顶 `code`；配置 `{enabled, auto_bind, force}`；`AIPLAT_META_TOOL_AUTO_BIND=auto`（生产 on / 开发 off）；`AIPLAT_META_TOOL_CODE` 总开关；生成物适用：已接线（Harness 横切） | 已合入 |
 | 空 Tool 白名单清单（无占位句） | `format_react_capability_blocks` + `ReActLoop._build_tools_desc` + `prompt_assembler` / `react-reasoning` | ✅ | 空 whitelist → `tools_desc=""` 且整段 Available tools 省略；无「不可用」占位句；模型只从列出的 tools/skills 选通道；`_sync_resolve("react-reasoning"` 须单行以便 auto_classify；生成物适用：已接线（Harness 横切，顾问 Agent） | 本批 |
 | 组织 Harness 暗账本（HITL/审批 Amdahl） | `harness/meta/org_harness_metrics.py` + `CoreFacade.org_harness_status` + `GET /governance/org-harness` + Governance 面板 + eval_observability 可选切片 | ✅ | `serial_ratio`/审批 + **四指标**（P·R·P0miss·comments/time）+ `serial_chain_recommendations`（串行链改造建议）；vite/proxy；生成物不适用（平台横切治理观测） | 已合入 |
@@ -2234,6 +2237,14 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| label_present | `scripts/check_security_review_fallback.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| bot_unavailable | `scripts/check_security_review_fallback.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| active_entries | `scripts/check_break_glass.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| validate_entry | `scripts/check_break_glass.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| load_entries | `scripts/check_break_glass.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| resolve_receipt_scope | `scripts/defect_gate_validate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| validate_sensitive_scope | `scripts/defect_gate_validate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| is_sensitive_path | `scripts/defect_gate_validate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | extract_fe_unconfigured_block | `scripts/check_hitl_l1_reason_codes.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | load_golden | `scripts/check_hitl_l1_reason_codes.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | rebuild_golden | `scripts/check_hitl_l1_reason_codes.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -4202,13 +4213,13 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 730 | 462 | 60 | 1252 |
+| Harness 执行引擎 | 733 | 462 | 60 | 1255 |
 | 记忆子系统 | 40 | 55 | 0 | 95 |
 | 知识引擎（本体） | 291 | 641 | 24 | 956 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
 | 知识基础设施 | 31 | 0 | 59 | 90 |
 | Agent 系统 | 252 | 913 | 2 | 1167 |
-| Skill 系统 | 202 | 114 | 34 | 350 |
+| Skill 系统 | 202 | 114 | 35 | 351 |
 | 安全与治理 | 154 | 75 | 36 | 265 |
 | 可观测性 | 30 | 14 | 1 | 45 |
 | 模型基础设施 | 46 | 7 | 6 | 59 |
@@ -4247,10 +4258,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2913** | **3009** | **260** | **6182** |
+| **总计** | **2916** | **3009** | **261** | **6186** |
 
-> 人工确认占比：**2913/6182 = 47.1%**（回执 3009 + 待确认 260 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2913** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2916/6186 = 47.1%**（回执 3009 + 待确认 261 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2916** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

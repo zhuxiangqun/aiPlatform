@@ -106,13 +106,16 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 | B-policy（`chore/quality-guarantee-phase-b-policy`） | #1195 | `check_policy_single_check.py`：权限判定/`PolicyGate()` 位点 allowlist；默认 WARNING；`AIPLAT_POLICY_SINGLE_STRICT=1` 硬拦；§99k + Phase 43g |
 | B-content（`chore/quality-guarantee-phase-b-content`） | #1196 | `check_workflow_prompt_fingerprint.py`：workflow `config.prompt` 多行正文指纹 vs AGENT/SKILL；默认 WARNING；`AIPLAT_WORKFLOW_PROMPT_STRICT=1` 硬拦；§99l + Phase 43h |
 | B-mgmt（`chore/quality-guarantee-phase-b-mgmt`） | #1197 | `check_mgmt_menu_plane.py`：core/infra `ROLE_MENUS`/`_ROLE_MENU_GROUPS` allowlist；默认 WARNING；`AIPLAT_MGMT_MENU_STRICT=1` 硬拦；§99m + Phase 43i |
-| B-hitl（`chore/quality-guarantee-phase-b-hitl`） | 本 PR | `check_hitl_l1_reason_codes.py`：L1 FE↔BE reason 金标 + HITL wait 测试锚点；默认 WARNING；`AIPLAT_HITL_L1_STRICT=1` 硬拦；§99n + Phase 43j |
+| B-hitl（`chore/quality-guarantee-phase-b-hitl`） | #1198 | `check_hitl_l1_reason_codes.py`：L1 FE↔BE reason 金标 + HITL wait 测试锚点；默认 WARNING；`AIPLAT_HITL_L1_STRICT=1` 硬拦；§99n + Phase 43j |
 
-## Phase C（后续）
+## Phase C（本切片：`chore/quality-guarantee-phase-c`）
 
-- `independent_review_mode`：`AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1`  
-- receipt：敏感路径全覆盖规则（修正 #4）；break-glass 字段（修正 #5）  
-- C4：bot 不可用时人工 security-review fallback  
+| 项 | 交付 |
+|----|------|
+| C2 敏感面 | `defect_gate_validate`：`scope=docs-only\|non-sensitive\|sensitive-full` + `scope_reason`；敏感路径禁抽样 |
+| 修正 #5 | `check_break_glass.py`：schema/过期硬拦；§99o + Phase 43k；posture `break_glass_active` |
+| C4 | `check_security_review_fallback.py`：bot 不可用须 `security-review` label；默认 WARNING；`AIPLAT_SECURITY_REVIEW_STRICT=1` 硬拦；§99p + Phase 43l |
+| G3 硬独立审查 | 仍仅 `AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1` 在 `independent_review_mode` 生效 |
 
 ## Phase D（后续）
 

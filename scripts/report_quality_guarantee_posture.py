@@ -25,6 +25,16 @@ GAPS = ROOT / "scripts" / "baselines" / "quality_guarantee_gaps.yaml"
 REPLAY = ROOT / "scripts" / "baselines" / "quality_guarantee_replay_prs.yaml"
 
 
+def _break_glass_active() -> List[Dict[str, Any]]:
+    """读取未过期 break-glass 摘要（修正 #5 / posture）。"""
+    try:
+        from check_break_glass import active_entries
+    except ImportError:
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from check_break_glass import active_entries  # type: ignore
+    return active_entries()
+
+
 def _load(path: Path) -> Any:
     if not path.is_file():
         return None
@@ -101,7 +111,7 @@ def build_posture() -> Dict[str, Any]:
         "replay_filled": f"{replay_filled}/{len(replay_prs)}",
         "replay_incomplete": replay_filled < len(replay_prs),
         "ci_gate_duration_seconds": None,  # CI 注入；本地占位
-        "break_glass_active": [],
+        "break_glass_active": _break_glass_active(),
         **g3,
     }
 

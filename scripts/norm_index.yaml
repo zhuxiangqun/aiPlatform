@@ -627,12 +627,25 @@ norms:
   - CLAUDE.md#核心约束每次注入保持短
   - .cursor/skills/defect-gate/SKILL.md
   class: process
+  # 机械投影：敏感 scope + break_glass 过期 + C4 fallback；独立审查过程仍 checklist
   enforce: agent_checklist
+  guards:
+  - script:scripts/defect_gate_validate.py
+  - script:scripts/check_break_glass.py
+  - script:scripts/check_security_review_fallback.py
+  - arch_guard:§99o
+  - arch_guard:§99p
   agent_checks:
   - 宣称完成/开 PR/push 前：独立缺陷审查 + defect_gate_validate.py
   - 架构守卫绿 ≠ 规范门 / 缺陷门通过；回执区分 arch_guard_pass 与 norm_checklist_pass
+  - 敏感路径须 scope=sensitive-full 全覆盖或缩小 diff；禁止 30% 抽样
+  - 紧急豁免只走 .aiplat/break_glass YAML（reason/owner/expires_on/gates）；禁止注释/删守卫
   touch_globs:
   - '**/*'
+  - '**/defect_gate_validate.py'
+  - '**/check_break_glass.py'
+  - '**/check_security_review_fallback.py'
+  - '**/break_glass.schema.md'
 - id: NORM-INJECT-001
   title: skip_claude_md 使用边界
   source:

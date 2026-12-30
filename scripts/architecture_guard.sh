@@ -1064,6 +1064,44 @@ else
     head -30 /tmp/aiplat_hitl_l1.txt 2>/dev/null | sed 's/^/   /'
 fi
 
+# ── §99o: break-glass 豁免过期/schema（修正 #5；有文件则硬拦过期）──
+# 正确路径：.aiplat/break_glass/*.yaml 按 scripts/baselines/break_glass.schema.md 填 reason/owner/expires_on/gates；过期须 follow_up_pr。
+echo -n "§99o: break_glass: "
+if python3 scripts/check_break_glass.py >/tmp/aiplat_break_glass.txt 2>&1; then
+    if grep -q '^WARNING:' /tmp/aiplat_break_glass.txt 2>/dev/null; then
+        echo "⚠️"
+        head -20 /tmp/aiplat_break_glass.txt 2>/dev/null | sed 's/^/   /'
+    else
+        echo "✅"
+    fi
+else
+    echo "❌"
+    FAIL=1
+    head -30 /tmp/aiplat_break_glass.txt 2>/dev/null | sed 's/^/   /'
+fi
+
+# ── §99p: C4 security-review bot fallback（默认 WARNING）──
+# AIPLAT_SECURITY_BOT_UNAVAILABLE=1 且缺 security-review label → WARNING；STRICT 硬拦。
+# 正确路径：打 PR label security-review 并记人工审查；勿注释守卫冒充豁免。
+echo -n "§99p: security-review fallback: "
+if [ "${AIPLAT_SECURITY_REVIEW_STRICT:-0}" = "1" ]; then
+    _SR_CMD=(python3 scripts/check_security_review_fallback.py --strict)
+else
+    _SR_CMD=(python3 scripts/check_security_review_fallback.py)
+fi
+if "${_SR_CMD[@]}" >/tmp/aiplat_sec_review_fb.txt 2>&1; then
+    if grep -q '^WARNING:' /tmp/aiplat_sec_review_fb.txt 2>/dev/null; then
+        echo "⚠️ (bot down without label; set AIPLAT_SECURITY_REVIEW_STRICT=1 to hard-fail)"
+        head -10 /tmp/aiplat_sec_review_fb.txt 2>/dev/null | sed 's/^/   /'
+    else
+        echo "✅"
+    fi
+else
+    echo "❌"
+    FAIL=1
+    head -20 /tmp/aiplat_sec_review_fb.txt 2>/dev/null | sed 's/^/   /'
+fi
+
 # ── §73: Capability consumer verification (replaces deprecated caller_verify.sh) ──
 # Phase 2.5 method-level wiring runs in phase_check.sh (method_verify.sh + wiring tests).
 echo -n "§73: capability consumers wired: "

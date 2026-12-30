@@ -57,4 +57,4 @@ items:
     title: 宣称完成前缺陷门禁
     class: process
     mechanize: keep
-    notes: 过程门本身；由 defect-gate / G3 分模式保证
+    notes: Phase C：sensitive scope + check_break_glass §99o + C4 fallback §99p；独立审查过程仍 checklist / G3 分模式
