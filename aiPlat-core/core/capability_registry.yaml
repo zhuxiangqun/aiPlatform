@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5203
+total_capabilities: 5209
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -13936,7 +13936,7 @@ domains:
   skill-system:
     section: "六"
     section_name: "Skill 系统"
-    caps_count: 274
+    caps_count: 280
     provides:
       - symbol: "finalize_skill_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -14789,6 +14789,36 @@ domains:
         type: function
         signature: "count_production_callers(rel)→list[str] — 非测试生产引用"
         notes: "rg 模块名/import 路径"
+      - symbol: "check"
+        module: scripts/check_skip_claude_md_allowlist.py
+        type: function
+        signature: "check(*,strict,warn_only)→int — skip_claude_md 生产位点 allowlist"
+        notes: "NORM-INJECT-001 / §99h / Phase 43d"
+      - symbol: "collect_sites"
+        module: scripts/check_skip_claude_md_allowlist.py
+        type: function
+        signature: "collect_sites()→dict[str,list[int]] — AST 扫描 skip=True 位点"
+        notes: "排除 tests"
+      - symbol: "scan_file"
+        module: scripts/check_skip_claude_md_allowlist.py
+        type: function
+        signature: "scan_file(path)→list[int] — 单文件 AST 行号"
+        notes: "skip_claude_md/_skip_claude_md 真值"
+      - symbol: "iter_production_py"
+        module: scripts/check_skip_claude_md_allowlist.py
+        type: function
+        signature: "iter_production_py()→list[Path] — 待扫描生产 .py"
+        notes: "core+platform 排除 tests"
+      - symbol: "allowed_paths"
+        module: scripts/check_skip_claude_md_allowlist.py
+        type: function
+        signature: "allowed_paths(data)→set[str] — allowlist 路径集合"
+        notes: "baselines/skip_claude_md_allowlist.yaml"
+      - symbol: "rebuild_allowlist"
+        module: scripts/check_skip_claude_md_allowlist.py
+        type: function
+        signature: "rebuild_allowlist(sites,prev)→str — 重建 YAML 文本"
+        notes: "--rebuild"
       - symbol: "check_team_routing_mode"
         module: scripts/check_team_routing_mode.py
         type: doc

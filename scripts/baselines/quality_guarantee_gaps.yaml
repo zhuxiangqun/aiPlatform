@@ -22,7 +22,7 @@ items:
     title: skip_claude_md 使用边界
     class: process
     mechanize: P1
-    notes: allowlist AST 守卫
+    notes: check_skip_claude_md_allowlist.py 已接线 §99h/Phase 43d；未登记默认 WARNING；AIPLAT_SKIP_CLAUDE_STRICT=1 硬拦；enforce=guard 另开 PR
   - id: NORM-API-001
     title: 平台经 CoreFacade；能力入口唯一
     class: process

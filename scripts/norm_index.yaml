@@ -601,13 +601,20 @@ norms:
   source:
   - CLAUDE.md#skip_claude_md-使用规范
   class: process
+  # 机械投影：check_skip_claude_md_allowlist（默认 WARNING）；勿为冲占比改 enforce=guard
   enforce: agent_checklist
+  guards:
+  - script:scripts/check_skip_claude_md_allowlist.py
+  - arch_guard:§99h
   agent_checks:
   - 写代码/改仓库强制 full 注入；禁止按业务 Agent 名推断 skip
   - 仅澄清对话与 prompt-type Skill 允许 skip_claude_md
+  - 新生产位点须登记 skip_claude_md_allowlist.yaml（reason）或改用 slim
   touch_globs:
   - '**/harness/syscalls/llm.py'
   - '**/trace_context*'
+  - '**/check_skip_claude_md_allowlist.py'
+  - '**/skip_claude_md_allowlist.yaml'
 - id: NORM-HITL-001
   title: Factory/HITL 执行面诚实性
   source:

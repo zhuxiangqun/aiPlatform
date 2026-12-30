@@ -917,6 +917,27 @@ else
     head -30 /tmp/aiplat_footprint.txt 2>/dev/null | sed 's/^/   /'
 fi
 
+# ── §99h: skip_claude_md allowlist（NORM-INJECT-001；默认 WARNING）──
+# AIPLAT_SKIP_CLAUDE_STRICT=1 → 未登记文件硬拦。
+echo -n "§99h: skip_claude_md allowlist: "
+if [ "${AIPLAT_SKIP_CLAUDE_STRICT:-0}" = "1" ]; then
+    _SK_CMD=(python3 scripts/check_skip_claude_md_allowlist.py --strict)
+else
+    _SK_CMD=(python3 scripts/check_skip_claude_md_allowlist.py)
+fi
+if "${_SK_CMD[@]}" >/tmp/aiplat_skip_claude.txt 2>&1; then
+    if grep -q '^WARNING:' /tmp/aiplat_skip_claude.txt 2>/dev/null; then
+        echo "⚠️ (extras outside allowlist; set AIPLAT_SKIP_CLAUDE_STRICT=1 to hard-fail)"
+        head -20 /tmp/aiplat_skip_claude.txt 2>/dev/null | sed 's/^/   /'
+    else
+        echo "✅"
+    fi
+else
+    echo "❌"
+    FAIL=1
+    head -30 /tmp/aiplat_skip_claude.txt 2>/dev/null | sed 's/^/   /'
+fi
+
 # ── §73: Capability consumer verification (replaces deprecated caller_verify.sh) ──
 # Phase 2.5 method-level wiring runs in phase_check.sh (method_verify.sh + wiring tests).
 echo -n "§73: capability consumers wired: "

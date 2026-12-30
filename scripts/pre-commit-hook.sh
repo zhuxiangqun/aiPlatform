@@ -461,6 +461,24 @@ if [ -z "${SKIP_FOOTPRINT_LADDER:-}" ]; then
     echo "  ✅ Footprint ladder"
 fi
 
+# ── Phase 43d: skip_claude_md allowlist (NORM-INJECT-001; default WARNING) ──
+if [ -z "${SKIP_SKIP_CLAUDE_ALLOWLIST:-}" ]; then
+    if [ "${AIPLAT_SKIP_CLAUDE_STRICT:-0}" = "1" ]; then
+        if ! python3 "$WORKSPACE/scripts/check_skip_claude_md_allowlist.py" --strict; then
+            echo "  ❌ skip_claude_md outside allowlist (NORM-INJECT-001)."
+            echo "  → Prefer slim inject; or register file+reason in scripts/baselines/skip_claude_md_allowlist.yaml"
+            exit 1
+        fi
+    else
+        if ! python3 "$WORKSPACE/scripts/check_skip_claude_md_allowlist.py"; then
+            echo "  ❌ skip_claude_md outside allowlist (NORM-INJECT-001)."
+            echo "  → Prefer slim inject; or register file+reason in scripts/baselines/skip_claude_md_allowlist.yaml"
+            exit 1
+        fi
+    fi
+    echo "  ✅ skip_claude_md allowlist"
+fi
+
 # ── Phase 46: Entity registration guard (agent_type, API key, directory whitelist) ──
 if [ -z "${SKIP_ENTITY_GUARD:-}" ]; then
     ENTITY_ISSUES=0

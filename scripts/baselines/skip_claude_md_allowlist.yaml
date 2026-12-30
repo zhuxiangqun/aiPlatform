@@ -1,0 +1,72 @@
+# NORM-INJECT-001：允许将 skip_claude_md/_skip_claude_md 设为真的生产文件
+# reason: clarify | prompt_skill | propagate | harness_bg | eval | other
+# 新增文件须先论证场景，再登记；禁止按业务 agent_id 推断 skip。
+version: 1
+updated: '2026-12-30'
+files:
+  - path: aiPlat-core/core/apps/agents/service/agent_execution_examples_llm.py
+    reason: propagate
+    lines: [166]
+  - path: aiPlat-core/core/apps/digital_human/service/answer_audit.py
+    reason: other
+    lines: [850]
+  - path: aiPlat-core/core/apps/digital_human/service/consult_clarify.py
+    reason: clarify
+    lines: [217]
+  - path: aiPlat-core/core/apps/digital_human/service/consult_turn_plan.py
+    reason: other
+    lines: [623]
+  - path: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
+    reason: other
+    lines: [419]
+  - path: aiPlat-core/core/apps/digital_human/service/voice_pipeline.py
+    reason: other
+    lines: [400, 1461]
+  - path: aiPlat-core/core/apps/eval/agent_eval.py
+    reason: eval
+    lines: [274]
+  - path: aiPlat-core/core/apps/eval/service/case_generation.py
+    reason: eval
+    lines: [371]
+  - path: aiPlat-core/core/apps/evaluation/knowledge_gold_eval.py
+    reason: eval
+    lines: [170]
+  - path: aiPlat-core/core/apps/fde/service/clarify_dialog.py
+    reason: clarify
+    lines: [346, 461]
+  - path: aiPlat-core/core/apps/fde/service/delivery_plan.py
+    reason: other
+    lines: [677]
+  - path: aiPlat-core/core/apps/skills/registry.py
+    reason: prompt_skill
+    lines: [1911, 2105, 2138]
+  - path: aiPlat-core/core/apps/skills/service/skill_execution_examples_llm.py
+    reason: prompt_skill
+    lines: [126]
+  - path: aiPlat-core/core/engine/skills/field_assessment/handler.py
+    reason: prompt_skill
+    lines: [481]
+  - path: aiPlat-core/core/engine/skills/srs_delivery_review/bootstrap.py
+    reason: prompt_skill
+    lines: [220]
+  - path: aiPlat-core/core/engine/skills/srs_delivery_review/handler.py
+    reason: prompt_skill
+    lines: [272, 298]
+  - path: aiPlat-core/core/harness/execution/artifact_digest.py
+    reason: other
+    lines: [284]
+  - path: aiPlat-core/core/harness/execution/loop/inference.py
+    reason: propagate
+    lines: [622]
+  - path: aiPlat-core/core/harness/execution/stage_reflection.py
+    reason: other
+    lines: [136]
+  - path: aiPlat-core/core/harness/infrastructure/gates/approval_reviewer.py
+    reason: other
+    lines: [361]
+  - path: aiPlat-core/core/harness/memory/manager.py
+    reason: harness_bg
+    lines: [2631]
+  - path: aiPlat-platform/apps/fde/api/fde.py
+    reason: other
+    lines: [1343]
