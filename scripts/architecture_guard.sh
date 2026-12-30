@@ -1102,6 +1102,27 @@ else
     head -20 /tmp/aiplat_sec_review_fb.txt 2>/dev/null | sed 's/^/   /'
 fi
 
+# ── §99q: 契约语义探针 D1（G2；默认 WARNING）──
+# AIPLAT_CONTRACT_PROBES_STRICT=1 → 硬拦；正确路径：修 run/session/auth/facade 语义，勿只写 changelog。
+echo -n "§99q: contract probes: "
+if [ "${AIPLAT_CONTRACT_PROBES_STRICT:-0}" = "1" ]; then
+    _CP_CMD=(python3 scripts/contract_probes/run_all.py --strict)
+else
+    _CP_CMD=(python3 scripts/contract_probes/run_all.py)
+fi
+if "${_CP_CMD[@]}" >/tmp/aiplat_contract_probes.txt 2>&1; then
+    if grep -q '^WARNING:' /tmp/aiplat_contract_probes.txt 2>/dev/null; then
+        echo "⚠️ (set AIPLAT_CONTRACT_PROBES_STRICT=1 to hard-fail)"
+        head -30 /tmp/aiplat_contract_probes.txt 2>/dev/null | sed 's/^/   /'
+    else
+        echo "✅"
+    fi
+else
+    echo "❌"
+    FAIL=1
+    head -40 /tmp/aiplat_contract_probes.txt 2>/dev/null | sed 's/^/   /'
+fi
+
 # ── §73: Capability consumer verification (replaces deprecated caller_verify.sh) ──
 # Phase 2.5 method-level wiring runs in phase_check.sh (method_verify.sh + wiring tests).
 echo -n "§73: capability consumers wired: "

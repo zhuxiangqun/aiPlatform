@@ -117,9 +117,19 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 | C4 | `check_security_review_fallback.py`：bot 不可用须 `security-review` label；默认 WARNING；`AIPLAT_SECURITY_REVIEW_STRICT=1` 硬拦；§99p + Phase 43l |
 | G3 硬独立审查 | 仍仅 `AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1` 在 `independent_review_mode` 生效 |
 
-## Phase D（后续）
+## Phase D（本切片：`chore/quality-guarantee-phase-d`）
 
-contract probes：首期 WARNING + golden，再 FAIL。
+| 项 | 交付 |
+|----|------|
+| D1 探针包 | `scripts/contract_probes/`：`probe_run_id_semantics` / `probe_auth_passthrough` / `probe_core_facade_only` / `probe_session_vs_run` |
+| golden | `scripts/baselines/contract_probes_golden.yaml` |
+| 接线 | `architecture_guard` **§99q** + pre-commit Phase **43m** + `aiplat-contracts-guard.yml` 敏感面触发 |
+| 默认 | **WARNING**；`AIPLAT_CONTRACT_PROBES_STRICT=1` / `--strict` 硬拦 |
+| 口径 | changelog「不改变…」**不再单独**过敏感面门；须探针绿（稳定后再默认 STRICT） |
+
+## Phase D+（后续）
+
+D2：SYS_ARCH changelog 要求 `probes:` 字段；超长 changelog 迁 archive。
 
 ## 裁决（A1 摘要）
 

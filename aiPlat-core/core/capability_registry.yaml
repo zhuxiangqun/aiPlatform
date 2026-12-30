@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5258
+total_capabilities: 5265
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -13936,7 +13936,7 @@ domains:
   skill-system:
     section: "六"
     section_name: "Skill 系统"
-    caps_count: 329
+    caps_count: 336
     provides:
       - symbol: "finalize_skill_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -15063,6 +15063,41 @@ domains:
         module: scripts/check_security_review_fallback.py
         type: function
         signature: "label_present()→bool — AIPLAT_SECURITY_REVIEW_LABEL_PRESENT"
+        notes: ""
+      - symbol: "check"
+        module: scripts/contract_probes/run_all.py
+        type: function
+        signature: "check(*,strict)→int — 串行跑 D1 契约语义探针"
+        notes: "Phase D / G2 / §99q / Phase 43m"
+      - symbol: "load_golden"
+        module: scripts/contract_probes/common.py
+        type: function
+        signature: "load_golden()→dict — 读 contract_probes_golden.yaml"
+        notes: ""
+      - symbol: "emit"
+        module: scripts/contract_probes/common.py
+        type: function
+        signature: "emit(name,errors,*,strict)→(status,exit_code) — WARNING/ERROR 输出"
+        notes: ""
+      - symbol: "check"
+        module: scripts/contract_probes/probe_run_id_semantics.py
+        type: function
+        signature: "check(*,strict)→int — 信封 session_id 不得绑 run_id"
+        notes: ""
+      - symbol: "check"
+        module: scripts/contract_probes/probe_auth_passthrough.py
+        type: function
+        signature: "check(*,strict)→int — X-AIPLAT-* header 集合 vs golden"
+        notes: ""
+      - symbol: "check"
+        module: scripts/contract_probes/probe_core_facade_only.py
+        type: function
+        signature: "check(*,strict)→int — 复用 check_platform_corefacade 扫描"
+        notes: "no parallel rule"
+      - symbol: "check"
+        module: scripts/contract_probes/probe_session_vs_run.py
+        type: function
+        signature: "check(*,strict)→int — _os_envelope_generate_kwargs 结构锚点"
         notes: ""
       - symbol: "check_team_routing_mode"
         module: scripts/check_team_routing_mode.py

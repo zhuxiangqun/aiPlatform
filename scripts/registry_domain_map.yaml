@@ -152,6 +152,8 @@ mapping:
     domain: platform-governance
   - pattern: "scripts/check_security_review_fallback"
     domain: platform-governance
+  - pattern: "scripts/contract_probes"
+    domain: platform-governance
   - pattern: "scripts/check_purpose_profiles_ratchet"
     domain: platform-governance
   - pattern: "scripts/check_dual_capability_register"

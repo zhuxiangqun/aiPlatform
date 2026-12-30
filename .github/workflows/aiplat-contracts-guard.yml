@@ -121,6 +121,22 @@ jobs:
             fi
           fi
 
+          # 5) Phase D：敏感面变更跑契约语义探针（默认 WARNING；STRICT 硬拦）
+          # changelog「不改变…」不再单独过门——须探针绿（稳定后开 AIPLAT_CONTRACT_PROBES_STRICT=1）。
+          SENSITIVE=false
+          if has_change 'harness/|api/routers/|model_injection\.py|policy_gate|aiPlat-platform/(api|auth|gateway|tenants)/'; then
+            SENSITIVE=true
+          fi
+          if [ "$SENSITIVE" = "true" ]; then
+            echo "Sensitive paths changed → running contract probes (G2 D1)…"
+            if [ "${AIPLAT_CONTRACT_PROBES_STRICT:-0}" = "1" ]; then
+              python3 scripts/contract_probes/run_all.py --strict
+            else
+              python3 scripts/contract_probes/run_all.py || true
+              echo "(warn-only; set AIPLAT_CONTRACT_PROBES_STRICT=1 to hard-fail)"
+            fi
+          fi
+
       - name: Architecture guard (grep-level)
         run: |
           bash ./scripts/architecture_guard.sh

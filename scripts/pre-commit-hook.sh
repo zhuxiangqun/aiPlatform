@@ -611,6 +611,20 @@ if [ -z "${SKIP_SECURITY_REVIEW_FALLBACK:-}" ]; then
     echo "  ✅ security-review fallback"
 fi
 
+# ── Phase 43m: contract semantic probes D1 (default WARNING) ──
+if [ -z "${SKIP_CONTRACT_PROBES:-}" ]; then
+    if [ "${AIPLAT_CONTRACT_PROBES_STRICT:-0}" = "1" ]; then
+        if ! python3 "$WORKSPACE/scripts/contract_probes/run_all.py" --strict; then
+            echo "  ❌ contract probes failed (G2)."
+            echo "  → Fix run/session/auth/facade semantics; changelog alone is not enough"
+            exit 1
+        fi
+    else
+        python3 "$WORKSPACE/scripts/contract_probes/run_all.py" || true
+    fi
+    echo "  ✅ contract probes"
+fi
+
 # ── Phase 46: Entity registration guard (agent_type, API key, directory whitelist) ──
 if [ -z "${SKIP_ENTITY_GUARD:-}" ]; then
     ENTITY_ISSUES=0
