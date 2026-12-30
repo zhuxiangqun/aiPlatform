@@ -32,7 +32,7 @@ items:
     title: 线性编排走 PipelineEngine/ReActLoop
     class: process
     mechanize: P1
-    notes: 平行框架依赖已有 guard；循环文件 allowlist
+    notes: check_reactloop_allowlist.py 已接线 §99j/Phase 43f；未登记默认 WARNING；平行框架依赖仍由 NORM-RUNTIME-001 arch_guard 覆盖
   - id: NORM-POLICY-001
     title: 审批单次检查 / PolicyGate 唯一
     class: process

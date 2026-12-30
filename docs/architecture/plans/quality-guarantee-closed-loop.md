@@ -101,7 +101,8 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 |------|:----:|------|
 | B-cost（`chore/quality-guarantee-phase-b-cost`） | #1191 | `check_footprint_ladder.py`：新生产 .py 无 caller；**>3 硬拦**；1–3 WARNING（`AIPLAT_FOOTPRINT_STRICT=1` 升全量 ERROR）；`architecture_guard` §99g + pre-commit Phase 43c |
 | B-inject（`chore/quality-guarantee-phase-b-inject`） | #1192 | `check_skip_claude_md_allowlist.py`：生产 skip=True 文件须登记；默认 WARNING；`AIPLAT_SKIP_CLAUDE_STRICT=1` 硬拦；§99h + Phase 43d |
-| B-api（`chore/quality-guarantee-phase-b-api`） | 本 PR | `check_platform_corefacade.py`：platform 禁 `core.harness` 直导 / `PipelineEngine()`；存量 0 默认硬拦；§99i + Phase 43e |
+| B-api（`chore/quality-guarantee-phase-b-api`） | #1193 | `check_platform_corefacade.py`：platform 禁 `core.harness` 直导 / `PipelineEngine()`；存量 0 默认硬拦；§99i + Phase 43e |
+| B-runtime（`chore/quality-guarantee-phase-b-runtime`） | 本 PR | `check_reactloop_allowlist.py`：`ReActLoop(` 实例化文件 allowlist；默认 WARNING；`AIPLAT_REACTLOOP_STRICT=1` 硬拦；§99j + Phase 43f |
 
 ## Phase C（后续）
 

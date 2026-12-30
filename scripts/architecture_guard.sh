@@ -959,6 +959,27 @@ else
     head -30 /tmp/aiplat_platform_facade.txt 2>/dev/null | sed 's/^/   /'
 fi
 
+# ── §99j: ReActLoop 实例化 allowlist（NORM-RUNTIME-002；默认 WARNING）──
+# AIPLAT_REACTLOOP_STRICT=1 → 未登记硬拦。
+echo -n "§99j: ReActLoop allowlist: "
+if [ "${AIPLAT_REACTLOOP_STRICT:-0}" = "1" ]; then
+    _RL_CMD=(python3 scripts/check_reactloop_allowlist.py --strict)
+else
+    _RL_CMD=(python3 scripts/check_reactloop_allowlist.py)
+fi
+if "${_RL_CMD[@]}" >/tmp/aiplat_reactloop.txt 2>&1; then
+    if grep -q '^WARNING:' /tmp/aiplat_reactloop.txt 2>/dev/null; then
+        echo "⚠️ (extras; set AIPLAT_REACTLOOP_STRICT=1 to hard-fail)"
+        head -20 /tmp/aiplat_reactloop.txt 2>/dev/null | sed 's/^/   /'
+    else
+        echo "✅"
+    fi
+else
+    echo "❌"
+    FAIL=1
+    head -30 /tmp/aiplat_reactloop.txt 2>/dev/null | sed 's/^/   /'
+fi
+
 # ── §73: Capability consumer verification (replaces deprecated caller_verify.sh) ──
 # Phase 2.5 method-level wiring runs in phase_check.sh (method_verify.sh + wiring tests).
 echo -n "§73: capability consumers wired: "

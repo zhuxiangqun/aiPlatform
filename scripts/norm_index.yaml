@@ -77,12 +77,19 @@ norms:
   source:
   - CLAUDE.md#核心约束每次注入保持短
   class: process
+  # 机械投影：check_reactloop_allowlist；平行框架依赖见 NORM-RUNTIME-001
   enforce: agent_checklist
+  guards:
+  - script:scripts/check_reactloop_allowlist.py
+  - arch_guard:§99j
   agent_checks:
   - 无分支/无断点需求勿硬套 Agent 循环
   - 编排唯一走 PipelineEngine/ReActLoop；LangGraph 仅透明化
+  - 新 ReActLoop( 实例化须登记 reactloop_allowlist.yaml 或改走 PipelineEngine
   touch_globs:
   - '**/harness/execution/**'
+  - '**/check_reactloop_allowlist.py'
+  - '**/reactloop_allowlist.yaml'
 - id: NORM-RUNTIME-003
   title: Platform 禁直构引擎
   source:

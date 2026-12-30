@@ -497,6 +497,24 @@ if [ -z "${SKIP_PLATFORM_COREFACADE:-}" ]; then
     echo "  ✅ platform→CoreFacade"
 fi
 
+# ── Phase 43f: ReActLoop allowlist (NORM-RUNTIME-002; default WARNING) ──
+if [ -z "${SKIP_REACTLOOP_ALLOWLIST:-}" ]; then
+    if [ "${AIPLAT_REACTLOOP_STRICT:-0}" = "1" ]; then
+        if ! python3 "$WORKSPACE/scripts/check_reactloop_allowlist.py" --strict; then
+            echo "  ❌ ReActLoop( outside allowlist (NORM-RUNTIME-002)."
+            echo "  → Prefer PipelineEngine; or register scripts/baselines/reactloop_allowlist.yaml"
+            exit 1
+        fi
+    else
+        if ! python3 "$WORKSPACE/scripts/check_reactloop_allowlist.py"; then
+            echo "  ❌ ReActLoop( outside allowlist (NORM-RUNTIME-002)."
+            echo "  → Prefer PipelineEngine; or register scripts/baselines/reactloop_allowlist.yaml"
+            exit 1
+        fi
+    fi
+    echo "  ✅ ReActLoop allowlist"
+fi
+
 # ── Phase 46: Entity registration guard (agent_type, API key, directory whitelist) ──
 if [ -z "${SKIP_ENTITY_GUARD:-}" ]; then
     ENTITY_ISSUES=0
