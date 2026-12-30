@@ -145,6 +145,16 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 | 接线 | `architecture_guard` §99e–§99r + pre-commit 43c–43n + contracts-guard 敏感面探针 |
 | 非目标 | 不改 `class=process` → `enforce=guard`；不改 G3 硬独立审查默认 |
 
+## Phase F（本切片：`chore/quality-guarantee-phase-f`）
+
+| 项 | 交付 |
+|----|------|
+| checklist ≤5 | 6 条已有机械门的 `process` 规范：`enforce` `agent_checklist`→`guard`（**不改 class**，不冲 hard_invariant 占比） |
+| 升级 | `NORM-MODEL-002` / `DOC-001` / `COST-001` / `INJECT-001` / `RUNTIME-002` / `MGMT-001` |
+| 保留 checklist | `API-001` / `POLICY-001` / `CONTENT-003` / `HITL-001` / `GATE-001`（语义残差或过程门） |
+| 失败用例 | 既有 tool_correctness + `test_purpose_profiles_ratchet` + 新增 `test_check_dual_capability_register` |
+| 非目标 | 不改 G3 硬独立审查默认；不把 process 改成 hard_invariant |
+
 ## 裁决（A1 摘要）
 
 1. 架构边界 / 跨层契约：以 `docs/`（含本契约）为准。  
@@ -163,4 +173,5 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 - [x] defect-gate receipt  
 - [x] Phase B+ / C / D / D+ 切片 PR 栈（#1191–#1201）  
 - [x] Phase E 默认 STRICT ratchet（`chore/quality-guarantee-phase-e`）  
+- [x] Phase F checklist ≤5（`chore/quality-guarantee-phase-f`）  
 

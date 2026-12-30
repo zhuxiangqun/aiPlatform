@@ -33,7 +33,9 @@ norms:
   - CLAUDE.md#12-模型解析中心化
   - docs/architecture/plans/quality-guarantee-closed-loop.md
   class: process
-  enforce: agent_checklist
+  enforce: guard
+  guards:
+  - script:scripts/check_purpose_profiles_ratchet.py
   agent_checks:
   - 改 llm_profile / purpose_profiles 前：优先调权重与 weakness_areas，勿新开同职 purpose
   - 选模只走 best_model_for_purpose → unified_pipeline；不另写一套路由
@@ -44,9 +46,8 @@ norms:
   - '**/model_injection.py'
   - '**/generation_protocol.py'
   notes: >-
-    B0 script:scripts/check_purpose_profiles_ratchet.py（WARNING）；
-    baseline scripts/baselines/purpose_profiles_baseline.yaml。
-    class=process 不得为冲 hard_invariant guard 占比改 enforce=guard。
+    Phase F：机械门已 STRICT（§99e）；baseline purpose_profiles_baseline.yaml；
+    失败用例 test_purpose_profiles_ratchet。class 仍为 process（不计入 hard_invariant 占比）。
 - id: NORM-MODEL-003
   title: Core 不直连厂商 LLM SDK
   source:
@@ -77,11 +78,10 @@ norms:
   source:
   - CLAUDE.md#核心约束每次注入保持短
   class: process
-  # 机械投影：check_reactloop_allowlist；平行框架依赖见 NORM-RUNTIME-001
-  enforce: agent_checklist
+  # Phase F：机械门 STRICT（§99j）；平行框架依赖见 NORM-RUNTIME-001
+  enforce: guard
   guards:
   - script:scripts/check_reactloop_allowlist.py
-  - arch_guard:§99j
   agent_checks:
   - 无分支/无断点需求勿硬套 Agent 循环
   - 编排唯一走 PipelineEngine/ReActLoop；LangGraph 仅透明化
@@ -392,11 +392,10 @@ norms:
   - CLAUDE.md#业务应用模块目录规范
   - docs/architecture/system-architecture-contract.md
   class: process
-  # 机械投影：check_mgmt_menu_plane（core/infra 菜单标识 allowlist）
-  enforce: agent_checklist
+  # Phase F：机械门 STRICT（§99m）
+  enforce: guard
   guards:
   - script:scripts/check_mgmt_menu_plane.py
-  - arch_guard:§99m
   agent_checks:
   - ROLE_MENUS / 侧边栏可见性定义在 management 平面，不沉到 core/infra
   - 改菜单分组先对管理端布局与权限权威，勿在 harness 硬编码菜单
@@ -413,13 +412,17 @@ norms:
   source:
   - CLAUDE.md#强制规则代码变更必须同步文档
   class: process
-  enforce: agent_checklist
+  enforce: guard
+  guards:
+  - script:scripts/check_dual_capability_register.py
   agent_checks:
   - 新增 public 符号：AIPLAT_CAPABILITIES.md 与 capability_registry.yaml 同批更新
   - 宣称完成前跑缺陷门禁与相关验证矩阵
   touch_globs:
   - '**/AIPLAT_CAPABILITIES.md'
   - '**/capability_registry.yaml'
+  notes: >-
+    Phase F：G5 双写门 + auto_register --check-only；失败用例 test_check_dual_capability_register。
 - id: NORM-DOC-002
   title: CLAUDE 证据声明可验证
   source:
@@ -595,11 +598,10 @@ norms:
   source:
   - CLAUDE.md#20-新能力成本阶梯
   class: process
-  enforce: agent_checklist
-  # 机械投影：check_footprint_ladder（>3 硬拦）；勿为冲 hard_invariant 占比改 enforce=guard
+  # Phase F：机械门 STRICT（§99g；>3 硬拦，默认任一无 caller 硬拦）
+  enforce: guard
   guards:
   - script:scripts/check_footprint_ladder.py
-  - arch_guard:§99g
   agent_checks:
   - 新增能力按阶梯 1→6；跳级须在 PR 论证
   - 一次提交勿批量新建 3+ 无 caller 文件
@@ -662,11 +664,10 @@ norms:
   source:
   - CLAUDE.md#skip_claude_md-使用规范
   class: process
-  # 机械投影：check_skip_claude_md_allowlist（默认 WARNING）；勿为冲占比改 enforce=guard
-  enforce: agent_checklist
+  # Phase F：机械门 STRICT（§99h）
+  enforce: guard
   guards:
   - script:scripts/check_skip_claude_md_allowlist.py
-  - arch_guard:§99h
   agent_checks:
   - 写代码/改仓库强制 full 注入；禁止按业务 Agent 名推断 skip
   - 仅澄清对话与 prompt-type Skill 允许 skip_claude_md
@@ -744,7 +745,7 @@ norms:
   - arch_guard:synthesis_version_lock
   touch_globs:
   - '**/harness/execution/**'
-  notes: 与 NORM-RUNTIME-002（agent_checklist）互补；本条挂机械 arch_guard
+  notes: 与 NORM-RUNTIME-002（enforce=guard / ReActLoop allowlist）互补；本条挂机械 arch_guard
 - id: NORM-OBS-001
   title: 可观测性与诊断接线
   source:
