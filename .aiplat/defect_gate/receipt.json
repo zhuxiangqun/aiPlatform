@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-30T23:24:56+08:00",
+  "reviewed_at": "2026-12-30T23:43:33+08:00",
   "base_ref": "origin/main",
   "merge_base": "7e5885d8086834342e2768f9ff87eb481db5c93d",
-  "diff_sha256": "3a7cefa0d40dc7f7ff8240a93170721a06c07ac967eec8736324d2ac15dd49ed",
-  "head_sha": "9754b37632cbdf033c07240bdcae95ec8c7e13da",
+  "diff_sha256": "0cdaeb197921fc95c53b2e4794387d92d503f43158be6fa30d19447939af3c6c",
+  "head_sha": "a3d9e52844c4748b4353d3e986a78ffe99e5c565",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,9 +16,9 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "docs-only CAPS AUTO-STATS+whitepaper refresh for #1199; no product code. solo_self_approved.",
-  "scope": "docs-only",
-  "scope_reason": "only AIPLAT_CAPABILITIES.md and reports/whitepapers regenerated; no harness/policy/routers",
+  "note": "Phase D contract probes WARNING+golden; solo_self_approved. Local lock only. Non-strict arch_guard path intentional for Phase D.",
+  "scope": "non-sensitive",
+  "scope_reason": "scripts/contract_probes + guard/CI/docs only; no harness/policy_gate/model_injection/api routers product paths",
   "norm_checklist_pass": "not_applicable",
   "norm_ids_checked": [
     "NORM-MODEL-002",
@@ -42,5 +42,5 @@
     "NORM-INJECT-001",
     "NORM-HITL-001"
   ],
-  "arch_guard_pass": false
+  "arch_guard_pass": true
 }
