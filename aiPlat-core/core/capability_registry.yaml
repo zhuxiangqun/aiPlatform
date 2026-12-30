@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5195
+total_capabilities: 5199
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -13936,7 +13936,7 @@ domains:
   skill-system:
     section: "六"
     section_name: "Skill 系统"
-    caps_count: 266
+    caps_count: 270
     provides:
       - symbol: "finalize_skill_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -14749,6 +14749,26 @@ domains:
         type: function
         signature: "match_norms(paths)→hits — touch_globs→agent_checks；回执三字段"
         notes: "defect_gate_validate 预填；默认 STRICT（AIPLAT_NORM_CHECKLIST_STRICT=0 降级）"
+      - symbol: "build_posture"
+        module: scripts/report_quality_guarantee_posture.py
+        type: function
+        signature: "build_posture()→dict — G1–G5 姿态；hard_invariant_only guard 占比；G3 分模式"
+        notes: "plans/quality-guarantee-closed-loop.md；solo 不算 g3_guaranteed"
+      - symbol: "check"
+        module: scripts/check_purpose_profiles_ratchet.py
+        type: function
+        signature: "check(*,strict)→int — purpose_profiles 净增 ratchet（B0 WARNING）"
+        notes: "baselines/purpose_profiles_baseline.yaml；NORM-MODEL-002"
+      - symbol: "collect_live_keys"
+        module: scripts/check_purpose_profiles_ratchet.py
+        type: function
+        signature: "collect_live_keys()→set[str] — 汇总 llm_profile purpose_profiles 键"
+        notes: "infra+workspace overlay"
+      - symbol: "check"
+        module: scripts/check_dual_capability_register.py
+        type: function
+        signature: "check(*,base)→int — CAPS↔registry 同批 + auto_register --check-only"
+        notes: "G5 dual register"
       - symbol: "check_team_routing_mode"
         module: scripts/check_team_routing_mode.py
         type: doc

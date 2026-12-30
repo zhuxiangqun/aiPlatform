@@ -1,0 +1,60 @@
+# A4：checklist 条款 mechanize 台账（B 启动前必须完整）
+# mechanize: P0 | P1 | P2 | keep
+version: 1
+updated: '2026-12-30'
+items:
+  - id: NORM-MODEL-002
+    title: 禁为同职新开 purpose / 平行选模分叉
+    class: process
+    mechanize: P0
+    notes: B0=baseline+alias schema+ratchet WARNING；不得为冲 hard_invariant guard 占比改 enforce=guard
+  - id: NORM-DOC-001
+    title: 新公共符号同步 CAPABILITIES + registry
+    class: process
+    mechanize: P0
+    notes: check_dual_capability_register.py；仍可保留 checklist 作过程提醒
+  - id: NORM-COST-001
+    title: 新能力成本阶梯
+    class: process
+    mechanize: P1
+    notes: 扩 check_cost_ladder / caller>3 硬拦后再升
+  - id: NORM-INJECT-001
+    title: skip_claude_md 使用边界
+    class: process
+    mechanize: P1
+    notes: allowlist AST 守卫
+  - id: NORM-API-001
+    title: 平台经 CoreFacade；能力入口唯一
+    class: process
+    mechanize: P1
+    notes: 机械部分升 script；「是否同一能力」语义 keep 勾选+PR 证据块
+  - id: NORM-RUNTIME-002
+    title: 线性编排走 PipelineEngine/ReActLoop
+    class: process
+    mechanize: P1
+    notes: 平行框架依赖已有 guard；循环文件 allowlist
+  - id: NORM-POLICY-001
+    title: 审批单次检查 / PolicyGate 唯一
+    class: process
+    mechanize: P2
+    notes: 先 WARNING baseline 再 ratchet
+  - id: NORM-CONTENT-003
+    title: 内容归属单一真相源
+    class: process
+    mechanize: P2
+    notes: workflow prompt 指纹
+  - id: NORM-MGMT-001
+    title: 管理端菜单/角色可见性归属管理平面
+    class: process
+    mechanize: P2
+    notes: core/infra 菜单常量扫描
+  - id: NORM-HITL-001
+    title: Factory/HITL 执行面诚实性
+    class: process
+    mechanize: P2
+    notes: reason_code 金标 + HITL_WAIT 回归
+  - id: NORM-GATE-001
+    title: 宣称完成前缺陷门禁
+    class: process
+    mechanize: keep
+    notes: 过程门本身；由 defect-gate / G3 分模式保证

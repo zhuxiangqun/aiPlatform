@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2026-12-30：质量保证闭环批准 v1.1（Phase A + B0）——§0 裁决与 G3 分模式 / break-glass / hard_invariant-only guard 占比；`norm_index` touch_globs 补全；purpose_profiles 存量 baseline + ratchet WARNING；dual register 门。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。`clause-sync`
 > 2026-12-30：工厂同阶段上游覆盖闸 + Agent 种子物化——`quality_gate.fail_on_upstream_id_coverage` → `collect_upstream_id_coverage_gaps` / `UPSTREAM_COVERAGE` 同阶段打回（非 L0/L1；缺基线不执法）；telemetry `_upstream_coverage_defect` / `_generation_contract_defect`；HITL soft_advisory 匹配串英文化（§78b）；`agent_seed_sync.materialize_workspace_agent_seeds` 启动物化 workspace_seeds→运行时 agents。规范↔守卫：`norm_index`/`arch_guard_norm_map`/§99d STRICT（工程横切，非第二运行时）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。`clause-sync`
 > 2026-12-30：规范↔守卫存量清债——`arch_guard` 201 条全部挂 `NORM-*`（`legacy_unmapped` 基线清零）；`NORM-CACHE-001` 由 `enforce=none` 毕业为 `guard`；新增 `NORM-OBS-001` / `NORM-GATE-FEAT-001` / `NORM-RUNTIME-004` / `NORM-HITL-002`。**不改变** 运行时语义。`clause-sync`
 > 2026-12-29：工厂 HITL 上游键 Agent 契约回退——`resolve_stage_input_artifact_keys` 在 stage 空声明时回退 AGENT.md（种子 fill-empty，如 PM→`prd_data`）；hydrate 对存量空上游强制重算；生成与 L1 同 resolve。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。`clause-sync`
@@ -289,6 +290,20 @@ review_cycle: 90d
 > 2026-11-23：知识系统 v4.3.1 N07/N22 deepen ABox ACL condition $nor（≡¬∨；并入 _BOOL_OPS；拒配传播；布尔深度停刀不再 +1；certified 恒 false）；不改变 run_id/trace_id/request_id 或鉴权透传语义。`clause-sync`
 origin/feat/ks-v431-abox-acl-condition-nor-on-main
 > 2026-11-23：知识系统 v4.3.1 N07/N22 deepen ABox ACL condition $and/$or 深度 28（_BOOL_MAX_DEPTH=28；深度 29 拒配+拒配传播；certified 恒 false）；不改变 run_id/trace_id/request_id 或鉴权透传语义。`clause-sync`
+
+---
+
+## 0. 规范裁决与质量保证口径（MUST）
+
+> 计划：`docs/architecture/plans/quality-guarantee-closed-loop.md`（批准版 v1.1）。`clause-sync`
+
+1. **架构边界 / 跨层契约**：以 `docs/`（含本文件与 `docs/standards/`）为准。  
+2. **执行细则**：子仓 `CLAUDE.md` > 根 `CLAUDE.md`。  
+3. **新行为**：必须以**已同步**的规范裁决；代码现状只触发 `clause-sync` 义务，**不豁免新违规**（与「审计对比时以代码搜索确认能力有无」互补，不矛盾）。  
+4. **审计「缺不缺能力」**：以代码搜索证据为准，禁止仅凭设计文档推断缺失。  
+5. **G3 合入诚实性（分模式）**：存在第二 write collaborator 时为 `independent_review_mode`（非作者 Approve 必达才算 G3 达标）；否则 `solo_maintainer_mode`（允许自签但须记 `solo_self_approved`，G3 **可见但未独立保证**，不算达标）。  
+6. **紧急豁免（break-glass）**：须 CI 可机读记录 `reason` / `owner` / `expires_on`；禁止直接注释或删除守卫；过期未复核升 ERROR。  
+7. **`enforce=guard` 占比**：只统计 `class=hard_invariant`；禁止为冲指标把 `process`/`intent` 改成弱 guard。
 
 ---
 
