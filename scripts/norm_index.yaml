@@ -313,13 +313,20 @@ norms:
   source:
   - CLAUDE.md#11-审批单次检查
   class: process
+  # 机械投影：check_policy_single_check（位点 allowlist）；运行时「只判一次」仍 checklist
   enforce: agent_checklist
+  guards:
+  - script:scripts/check_policy_single_check.py
+  - arch_guard:§99k
   agent_checks:
   - 同一请求同一资源权限检查整链只一次，委托 PolicyGate
   - 上游只做身份注入，不做权限判断
+  - 新权限判定位点须登记 policy_single_check_allowlist 或收敛到 PolicyGate
   touch_globs:
   - '**/policy_gate*'
   - '**/auth/**'
+  - '**/check_policy_single_check.py'
+  - '**/policy_single_check_allowlist.yaml'
 - id: NORM-CONTENT-001
   title: 禁 router/apps 硬编码多行 Prompt
   source:

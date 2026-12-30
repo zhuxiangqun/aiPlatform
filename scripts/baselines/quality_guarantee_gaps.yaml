@@ -37,7 +37,7 @@ items:
     title: 审批单次检查 / PolicyGate 唯一
     class: process
     mechanize: P2
-    notes: 先 WARNING baseline 再 ratchet
+    notes: check_policy_single_check.py 已接线 §99k/Phase 43g；15 位点 baseline；未登记默认 WARNING；运行时单次语义仍 checklist
   - id: NORM-CONTENT-003
     title: 内容归属单一真相源
     class: process

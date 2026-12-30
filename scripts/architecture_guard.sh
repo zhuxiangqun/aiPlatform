@@ -980,6 +980,27 @@ else
     head -30 /tmp/aiplat_reactloop.txt 2>/dev/null | sed 's/^/   /'
 fi
 
+# ── §99k: PolicyGate 单次检查位点 allowlist（NORM-POLICY-001；默认 WARNING）──
+# AIPLAT_POLICY_SINGLE_STRICT=1 → 未登记硬拦。
+echo -n "§99k: policy single-check: "
+if [ "${AIPLAT_POLICY_SINGLE_STRICT:-0}" = "1" ]; then
+    _PS_CMD=(python3 scripts/check_policy_single_check.py --strict)
+else
+    _PS_CMD=(python3 scripts/check_policy_single_check.py)
+fi
+if "${_PS_CMD[@]}" >/tmp/aiplat_policy_single.txt 2>&1; then
+    if grep -q '^WARNING:' /tmp/aiplat_policy_single.txt 2>/dev/null; then
+        echo "⚠️ (extras; set AIPLAT_POLICY_SINGLE_STRICT=1 to hard-fail)"
+        head -20 /tmp/aiplat_policy_single.txt 2>/dev/null | sed 's/^/   /'
+    else
+        echo "✅"
+    fi
+else
+    echo "❌"
+    FAIL=1
+    head -30 /tmp/aiplat_policy_single.txt 2>/dev/null | sed 's/^/   /'
+fi
+
 # ── §73: Capability consumer verification (replaces deprecated caller_verify.sh) ──
 # Phase 2.5 method-level wiring runs in phase_check.sh (method_verify.sh + wiring tests).
 echo -n "§73: capability consumers wired: "

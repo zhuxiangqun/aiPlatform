@@ -515,6 +515,24 @@ if [ -z "${SKIP_REACTLOOP_ALLOWLIST:-}" ]; then
     echo "  ✅ ReActLoop allowlist"
 fi
 
+# ── Phase 43g: policy single-check allowlist (NORM-POLICY-001; default WARNING) ──
+if [ -z "${SKIP_POLICY_SINGLE_CHECK:-}" ]; then
+    if [ "${AIPLAT_POLICY_SINGLE_STRICT:-0}" = "1" ]; then
+        if ! python3 "$WORKSPACE/scripts/check_policy_single_check.py" --strict; then
+            echo "  ❌ permission-check outside allowlist (NORM-POLICY-001)."
+            echo "  → Route through PolicyGate; or register scripts/baselines/policy_single_check_allowlist.yaml"
+            exit 1
+        fi
+    else
+        if ! python3 "$WORKSPACE/scripts/check_policy_single_check.py"; then
+            echo "  ❌ permission-check outside allowlist (NORM-POLICY-001)."
+            echo "  → Route through PolicyGate; or register scripts/baselines/policy_single_check_allowlist.yaml"
+            exit 1
+        fi
+    fi
+    echo "  ✅ policy single-check allowlist"
+fi
+
 # ── Phase 46: Entity registration guard (agent_type, API key, directory whitelist) ──
 if [ -z "${SKIP_ENTITY_GUARD:-}" ]; then
     ENTITY_ISSUES=0
