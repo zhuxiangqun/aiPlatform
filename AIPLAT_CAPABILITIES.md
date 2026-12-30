@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6153
+total_capabilities: 6154
 last_updated: 2026-12-30
 version: "30.22"
 auto_sync: true
@@ -1750,7 +1750,7 @@ scan_hash: 8f9548ec24f4
 | 治理自审计 | aiPlat-platform/apps/fde/api/fde_governance.py:27 | ✅ | GET /fde/governance/validate — 8项能力逐一可执行审计(代码可查/端点可调/约束可测)→8/8 pass in 50ms | 已合入 |
 | 术语定义自动补全 | apps/skills/registry.py:1298-1390 | ✅ | 术语自播种时关键词匹配生成定义(15个预置定义)→无LLM调用→零延迟→无匹配时留空待人工补全 | 已合入 |
 | 跨域术语去重 | apps/skills/registry.py:1873 | ✅ | 术语播种前检测enterprise-terms中同名概念→已有则创建similar_to跨域关联→防止跨域术语碎片化 | 已合入 |
-| FDE仪表板 | platform/apps/fde/api/fde_dashboard_v2.py | ✅ | GET /fde/dashboard — 运营总览（指标+活动+告警+治理）；四卡片 Evolution 见 GET /fde/dashboard/evolution + workbench /fde-dashboard | 已合入 |
+| FDE仪表板 | platform/apps/fde/api/fde_dashboard_v2.py | ✅ | GET /fde/dashboard — 运营总览；四卡片 Evolution：`GET /fde/dashboard/evolution` + workbench `/fde-dashboard`；core compat 经 CoreFacade `dispatch("fde_dashboard")`（禁止 `from apps.fde`）。生成物适用：不适用（平台横切） | 已合入 |
 | **文档系统下载** | management/api/docs.py` + `frontend/src/pages/Docs/DocsViewer.tsx | ✅ | GET /api/docs/download?path=... — 文档系统支持文件下载（Content-Disposition attachment） | 已合入 |
 | 会话对比 | platform/apps/fde/api/fde_sessions_compare.py:20 | ✅ | GET /fde/sessions/compare?left=id1&right=id2 — 双会话并排对比(就绪度/证据覆盖率/行动数/知识缺口)→增量分析 | 已合入 |
 | 上下文总线 | harness/knowledge/context_bus.py | ✅ | assemble_field_assessment()统一10层上下文组装→registry.py从~350行注入缩减为~10行→各层可独立复用 | 已合入 |
@@ -3584,6 +3584,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| compat | `api/routers/compat.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | routes | `aiPlat-platform/apps/org/api/routes.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | extraction_routes | `aiPlat-platform/apps/fde/api/extraction_routes.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | action_routes | `aiPlat-platform/apps/fde/api/action_routes.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -4194,7 +4195,7 @@ scan_hash: 8f9548ec24f4
 | 部署与灰度 | 4 | 3 | 0 | 7 |
 | 运行时干预 | 15 | 23 | 0 | 38 |
 | Arena & 调度 | 4 | 3 | 0 | 7 |
-| 平台治理 | 110 | 65 | 7 | 182 |
+| 平台治理 | 110 | 65 | 8 | 183 |
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
@@ -4217,9 +4218,9 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2903** | **3009** | **241** | **6153** |
+| **总计** | **2903** | **3009** | **242** | **6154** |
 
-> 人工确认占比：**2903/6153 = 47.2%**（回执 3009 + 待确认 241 不计认证）。
+> 人工确认占比：**2903/6154 = 47.2%**（回执 3009 + 待确认 242 不计认证）。
 > 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2903** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 

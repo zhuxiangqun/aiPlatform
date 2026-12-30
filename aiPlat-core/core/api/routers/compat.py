@@ -2467,7 +2467,11 @@ async def compat_workbench_fde_dashboard():
     Returns:
         ``{"data": <FdeDashboardResponse dict>}``，与 platform workbench 代理同形。
     """
-    # 为什么：旧 stub 恒返回 pending_decisions=0 会把空队列伪装成健康；必须走真 collector
-    from apps.fde.api.fde import get_fde_dashboard as _fde_dashboard
+    # 为什么：旧 stub 恒返回 pending_decisions=0 会把空队列伪装成健康；必须走真 collector。
+    # 禁止 core→platform 直导 apps.fde；platform 在 apps.fde 启动时 register_handler。
+    from core.api.core_facade import dispatch
 
-    return {"data": await _fde_dashboard()}
+    payload = dispatch("fde_dashboard")
+    if hasattr(payload, "__await__"):
+        payload = await payload
+    return {"data": payload}
