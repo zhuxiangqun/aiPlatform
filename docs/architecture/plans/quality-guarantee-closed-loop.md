@@ -164,6 +164,15 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 | 接线 | `architecture_guard` **§99s** + pre-commit Phase **43o**（默认 STRICT；`AIPLAT_QG_REPLAY_STRICT=0` 降 WARNING） |
 | 非目标 | 不伪造「历史 diff 可复现」；夹具证明门可拦对应事故类 |
 
+## Phase H（本切片：`chore/quality-guarantee-phase-h`）
+
+| 项 | 交付 |
+|----|------|
+| ci_gate_duration | `report_quality_guarantee_posture` 读 `AIPLAT_CI_GATE_DURATION_SECONDS`；预算 `AIPLAT_CI_GATE_BUDGET_SECONDS`（默认 1200） |
+| 接线 | `architecture_guard` 自计墙钟 + **§99t** `--check-budget`（默认 WARNING；`AIPLAT_CI_GATE_DURATION_STRICT=1` 硬拦） |
+| 收口 | 计划度量：hard_invariant_guard≥85%、checklist≤5、touch_globs=0、legacy=0、replay≥4/5 均已达标；G3 solo 仍「未独立保证」 |
+| 非目标 | 不默认开启 G3 硬独立审查；超预算先优化再 STRICT |
+
 ## 裁决（A1 摘要）
 
 1. 架构边界 / 跨层契约：以 `docs/`（含本契约）为准。  
@@ -184,4 +193,5 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 - [x] Phase E 默认 STRICT ratchet（`chore/quality-guarantee-phase-e`）  
 - [x] Phase F checklist ≤5（`chore/quality-guarantee-phase-f`）  
 - [x] Phase G replay ≥4/5 + 夹具（`chore/quality-guarantee-phase-g`）  
+- [x] Phase H ci_gate_duration + 收口（`chore/quality-guarantee-phase-h`）  
 

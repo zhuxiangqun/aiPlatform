@@ -638,11 +638,13 @@ norms:
   - script:scripts/contract_probes/run_all.py
   - script:scripts/check_sys_arch_changelog_probes.py
   - script:scripts/check_quality_guarantee_replay.py
+  - script:scripts/report_quality_guarantee_posture.py
   - arch_guard:§99o
   - arch_guard:§99p
   - arch_guard:§99q
   - arch_guard:§99r
   - arch_guard:§99s
+  - arch_guard:§99t
   agent_checks:
   - 宣称完成/开 PR/push 前：独立缺陷审查 + defect_gate_validate.py
   - 架构守卫绿 ≠ 规范门 / 缺陷门通过；回执区分 arch_guard_pass 与 norm_checklist_pass
@@ -651,6 +653,7 @@ norms:
   - 改敏感面须跑 contract_probes（G2）；勿只靠 changelog 过门
   - SYS_ARCH 敏感 changelog 须 probes: 字段；超长迁 archive（D2）
   - replay 集须 ≥4/5 填满且夹具绿（Phase G）
+  - ci_gate_duration 超预算先优化；STRICT 仅 AIPLAT_CI_GATE_DURATION_STRICT=1（Phase H）
   touch_globs:
   - '**/*'
   - '**/defect_gate_validate.py'
@@ -662,6 +665,7 @@ norms:
   - '**/check_sys_arch_changelog_probes.py'
   - '**/check_quality_guarantee_replay.py'
   - '**/quality_guarantee_replay_prs.yaml'
+  - '**/report_quality_guarantee_posture.py'
   - '**/system-architecture-contract.md'
   - '**/archive/sys-arch-changelog.md'
 - id: NORM-INJECT-001

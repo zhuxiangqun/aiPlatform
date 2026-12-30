@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5270
+total_capabilities: 5271
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -13936,7 +13936,7 @@ domains:
   skill-system:
     section: "六"
     section_name: "Skill 系统"
-    caps_count: 336
+    caps_count: 337
     provides:
       - symbol: "finalize_skill_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -14752,8 +14752,13 @@ domains:
       - symbol: "build_posture"
         module: scripts/report_quality_guarantee_posture.py
         type: function
-        signature: "build_posture()→dict — G1–G5 姿态；hard_invariant_only guard 占比；G3 分模式"
-        notes: "plans/quality-guarantee-closed-loop.md；solo 不算 g3_guaranteed"
+        signature: "build_posture()→dict — G1–G5 姿态；hard_invariant_only guard 占比；G3 分模式；ci_gate_duration"
+        notes: "plans/quality-guarantee-closed-loop.md；solo 不算 g3_guaranteed；Phase H 读 AIPLAT_CI_GATE_DURATION_SECONDS"
+      - symbol: "check_budget"
+        module: scripts/report_quality_guarantee_posture.py
+        type: function
+        signature: "check_budget(*,strict)→int — ci_gate_duration 相对预算（默认 WARNING）"
+        notes: "Phase H / §99t；AIPLAT_CI_GATE_BUDGET_SECONDS 默认 1200；STRICT=1 硬拦"
       - symbol: "check"
         module: scripts/check_purpose_profiles_ratchet.py
         type: function

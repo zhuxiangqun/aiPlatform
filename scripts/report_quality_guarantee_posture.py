@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""质量保证姿态报表（Phase A2）。
+"""质量保证姿态报表（Phase A2 / H）。
 
 输出 G1–G5 相关可度量字段；``enforce=guard`` 占比**仅**统计 class=hard_invariant。
 G3 分模式：有第二 write collaborator 才可能 ``g3_guaranteed``。
+Phase H：``ci_gate_duration_seconds`` 读 ``AIPLAT_CI_GATE_DURATION_SECONDS``；
+预算默认 1200s（``AIPLAT_CI_GATE_BUDGET_SECONDS``）；超预算默认 WARNING。
 """
 
 from __future__ import annotations
@@ -10,7 +12,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -23,6 +24,37 @@ INDEX = ROOT / "scripts" / "norm_index.yaml"
 MAP = ROOT / "scripts" / "arch_guard_norm_map.yaml"
 GAPS = ROOT / "scripts" / "baselines" / "quality_guarantee_gaps.yaml"
 REPLAY = ROOT / "scripts" / "baselines" / "quality_guarantee_replay_prs.yaml"
+DEFAULT_BUDGET_S = 1200.0
+
+
+def _ci_gate_duration_seconds() -> Optional[float]:
+    """从环境读取 CI/arch_guard 门禁耗时（秒）。
+
+    Returns:
+        秒数；未设置或非法则 None。
+    """
+    raw = (os.environ.get("AIPLAT_CI_GATE_DURATION_SECONDS") or "").strip()
+    if not raw:
+        return None
+    try:
+        return float(raw)
+    except ValueError:
+        return None
+
+
+def _ci_gate_budget_seconds() -> float:
+    """门禁时长预算（秒）。
+
+    Returns:
+        预算秒数；默认 1200。
+    """
+    raw = (os.environ.get("AIPLAT_CI_GATE_BUDGET_SECONDS") or "").strip()
+    if not raw:
+        return DEFAULT_BUDGET_S
+    try:
+        return float(raw)
+    except ValueError:
+        return DEFAULT_BUDGET_S
 
 
 def _break_glass_active() -> List[Dict[str, Any]]:
@@ -90,6 +122,9 @@ def build_posture() -> Dict[str, Any]:
     replay_prs = list(replay.get("prs") or [])
     replay_filled = sum(1 for p in replay_prs if p.get("number"))
     g3 = _g3_mode()
+    dur = _ci_gate_duration_seconds()
+    budget = _ci_gate_budget_seconds()
+    over = dur is not None and dur > budget
     return {
         "schema": "aiplat.quality_guarantee_posture.v1",
         "norms_total": len(norms),
@@ -110,10 +145,37 @@ def build_posture() -> Dict[str, Any]:
         ],
         "replay_filled": f"{replay_filled}/{len(replay_prs)}",
         "replay_incomplete": replay_filled < len(replay_prs),
-        "ci_gate_duration_seconds": None,  # CI 注入；本地占位
+        "ci_gate_duration_seconds": dur,
+        "ci_gate_budget_seconds": budget,
+        "ci_gate_over_budget": over,
         "break_glass_active": _break_glass_active(),
         **g3,
     }
+
+
+def check_budget(*, strict: bool = False) -> int:
+    """检查门禁时长是否超预算（Phase H）。
+
+    Args:
+        strict: True 时超预算 exit 1；默认 WARNING exit 0。
+            亦可 ``AIPLAT_CI_GATE_DURATION_STRICT=1``。
+    """
+    strict = strict or os.environ.get("AIPLAT_CI_GATE_DURATION_STRICT", "0") == "1"
+    posture = build_posture()
+    dur = posture.get("ci_gate_duration_seconds")
+    budget = posture.get("ci_gate_budget_seconds")
+    if dur is None:
+        print("OK ci_gate_duration (unset; skip budget)")
+        return 0
+    if not posture.get("ci_gate_over_budget"):
+        print(f"OK ci_gate_duration duration={dur}s budget={budget}s")
+        return 0
+    prefix = "ERROR" if strict else "WARNING"
+    print(
+        f"{prefix}: ci_gate_duration {dur}s > budget {budget}s "
+        "(optimize arch_guard/CI before STRICT)"
+    )
+    return 1 if strict else 0
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -124,7 +186,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     """
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--json", action="store_true", help="机器可读 JSON")
+    ap.add_argument(
+        "--check-budget",
+        action="store_true",
+        help="检查 ci_gate_duration 相对预算（默认 WARNING）",
+    )
+    ap.add_argument("--strict", action="store_true", help="与 --check-budget 联用硬拦")
     args = ap.parse_args(argv)
+    if args.check_budget:
+        return check_budget(strict=bool(args.strict))
     posture = build_posture()
     if args.json:
         print(json.dumps(posture, ensure_ascii=False, indent=2))
@@ -140,6 +210,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             "g3_guaranteed",
             "replay_filled",
             "replay_incomplete",
+            "ci_gate_duration_seconds",
+            "ci_gate_budget_seconds",
+            "ci_gate_over_budget",
         ):
             print(f"{k}: {posture.get(k)}")
         print("enforce_counts:", posture.get("enforce_counts"))

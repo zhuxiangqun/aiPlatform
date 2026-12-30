@@ -25,6 +25,8 @@ cd "$WORKSPACE_ROOT"
 FAIL=0
 GP_PY="python3"
 [ -x "$WORKSPACE_ROOT/.venv/bin/python" ] && GP_PY="$WORKSPACE_ROOT/.venv/bin/python"
+# Phase H：全门禁墙钟（供 posture ci_gate_duration / §99t 预算）
+QG_CI_GATE_START=$(date +%s)
 
 # ── Mode selection ──
 QUICK_MODE=false
@@ -1164,6 +1166,29 @@ else
     echo "❌"
     FAIL=1
     head -40 /tmp/aiplat_qg_replay.txt 2>/dev/null | sed 's/^/   /'
+fi
+
+# ── §99t: ci_gate_duration 预算（Phase H；默认 WARNING）──
+# 墙钟自本脚本启动；预算 AIPLAT_CI_GATE_BUDGET_SECONDS（默认 1200）；
+# AIPLAT_CI_GATE_DURATION_STRICT=1 硬拦。超预算先优化再升 ERROR。
+export AIPLAT_CI_GATE_DURATION_SECONDS=$(( $(date +%s) - QG_CI_GATE_START ))
+echo -n "§99t: ci_gate duration budget: "
+if [ "${AIPLAT_CI_GATE_DURATION_STRICT:-0}" = "1" ]; then
+    _CID_CMD=(python3 scripts/report_quality_guarantee_posture.py --check-budget --strict)
+else
+    _CID_CMD=(python3 scripts/report_quality_guarantee_posture.py --check-budget)
+fi
+if "${_CID_CMD[@]}" >/tmp/aiplat_ci_gate_dur.txt 2>&1; then
+    if grep -q '^WARNING:' /tmp/aiplat_ci_gate_dur.txt 2>/dev/null; then
+        echo "⚠️ (set AIPLAT_CI_GATE_DURATION_STRICT=1 to hard-fail)"
+        head -10 /tmp/aiplat_ci_gate_dur.txt 2>/dev/null | sed 's/^/   /'
+    else
+        echo "✅"
+    fi
+else
+    echo "❌"
+    FAIL=1
+    head -20 /tmp/aiplat_ci_gate_dur.txt 2>/dev/null | sed 's/^/   /'
 fi
 
 # ── §73: Capability consumer verification (replaces deprecated caller_verify.sh) ──
