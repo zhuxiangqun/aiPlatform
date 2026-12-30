@@ -426,6 +426,21 @@ if [ -z "${SKIP_CAP_REGISTRATION:-}" ]; then
     echo "  ✅ All capabilities registered"
 fi
 
+# ── Phase 43b: G5 CAPS↔registry dual register (quality-guarantee B0) ──
+if [ -z "${SKIP_DUAL_CAPABILITY_REGISTER:-}" ]; then
+    _DUAL_BASE="origin/main"
+    if ! git rev-parse --verify "$_DUAL_BASE" >/dev/null 2>&1; then
+        _DUAL_BASE="HEAD"
+    fi
+    if ! python3 "$WORKSPACE/scripts/check_dual_capability_register.py" --base "$_DUAL_BASE"; then
+        echo "  ❌ G5 dual capability register failed (CAPS↔registry)."
+        echo "  → Update AIPLAT_CAPABILITIES.md and capability_registry.yaml together."
+        echo "  → (Set SKIP_DUAL_CAPABILITY_REGISTER=1 to bypass, not recommended)"
+        exit 1
+    fi
+    echo "  ✅ G5 dual capability register"
+fi
+
 # ── Phase 46: Entity registration guard (agent_type, API key, directory whitelist) ──
 if [ -z "${SKIP_ENTITY_GUARD:-}" ]; then
     ENTITY_ISSUES=0

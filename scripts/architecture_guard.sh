@@ -883,6 +883,17 @@ else
     fi
 fi
 
+# ── §99f: G5 CAPS↔registry 双写门（PR/分支相对 origin/main 硬拦）──
+echo -n "§99f: dual capability register: "
+_DUAL_BASE="${AIPLAT_DUAL_REGISTER_BASE:-origin/main}"
+if python3 scripts/check_dual_capability_register.py --base "$_DUAL_BASE" >/tmp/aiplat_dual_cap.txt 2>&1; then
+    echo "✅"
+else
+    echo "❌"
+    FAIL=1
+    head -30 /tmp/aiplat_dual_cap.txt 2>/dev/null | sed 's/^/   /'
+fi
+
 # ── §73: Capability consumer verification (replaces deprecated caller_verify.sh) ──
 # Phase 2.5 method-level wiring runs in phase_check.sh (method_verify.sh + wiring tests).
 echo -n "§73: capability consumers wired: "

@@ -12,7 +12,7 @@ items:
     title: 新公共符号同步 CAPABILITIES + registry
     class: process
     mechanize: P0
-    notes: check_dual_capability_register.py；仍可保留 checklist 作过程提醒
+    notes: check_dual_capability_register.py 已接线 architecture_guard §99f + pre-commit Phase 43b；checklist 作过程提醒
   - id: NORM-COST-001
     title: 新能力成本阶梯
     class: process

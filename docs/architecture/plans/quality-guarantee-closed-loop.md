@@ -116,10 +116,10 @@ contract probes：首期 WARNING + golden，再 FAIL。
 
 ## 切片检查单
 
-- [ ] 本计划 v1.1 已合入  
-- [ ] A1–A4 + posture 可跑  
-- [ ] purpose baseline + ratchet WARNING  
-- [ ] dual register 门  
-- [ ] CAPABILITIES + registry  
-- [ ] SYS_ARCH clause-sync  
-- [ ] defect-gate receipt  
+- [x] 本计划 v1.1 已合入（PR #1190）  
+- [x] A1–A4 + posture 可跑  
+- [x] purpose baseline + ratchet WARNING（`architecture_guard` §99e）  
+- [x] dual register 门（`architecture_guard` §99f + pre-commit Phase 43b）  
+- [x] CAPABILITIES + registry  
+- [x] SYS_ARCH clause-sync  
+- [x] defect-gate receipt  
