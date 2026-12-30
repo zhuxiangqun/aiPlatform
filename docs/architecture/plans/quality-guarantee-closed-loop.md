@@ -103,7 +103,8 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 | B-inject（`chore/quality-guarantee-phase-b-inject`） | #1192 | `check_skip_claude_md_allowlist.py`：生产 skip=True 文件须登记；默认 WARNING；`AIPLAT_SKIP_CLAUDE_STRICT=1` 硬拦；§99h + Phase 43d |
 | B-api（`chore/quality-guarantee-phase-b-api`） | #1193 | `check_platform_corefacade.py`：platform 禁 `core.harness` 直导 / `PipelineEngine()`；存量 0 默认硬拦；§99i + Phase 43e |
 | B-runtime（`chore/quality-guarantee-phase-b-runtime`） | #1194 | `check_reactloop_allowlist.py`：`ReActLoop(` 实例化文件 allowlist；默认 WARNING；`AIPLAT_REACTLOOP_STRICT=1` 硬拦；§99j + Phase 43f |
-| B-policy（`chore/quality-guarantee-phase-b-policy`） | 本 PR | `check_policy_single_check.py`：权限判定/`PolicyGate()` 位点 allowlist；默认 WARNING；`AIPLAT_POLICY_SINGLE_STRICT=1` 硬拦；§99k + Phase 43g |
+| B-policy（`chore/quality-guarantee-phase-b-policy`） | #1195 | `check_policy_single_check.py`：权限判定/`PolicyGate()` 位点 allowlist；默认 WARNING；`AIPLAT_POLICY_SINGLE_STRICT=1` 硬拦；§99k + Phase 43g |
+| B-content（`chore/quality-guarantee-phase-b-content`） | 本 PR | `check_workflow_prompt_fingerprint.py`：workflow `config.prompt` 多行正文指纹 vs AGENT/SKILL；默认 WARNING；`AIPLAT_WORKFLOW_PROMPT_STRICT=1` 硬拦；§99l + Phase 43h |
 
 ## Phase C（后续）
 

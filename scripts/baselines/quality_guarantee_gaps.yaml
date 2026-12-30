@@ -42,7 +42,7 @@ items:
     title: 内容归属单一真相源
     class: process
     mechanize: P2
-    notes: workflow prompt 指纹
+    notes: check_workflow_prompt_fingerprint.py 已接线 §99l/Phase 43h；多行 config.prompt + AGENT/SKILL 撞指纹；未登记默认 WARNING；SOP 归属语义仍 checklist
   - id: NORM-MGMT-001
     title: 管理端菜单/角色可见性归属管理平面
     class: process

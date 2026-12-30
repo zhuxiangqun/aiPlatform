@@ -367,16 +367,25 @@ norms:
   source:
   - CLAUDE.md#内容归属规范
   class: process
+  # 机械投影：workflow config.prompt 指纹；SOP/格式归属仍 checklist
   enforce: agent_checklist
+  guards:
+  - script:scripts/check_workflow_prompt_fingerprint.py
+  - arch_guard:§99l
   agent_checks:
   - SOP 只在 AGENT.md；输出格式/反模式只在 SKILL.md
   - 域数据走 ontology/registry；prompt 正文走 prompt_loader；权限配置在 platform
   - 禁止把同一份 SOP/格式同时写进 workflow JSON 与 Agent/Skill
+  - 新增多行 config.prompt 须迁 prompt_extra/AGENT/prompt_loader 或登记 baseline
   touch_globs:
   - '**/AGENT.md'
   - '**/SKILL.md'
   - '**/prompt_loader.py'
   - '**/boundary_rules.yaml'
+  - '**/check_workflow_prompt_fingerprint.py'
+  - '**/workflow_prompt_fingerprint_baseline.yaml'
+  - '**/workflow*.yaml'
+  - '**/workflow*.json'
 - id: NORM-MGMT-001
   title: 管理端菜单/角色可见性归属管理平面
   source:

@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5224
+total_capabilities: 5232
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -13936,7 +13936,7 @@ domains:
   skill-system:
     section: "六"
     section_name: "Skill 系统"
-    caps_count: 295
+    caps_count: 303
     provides:
       - symbol: "finalize_skill_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -14894,6 +14894,46 @@ domains:
         type: function
         signature: "rebuild_allowlist(sites,prev)→str — 重建 YAML"
         notes: "--rebuild"
+      - symbol: "check"
+        module: scripts/check_workflow_prompt_fingerprint.py
+        type: function
+        signature: "check(*,strict,warn_only)→int — workflow config.prompt 指纹 vs AGENT/SKILL"
+        notes: "NORM-CONTENT-003 / §99l / Phase 43h"
+      - symbol: "fingerprint"
+        module: scripts/check_workflow_prompt_fingerprint.py
+        type: function
+        signature: "fingerprint(text)→str — 归一化 SHA256 前 16 hex"
+        notes: ""
+      - symbol: "collect_workflow_prompts"
+        module: scripts/check_workflow_prompt_fingerprint.py
+        type: function
+        signature: "collect_workflow_prompts()→list[dict] — 扫多行 config.prompt"
+        notes: "workflow JSON/YAML"
+      - symbol: "collect_corpus_fingerprints"
+        module: scripts/check_workflow_prompt_fingerprint.py
+        type: function
+        signature: "collect_corpus_fingerprints()→dict[str,str] — AGENT/SKILL 指纹→路径"
+        notes: ""
+      - symbol: "normalize_prompt"
+        module: scripts/check_workflow_prompt_fingerprint.py
+        type: function
+        signature: "normalize_prompt(text)→str — 空白归一化"
+        notes: ""
+      - symbol: "rebuild_baseline"
+        module: scripts/check_workflow_prompt_fingerprint.py
+        type: function
+        signature: "rebuild_baseline(prompts,prev)→str — 重建 baseline YAML"
+        notes: "--rebuild"
+      - symbol: "is_body_prompt"
+        module: scripts/check_workflow_prompt_fingerprint.py
+        type: function
+        signature: "is_body_prompt(text)→bool — 多行/长文 SOP 型 prompt"
+        notes: ""
+      - symbol: "allowed_fps"
+        module: scripts/check_workflow_prompt_fingerprint.py
+        type: function
+        signature: "allowed_fps(data)→set[str] — baseline 指纹集合"
+        notes: ""
       - symbol: "check_team_routing_mode"
         module: scripts/check_team_routing_mode.py
         type: doc

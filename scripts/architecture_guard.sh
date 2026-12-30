@@ -1001,6 +1001,27 @@ else
     head -30 /tmp/aiplat_policy_single.txt 2>/dev/null | sed 's/^/   /'
 fi
 
+# ── §99l: workflow config.prompt 指纹（NORM-CONTENT-003；默认 WARNING）──
+# AIPLAT_WORKFLOW_PROMPT_STRICT=1 → 未登记/撞 AGENT·SKILL 硬拦。
+echo -n "§99l: workflow prompt fingerprint: "
+if [ "${AIPLAT_WORKFLOW_PROMPT_STRICT:-0}" = "1" ]; then
+    _WP_CMD=(python3 scripts/check_workflow_prompt_fingerprint.py --strict)
+else
+    _WP_CMD=(python3 scripts/check_workflow_prompt_fingerprint.py)
+fi
+if "${_WP_CMD[@]}" >/tmp/aiplat_workflow_prompt.txt 2>&1; then
+    if grep -q '^WARNING:' /tmp/aiplat_workflow_prompt.txt 2>/dev/null; then
+        echo "⚠️ (extras/dups; set AIPLAT_WORKFLOW_PROMPT_STRICT=1 to hard-fail)"
+        head -20 /tmp/aiplat_workflow_prompt.txt 2>/dev/null | sed 's/^/   /'
+    else
+        echo "✅"
+    fi
+else
+    echo "❌"
+    FAIL=1
+    head -30 /tmp/aiplat_workflow_prompt.txt 2>/dev/null | sed 's/^/   /'
+fi
+
 # ── §73: Capability consumer verification (replaces deprecated caller_verify.sh) ──
 # Phase 2.5 method-level wiring runs in phase_check.sh (method_verify.sh + wiring tests).
 echo -n "§73: capability consumers wired: "

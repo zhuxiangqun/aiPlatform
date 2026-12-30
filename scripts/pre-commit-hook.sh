@@ -533,6 +533,24 @@ if [ -z "${SKIP_POLICY_SINGLE_CHECK:-}" ]; then
     echo "  ✅ policy single-check allowlist"
 fi
 
+# ── Phase 43h: workflow config.prompt fingerprint (NORM-CONTENT-003; default WARNING) ──
+if [ -z "${SKIP_WORKFLOW_PROMPT_FINGERPRINT:-}" ]; then
+    if [ "${AIPLAT_WORKFLOW_PROMPT_STRICT:-0}" = "1" ]; then
+        if ! python3 "$WORKSPACE/scripts/check_workflow_prompt_fingerprint.py" --strict; then
+            echo "  ❌ workflow config.prompt fingerprint (NORM-CONTENT-003)."
+            echo "  → Move SOP to AGENT.md / prompt_extra / prompt_loader; or register baseline"
+            exit 1
+        fi
+    else
+        if ! python3 "$WORKSPACE/scripts/check_workflow_prompt_fingerprint.py"; then
+            echo "  ❌ workflow config.prompt fingerprint (NORM-CONTENT-003)."
+            echo "  → Move SOP to AGENT.md / prompt_extra / prompt_loader; or register baseline"
+            exit 1
+        fi
+    fi
+    echo "  ✅ workflow prompt fingerprint"
+fi
+
 # ── Phase 46: Entity registration guard (agent_type, API key, directory whitelist) ──
 if [ -z "${SKIP_ENTITY_GUARD:-}" ]; then
     ENTITY_ISSUES=0
