@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-30T07:35:00+08:00",
+  "reviewed_at": "2026-12-30T08:35:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "381a69361525726f09f45dc290afe6fc77387e15",
-  "diff_sha256": "395f607f8192bdfae80b3cde19d9094cc033cf3057c64e703abb297abafb69f4",
-  "head_sha": "0d2f5004f9c2c62b1a566284b47509280a6f3fa6",
+  "merge_base": "2fbb10e397f9ae7554fe4339fd1fd69dd0850171",
+  "diff_sha256": "8b7c2c5d18cabb76981eac8bff99466ca894e4e65afb047415b1fcf891c19e96",
+  "head_sha": "22cfdbb0d07a1a06e74741963659fa3a6b6e7f75",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,11 +16,11 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Deps floor bumps only (pyproject.toml) + Factory design checklist sync. No runtime code change. Local lock only.",
-  "norm_checklist_pass": "not_applicable",
+  "note": "legacy_unmapped→0 via norm_index remaps only; P0 report + drift STRICT green. Local lock only.",
+  "norm_checklist_pass": "true",
   "norm_ids_checked": [
-    "NORM-RUNTIME-001",
+    "NORM-DOC-001",
     "NORM-GATE-001"
   ],
-  "arch_guard_pass": false
+  "arch_guard_pass": true
 }
