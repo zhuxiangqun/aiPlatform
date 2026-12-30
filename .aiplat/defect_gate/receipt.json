@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-30T12:31:30+08:00",
+  "reviewed_at": "2026-12-30T16:20:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "7e5885d8086834342e2768f9ff87eb481db5c93d",
-  "diff_sha256": "4ea6450bd43951622f96dfb937777a7be259ea83cea791e1490134d9ea086b87",
-  "head_sha": "0ba8a19793717f2014819024b4a4223596103e2c",
+  "diff_sha256": "a2a0b6378c1a7bd1d463b69b933cdd2d89b6c32796fb61bfdce3b4265ce70e38",
+  "head_sha": "116066b8ac163cd9e5775d133af4c80e7eeb17bf",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,7 +16,7 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Local lock only. CI Zero-findings soft by default (AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1 to harden). head_sha informational; diff_sha256 is the lock. 架构守卫绿 ≠ 规范门：对照 norm_checklist_for_diff.py 后填写 norm_checklist_pass / arch_guard_pass / norm_ids_checked。",
+  "note": "Local lock only. solo_self_approved (G3 visible, not independently guaranteed). scope: non-sensitive (scripts/tests/docs/guard wiring for NORM-COST-001). head_sha informational; diff_sha256 is the lock.",
   "norm_checklist_pass": true,
   "norm_ids_checked": [
     "NORM-MODEL-002",
@@ -31,6 +31,7 @@
     "NORM-SEC-001",
     "NORM-SEC-002",
     "NORM-YAML-001",
+    "NORM-COST-001",
     "NORM-GATE-001"
   ],
   "arch_guard_pass": true
