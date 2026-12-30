@@ -1,5 +1,5 @@
 ---
-doc_type: Plan
+doc_type: Architecture
 doc_id: QUALITY_GUARANTEE_CLOSED_LOOP
 status: approved
 authority: supporting
