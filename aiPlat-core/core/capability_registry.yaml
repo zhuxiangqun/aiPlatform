@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5238
+total_capabilities: 5244
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -13936,7 +13936,7 @@ domains:
   skill-system:
     section: "六"
     section_name: "Skill 系统"
-    caps_count: 309
+    caps_count: 315
     provides:
       - symbol: "finalize_skill_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -14964,6 +14964,36 @@ domains:
         type: function
         signature: "rebuild_allowlist(sites,prev)→str — 重建 YAML"
         notes: "--rebuild"
+      - symbol: "check"
+        module: scripts/check_hitl_l1_reason_codes.py
+        type: function
+        signature: "check(*,strict,warn_only)→int — L1 FE↔BE reason 金标 + HITL wait 锚点"
+        notes: "NORM-HITL-001 / §99n / Phase 43j"
+      - symbol: "extract_backend_drop_reasons"
+        module: scripts/check_hitl_l1_reason_codes.py
+        type: function
+        signature: "extract_backend_drop_reasons()→set[str] — 扫静态 drop_reason"
+        notes: "decision_shadow + factory_hitl"
+      - symbol: "extract_frontend_exact_codes"
+        module: scripts/check_hitl_l1_reason_codes.py
+        type: function
+        signature: "extract_frontend_exact_codes()→set[str] — FE r=== 精确码"
+        notes: "prereviewPanelHelpers"
+      - symbol: "rebuild_golden"
+        module: scripts/check_hitl_l1_reason_codes.py
+        type: function
+        signature: "rebuild_golden()→str — 重建金标 YAML"
+        notes: "--rebuild"
+      - symbol: "load_golden"
+        module: scripts/check_hitl_l1_reason_codes.py
+        type: function
+        signature: "load_golden()→dict — 读 hitl_l1_reason_codes_golden.yaml"
+        notes: "baselines"
+      - symbol: "extract_fe_unconfigured_block"
+        module: scripts/check_hitl_l1_reason_codes.py
+        type: function
+        signature: "extract_fe_unconfigured_block()→str — FE「未配置」分支源码窗口"
+        notes: "禁 endpoint_down 误标"
       - symbol: "check_team_routing_mode"
         module: scripts/check_team_routing_mode.py
         type: doc

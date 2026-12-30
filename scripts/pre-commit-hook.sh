@@ -569,6 +569,24 @@ if [ -z "${SKIP_MGMT_MENU_PLANE:-}" ]; then
     echo "  ✅ mgmt menu plane"
 fi
 
+# ── Phase 43j: HITL L1 reason golden (NORM-HITL-001; default WARNING) ──
+if [ -z "${SKIP_HITL_L1_REASON:-}" ]; then
+    if [ "${AIPLAT_HITL_L1_STRICT:-0}" = "1" ]; then
+        if ! python3 "$WORKSPACE/scripts/check_hitl_l1_reason_codes.py" --strict; then
+            echo "  ❌ HITL L1 reason/golden drift (NORM-HITL-001)."
+            echo "  → Align FE/BE drop_reason; keep HITL wait tests; or rebuild hitl_l1_reason_codes_golden.yaml"
+            exit 1
+        fi
+    else
+        if ! python3 "$WORKSPACE/scripts/check_hitl_l1_reason_codes.py"; then
+            echo "  ❌ HITL L1 reason/golden drift (NORM-HITL-001)."
+            echo "  → Align FE/BE drop_reason; keep HITL wait tests; or rebuild hitl_l1_reason_codes_golden.yaml"
+            exit 1
+        fi
+    fi
+    echo "  ✅ hitl L1 reason codes"
+fi
+
 # ── Phase 46: Entity registration guard (agent_type, API key, directory whitelist) ──
 if [ -z "${SKIP_ENTITY_GUARD:-}" ]; then
     ENTITY_ISSUES=0

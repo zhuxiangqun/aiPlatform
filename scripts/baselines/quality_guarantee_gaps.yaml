@@ -52,7 +52,7 @@ items:
     title: Factory/HITL 执行面诚实性
     class: process
     mechanize: P2
-    notes: reason_code 金标 + HITL_WAIT 回归
+    notes: check_hitl_l1_reason_codes.py 已接线 §99n/Phase 43j；L1 FE↔BE 金标 + HITL wait 测试锚点；未对齐默认 WARNING；constraint retry 语义仍 checklist
   - id: NORM-GATE-001
     title: 宣称完成前缺陷门禁
     class: process

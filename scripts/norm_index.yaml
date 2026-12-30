@@ -657,13 +657,21 @@ norms:
   source:
   - CLAUDE.md
   class: process
+  # 机械投影：check_hitl_l1_reason_codes（L1 金标 + HITL wait 测试锚点）；constraint retry 语义仍 checklist
   enforce: agent_checklist
+  guards:
+  - script:scripts/check_hitl_l1_reason_codes.py
+  - arch_guard:§99n
   agent_checks:
   - 改 pipeline orchestrate / stage 时核对 constraint retry 与 HITL wait 不被覆盖
   - 前端 L1 标签与后端 reason_code 对齐，禁止误标未配置
+  - 新 drop_reason / L1 文案须更新 hitl_l1_reason_codes_golden 或对齐 FE 映射
   touch_globs:
   - '**/harness/execution/**'
   - '**/pages/App/Factory/**'
+  - '**/decision_shadow/**'
+  - '**/check_hitl_l1_reason_codes.py'
+  - '**/hitl_l1_reason_codes_golden.yaml'
 - id: NORM-KB-001
   title: Platform KB 不自建解析/嵌入缓存平行路径
   source:

@@ -1043,6 +1043,27 @@ else
     head -30 /tmp/aiplat_mgmt_menu.txt 2>/dev/null | sed 's/^/   /'
 fi
 
+# ── §99n: Factory HITL L1 reason 金标（NORM-HITL-001；默认 WARNING）──
+# AIPLAT_HITL_L1_STRICT=1 → 净增/误标/缺 HITL wait 测试硬拦。
+echo -n "§99n: hitl L1 reason codes: "
+if [ "${AIPLAT_HITL_L1_STRICT:-0}" = "1" ]; then
+    _HL_CMD=(python3 scripts/check_hitl_l1_reason_codes.py --strict)
+else
+    _HL_CMD=(python3 scripts/check_hitl_l1_reason_codes.py)
+fi
+if "${_HL_CMD[@]}" >/tmp/aiplat_hitl_l1.txt 2>&1; then
+    if grep -q '^WARNING:' /tmp/aiplat_hitl_l1.txt 2>/dev/null; then
+        echo "⚠️ (drift; set AIPLAT_HITL_L1_STRICT=1 to hard-fail)"
+        head -20 /tmp/aiplat_hitl_l1.txt 2>/dev/null | sed 's/^/   /'
+    else
+        echo "✅"
+    fi
+else
+    echo "❌"
+    FAIL=1
+    head -30 /tmp/aiplat_hitl_l1.txt 2>/dev/null | sed 's/^/   /'
+fi
+
 # ── §73: Capability consumer verification (replaces deprecated caller_verify.sh) ──
 # Phase 2.5 method-level wiring runs in phase_check.sh (method_verify.sh + wiring tests).
 echo -n "§73: capability consumers wired: "
