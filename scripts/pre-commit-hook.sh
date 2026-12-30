@@ -551,6 +551,24 @@ if [ -z "${SKIP_WORKFLOW_PROMPT_FINGERPRINT:-}" ]; then
     echo "  ✅ workflow prompt fingerprint"
 fi
 
+# ── Phase 43i: mgmt menu plane (NORM-MGMT-001; default WARNING) ──
+if [ -z "${SKIP_MGMT_MENU_PLANE:-}" ]; then
+    if [ "${AIPLAT_MGMT_MENU_STRICT:-0}" = "1" ]; then
+        if ! python3 "$WORKSPACE/scripts/check_mgmt_menu_plane.py" --strict; then
+            echo "  ❌ menu visibility in core/infra (NORM-MGMT-001)."
+            echo "  → Keep ROLE_MENUS in management roleMenuAccess; or register mgmt_menu_plane_allowlist.yaml"
+            exit 1
+        fi
+    else
+        if ! python3 "$WORKSPACE/scripts/check_mgmt_menu_plane.py"; then
+            echo "  ❌ menu visibility in core/infra (NORM-MGMT-001)."
+            echo "  → Keep ROLE_MENUS in management roleMenuAccess; or register mgmt_menu_plane_allowlist.yaml"
+            exit 1
+        fi
+    fi
+    echo "  ✅ mgmt menu plane"
+fi
+
 # ── Phase 46: Entity registration guard (agent_type, API key, directory whitelist) ──
 if [ -z "${SKIP_ENTITY_GUARD:-}" ]; then
     ENTITY_ISSUES=0

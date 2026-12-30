@@ -392,15 +392,22 @@ norms:
   - CLAUDE.md#业务应用模块目录规范
   - docs/architecture/system-architecture-contract.md
   class: process
+  # 机械投影：check_mgmt_menu_plane（core/infra 菜单标识 allowlist）
   enforce: agent_checklist
+  guards:
+  - script:scripts/check_mgmt_menu_plane.py
+  - arch_guard:§99m
   agent_checks:
   - ROLE_MENUS / 侧边栏可见性定义在 management 平面，不沉到 core/infra
   - 改菜单分组先对管理端布局与权限权威，勿在 harness 硬编码菜单
+  - 新 core/infra 菜单可见性标识须登记 mgmt_menu_plane_allowlist 或迁回 management
   touch_globs:
   - '**/AppLayout.tsx'
   - '**/ROLE_MENUS*'
   - '**/boundary_rules.yaml'
   - '**/management/**'
+  - '**/check_mgmt_menu_plane.py'
+  - '**/mgmt_menu_plane_allowlist.yaml'
 - id: NORM-DOC-001
   title: 新公共符号同步 CAPABILITIES + registry
   source:

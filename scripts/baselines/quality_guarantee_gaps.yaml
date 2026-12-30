@@ -47,7 +47,7 @@ items:
     title: 管理端菜单/角色可见性归属管理平面
     class: process
     mechanize: P2
-    notes: core/infra 菜单常量扫描
+    notes: check_mgmt_menu_plane.py 已接线 §99m/Phase 43i；1 处 digital_human mirror grandfather；未登记默认 WARNING
   - id: NORM-HITL-001
     title: Factory/HITL 执行面诚实性
     class: process

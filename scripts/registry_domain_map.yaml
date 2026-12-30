@@ -144,6 +144,8 @@ mapping:
     domain: platform-governance
   - pattern: "scripts/check_workflow_prompt_fingerprint"
     domain: platform-governance
+  - pattern: "scripts/check_mgmt_menu_plane"
+    domain: platform-governance
   - pattern: "scripts/check_purpose_profiles_ratchet"
     domain: platform-governance
   - pattern: "scripts/check_dual_capability_register"

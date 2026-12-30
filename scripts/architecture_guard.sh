@@ -1022,6 +1022,27 @@ else
     head -30 /tmp/aiplat_workflow_prompt.txt 2>/dev/null | sed 's/^/   /'
 fi
 
+# ── §99m: 管理端菜单平面（NORM-MGMT-001；默认 WARNING）──
+# AIPLAT_MGMT_MENU_STRICT=1 → core/infra 未登记菜单可见性标识硬拦。
+echo -n "§99m: mgmt menu plane: "
+if [ "${AIPLAT_MGMT_MENU_STRICT:-0}" = "1" ]; then
+    _MM_CMD=(python3 scripts/check_mgmt_menu_plane.py --strict)
+else
+    _MM_CMD=(python3 scripts/check_mgmt_menu_plane.py)
+fi
+if "${_MM_CMD[@]}" >/tmp/aiplat_mgmt_menu.txt 2>&1; then
+    if grep -q '^WARNING:' /tmp/aiplat_mgmt_menu.txt 2>/dev/null; then
+        echo "⚠️ (extras; set AIPLAT_MGMT_MENU_STRICT=1 to hard-fail)"
+        head -20 /tmp/aiplat_mgmt_menu.txt 2>/dev/null | sed 's/^/   /'
+    else
+        echo "✅"
+    fi
+else
+    echo "❌"
+    FAIL=1
+    head -30 /tmp/aiplat_mgmt_menu.txt 2>/dev/null | sed 's/^/   /'
+fi
+
 # ── §73: Capability consumer verification (replaces deprecated caller_verify.sh) ──
 # Phase 2.5 method-level wiring runs in phase_check.sh (method_verify.sh + wiring tests).
 echo -n "§73: capability consumers wired: "
