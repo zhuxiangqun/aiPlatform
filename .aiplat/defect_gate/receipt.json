@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-30T08:35:00+08:00",
+  "reviewed_at": "2026-12-30T11:31:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "2fbb10e397f9ae7554fe4339fd1fd69dd0850171",
-  "diff_sha256": "8b7c2c5d18cabb76981eac8bff99466ca894e4e65afb047415b1fcf891c19e96",
-  "head_sha": "22cfdbb0d07a1a06e74741963659fa3a6b6e7f75",
+  "merge_base": "7e5885d8086834342e2768f9ff87eb481db5c93d",
+  "diff_sha256": "0e0a7b08bf8a92e1e6e7a4dd6edc32055af91986debd5629e9e40d62cdf7e45c",
+  "head_sha": "d5e1de0a9aec4466873e74272ccdb0e2abebaf89",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,11 +16,24 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "legacy_unmapped→0 via norm_index remaps only; P0 report + drift STRICT green. Local lock only.",
+  "note": "factory_* aliases at best_model_for_purpose/_resolve_llm_purpose before purpose_profiles; FDE dashboard compat uses dispatch (KeyError if handler missing, not fake zeros). workbench.py still same-layer apps.fde import. Local lock only.",
   "norm_checklist_pass": "true",
   "norm_ids_checked": [
+    "NORM-MODEL-001",
+    "NORM-MODEL-002",
+    "NORM-RUNTIME-002",
+    "NORM-LAYER-001",
+    "NORM-KERNEL-001",
+    "NORM-KERNEL-003",
+    "NORM-API-001",
+    "NORM-MGMT-001",
     "NORM-DOC-001",
-    "NORM-GATE-001"
+    "NORM-CACHE-001",
+    "NORM-COST-001",
+    "NORM-GATE-001",
+    "NORM-INJECT-001",
+    "NORM-HITL-001",
+    "NORM-RUNTIME-004"
   ],
   "arch_guard_pass": true
 }
