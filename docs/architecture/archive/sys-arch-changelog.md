@@ -1,3 +1,11 @@
+---
+doc_type: Archive
+doc_id: SYS_ARCH_CHANGELOG_ARCHIVE
+status: archived
+authority: supporting
+purpose: SYS_ARCH changelog 超长条目归档（D2；主文件 keep_head=40）
+---
+
 # SYS_ARCH changelog archive
 
 > 由 `scripts/check_sys_arch_changelog_probes.py --apply-archive` 生成；主文件仅保留最近条目。
