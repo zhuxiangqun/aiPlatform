@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-30T11:31:00+08:00",
+  "reviewed_at": "2026-12-30T11:36:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "7e5885d8086834342e2768f9ff87eb481db5c93d",
-  "diff_sha256": "0e0a7b08bf8a92e1e6e7a4dd6edc32055af91986debd5629e9e40d62cdf7e45c",
-  "head_sha": "d5e1de0a9aec4466873e74272ccdb0e2abebaf89",
+  "diff_sha256": "bc862c74d9cb17ce3618af8a53045b1a85d1711183b95a46be7cd017d7918ca5",
+  "head_sha": "f7e6abd74daad83e4d34e7adeb6a44284bef1266",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,7 +16,7 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "factory_* aliases at best_model_for_purpose/_resolve_llm_purpose before purpose_profiles; FDE dashboard compat uses dispatch (KeyError if handler missing, not fake zeros). workbench.py still same-layer apps.fde import. Local lock only.",
+  "note": "SYS_ARCH_CONTRACT changelog only for contracts-guard (harness/api/routers path match, no run_id semantics). factory_* aliases before purpose_profiles; FDE dashboard via dispatch (KeyError if missing). Local lock only.",
   "norm_checklist_pass": "true",
   "norm_ids_checked": [
     "NORM-MODEL-001",
