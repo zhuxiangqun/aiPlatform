@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-30T16:20:00+08:00",
+  "reviewed_at": "2026-12-30T18:50:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "7e5885d8086834342e2768f9ff87eb481db5c93d",
-  "diff_sha256": "a2a0b6378c1a7bd1d463b69b933cdd2d89b6c32796fb61bfdce3b4265ce70e38",
-  "head_sha": "116066b8ac163cd9e5775d133af4c80e7eeb17bf",
+  "diff_sha256": "f32fd29cbcfa7358614f210b83a472029b2eed584f200c40d3f9a98977a90a07",
+  "head_sha": "6ba4a06ca4cfea74f1b4dd5623341b9b99407238",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,7 +16,7 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Local lock only. solo_self_approved (G3 visible, not independently guaranteed). scope: non-sensitive (scripts/tests/docs/guard wiring for NORM-COST-001). head_sha informational; diff_sha256 is the lock.",
+  "note": "Local lock only. solo_self_approved. scope: docs-only (CAPS AUTO-STATS + whitepapers sync for #1191 contracts-guard). head_sha informational; diff_sha256 is the lock.",
   "norm_checklist_pass": true,
   "norm_ids_checked": [
     "NORM-MODEL-002",
