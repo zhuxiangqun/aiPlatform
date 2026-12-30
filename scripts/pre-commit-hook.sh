@@ -479,6 +479,24 @@ if [ -z "${SKIP_SKIP_CLAUDE_ALLOWLIST:-}" ]; then
     echo "  ✅ skip_claude_md allowlist"
 fi
 
+# ── Phase 43e: platform→CoreFacade (NORM-API-001; default hard) ──
+if [ -z "${SKIP_PLATFORM_COREFACADE:-}" ]; then
+    if [ "${AIPLAT_PLATFORM_FACADE_WARN_ONLY:-0}" = "1" ]; then
+        if ! python3 "$WORKSPACE/scripts/check_platform_corefacade.py" --warn-only; then
+            echo "  ❌ platform must use CoreFacade (no core.harness import / PipelineEngine())."
+            echo "  → Fix imports or set SKIP_PLATFORM_COREFACADE=1"
+            exit 1
+        fi
+    else
+        if ! python3 "$WORKSPACE/scripts/check_platform_corefacade.py"; then
+            echo "  ❌ platform must use CoreFacade (no core.harness import / PipelineEngine())."
+            echo "  → Fix imports or set AIPLAT_PLATFORM_FACADE_WARN_ONLY=1 / SKIP_PLATFORM_COREFACADE=1"
+            exit 1
+        fi
+    fi
+    echo "  ✅ platform→CoreFacade"
+fi
+
 # ── Phase 46: Entity registration guard (agent_type, API key, directory whitelist) ──
 if [ -z "${SKIP_ENTITY_GUARD:-}" ]; then
     ENTITY_ISSUES=0

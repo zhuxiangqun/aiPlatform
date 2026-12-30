@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5209
+total_capabilities: 5212
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -13936,7 +13936,7 @@ domains:
   skill-system:
     section: "六"
     section_name: "Skill 系统"
-    caps_count: 280
+    caps_count: 283
     provides:
       - symbol: "finalize_skill_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -14819,6 +14819,21 @@ domains:
         type: function
         signature: "rebuild_allowlist(sites,prev)→str — 重建 YAML 文本"
         notes: "--rebuild"
+      - symbol: "check"
+        module: scripts/check_platform_corefacade.py
+        type: function
+        signature: "check(*,warn_only)→int — platform 禁 harness 直导/PipelineEngine()"
+        notes: "NORM-API-001 / §99i / Phase 43e"
+      - symbol: "scan_file"
+        module: scripts/check_platform_corefacade.py
+        type: function
+        signature: "scan_file(path)→list — 单文件违规 (lineno,kind,snippet)"
+        notes: "生产扫描入口"
+      - symbol: "iter_platform_py"
+        module: scripts/check_platform_corefacade.py
+        type: function
+        signature: "iter_platform_py()→list[Path] — platform 生产 .py"
+        notes: "排除 tests"
       - symbol: "check_team_routing_mode"
         module: scripts/check_team_routing_mode.py
         type: doc

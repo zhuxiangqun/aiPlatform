@@ -27,7 +27,7 @@ items:
     title: 平台经 CoreFacade；能力入口唯一
     class: process
     mechanize: P1
-    notes: 机械部分升 script；「是否同一能力」语义 keep 勾选+PR 证据块
+    notes: check_platform_corefacade.py 已接线 §99i/Phase 43e（存量0硬拦）；「是否同一能力」语义仍 checklist+PR 证据块；enforce=guard 另开 PR
   - id: NORM-RUNTIME-002
     title: 线性编排走 PipelineEngine/ReActLoop
     class: process

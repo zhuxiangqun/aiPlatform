@@ -938,6 +938,27 @@ else
     head -30 /tmp/aiplat_skip_claude.txt 2>/dev/null | sed 's/^/   /'
 fi
 
+# ── §99i: platform→CoreFacade 机械门（NORM-API-001；存量 0，默认硬拦）──
+# AIPLAT_PLATFORM_FACADE_WARN_ONLY=1 → 仅 WARNING。
+echo -n "§99i: platform→CoreFacade: "
+if [ "${AIPLAT_PLATFORM_FACADE_WARN_ONLY:-0}" = "1" ]; then
+    _PF_CMD=(python3 scripts/check_platform_corefacade.py --warn-only)
+else
+    _PF_CMD=(python3 scripts/check_platform_corefacade.py)
+fi
+if "${_PF_CMD[@]}" >/tmp/aiplat_platform_facade.txt 2>&1; then
+    if grep -q '^WARNING:' /tmp/aiplat_platform_facade.txt 2>/dev/null; then
+        echo "⚠️ (warn-only)"
+        head -20 /tmp/aiplat_platform_facade.txt 2>/dev/null | sed 's/^/   /'
+    else
+        echo "✅"
+    fi
+else
+    echo "❌"
+    FAIL=1
+    head -30 /tmp/aiplat_platform_facade.txt 2>/dev/null | sed 's/^/   /'
+fi
+
 # ── §73: Capability consumer verification (replaces deprecated caller_verify.sh) ──
 # Phase 2.5 method-level wiring runs in phase_check.sh (method_verify.sh + wiring tests).
 echo -n "§73: capability consumers wired: "

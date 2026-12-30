@@ -136,6 +136,8 @@ mapping:
     domain: platform-governance
   - pattern: "scripts/check_skip_claude_md_allowlist"
     domain: platform-governance
+  - pattern: "scripts/check_platform_corefacade"
+    domain: platform-governance
   - pattern: "scripts/check_purpose_profiles_ratchet"
     domain: platform-governance
   - pattern: "scripts/check_dual_capability_register"

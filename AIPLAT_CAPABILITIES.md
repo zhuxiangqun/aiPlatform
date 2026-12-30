@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6165
+total_capabilities: 6166
 last_updated: 2026-12-29
 version: "30.22"
 auto_sync: true
@@ -1189,6 +1189,7 @@ scan_hash: 8f9548ec24f4
 | 成本阶梯 ratchet（Syscall/MCP） | `scripts/check_cost_ladder.py` + `scripts/baselines/cost_ladder_*.txt` | ✅ | 新增 `sys_*` / MCP seed 超出基线须**证明模板**（why_not_1–4/rung/blast_radius）或合格 `# ladder-ok: <reason≥15>`（可 `temporary until`）；仅写 CAPABILITIES 名不够；pre-commit `--staged` + architecture_guard 全量；生成物适用：不适用（平台横切合入闸门） | 已合入 |
 | footprint ladder / 无 caller 批量门 | `scripts/check_footprint_ladder.py` + `baselines/footprint_ladder_allowlist.txt` | ✅ | NORM-COST-001：相对 base 新增生产 `.py` 须有非测试 caller；**>3 无 caller 硬拦**；1–3 默认 WARNING（`--strict` / `AIPLAT_FOOTPRINT_STRICT=1`）；§99g + pre-commit Phase 43c；生成物适用：不适用（工程横切） | 本批 |
 | skip_claude_md allowlist | `scripts/check_skip_claude_md_allowlist.py` + `baselines/skip_claude_md_allowlist.yaml` | ✅ | NORM-INJECT-001：生产设 `skip_claude_md`/`_skip_claude_md`=真须登记文件+reason；默认 WARNING；`--strict` / `AIPLAT_SKIP_CLAUDE_STRICT=1` 硬拦；§99h + Phase 43d；生成物适用：不适用（工程横切） | 本批 |
+| platform→CoreFacade 机械门 | `scripts/check_platform_corefacade.py` | ✅ | NORM-API-001：扫 `aiPlat-platform` 禁 `core.harness` 直导与 `PipelineEngine()`；存量 0 默认硬拦（`AIPLAT_PLATFORM_FACADE_WARN_ONLY=1` 降级）；§99i + Phase 43e；「同一能力」语义仍 checklist；生成物适用：不适用（工程横切） | 本批 |
 | Code 元工具偏好（图灵完备出口） | `harness/execution/meta_tool.py` + `ReActLoop._build_tools_desc` + `PipelineStageConfig.meta_tool` + StageRunner/CoreFacade/team_planner 注入 | ✅ | 算术/日期/解析/逃逸舱口 → `[META TOOL]` 提示 + 置顶 `code`；配置 `{enabled, auto_bind, force}`；`AIPLAT_META_TOOL_AUTO_BIND=auto`（生产 on / 开发 off）；`AIPLAT_META_TOOL_CODE` 总开关；生成物适用：已接线（Harness 横切） | 已合入 |
 | 空 Tool 白名单清单（无占位句） | `format_react_capability_blocks` + `ReActLoop._build_tools_desc` + `prompt_assembler` / `react-reasoning` | ✅ | 空 whitelist → `tools_desc=""` 且整段 Available tools 省略；无「不可用」占位句；模型只从列出的 tools/skills 选通道；`_sync_resolve("react-reasoning"` 须单行以便 auto_classify；生成物适用：已接线（Harness 横切，顾问 Agent） | 本批 |
 | 组织 Harness 暗账本（HITL/审批 Amdahl） | `harness/meta/org_harness_metrics.py` + `CoreFacade.org_harness_status` + `GET /governance/org-harness` + Governance 面板 + eval_observability 可选切片 | ✅ | `serial_ratio`/审批 + **四指标**（P·R·P0miss·comments/time）+ `serial_chain_recommendations`（串行链改造建议）；vite/proxy；生成物不适用（平台横切治理观测） | 已合入 |
@@ -2228,6 +2229,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| iter_platform_py | `scripts/check_platform_corefacade.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | rebuild_allowlist | `scripts/check_skip_claude_md_allowlist.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | allowed_paths | `scripts/check_skip_claude_md_allowlist.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | iter_production_py | `scripts/check_skip_claude_md_allowlist.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -4184,7 +4186,7 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 724 | 462 | 60 | 1246 |
+| Harness 执行引擎 | 725 | 462 | 60 | 1247 |
 | 记忆子系统 | 40 | 55 | 0 | 95 |
 | 知识引擎（本体） | 291 | 641 | 24 | 956 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
@@ -4229,10 +4231,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2907** | **3009** | **249** | **6165** |
+| **总计** | **2908** | **3009** | **249** | **6166** |
 
-> 人工确认占比：**2907/6165 = 47.2%**（回执 3009 + 待确认 249 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2907** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2908/6166 = 47.2%**（回执 3009 + 待确认 249 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2908** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

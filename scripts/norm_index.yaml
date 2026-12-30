@@ -256,13 +256,20 @@ norms:
   source:
   - CLAUDE.md#10-API入口唯一性
   class: process
+  # 机械投影：check_platform_corefacade（禁 harness 直导 / PipelineEngine()）；「同一能力」语义仍 checklist
   enforce: agent_checklist
+  guards:
+  - script:scripts/check_platform_corefacade.py
+  - arch_guard:§99i
+  - arch_guard:platform_harness_direct_import
+  - arch_guard:platform_no_direct_engine
   agent_checks:
   - 新增能力前 grep 已有实现，禁止平行入口
   - platform 只经 CoreFacade；不直 new PipelineEngine
   touch_globs:
   - '**/core/api/core_facade.py'
   - '**/aiPlat-platform/**'
+  - '**/check_platform_corefacade.py'
 - id: NORM-API-002
   title: execute 路径唯一性
   source:
