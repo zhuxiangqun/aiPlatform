@@ -450,7 +450,7 @@ if [ -z "${SKIP_FOOTPRINT_LADDER:-}" ]; then
     _FP_ARGS=(--base "$_FP_BASE")
     if [ "${AIPLAT_FOOTPRINT_WARN_ONLY:-0}" = "1" ]; then
         _FP_ARGS+=(--warn-only)
-    elif [ "${AIPLAT_FOOTPRINT_STRICT:-0}" = "1" ]; then
+    elif [ "${AIPLAT_FOOTPRINT_STRICT:-1}" != "0" ]; then
         _FP_ARGS+=(--strict)
     fi
     if ! python3 "$WORKSPACE/scripts/check_footprint_ladder.py" "${_FP_ARGS[@]}"; then
@@ -461,9 +461,9 @@ if [ -z "${SKIP_FOOTPRINT_LADDER:-}" ]; then
     echo "  ✅ Footprint ladder"
 fi
 
-# ── Phase 43d: skip_claude_md allowlist (NORM-INJECT-001; default WARNING) ──
+# ── Phase 43d: skip_claude_md allowlist (NORM-INJECT-001; default STRICT) ──
 if [ -z "${SKIP_SKIP_CLAUDE_ALLOWLIST:-}" ]; then
-    if [ "${AIPLAT_SKIP_CLAUDE_STRICT:-0}" = "1" ]; then
+    if [ "${AIPLAT_SKIP_CLAUDE_STRICT:-1}" != "0" ]; then
         if ! python3 "$WORKSPACE/scripts/check_skip_claude_md_allowlist.py" --strict; then
             echo "  ❌ skip_claude_md outside allowlist (NORM-INJECT-001)."
             echo "  → Prefer slim inject; or register file+reason in scripts/baselines/skip_claude_md_allowlist.yaml"
@@ -497,9 +497,9 @@ if [ -z "${SKIP_PLATFORM_COREFACADE:-}" ]; then
     echo "  ✅ platform→CoreFacade"
 fi
 
-# ── Phase 43f: ReActLoop allowlist (NORM-RUNTIME-002; default WARNING) ──
+# ── Phase 43f: ReActLoop allowlist (NORM-RUNTIME-002; default STRICT) ──
 if [ -z "${SKIP_REACTLOOP_ALLOWLIST:-}" ]; then
-    if [ "${AIPLAT_REACTLOOP_STRICT:-0}" = "1" ]; then
+    if [ "${AIPLAT_REACTLOOP_STRICT:-1}" != "0" ]; then
         if ! python3 "$WORKSPACE/scripts/check_reactloop_allowlist.py" --strict; then
             echo "  ❌ ReActLoop( outside allowlist (NORM-RUNTIME-002)."
             echo "  → Prefer PipelineEngine; or register scripts/baselines/reactloop_allowlist.yaml"
@@ -515,9 +515,9 @@ if [ -z "${SKIP_REACTLOOP_ALLOWLIST:-}" ]; then
     echo "  ✅ ReActLoop allowlist"
 fi
 
-# ── Phase 43g: policy single-check allowlist (NORM-POLICY-001; default WARNING) ──
+# ── Phase 43g: policy single-check allowlist (NORM-POLICY-001; default STRICT) ──
 if [ -z "${SKIP_POLICY_SINGLE_CHECK:-}" ]; then
-    if [ "${AIPLAT_POLICY_SINGLE_STRICT:-0}" = "1" ]; then
+    if [ "${AIPLAT_POLICY_SINGLE_STRICT:-1}" != "0" ]; then
         if ! python3 "$WORKSPACE/scripts/check_policy_single_check.py" --strict; then
             echo "  ❌ permission-check outside allowlist (NORM-POLICY-001)."
             echo "  → Route through PolicyGate; or register scripts/baselines/policy_single_check_allowlist.yaml"
@@ -533,9 +533,9 @@ if [ -z "${SKIP_POLICY_SINGLE_CHECK:-}" ]; then
     echo "  ✅ policy single-check allowlist"
 fi
 
-# ── Phase 43h: workflow config.prompt fingerprint (NORM-CONTENT-003; default WARNING) ──
+# ── Phase 43h: workflow config.prompt fingerprint (NORM-CONTENT-003; default STRICT) ──
 if [ -z "${SKIP_WORKFLOW_PROMPT_FINGERPRINT:-}" ]; then
-    if [ "${AIPLAT_WORKFLOW_PROMPT_STRICT:-0}" = "1" ]; then
+    if [ "${AIPLAT_WORKFLOW_PROMPT_STRICT:-1}" != "0" ]; then
         if ! python3 "$WORKSPACE/scripts/check_workflow_prompt_fingerprint.py" --strict; then
             echo "  ❌ workflow config.prompt fingerprint (NORM-CONTENT-003)."
             echo "  → Move SOP to AGENT.md / prompt_extra / prompt_loader; or register baseline"
@@ -551,9 +551,9 @@ if [ -z "${SKIP_WORKFLOW_PROMPT_FINGERPRINT:-}" ]; then
     echo "  ✅ workflow prompt fingerprint"
 fi
 
-# ── Phase 43i: mgmt menu plane (NORM-MGMT-001; default WARNING) ──
+# ── Phase 43i: mgmt menu plane (NORM-MGMT-001; default STRICT) ──
 if [ -z "${SKIP_MGMT_MENU_PLANE:-}" ]; then
-    if [ "${AIPLAT_MGMT_MENU_STRICT:-0}" = "1" ]; then
+    if [ "${AIPLAT_MGMT_MENU_STRICT:-1}" != "0" ]; then
         if ! python3 "$WORKSPACE/scripts/check_mgmt_menu_plane.py" --strict; then
             echo "  ❌ menu visibility in core/infra (NORM-MGMT-001)."
             echo "  → Keep ROLE_MENUS in management roleMenuAccess; or register mgmt_menu_plane_allowlist.yaml"
@@ -569,9 +569,9 @@ if [ -z "${SKIP_MGMT_MENU_PLANE:-}" ]; then
     echo "  ✅ mgmt menu plane"
 fi
 
-# ── Phase 43j: HITL L1 reason golden (NORM-HITL-001; default WARNING) ──
+# ── Phase 43j: HITL L1 reason golden (NORM-HITL-001; default STRICT) ──
 if [ -z "${SKIP_HITL_L1_REASON:-}" ]; then
-    if [ "${AIPLAT_HITL_L1_STRICT:-0}" = "1" ]; then
+    if [ "${AIPLAT_HITL_L1_STRICT:-1}" != "0" ]; then
         if ! python3 "$WORKSPACE/scripts/check_hitl_l1_reason_codes.py" --strict; then
             echo "  ❌ HITL L1 reason/golden drift (NORM-HITL-001)."
             echo "  → Align FE/BE drop_reason; keep HITL wait tests; or rebuild hitl_l1_reason_codes_golden.yaml"
@@ -597,9 +597,9 @@ if [ -z "${SKIP_BREAK_GLASS:-}" ]; then
     echo "  ✅ break_glass"
 fi
 
-# ── Phase 43l: C4 security-review fallback (default WARNING) ──
+# ── Phase 43l: C4 security-review fallback (default STRICT; AIPLAT_SECURITY_REVIEW_STRICT=0 warn-only) ──
 if [ -z "${SKIP_SECURITY_REVIEW_FALLBACK:-}" ]; then
-    if [ "${AIPLAT_SECURITY_REVIEW_STRICT:-0}" = "1" ]; then
+    if [ "${AIPLAT_SECURITY_REVIEW_STRICT:-1}" != "0" ]; then
         if ! python3 "$WORKSPACE/scripts/check_security_review_fallback.py" --strict; then
             echo "  ❌ C4: bot unavailable without security-review label."
             echo "  → Add PR label security-review + human review note; do not comment out guards"
@@ -611,9 +611,9 @@ if [ -z "${SKIP_SECURITY_REVIEW_FALLBACK:-}" ]; then
     echo "  ✅ security-review fallback"
 fi
 
-# ── Phase 43m: contract semantic probes D1 (default WARNING) ──
+# ── Phase 43m: contract semantic probes D1 (default STRICT; AIPLAT_CONTRACT_PROBES_STRICT=0 warn-only) ──
 if [ -z "${SKIP_CONTRACT_PROBES:-}" ]; then
-    if [ "${AIPLAT_CONTRACT_PROBES_STRICT:-0}" = "1" ]; then
+    if [ "${AIPLAT_CONTRACT_PROBES_STRICT:-1}" != "0" ]; then
         if ! python3 "$WORKSPACE/scripts/contract_probes/run_all.py" --strict; then
             echo "  ❌ contract probes failed (G2)."
             echo "  → Fix run/session/auth/facade semantics; changelog alone is not enough"
@@ -625,9 +625,9 @@ if [ -z "${SKIP_CONTRACT_PROBES:-}" ]; then
     echo "  ✅ contract probes"
 fi
 
-# ── Phase 43n: SYS_ARCH changelog probes D2 (default WARNING) ──
+# ── Phase 43n: SYS_ARCH changelog probes D2 (default STRICT; AIPLAT_SYS_ARCH_PROBES_STRICT=0 warn-only) ──
 if [ -z "${SKIP_SYS_ARCH_PROBES:-}" ]; then
-    if [ "${AIPLAT_SYS_ARCH_PROBES_STRICT:-0}" = "1" ]; then
+    if [ "${AIPLAT_SYS_ARCH_PROBES_STRICT:-1}" != "0" ]; then
         if ! python3 "$WORKSPACE/scripts/check_sys_arch_changelog_probes.py" --strict; then
             echo "  ❌ SYS_ARCH changelog probes/length (D2)."
             echo "  → Add probes: all|n/a|... on sensitive claims; or --apply-archive"

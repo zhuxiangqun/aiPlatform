@@ -54,7 +54,7 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 
 - **A4 先于 B**：11 条 checklist 完整 `mechanize` 台账进仓后才开 B 升门。  
 - **replay 集固定**：`scripts/baselines/quality_guarantee_replay_prs.yaml`（5 个 PR）。  
-- **D1 探针**：首期 WARNING + golden；稳定后再 FAIL。  
+- **D1 探针**：WARNING + golden → Phase E **默认 STRICT**。  
 - **C4 bot fallback**：bot 不可用 → 人工 `security-review` label + 记录。  
 - **CI 时长**：posture 含 `ci_gate_duration`；超预算先优化再升 ERROR。
 
@@ -95,7 +95,7 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 
 ## Phase B+（后续；A4 完成后）
 
-见 gaps 台账 `mechanize` 列。B 一律 WARNING/baseline → ratchet → ERROR。
+见 gaps 台账 `mechanize` 列。B 一律 WARNING/baseline → ratchet → ERROR；**Phase E 已将下列机械门默认 STRICT**（`AIPLAT_*_STRICT=0` 降 WARNING）。
 
 | 切片 | 状态 | 交付 |
 |------|:----:|------|
@@ -114,7 +114,7 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 |----|------|
 | C2 敏感面 | `defect_gate_validate`：`scope=docs-only\|non-sensitive\|sensitive-full` + `scope_reason`；敏感路径禁抽样 |
 | 修正 #5 | `check_break_glass.py`：schema/过期硬拦；§99o + Phase 43k；posture `break_glass_active` |
-| C4 | `check_security_review_fallback.py`：bot 不可用须 `security-review` label；默认 WARNING；`AIPLAT_SECURITY_REVIEW_STRICT=1` 硬拦；§99p + Phase 43l |
+| C4 | `check_security_review_fallback.py`：bot 不可用须 `security-review` label；默认 STRICT（Phase E）；`AIPLAT_SECURITY_REVIEW_STRICT=0` 降 WARNING；§99p + Phase 43l |
 | G3 硬独立审查 | 仍仅 `AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1` 在 `independent_review_mode` 生效 |
 
 ## Phase D（本切片：`chore/quality-guarantee-phase-d`）
@@ -124,8 +124,8 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 | D1 探针包 | `scripts/contract_probes/`：`probe_run_id_semantics` / `probe_auth_passthrough` / `probe_core_facade_only` / `probe_session_vs_run` |
 | golden | `scripts/baselines/contract_probes_golden.yaml` |
 | 接线 | `architecture_guard` **§99q** + pre-commit Phase **43m** + `aiplat-contracts-guard.yml` 敏感面触发 |
-| 默认 | **WARNING**；`AIPLAT_CONTRACT_PROBES_STRICT=1` / `--strict` 硬拦 |
-| 口径 | changelog「不改变…」**不再单独**过敏感面门；须探针绿（稳定后再默认 STRICT） |
+| 默认 | **STRICT**（Phase E）；`AIPLAT_CONTRACT_PROBES_STRICT=0` 降 WARNING |
+| 口径 | changelog「不改变…」**不再单独**过敏感面门；须探针绿 |
 
 ## Phase D+（本切片：`chore/quality-guarantee-phase-d-plus`）
 
@@ -134,7 +134,16 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 | D2 检查 | `scripts/check_sys_arch_changelog_probes.py`（敏感声明须 `probes:`；`keep_head=40`） |
 | 归档 | `docs/architecture/archive/sys-arch-changelog.md`（`--apply-archive`） |
 | 接线 | `architecture_guard` **§99r** + pre-commit Phase **43n** |
-| 默认 | **WARNING**；`AIPLAT_SYS_ARCH_PROBES_STRICT=1` / `--strict` 硬拦 |
+| 默认 | **STRICT**（Phase E）；`AIPLAT_SYS_ARCH_PROBES_STRICT=0` 降 WARNING |
+
+## Phase E（本切片：`chore/quality-guarantee-phase-e`）
+
+| 项 | 交付 |
+|----|------|
+| 默认 STRICT | B0/B+/C4/D/D+ 机械门：`AIPLAT_*_STRICT` 默认 `1`；`=0` 降 WARNING |
+| 覆盖 | purpose / footprint / skip_claude / reactloop / policy / workflow_prompt / mgmt_menu / hitl_l1 / security_review / contract_probes / sys_arch_probes |
+| 接线 | `architecture_guard` §99e–§99r + pre-commit 43c–43n + contracts-guard 敏感面探针 |
+| 非目标 | 不改 `class=process` → `enforce=guard`；不改 G3 硬独立审查默认 |
 
 ## 裁决（A1 摘要）
 
@@ -152,3 +161,6 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 - [x] CAPABILITIES + registry  
 - [x] SYS_ARCH clause-sync  
 - [x] defect-gate receipt  
+- [x] Phase B+ / C / D / D+ 切片 PR 栈（#1191–#1201）  
+- [x] Phase E 默认 STRICT ratchet（`chore/quality-guarantee-phase-e`）  
+

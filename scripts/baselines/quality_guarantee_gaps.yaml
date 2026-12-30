@@ -1,7 +1,7 @@
 # A4：checklist 条款 mechanize 台账（B 启动前必须完整）
 # mechanize: P0 | P1 | P2 | keep
 version: 1
-updated: '2026-12-30'
+updated: '2026-12-31'
 items:
   - id: NORM-MODEL-002
     title: 禁为同职新开 purpose / 平行选模分叉
@@ -57,4 +57,4 @@ items:
     title: 宣称完成前缺陷门禁
     class: process
     mechanize: keep
-    notes: Phase C scope/break_glass/C4 + Phase D contract_probes §99q + Phase D+ SYS_ARCH probes §99r；独立审查过程仍 checklist / G3 分模式
+    notes: Phase C scope/break_glass/C4 + Phase D/D+ probes §99q/§99r + Phase E 默认 STRICT（AIPLAT_*_STRICT=0 降 WARNING）；独立审查过程仍 checklist / G3 分模式

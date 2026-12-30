@@ -862,10 +862,10 @@ else
     head -30 /tmp/aiplat_norm_drift_s99d.txt 2>/dev/null | sed 's/^/   /'
 fi
 
-# ── §99e: purpose_profiles 净增 ratchet（NORM-MODEL-002 B0；默认 WARNING）──
-# AIPLAT_PURPOSE_PROFILES_STRICT=1 时 --strict 硬拦；稳定后再默认 STRICT。
+# ── §99e: purpose_profiles 净增 ratchet（NORM-MODEL-002；默认 STRICT）──
+# Phase E：默认 STRICT；AIPLAT_PURPOSE_PROFILES_STRICT=0 降 WARNING。
 echo -n "§99e: purpose_profiles ratchet: "
-if [ "${AIPLAT_PURPOSE_PROFILES_STRICT:-0}" = "1" ]; then
+if [ "${AIPLAT_PURPOSE_PROFILES_STRICT:-1}" != "0" ]; then
     if python3 scripts/check_purpose_profiles_ratchet.py --strict >/tmp/aiplat_purpose_ratchet.txt 2>&1; then
         echo "✅"
     else
@@ -876,7 +876,7 @@ if [ "${AIPLAT_PURPOSE_PROFILES_STRICT:-0}" = "1" ]; then
 else
     python3 scripts/check_purpose_profiles_ratchet.py >/tmp/aiplat_purpose_ratchet.txt 2>&1 || true
     if grep -q '^WARNING:' /tmp/aiplat_purpose_ratchet.txt 2>/dev/null; then
-        echo "⚠️ (warn-only; set AIPLAT_PURPOSE_PROFILES_STRICT=1 to hard-fail)"
+        echo "⚠️ (warn-only; set AIPLAT_PURPOSE_PROFILES_STRICT=0 to warn-only)"
         head -20 /tmp/aiplat_purpose_ratchet.txt 2>/dev/null | sed 's/^/   /'
     else
         echo "✅"
@@ -894,19 +894,19 @@ else
     head -30 /tmp/aiplat_dual_cap.txt 2>/dev/null | sed 's/^/   /'
 fi
 
-# ── §99g: footprint ladder（NORM-COST-001；>3 无 caller 硬拦；1–3 默认 WARNING）──
-# AIPLAT_FOOTPRINT_STRICT=1 → 任一无 caller 硬拦；AIPLAT_FOOTPRINT_WARN_ONLY=1 → 永不 FAIL。
+# ── §99g: footprint ladder（NORM-COST-001；默认 STRICT）──
+# Phase E：默认 STRICT（任一 zero-caller 硬拦）；AIPLAT_FOOTPRINT_STRICT=0 或 AIPLAT_FOOTPRINT_WARN_ONLY=1 降 WARNING。
 echo -n "§99g: footprint ladder: "
 _FP_BASE="${AIPLAT_FOOTPRINT_BASE:-origin/main}"
 _FP_ARGS=(--base "$_FP_BASE")
 if [ "${AIPLAT_FOOTPRINT_WARN_ONLY:-0}" = "1" ]; then
     _FP_ARGS+=(--warn-only)
-elif [ "${AIPLAT_FOOTPRINT_STRICT:-0}" = "1" ]; then
+elif [ "${AIPLAT_FOOTPRINT_STRICT:-1}" != "0" ]; then
     _FP_ARGS+=(--strict)
 fi
 if python3 scripts/check_footprint_ladder.py "${_FP_ARGS[@]}" >/tmp/aiplat_footprint.txt 2>&1; then
     if grep -q '^WARNING:' /tmp/aiplat_footprint.txt 2>/dev/null; then
-        echo "⚠️ (1–3 zero-caller; set AIPLAT_FOOTPRINT_STRICT=1 to hard-fail)"
+        echo "⚠️ (1–3 zero-caller; set AIPLAT_FOOTPRINT_STRICT=0 to warn-only)"
         head -20 /tmp/aiplat_footprint.txt 2>/dev/null | sed 's/^/   /'
     else
         echo "✅"
@@ -917,17 +917,17 @@ else
     head -30 /tmp/aiplat_footprint.txt 2>/dev/null | sed 's/^/   /'
 fi
 
-# ── §99h: skip_claude_md allowlist（NORM-INJECT-001；默认 WARNING）──
-# AIPLAT_SKIP_CLAUDE_STRICT=1 → 未登记文件硬拦。
+# ── §99h: skip_claude_md allowlist（NORM-INJECT-001；默认 STRICT）──
+# Phase E：默认 STRICT；AIPLAT_SKIP_CLAUDE_STRICT=0 降 WARNING。
 echo -n "§99h: skip_claude_md allowlist: "
-if [ "${AIPLAT_SKIP_CLAUDE_STRICT:-0}" = "1" ]; then
+if [ "${AIPLAT_SKIP_CLAUDE_STRICT:-1}" != "0" ]; then
     _SK_CMD=(python3 scripts/check_skip_claude_md_allowlist.py --strict)
 else
     _SK_CMD=(python3 scripts/check_skip_claude_md_allowlist.py)
 fi
 if "${_SK_CMD[@]}" >/tmp/aiplat_skip_claude.txt 2>&1; then
     if grep -q '^WARNING:' /tmp/aiplat_skip_claude.txt 2>/dev/null; then
-        echo "⚠️ (extras outside allowlist; set AIPLAT_SKIP_CLAUDE_STRICT=1 to hard-fail)"
+        echo "⚠️ (extras outside allowlist; set AIPLAT_SKIP_CLAUDE_STRICT=0 to warn-only)"
         head -20 /tmp/aiplat_skip_claude.txt 2>/dev/null | sed 's/^/   /'
     else
         echo "✅"
@@ -959,17 +959,17 @@ else
     head -30 /tmp/aiplat_platform_facade.txt 2>/dev/null | sed 's/^/   /'
 fi
 
-# ── §99j: ReActLoop 实例化 allowlist（NORM-RUNTIME-002；默认 WARNING）──
-# AIPLAT_REACTLOOP_STRICT=1 → 未登记硬拦。
+# ── §99j: ReActLoop 实例化 allowlist（NORM-RUNTIME-002；默认 STRICT）──
+# Phase E：默认 STRICT；AIPLAT_REACTLOOP_STRICT=0 降 WARNING。
 echo -n "§99j: ReActLoop allowlist: "
-if [ "${AIPLAT_REACTLOOP_STRICT:-0}" = "1" ]; then
+if [ "${AIPLAT_REACTLOOP_STRICT:-1}" != "0" ]; then
     _RL_CMD=(python3 scripts/check_reactloop_allowlist.py --strict)
 else
     _RL_CMD=(python3 scripts/check_reactloop_allowlist.py)
 fi
 if "${_RL_CMD[@]}" >/tmp/aiplat_reactloop.txt 2>&1; then
     if grep -q '^WARNING:' /tmp/aiplat_reactloop.txt 2>/dev/null; then
-        echo "⚠️ (extras; set AIPLAT_REACTLOOP_STRICT=1 to hard-fail)"
+        echo "⚠️ (extras; set AIPLAT_REACTLOOP_STRICT=0 to warn-only)"
         head -20 /tmp/aiplat_reactloop.txt 2>/dev/null | sed 's/^/   /'
     else
         echo "✅"
@@ -980,17 +980,17 @@ else
     head -30 /tmp/aiplat_reactloop.txt 2>/dev/null | sed 's/^/   /'
 fi
 
-# ── §99k: PolicyGate 单次检查位点 allowlist（NORM-POLICY-001；默认 WARNING）──
-# AIPLAT_POLICY_SINGLE_STRICT=1 → 未登记硬拦。
+# ── §99k: PolicyGate 单次检查位点 allowlist（NORM-POLICY-001；默认 STRICT）──
+# Phase E：默认 STRICT；AIPLAT_POLICY_SINGLE_STRICT=0 降 WARNING。
 echo -n "§99k: policy single-check: "
-if [ "${AIPLAT_POLICY_SINGLE_STRICT:-0}" = "1" ]; then
+if [ "${AIPLAT_POLICY_SINGLE_STRICT:-1}" != "0" ]; then
     _PS_CMD=(python3 scripts/check_policy_single_check.py --strict)
 else
     _PS_CMD=(python3 scripts/check_policy_single_check.py)
 fi
 if "${_PS_CMD[@]}" >/tmp/aiplat_policy_single.txt 2>&1; then
     if grep -q '^WARNING:' /tmp/aiplat_policy_single.txt 2>/dev/null; then
-        echo "⚠️ (extras; set AIPLAT_POLICY_SINGLE_STRICT=1 to hard-fail)"
+        echo "⚠️ (extras; set AIPLAT_POLICY_SINGLE_STRICT=0 to warn-only)"
         head -20 /tmp/aiplat_policy_single.txt 2>/dev/null | sed 's/^/   /'
     else
         echo "✅"
@@ -1001,17 +1001,17 @@ else
     head -30 /tmp/aiplat_policy_single.txt 2>/dev/null | sed 's/^/   /'
 fi
 
-# ── §99l: workflow config.prompt 指纹（NORM-CONTENT-003；默认 WARNING）──
-# AIPLAT_WORKFLOW_PROMPT_STRICT=1 → 未登记/撞 AGENT·SKILL 硬拦。
+# ── §99l: workflow config.prompt 指纹（NORM-CONTENT-003；默认 STRICT）──
+# Phase E：默认 STRICT；AIPLAT_WORKFLOW_PROMPT_STRICT=0 降 WARNING。
 echo -n "§99l: workflow prompt fingerprint: "
-if [ "${AIPLAT_WORKFLOW_PROMPT_STRICT:-0}" = "1" ]; then
+if [ "${AIPLAT_WORKFLOW_PROMPT_STRICT:-1}" != "0" ]; then
     _WP_CMD=(python3 scripts/check_workflow_prompt_fingerprint.py --strict)
 else
     _WP_CMD=(python3 scripts/check_workflow_prompt_fingerprint.py)
 fi
 if "${_WP_CMD[@]}" >/tmp/aiplat_workflow_prompt.txt 2>&1; then
     if grep -q '^WARNING:' /tmp/aiplat_workflow_prompt.txt 2>/dev/null; then
-        echo "⚠️ (extras/dups; set AIPLAT_WORKFLOW_PROMPT_STRICT=1 to hard-fail)"
+        echo "⚠️ (extras/dups; set AIPLAT_WORKFLOW_PROMPT_STRICT=0 to warn-only)"
         head -20 /tmp/aiplat_workflow_prompt.txt 2>/dev/null | sed 's/^/   /'
     else
         echo "✅"
@@ -1022,17 +1022,17 @@ else
     head -30 /tmp/aiplat_workflow_prompt.txt 2>/dev/null | sed 's/^/   /'
 fi
 
-# ── §99m: 管理端菜单平面（NORM-MGMT-001；默认 WARNING）──
-# AIPLAT_MGMT_MENU_STRICT=1 → core/infra 未登记菜单可见性标识硬拦。
+# ── §99m: 管理端菜单平面（NORM-MGMT-001；默认 STRICT）──
+# Phase E：默认 STRICT；AIPLAT_MGMT_MENU_STRICT=0 降 WARNING。
 echo -n "§99m: mgmt menu plane: "
-if [ "${AIPLAT_MGMT_MENU_STRICT:-0}" = "1" ]; then
+if [ "${AIPLAT_MGMT_MENU_STRICT:-1}" != "0" ]; then
     _MM_CMD=(python3 scripts/check_mgmt_menu_plane.py --strict)
 else
     _MM_CMD=(python3 scripts/check_mgmt_menu_plane.py)
 fi
 if "${_MM_CMD[@]}" >/tmp/aiplat_mgmt_menu.txt 2>&1; then
     if grep -q '^WARNING:' /tmp/aiplat_mgmt_menu.txt 2>/dev/null; then
-        echo "⚠️ (extras; set AIPLAT_MGMT_MENU_STRICT=1 to hard-fail)"
+        echo "⚠️ (extras; set AIPLAT_MGMT_MENU_STRICT=0 to warn-only)"
         head -20 /tmp/aiplat_mgmt_menu.txt 2>/dev/null | sed 's/^/   /'
     else
         echo "✅"
@@ -1043,17 +1043,17 @@ else
     head -30 /tmp/aiplat_mgmt_menu.txt 2>/dev/null | sed 's/^/   /'
 fi
 
-# ── §99n: Factory HITL L1 reason 金标（NORM-HITL-001；默认 WARNING）──
-# AIPLAT_HITL_L1_STRICT=1 → 净增/误标/缺 HITL wait 测试硬拦。
+# ── §99n: Factory HITL L1 reason 金标（NORM-HITL-001；默认 STRICT）──
+# Phase E：默认 STRICT；AIPLAT_HITL_L1_STRICT=0 降 WARNING。
 echo -n "§99n: hitl L1 reason codes: "
-if [ "${AIPLAT_HITL_L1_STRICT:-0}" = "1" ]; then
+if [ "${AIPLAT_HITL_L1_STRICT:-1}" != "0" ]; then
     _HL_CMD=(python3 scripts/check_hitl_l1_reason_codes.py --strict)
 else
     _HL_CMD=(python3 scripts/check_hitl_l1_reason_codes.py)
 fi
 if "${_HL_CMD[@]}" >/tmp/aiplat_hitl_l1.txt 2>&1; then
     if grep -q '^WARNING:' /tmp/aiplat_hitl_l1.txt 2>/dev/null; then
-        echo "⚠️ (drift; set AIPLAT_HITL_L1_STRICT=1 to hard-fail)"
+        echo "⚠️ (drift; set AIPLAT_HITL_L1_STRICT=0 to warn-only)"
         head -20 /tmp/aiplat_hitl_l1.txt 2>/dev/null | sed 's/^/   /'
     else
         echo "✅"
@@ -1080,18 +1080,19 @@ else
     head -30 /tmp/aiplat_break_glass.txt 2>/dev/null | sed 's/^/   /'
 fi
 
-# ── §99p: C4 security-review bot fallback（默认 WARNING）──
-# AIPLAT_SECURITY_BOT_UNAVAILABLE=1 且缺 security-review label → WARNING；STRICT 硬拦。
+# ── §99p: C4 security-review bot fallback（默认 STRICT）──
+# Phase E：默认 STRICT；AIPLAT_SECURITY_REVIEW_STRICT=0 降 WARNING。
+# AIPLAT_SECURITY_BOT_UNAVAILABLE=1 且缺 security-review label → 触发。
 # 正确路径：打 PR label security-review 并记人工审查；勿注释守卫冒充豁免。
 echo -n "§99p: security-review fallback: "
-if [ "${AIPLAT_SECURITY_REVIEW_STRICT:-0}" = "1" ]; then
+if [ "${AIPLAT_SECURITY_REVIEW_STRICT:-1}" != "0" ]; then
     _SR_CMD=(python3 scripts/check_security_review_fallback.py --strict)
 else
     _SR_CMD=(python3 scripts/check_security_review_fallback.py)
 fi
 if "${_SR_CMD[@]}" >/tmp/aiplat_sec_review_fb.txt 2>&1; then
     if grep -q '^WARNING:' /tmp/aiplat_sec_review_fb.txt 2>/dev/null; then
-        echo "⚠️ (bot down without label; set AIPLAT_SECURITY_REVIEW_STRICT=1 to hard-fail)"
+        echo "⚠️ (bot down without label; set AIPLAT_SECURITY_REVIEW_STRICT=0 to warn-only)"
         head -10 /tmp/aiplat_sec_review_fb.txt 2>/dev/null | sed 's/^/   /'
     else
         echo "✅"
@@ -1102,17 +1103,17 @@ else
     head -20 /tmp/aiplat_sec_review_fb.txt 2>/dev/null | sed 's/^/   /'
 fi
 
-# ── §99q: 契约语义探针 D1（G2；默认 WARNING）──
-# AIPLAT_CONTRACT_PROBES_STRICT=1 → 硬拦；正确路径：修 run/session/auth/facade 语义，勿只写 changelog。
+# ── §99q: 契约语义探针 D1（G2；默认 STRICT）──
+# Phase E：默认 STRICT；AIPLAT_CONTRACT_PROBES_STRICT=0 降 WARNING。正确路径：修 run/session/auth/facade，勿只写 changelog。
 echo -n "§99q: contract probes: "
-if [ "${AIPLAT_CONTRACT_PROBES_STRICT:-0}" = "1" ]; then
+if [ "${AIPLAT_CONTRACT_PROBES_STRICT:-1}" != "0" ]; then
     _CP_CMD=(python3 scripts/contract_probes/run_all.py --strict)
 else
     _CP_CMD=(python3 scripts/contract_probes/run_all.py)
 fi
 if "${_CP_CMD[@]}" >/tmp/aiplat_contract_probes.txt 2>&1; then
     if grep -q '^WARNING:' /tmp/aiplat_contract_probes.txt 2>/dev/null; then
-        echo "⚠️ (set AIPLAT_CONTRACT_PROBES_STRICT=1 to hard-fail)"
+        echo "⚠️ (set AIPLAT_CONTRACT_PROBES_STRICT=0 to warn-only)"
         head -30 /tmp/aiplat_contract_probes.txt 2>/dev/null | sed 's/^/   /'
     else
         echo "✅"
@@ -1123,17 +1124,17 @@ else
     head -40 /tmp/aiplat_contract_probes.txt 2>/dev/null | sed 's/^/   /'
 fi
 
-# ── §99r: SYS_ARCH changelog probes + 长度（D2；默认 WARNING）──
-# AIPLAT_SYS_ARCH_PROBES_STRICT=1 → 硬拦；超长用 --apply-archive。
+# ── §99r: SYS_ARCH changelog probes + 长度（D2；默认 STRICT）──
+# Phase E：默认 STRICT；AIPLAT_SYS_ARCH_PROBES_STRICT=0 降 WARNING；超长用 --apply-archive。
 echo -n "§99r: sys_arch changelog probes: "
-if [ "${AIPLAT_SYS_ARCH_PROBES_STRICT:-0}" = "1" ]; then
+if [ "${AIPLAT_SYS_ARCH_PROBES_STRICT:-1}" != "0" ]; then
     _SAP_CMD=(python3 scripts/check_sys_arch_changelog_probes.py --strict)
 else
     _SAP_CMD=(python3 scripts/check_sys_arch_changelog_probes.py)
 fi
 if "${_SAP_CMD[@]}" >/tmp/aiplat_sys_arch_probes.txt 2>&1; then
     if grep -q '^WARNING:' /tmp/aiplat_sys_arch_probes.txt 2>/dev/null; then
-        echo "⚠️ (set AIPLAT_SYS_ARCH_PROBES_STRICT=1 to hard-fail)"
+        echo "⚠️ (set AIPLAT_SYS_ARCH_PROBES_STRICT=0 to warn-only)"
         head -30 /tmp/aiplat_sys_arch_probes.txt 2>/dev/null | sed 's/^/   /'
     else
         echo "✅"
