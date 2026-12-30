@@ -4,19 +4,19 @@ volume_id: product-capability
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-30T15:40:20Z"
+generated_at: "2026-12-30T16:22:33Z"
 audience: "产品负责人、技术评估者、客户技术链"
 core_question: "能解决什么问题？能力边界在哪？"
 priority: P1
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "2090ab2d0472630eee7adadac32327ead26134e5f4400d7708fb2b0a2b5fbf02"
+caps_sha256: "922997cffd0c5bbfa471fe71ef97eaf57261af72a4607675de99e66655f959d3"
 scores_sha256: "bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=2090ab2d0472630eee7adadac32327ead26134e5f4400d7708fb2b0a2b5fbf02 scores_sha256=bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2 -->
+<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=922997cffd0c5bbfa471fe71ef97eaf57261af72a4607675de99e66655f959d3 scores_sha256=bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2 -->
 
 # aiPlat 产品能力白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 能解决什么问题？能力边界在哪？ |
 | 优先级 | P1 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-30T15:40:20Z` |
-| CAPABILITIES sha256 | `2090ab2d0472…` |
+| 生成时间 (UTC) | `2026-12-30T16:22:33Z` |
+| CAPABILITIES sha256 | `922997cffd0c…` |
 | assessment-scores sha256 | `bd7da6b9e880…` |
 
 ## 1. 本卷论证目标
@@ -1325,7 +1325,7 @@ _(节选；全文见权威源)_
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 734 | 462 | 60 | 1256 |
+| Harness 执行引擎 | 735 | 462 | 60 | 1257 |
 | 记忆子系统 | 40 | 55 | 0 | 95 |
 | 知识引擎（本体） | 291 | 641 | 24 | 956 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
@@ -1370,7 +1370,7 @@ _(节选；全文见权威源)_
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2917** | **3009** | **269** | **6195** |
+| **总计** | **2918** | **3009** | **269** | **6196** |
 
 ### 3.2 上手路径（节选）
 
@@ -1501,7 +1501,7 @@ git pull origin main
 ### Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 5265 capabilities (caps_count) | 5265 symbols (provides)
+> Version: 1.1.0 | 34 domains | 5268 capabilities (caps_count) | 5268 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 

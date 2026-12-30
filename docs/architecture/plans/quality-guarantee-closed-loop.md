@@ -127,9 +127,14 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 | 默认 | **WARNING**；`AIPLAT_CONTRACT_PROBES_STRICT=1` / `--strict` 硬拦 |
 | 口径 | changelog「不改变…」**不再单独**过敏感面门；须探针绿（稳定后再默认 STRICT） |
 
-## Phase D+（后续）
+## Phase D+（本切片：`chore/quality-guarantee-phase-d-plus`）
 
-D2：SYS_ARCH changelog 要求 `probes:` 字段；超长 changelog 迁 archive。
+| 项 | 交付 |
+|----|------|
+| D2 检查 | `scripts/check_sys_arch_changelog_probes.py`（敏感声明须 `probes:`；`keep_head=40`） |
+| 归档 | `docs/architecture/archive/sys-arch-changelog.md`（`--apply-archive`） |
+| 接线 | `architecture_guard` **§99r** + pre-commit Phase **43n** |
+| 默认 | **WARNING**；`AIPLAT_SYS_ARCH_PROBES_STRICT=1` / `--strict` 硬拦 |
 
 ## 裁决（A1 摘要）
 

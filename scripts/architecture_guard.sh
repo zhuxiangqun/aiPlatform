@@ -1123,6 +1123,27 @@ else
     head -40 /tmp/aiplat_contract_probes.txt 2>/dev/null | sed 's/^/   /'
 fi
 
+# ── §99r: SYS_ARCH changelog probes + 长度（D2；默认 WARNING）──
+# AIPLAT_SYS_ARCH_PROBES_STRICT=1 → 硬拦；超长用 --apply-archive。
+echo -n "§99r: sys_arch changelog probes: "
+if [ "${AIPLAT_SYS_ARCH_PROBES_STRICT:-0}" = "1" ]; then
+    _SAP_CMD=(python3 scripts/check_sys_arch_changelog_probes.py --strict)
+else
+    _SAP_CMD=(python3 scripts/check_sys_arch_changelog_probes.py)
+fi
+if "${_SAP_CMD[@]}" >/tmp/aiplat_sys_arch_probes.txt 2>&1; then
+    if grep -q '^WARNING:' /tmp/aiplat_sys_arch_probes.txt 2>/dev/null; then
+        echo "⚠️ (set AIPLAT_SYS_ARCH_PROBES_STRICT=1 to hard-fail)"
+        head -30 /tmp/aiplat_sys_arch_probes.txt 2>/dev/null | sed 's/^/   /'
+    else
+        echo "✅"
+    fi
+else
+    echo "❌"
+    FAIL=1
+    head -40 /tmp/aiplat_sys_arch_probes.txt 2>/dev/null | sed 's/^/   /'
+fi
+
 # ── §73: Capability consumer verification (replaces deprecated caller_verify.sh) ──
 # Phase 2.5 method-level wiring runs in phase_check.sh (method_verify.sh + wiring tests).
 echo -n "§73: capability consumers wired: "

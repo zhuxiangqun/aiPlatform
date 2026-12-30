@@ -57,4 +57,4 @@ items:
     title: 宣称完成前缺陷门禁
     class: process
     mechanize: keep
-    notes: Phase C scope/break_glass/C4 + Phase D contract_probes §99q；独立审查过程仍 checklist / G3 分模式
+    notes: Phase C scope/break_glass/C4 + Phase D contract_probes §99q + Phase D+ SYS_ARCH probes §99r；独立审查过程仍 checklist / G3 分模式

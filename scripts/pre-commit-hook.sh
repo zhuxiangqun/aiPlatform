@@ -625,6 +625,20 @@ if [ -z "${SKIP_CONTRACT_PROBES:-}" ]; then
     echo "  ✅ contract probes"
 fi
 
+# ── Phase 43n: SYS_ARCH changelog probes D2 (default WARNING) ──
+if [ -z "${SKIP_SYS_ARCH_PROBES:-}" ]; then
+    if [ "${AIPLAT_SYS_ARCH_PROBES_STRICT:-0}" = "1" ]; then
+        if ! python3 "$WORKSPACE/scripts/check_sys_arch_changelog_probes.py" --strict; then
+            echo "  ❌ SYS_ARCH changelog probes/length (D2)."
+            echo "  → Add probes: all|n/a|... on sensitive claims; or --apply-archive"
+            exit 1
+        fi
+    else
+        python3 "$WORKSPACE/scripts/check_sys_arch_changelog_probes.py" || true
+    fi
+    echo "  ✅ sys_arch changelog probes"
+fi
+
 # ── Phase 46: Entity registration guard (agent_type, API key, directory whitelist) ──
 if [ -z "${SKIP_ENTITY_GUARD:-}" ]; then
     ENTITY_ISSUES=0

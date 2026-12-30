@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5265
+total_capabilities: 5268
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -20163,7 +20163,7 @@ domains:
   platform-governance:
     section: "二十一"
     section_name: "平台治理"
-    caps_count: 55
+    caps_count: 58
     provides:
       - symbol: "GovernancePipeline"
         module: core/apps/evaluation/governance_pipeline.py
@@ -20390,6 +20390,21 @@ domains:
         type: function
         signature: '物化全部 Agent 种子：缺失则安装；种子 version 更高时可升级覆盖。'
         module: aiPlat-core/core/management/agent_seed_sync.py
+      - symbol: "check"
+        module: scripts/check_sys_arch_changelog_probes.py
+        type: function
+        signature: "check(*,strict,keep_head)→int — SYS_ARCH changelog 长度与 probes: 字段"
+        notes: "Phase D+ / §99r / Phase 43n"
+      - symbol: "apply_archive"
+        module: scripts/check_sys_arch_changelog_probes.py
+        type: function
+        signature: "apply_archive(*,keep_head)→int — 超长条目迁 archive 并补 probes: n/a"
+        notes: ""
+      - symbol: "main"
+        module: scripts/check_sys_arch_changelog_probes.py
+        type: function
+        signature: "main(argv=None)→int — CLI（--strict/--apply-archive/--keep-head）"
+        notes: ""
     breaks: []
     consumers_expected:
       - module: "scripts/verify_capability_truth.py"
