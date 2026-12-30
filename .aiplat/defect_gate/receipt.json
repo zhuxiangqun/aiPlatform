@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-30T20:28:00+08:00",
+  "reviewed_at": "2026-12-30T21:15:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "7e5885d8086834342e2768f9ff87eb481db5c93d",
-  "diff_sha256": "57926283f3bd3d7b7d371cf2f8752e3b0d140da57df5630a1f233a29adaafb4d",
-  "head_sha": "52ad6537defe9bb8e272ac95ef7f0ef7e7b2d511",
+  "diff_sha256": "4995b129cdacf53da0cf5cd5b7a523467a57d689a50eaaa305433a046c69f7b8",
+  "head_sha": "c613e2ac58e0b2ce36dcea912ec877ca2ce039e1",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,7 +16,7 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Local lock only. solo_self_approved. scope: non-sensitive (scripts/tests/docs/guard wiring for NORM-POLICY-001). Default WARNING until AIPLAT_POLICY_SINGLE_STRICT=1; runtime single-check semantics remain checklist. head_sha informational; diff_sha256 is the lock.",
+  "note": "Local lock only. solo_self_approved. scope: non-sensitive (scripts/tests/docs/guard wiring for NORM-CONTENT-003). Default WARNING until AIPLAT_WORKFLOW_PROMPT_STRICT=1; SOP ownership semantics remain checklist. head_sha informational; diff_sha256 is the lock.",
   "norm_checklist_pass": true,
   "norm_ids_checked": [
     "NORM-MODEL-002",
