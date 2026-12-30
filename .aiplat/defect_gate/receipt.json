@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-30T18:50:00+08:00",
+  "reviewed_at": "2026-12-30T18:55:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "7e5885d8086834342e2768f9ff87eb481db5c93d",
-  "diff_sha256": "f32fd29cbcfa7358614f210b83a472029b2eed584f200c40d3f9a98977a90a07",
-  "head_sha": "6ba4a06ca4cfea74f1b4dd5623341b9b99407238",
+  "diff_sha256": "ada5d76cb5f445ae9215dc3d7943c6ee5b794d7d6886a496d696dfce0b29ad03",
+  "head_sha": "50ace5c23da0c4357d56d2ac0956eb9e9a584b9b",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,7 +16,7 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Local lock only. solo_self_approved. scope: docs-only (CAPS AUTO-STATS + whitepapers sync for #1191 contracts-guard). head_sha informational; diff_sha256 is the lock.",
+  "note": "Local lock only. solo_self_approved. scope: non-sensitive (NORM-INJECT-001 allowlist). Rebased onto b-cost CAPS fix. head_sha informational; diff_sha256 is the lock.",
   "norm_checklist_pass": true,
   "norm_ids_checked": [
     "NORM-MODEL-002",
@@ -32,7 +32,8 @@
     "NORM-SEC-002",
     "NORM-YAML-001",
     "NORM-COST-001",
-    "NORM-GATE-001"
+    "NORM-GATE-001",
+    "NORM-INJECT-001"
   ],
   "arch_guard_pass": true
 }
