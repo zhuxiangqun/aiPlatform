@@ -97,6 +97,10 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 
 见 gaps 台账 `mechanize` 列。B 一律 WARNING/baseline → ratchet → ERROR。
 
+| 切片 | 状态 | 交付 |
+|------|:----:|------|
+| B-cost（`chore/quality-guarantee-phase-b-cost`） | 本 PR | `check_footprint_ladder.py`：新生产 .py 无 caller；**>3 硬拦**；1–3 WARNING（`AIPLAT_FOOTPRINT_STRICT=1` 升全量 ERROR）；`architecture_guard` §99g + pre-commit Phase 43c |
+
 ## Phase C（后续）
 
 - `independent_review_mode`：`AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1`  

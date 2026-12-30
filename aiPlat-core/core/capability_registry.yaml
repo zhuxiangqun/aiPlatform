@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5199
+total_capabilities: 5203
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -13936,7 +13936,7 @@ domains:
   skill-system:
     section: "六"
     section_name: "Skill 系统"
-    caps_count: 270
+    caps_count: 274
     provides:
       - symbol: "finalize_skill_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -14769,6 +14769,26 @@ domains:
         type: function
         signature: "check(*,base)→int — CAPS↔registry 同批 + auto_register --check-only"
         notes: "G5 dual register"
+      - symbol: "check"
+        module: scripts/check_footprint_ladder.py
+        type: function
+        signature: "check(*,base,strict,warn_only,max_zero)→int — 新生产.py 无caller；>3硬拦"
+        notes: "NORM-COST-001 / §99g / Phase 43c"
+      - symbol: "list_new_production_py"
+        module: scripts/check_footprint_ladder.py
+        type: function
+        signature: "list_new_production_py(*,base)→list[str] — 相对base新增生产.py"
+        notes: "排除 tests/__init__"
+      - symbol: "load_allowlist"
+        module: scripts/check_footprint_ladder.py
+        type: function
+        signature: "load_allowlist()→set[str] — grandfather 路径"
+        notes: "baselines/footprint_ladder_allowlist.txt"
+      - symbol: "count_production_callers"
+        module: scripts/check_footprint_ladder.py
+        type: function
+        signature: "count_production_callers(rel)→list[str] — 非测试生产引用"
+        notes: "rg 模块名/import 路径"
       - symbol: "check_team_routing_mode"
         module: scripts/check_team_routing_mode.py
         type: doc

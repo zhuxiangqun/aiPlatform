@@ -441,6 +441,26 @@ if [ -z "${SKIP_DUAL_CAPABILITY_REGISTER:-}" ]; then
     echo "  ✅ G5 dual capability register"
 fi
 
+# ── Phase 43c: footprint ladder (NORM-COST-001; >3 zero-caller hard) ──
+if [ -z "${SKIP_FOOTPRINT_LADDER:-}" ]; then
+    _FP_BASE="origin/main"
+    if ! git rev-parse --verify "$_FP_BASE" >/dev/null 2>&1; then
+        _FP_BASE="HEAD"
+    fi
+    _FP_ARGS=(--base "$_FP_BASE")
+    if [ "${AIPLAT_FOOTPRINT_WARN_ONLY:-0}" = "1" ]; then
+        _FP_ARGS+=(--warn-only)
+    elif [ "${AIPLAT_FOOTPRINT_STRICT:-0}" = "1" ]; then
+        _FP_ARGS+=(--strict)
+    fi
+    if ! python3 "$WORKSPACE/scripts/check_footprint_ladder.py" "${_FP_ARGS[@]}"; then
+        echo "  ❌ Footprint ladder failed (>3 new production .py with 0 callers)."
+        echo "  → Wire callers before adding more files, or set SKIP_FOOTPRINT_LADDER=1 (not recommended)."
+        exit 1
+    fi
+    echo "  ✅ Footprint ladder"
+fi
+
 # ── Phase 46: Entity registration guard (agent_type, API key, directory whitelist) ──
 if [ -z "${SKIP_ENTITY_GUARD:-}" ]; then
     ENTITY_ISSUES=0

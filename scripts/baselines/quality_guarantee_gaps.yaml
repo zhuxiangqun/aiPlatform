@@ -17,7 +17,7 @@ items:
     title: 新能力成本阶梯
     class: process
     mechanize: P1
-    notes: 扩 check_cost_ladder / caller>3 硬拦后再升
+    notes: check_footprint_ladder.py 已接线 §99g/Phase 43c；>3 无 caller 硬拦、1–3 WARNING；enforce=guard 另开 PR
   - id: NORM-INJECT-001
     title: skip_claude_md 使用边界
     class: process

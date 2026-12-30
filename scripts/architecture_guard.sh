@@ -894,6 +894,29 @@ else
     head -30 /tmp/aiplat_dual_cap.txt 2>/dev/null | sed 's/^/   /'
 fi
 
+# ── §99g: footprint ladder（NORM-COST-001；>3 无 caller 硬拦；1–3 默认 WARNING）──
+# AIPLAT_FOOTPRINT_STRICT=1 → 任一无 caller 硬拦；AIPLAT_FOOTPRINT_WARN_ONLY=1 → 永不 FAIL。
+echo -n "§99g: footprint ladder: "
+_FP_BASE="${AIPLAT_FOOTPRINT_BASE:-origin/main}"
+_FP_ARGS=(--base "$_FP_BASE")
+if [ "${AIPLAT_FOOTPRINT_WARN_ONLY:-0}" = "1" ]; then
+    _FP_ARGS+=(--warn-only)
+elif [ "${AIPLAT_FOOTPRINT_STRICT:-0}" = "1" ]; then
+    _FP_ARGS+=(--strict)
+fi
+if python3 scripts/check_footprint_ladder.py "${_FP_ARGS[@]}" >/tmp/aiplat_footprint.txt 2>&1; then
+    if grep -q '^WARNING:' /tmp/aiplat_footprint.txt 2>/dev/null; then
+        echo "⚠️ (1–3 zero-caller; set AIPLAT_FOOTPRINT_STRICT=1 to hard-fail)"
+        head -20 /tmp/aiplat_footprint.txt 2>/dev/null | sed 's/^/   /'
+    else
+        echo "✅"
+    fi
+else
+    echo "❌"
+    FAIL=1
+    head -30 /tmp/aiplat_footprint.txt 2>/dev/null | sed 's/^/   /'
+fi
+
 # ── §73: Capability consumer verification (replaces deprecated caller_verify.sh) ──
 # Phase 2.5 method-level wiring runs in phase_check.sh (method_verify.sh + wiring tests).
 echo -n "§73: capability consumers wired: "

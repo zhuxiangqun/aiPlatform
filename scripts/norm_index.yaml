@@ -559,12 +559,18 @@ norms:
   - CLAUDE.md#20-新能力成本阶梯
   class: process
   enforce: agent_checklist
+  # 机械投影：check_footprint_ladder（>3 硬拦）；勿为冲 hard_invariant 占比改 enforce=guard
+  guards:
+  - script:scripts/check_footprint_ladder.py
+  - arch_guard:§99g
   agent_checks:
   - 新增能力按阶梯 1→6；跳级须在 PR 论证
   - 一次提交勿批量新建 3+ 无 caller 文件
   touch_globs:
   - '**/core/harness/**'
   - '**/core/engine/**'
+  - '**/check_footprint_ladder.py'
+  - '**/footprint_ladder_allowlist.txt'
 - id: NORM-COST-002
   title: 成本阶梯脚本投影
   source:

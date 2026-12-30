@@ -132,6 +132,16 @@ mapping:
     domain: skill-system
   - pattern: "scripts/check_arch_guard_messages"
     domain: skill-system
+  - pattern: "scripts/check_footprint_ladder"
+    domain: platform-governance
+  - pattern: "scripts/check_purpose_profiles_ratchet"
+    domain: platform-governance
+  - pattern: "scripts/check_dual_capability_register"
+    domain: platform-governance
+  - pattern: "scripts/check_cost_ladder"
+    domain: platform-governance
+  - pattern: "scripts/report_quality_guarantee_posture"
+    domain: platform-governance
 
   # ── Frontend ──
   - pattern: "frontend/src/components/"
