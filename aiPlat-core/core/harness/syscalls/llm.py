@@ -1626,27 +1626,47 @@ _SOURCE_TO_PURPOSE = {
 }
 
 
+def _canonical_purpose(raw: Optional[str]) -> Optional[str]:
+    """factory_* 逻辑名并入 llm_profile 已有 purpose；失败则原样返回。
+
+    Args:
+        raw: 调用方或 trace 上的 purpose 字符串。
+    """
+    if raw is None:
+        return None
+    s = str(raw).strip()
+    if not s:
+        return None
+    try:
+        from core.harness.execution.generation_protocol import _alias_purpose
+
+        return _alias_purpose(s)
+    except Exception:
+        logging.getLogger(__name__).debug("purpose alias skipped", exc_info=True)
+        return s
+
+
 def _resolve_llm_purpose(
     purpose: Optional[str] = None,
     trace_context: Optional[Dict[str, Any]] = None,
     extra_context: Optional[Dict[str, Any]] = None,
 ) -> Optional[str]:
     if purpose and str(purpose).strip():
-        return str(purpose).strip()
+        return _canonical_purpose(purpose)
     for src in (trace_context, extra_context):
         if not isinstance(src, dict):
             continue
         for key in ("purpose", "llm_purpose"):
             raw = src.get(key)
             if raw is not None and str(raw).strip():
-                return str(raw).strip()
+                return _canonical_purpose(raw)
     # Same-task selection via best_model_for_purpose / get_default_model
     try:
         from core.harness.utils.model_injection import peek_routing_purpose
 
         peeked = peek_routing_purpose()
         if peeked:
-            return peeked
+            return _canonical_purpose(peeked)
     except Exception:
         logging.getLogger(__name__).debug("peek_routing_purpose failed", exc_info=True)
     # Long-tail: map known source tags when purpose omitted
@@ -1658,7 +1678,7 @@ def _resolve_llm_purpose(
             continue
         mapped = _SOURCE_TO_PURPOSE.get(source)
         if mapped:
-            return mapped
+            return _canonical_purpose(mapped)
         if source.startswith("workflow_plan_"):
             return "reasoning"
         if source.startswith("skill"):

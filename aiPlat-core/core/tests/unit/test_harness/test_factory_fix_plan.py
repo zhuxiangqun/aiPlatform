@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 
 from core.harness.execution.factory_fix_plan import (
+    _agent_label,
     apply_no_platform_handler_fixes,
     blame_bugs_from_report,
     bugs_need_invoke_role_realign,
@@ -15,6 +16,17 @@ from core.harness.execution.factory_fix_plan import (
     plan_fix_from_report,
     realign_test_cases_invoke_roles,
 )
+
+
+def test_agent_label_reads_config_not_builtin_zh_roles():
+    """展示名只来自团队配置；无配置时回退 agent_id（禁 harness 中文角色表）。"""
+    stages = [
+        {"agent_id": "agent_engineer", "agent_name": "自定义展示名"},
+        {"agent_id": "frontend_developer"},
+    ]
+    assert _agent_label(stages, "agent_engineer", "agent_app") == "自定义展示名"
+    assert _agent_label(stages, "frontend_developer", "frontend") == "frontend_developer"
+    assert _agent_label([], "", "frontend") == "frontend"
 
 VIDEOSENSE_MANIFEST = {
     "app_name": "videosense",

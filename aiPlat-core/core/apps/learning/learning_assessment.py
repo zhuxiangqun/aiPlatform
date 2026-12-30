@@ -137,25 +137,16 @@ async def _assess_open(
 
     answer_text = str(student_answer)[:3000]
 
-    prompt = f"""你是 AI 学习教练的评估导师。请根据评分标准评估学生回答。用中文回复。
+    from core.apps.learning.prompts import register_learning_prompts
+    from core.harness.utils.prompt_loader import _sync_resolve
 
-【题目】
-{question}
-
-【评分标准】
-{rubric}
-
-【学生回答】
-{answer_text}
-
-【评估要求】
-1. 严格根据评分标准给分，不要因回答简短就直接扣分——只要覆盖了评分标准中的要点就应该给分。
-2. feedback 要具体，指出哪里做得好、哪里可以改进。
-3. weak_points 列出学生没有完全掌握的概念点。
-4. next_step 给出可执行的下一步学习建议。
-
-请返回纯 JSON（不含 markdown 代码块标记）：
-{{"score": 0-100, "passed": true/false, "feedback": "中文评语", "weak_points": ["..."], "next_step": "..."}}"""
+    register_learning_prompts()
+    prompt = _sync_resolve(
+        "learning-assess-open-ended",
+        question=question,
+        rubric=rubric,
+        answer_text=answer_text,
+    )
 
     try:
         from core.harness.syscalls.llm import sys_llm_generate
@@ -258,20 +249,16 @@ async def _assess_coding(
     rubric = exercise.get("rubric", "")
     question = exercise.get("question", "")
 
-    prompt = f"""你是 AI 学习教练的代码评审导师。用中文评估学生代码。
+    from core.apps.learning.prompts import register_learning_prompts
+    from core.harness.utils.prompt_loader import _sync_resolve
 
-【题目要求】
-{question}
-
-【评分标准】
-{rubric}
-
-【学生代码】
-{code[:2000]}
-
-【评估要求】
-请返回纯 JSON：
-{{"score": 0-100, "passed": true/false, "feedback": "中文评语（指出代码优点和需改进的地方）", "weak_points": ["..."], "next_step": "..."}}"""
+    register_learning_prompts()
+    prompt = _sync_resolve(
+        "learning-assess-coding",
+        question=question,
+        rubric=rubric,
+        code=code[:2000],
+    )
 
     try:
         from core.harness.syscalls.llm import sys_llm_generate

@@ -139,7 +139,7 @@ class PipelineOrchestrateMixin:
                 # 为什么：run() 直调 skill，不经 _exec_single_stage 的 while；
                 # upstream_coverage / generation_contract 打回会 pop 产物并设
                 # _constraint_retry_pending——此处必须同阶段重跑，否则空推进下一阶段
-                # （表现：系统架构师「被跳过」、无 architecture 卡/无 HITL）。
+                # （表现：HITL 阶段被跳过、无 output_artifact 卡/无暂停）。
                 _constraint_retries = 0
                 try:
                     _max_constraint = int(
@@ -262,7 +262,7 @@ class PipelineOrchestrateMixin:
                     break
                 else:
                     # 为什么：HITL 阶段若产物被 coverage/contract 打回 pop 掉且未重跑成功，
-                    # phase 仍可能是 executing——禁止空推进（架构师卡消失）。
+                    # phase 仍可能是 executing——禁止空推进（HITL 卡消失）。
                     _art_key = str(getattr(stage, "output_artifact", "") or "").strip()
                     if (
                         bool(getattr(stage, "hitl", False))
@@ -649,7 +649,7 @@ class PipelineOrchestrateMixin:
                 logging.getLogger(__name__).debug('_stage_with_sem failed', exc_info=True)
             if paused:
                 # 为什么：不得直接 return paused——recovery/approve_session 会误标 done 并卸注册，
-                # 导致前端审批只写入 DB、引擎已不在等（VideoSense 架构师审批「跑一会儿又回来」）。
+                # 导致前端审批只写入 DB、引擎已不在等（HITL 审批后「跑一会儿又回来」）。
                 _log_hitl = logging.getLogger("pipeline_engine")
                 self._reject_feedback = ""
                 state.pop("_reject_feedback", None)

@@ -442,25 +442,18 @@ async def compile_chapter_body(chapter: ChapterContent, *, force: bool = False) 
     concepts_str = "\n".join(f"- {c}" for c in chapter.concepts)
     target_role = _path_meta(f"{chapter.path_id}_learner", "name") if _path_meta(f"{chapter.path_id}_learner", "name") != f"{chapter.path_id}_learner" else "学习者"
 
-    prompt = f"""你是 AI 学习教练 '{path_name}' 学习路径的课程编写助手。
-请为以下章节编写学习者读的课文正文。务必用中文撰写。
+    from core.apps.learning.prompts import register_learning_prompts
+    from core.harness.utils.prompt_loader import _sync_resolve
 
-【章节信息】
-标题: {chapter.title}
-目标读者: {target_role}
-预计学习时间: {chapter.estimated_minutes} 分钟
-核心概念:
-{concepts_str}
-
-【编写要求】
-1. 用对话式、易读的中文写作，避免学术腔。
-2. 每个概念解释时附带一个具体的、非技术的例子。
-3. 如果概念之间有逻辑依赖，按"先理解 A 才能理解 B"的顺序组织。
-4. 正文控制在 1500-2500 字。
-5. 不要包含习题或作业——那些已经由人工策划好了。
-6. 如果涉及代码，用 Python 示例，注释用中文。
-
-请直接输出课文正文（不要加前言、不要标注"课文正文"标题）。"""
+    register_learning_prompts()
+    prompt = _sync_resolve(
+        "learning-chapter-body",
+        path_name=path_name,
+        title=chapter.title,
+        target_role=target_role,
+        estimated_minutes=str(chapter.estimated_minutes),
+        concepts_str=concepts_str,
+    )
 
     try:
         from core.harness.syscalls.llm import sys_llm_generate

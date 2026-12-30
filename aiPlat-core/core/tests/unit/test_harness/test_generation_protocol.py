@@ -38,6 +38,36 @@ def test_resolve_purpose_aliases_factory_names():
     )
 
 
+def test_best_model_for_purpose_aliases_factory_codegen_before_pipeline(monkeypatch):
+    """选模唯一入口必须先别名，否则 purpose_profiles 打空、落到本地 14b 短答。"""
+    from core.harness.utils import model_injection as mi
+
+    seen: list = []
+
+    monkeypatch.setattr(mi, "_get_session_model_override", lambda: None)
+    monkeypatch.setattr(mi, "_build_preferences", lambda purpose: seen.append(purpose) or {})
+    monkeypatch.setattr(mi, "_load_llm_profile", lambda: {"purpose_profiles": {}})
+    monkeypatch.setattr(mi, "_get_cached_model_manager", lambda: None)
+
+    class _Mgr:
+        def unified_pipeline(self, purpose, messages, prefs, profile_data):
+            seen.append(("pipe", purpose))
+            return "stub-cloud"
+
+    monkeypatch.setattr(mi, "_get_cached_model_manager", lambda: _Mgr())
+    monkeypatch.setattr(mi, "_ensure_adapter_models_injected", lambda mgr: None)
+    monkeypatch.setattr(
+        "core.harness.utils.task_model_lock.held_model_for_task",
+        lambda *a, **k: None,
+    )
+    monkeypatch.setattr(mi, "_log_model_selection", lambda *a, **k: None)
+
+    assert mi.best_model_for_purpose("factory_codegen") == "stub-cloud"
+    assert "code_gen" in seen
+    assert ("pipe", "code_gen") in seen
+    assert "factory_codegen" not in seen
+
+
 def test_gap_fill_slice_and_feedback():
     items = list(range(10))
     rem, _ = gap_fill_slice(items, 4, max_per_call=3)

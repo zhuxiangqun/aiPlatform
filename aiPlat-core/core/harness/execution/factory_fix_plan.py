@@ -377,8 +377,8 @@ def _resolve_team_agents(
             team_stages, ("test_cases", "test_questions"), ""
         ),
         # 测执：只认 skill_name / output_artifact=test_report。
-        # 禁止用 test_execution_mode.startswith("agent_")——QA 也是 agent_true_test，
-        # 会把「测试经理」误当成执行器，一键修复变成从 QA 重建。
+        # 禁止用 test_execution_mode.startswith("agent_")——QA 阶段也是
+        # agent_true_test，会把用例生成阶段误当成执行器，一键修复从 QA 重建。
         "executor": next(
             (
                 str(s.get("agent_id") or "").strip()
@@ -451,40 +451,30 @@ def _bug_execution_hint(bug: Dict[str, Any]) -> str:
     return ""
 
 
-# 逻辑角色键 → 展示名（非 agent_id；禁止写业务 Agent 专名）
-_ROLE_LABELS_ZH = {
-    "code": "程序员",
-    "frontend": "前端程序员",
-    "agent_app": "Agent 工程师",
-    "qa": "测试经理",
-    "executor": "测试执行器",
-    "architecture": "系统架构师",
-}
-
-
 def _agent_label(
     team_stages: Sequence[Dict[str, Any]],
     agent_id: str,
     role_key: str = "",
 ) -> str:
-    """阶段展示名：优先 agent_name，否则中文角色，再否则 agent_id。
+    """阶段展示名：只读团队配置，不内嵌业务中文角色表（NORM-KERNEL-001）。
 
     Args:
-        team_stages: 团队阶段配置。
+        team_stages: 团队阶段配置（可含 agent_name / display_name）。
         agent_id: agent 标识。
-        role_key: 逻辑角色键（agent_app/frontend/…）。
+        role_key: 逻辑角色键（agent_app/frontend/…）；仅在无 agent_id 时作回退。
     """
     aid = str(agent_id or "").strip()
     for s in team_stages or []:
         if not isinstance(s, dict):
             continue
         if str(s.get("agent_id") or "").strip() == aid:
-            name = str(s.get("agent_name") or "").strip()
+            name = str(
+                s.get("agent_name") or s.get("display_name") or ""
+            ).strip()
             if name:
                 return name
-    if role_key and role_key in _ROLE_LABELS_ZH:
-        return _ROLE_LABELS_ZH[role_key]
-    return aid or role_key or "?"
+    # 为什么：展示文案属 AGENT.md/团队配置；harness 只回退稳定 id，不写中文角色字典
+    return aid or str(role_key or "").strip() or "?"
 
 
 def _failures_blob(bug: Dict[str, Any]) -> str:
