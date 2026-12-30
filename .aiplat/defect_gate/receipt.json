@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-30T21:56:00+08:00",
+  "reviewed_at": "2026-12-30T22:25:00+08:00",
   "base_ref": "origin/main",
   "merge_base": "7e5885d8086834342e2768f9ff87eb481db5c93d",
-  "diff_sha256": "a6d6b8a353ee45a0c767fcc15cc50082cf4bd2850a9530626e05b8816f3234b1",
-  "head_sha": "093395858931994b6418bff2d0dc7107a198207a",
+  "diff_sha256": "fed80d677cd4abfecf785aa150bf53dc6db4387c5486fbbdb615aacae8af8c13",
+  "head_sha": "564654def51d91fa63db4546cb9dd5603d33509f",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,7 +16,7 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Local lock only. solo_self_approved. scope: non-sensitive (scripts/tests/docs/guard wiring for NORM-MGMT-001). Rebased onto b-content CAPS sync. Default WARNING until AIPLAT_MGMT_MENU_STRICT=1. head_sha informational; diff_sha256 is the lock.",
+  "note": "Local lock only. solo_self_approved. scope: non-sensitive (scripts/tests/docs/guard wiring for NORM-HITL-001). Default WARNING until AIPLAT_HITL_L1_STRICT=1; constraint retry remains checklist. head_sha informational; diff_sha256 is the lock.",
   "norm_checklist_pass": true,
   "norm_ids_checked": [
     "NORM-MODEL-002",
@@ -37,7 +37,8 @@
     "NORM-YAML-001",
     "NORM-COST-001",
     "NORM-GATE-001",
-    "NORM-INJECT-001"
+    "NORM-INJECT-001",
+    "NORM-HITL-001"
   ],
   "arch_guard_pass": true
 }
