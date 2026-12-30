@@ -4,6 +4,6 @@ items:
 - rule_count: 201
   map_keys: 201
   unmapped_count: 0
-  mapped_to_norm: 76
-  legacy_unmapped: 125
+  mapped_to_norm: 201
+  legacy_unmapped: 0
   set_diff_rules_minus_map: 0

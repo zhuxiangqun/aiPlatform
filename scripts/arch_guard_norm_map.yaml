@@ -3,92 +3,92 @@ updated: '2026-12-29'
 notes: 全覆盖旁路 map：每个 arch_guard rule_id → norm_id | legacy_unmapped。主键为 rule_id，禁止用
   §NN 作主键。P0 不删孤儿。
 map:
-  R040_3: legacy_unmapped
+  R040_3: NORM-MODEL-001
   adapter_no_direct_model_env_var: NORM-MODEL-001
-  agent_context_assembly_compliance: legacy_unmapped
+  agent_context_assembly_compliance: NORM-AGENT-002
   agent_direct_execute_other: NORM-AGENT-001
   agent_harness_internal_access: NORM-AGENT-001
   agent_init_no_direct_create_adapter: NORM-MODEL-001
   agent_md_handoff_5fields: NORM-AGENT-002
   agent_md_missing_handoff_fields: NORM-AGENT-002
   agent_md_too_large: NORM-AGENT-002
-  agent_nested_path: legacy_unmapped
+  agent_nested_path: NORM-AGENT-002
   agent_no_direct_execute_calls: NORM-AGENT-001
   agent_no_direct_harness_access: NORM-AGENT-001
-  agent_no_new_subclass_outside_approved: legacy_unmapped
-  agent_no_query_type_branching: legacy_unmapped
-  agent_split_1_bug: legacy_unmapped
-  agent_type_hardcoded: legacy_unmapped
+  agent_no_new_subclass_outside_approved: NORM-AGENT-001
+  agent_no_query_type_branching: NORM-AGENT-001
+  agent_split_1_bug: NORM-AGENT-001
+  agent_type_hardcoded: NORM-AGENT-001
   api_key_direct_env: NORM-SEC-001
   app_module_layout_core: NORM-LAYER-001
   app_module_layout_platform: NORM-LAYER-001
   app_no_api_server: NORM-LAYER-003
   app_no_direct_db: NORM-LAYER-003
-  auto_trigger_wired: legacy_unmapped
-  autolearner_audit_trail: legacy_unmapped
+  auto_trigger_wired: NORM-WIRE-001
+  autolearner_audit_trail: NORM-WIRE-001
   bare_except_pass_gate: NORM-SEC-002
   caller_verify_in_arch_guard: NORM-WIRE-001
   caller_verify_script_present: NORM-WIRE-001
-  canary_rollback_guard: legacy_unmapped
-  capability_duplication_cross_layer: legacy_unmapped
+  canary_rollback_guard: NORM-WIRE-001
+  capability_duplication_cross_layer: NORM-GATE-FEAT-001
   code_quality_bare_except: NORM-SEC-002
-  code_quality_naive_datetime: legacy_unmapped
+  code_quality_naive_datetime: NORM-SEC-002
   complete_module_unwired: NORM-WIRE-001
-  context_compression_thresholds: legacy_unmapped
-  context_priority_tags: legacy_unmapped
-  contract_first_api_schema: legacy_unmapped
-  core_module_backwards_dep_agents_to_harness: legacy_unmapped
-  core_module_backwards_dep_apps_to_harness_internal: legacy_unmapped
+  context_compression_thresholds: NORM-CACHE-001
+  context_priority_tags: NORM-CACHE-001
+  contract_first_api_schema: NORM-API-003
+  core_module_backwards_dep_agents_to_harness: NORM-LAYER-002
+  core_module_backwards_dep_apps_to_harness_internal: NORM-LAYER-002
   core_no_platform_routes: NORM-LAYER-004
-  dead_budget_tracking: legacy_unmapped
-  dead_callback_assignment: legacy_unmapped
-  dead_di_registration: legacy_unmapped
-  debug_exc_info_in_except: legacy_unmapped
-  deep_import_chain: legacy_unmapped
-  diag_check_fns_module_level: legacy_unmapped
-  diag_single_graph_build: legacy_unmapped
-  disabled_by_default: legacy_unmapped
-  duplicate_syscall_signatures: legacy_unmapped
-  embedding_bridge_integrated: legacy_unmapped
+  dead_budget_tracking: NORM-WIRE-001
+  dead_callback_assignment: NORM-WIRE-001
+  dead_di_registration: NORM-WIRE-001
+  debug_exc_info_in_except: NORM-SEC-002
+  deep_import_chain: NORM-LAYER-002
+  diag_check_fns_module_level: NORM-OBS-001
+  diag_single_graph_build: NORM-OBS-001
+  disabled_by_default: NORM-GATE-FEAT-001
+  duplicate_syscall_signatures: NORM-API-003
+  embedding_bridge_integrated: NORM-KB-001
   engine_business_agnostic: NORM-KERNEL-001
   engine_skill_execution_type: NORM-CONTENT-002
-  engine_skill_quality_lint: legacy_unmapped
-  enterprise_gateway_wired: legacy_unmapped
-  error_reflector_method_wired: legacy_unmapped
-  error_reflector_wired: legacy_unmapped
+  engine_skill_quality_lint: NORM-CONTENT-002
+  enterprise_gateway_wired: NORM-WIRE-001
+  error_reflector_method_wired: NORM-WIRE-001
+  error_reflector_wired: NORM-WIRE-001
   error_swallowing: NORM-SEC-002
-  eval_pure_no_state_mutation: legacy_unmapped
-  evolution_nightly_cron: legacy_unmapped
+  eval_pure_no_state_mutation: NORM-OBS-001
+  evolution_nightly_cron: NORM-WIRE-001
   execute_path_uniqueness: NORM-API-002
-  experience_vector_integrated: legacy_unmapped
+  experience_vector_integrated: NORM-KB-001
   extension_cost_hierarchy: NORM-COST-002
-  failure_strategy_fields: legacy_unmapped
-  fanout_parallel_required: legacy_unmapped
-  fde_no_entry_triad_parallel: legacy_unmapped
-  fde_no_hardcoded_action_branch: legacy_unmapped
-  fde_no_parallel_fde_api: legacy_unmapped
-  fde_no_workbench_direct_harness: legacy_unmapped
-  gateway_rate_limiting: legacy_unmapped
-  generated_code_stale: legacy_unmapped
-  graph_context_injection: legacy_unmapped
+  failure_strategy_fields: NORM-RUNTIME-004
+  fanout_parallel_required: NORM-RUNTIME-004
+  fde_no_entry_triad_parallel: NORM-KERNEL-001
+  fde_no_hardcoded_action_branch: NORM-KERNEL-001
+  fde_no_parallel_fde_api: NORM-LAYER-002
+  fde_no_workbench_direct_harness: NORM-LAYER-002
+  gateway_rate_limiting: NORM-SEC-001
+  generated_code_stale: NORM-WIRE-001
+  graph_context_injection: NORM-KB-001
   guard_frontend_path_contract: NORM-FRONT-001
-  hallucination_in_rag_pipeline: legacy_unmapped
-  hallucination_tracker_method_wired: legacy_unmapped
-  hallucination_tracker_wired: legacy_unmapped
+  hallucination_in_rag_pipeline: NORM-KB-001
+  hallucination_tracker_method_wired: NORM-KB-001
+  hallucination_tracker_wired: NORM-KB-001
   hardcoded_system_roles: NORM-CONTENT-001
   harness_business_enum_import: NORM-KERNEL-001
-  harness_no_new_subclass: legacy_unmapped
-  implicit_feedback_endpoint: legacy_unmapped
-  implicit_feedback_wired: legacy_unmapped
-  impractical_threshold: legacy_unmapped
-  indirect_workspace_context: legacy_unmapped
+  harness_no_new_subclass: NORM-AGENT-001
+  implicit_feedback_endpoint: NORM-WIRE-001
+  implicit_feedback_wired: NORM-WIRE-001
+  impractical_threshold: NORM-SEC-002
+  indirect_workspace_context: NORM-AGENT-002
   infra_agnostic_app_names: NORM-KERNEL-002
   infra_agnostic_crypto_salts: NORM-KERNEL-002
   infra_agnostic_dev_paths: NORM-KERNEL-002
   infra_agnostic_gpu_models: NORM-KERNEL-002
   infra_no_vendor_strings: NORM-KERNEL-002
-  injection_guard_present: legacy_unmapped
-  kbapi_path_refresh_mismatch: legacy_unmapped
+  injection_guard_present: NORM-CONTENT-001
+  kbapi_path_refresh_mismatch: NORM-KB-001
   kernel_agnostic_artifact_keys: NORM-KERNEL-001
   kernel_agnostic_business_roles: NORM-KERNEL-001
   kernel_agnostic_channel_adapters: NORM-KERNEL-001
@@ -99,56 +99,56 @@ map:
   kernel_agnostic_scoring_dims: NORM-KERNEL-001
   kernel_agnostic_skill_branching: NORM-KERNEL-001
   kernel_agnostic_sop_prompts: NORM-KERNEL-001
-  l5_default_off_feature_flags: legacy_unmapped
-  l5_runtime_verification: legacy_unmapped
-  langgraph_no_direct_syscall: legacy_unmapped
-  latent_stage_cache_present: legacy_unmapped
+  l5_default_off_feature_flags: NORM-OBS-001
+  l5_runtime_verification: NORM-OBS-001
+  langgraph_no_direct_syscall: NORM-RUNTIME-004
+  latent_stage_cache_present: NORM-CACHE-001
   layer_import_app_to_core: NORM-LAYER-002
   layer_import_app_to_infra: NORM-LAYER-002
   layer_import_core_to_platform_app: NORM-LAYER-002
   layer_import_infra_to_internal: NORM-LAYER-002
   layer_import_platform_to_infra: NORM-LAYER-002
-  legacy_agent_dir: legacy_unmapped
-  license_copyleft: legacy_unmapped
+  legacy_agent_dir: NORM-AGENT-001
+  license_copyleft: NORM-SEC-001
   llm_api_bypass: NORM-MODEL-003
-  lora_trigger_hooked: legacy_unmapped
-  mcp_nested_path: legacy_unmapped
-  memory_compression_chain: legacy_unmapped
-  meta_agent_module: legacy_unmapped
-  method_verify_in_arch_guard: legacy_unmapped
-  method_verify_in_phase_check: legacy_unmapped
-  metrics_regression_guard: legacy_unmapped
-  mgmt_proxy_coverage_overview: legacy_unmapped
-  mock_default_in_env_resolution: legacy_unmapped
-  mock_fallback_in_production: legacy_unmapped
+  lora_trigger_hooked: NORM-WIRE-001
+  mcp_nested_path: NORM-AGENT-002
+  memory_compression_chain: NORM-CACHE-001
+  meta_agent_module: NORM-AGENT-001
+  method_verify_in_arch_guard: NORM-WIRE-001
+  method_verify_in_phase_check: NORM-WIRE-001
+  metrics_regression_guard: NORM-OBS-001
+  mgmt_proxy_coverage_overview: NORM-FRONT-001
+  mock_default_in_env_resolution: NORM-MODEL-001
+  mock_fallback_in_production: NORM-MODEL-001
   model_env_bypass: NORM-MODEL-001
   model_hardcode_dual_path: NORM-MODEL-001
   model_name_hardcode: NORM-MODEL-001
   model_registry_centralized: NORM-MODEL-001
-  module_reverse_dependency: legacy_unmapped
-  multi_tenant_isolation: legacy_unmapped
-  no_duplicate_routes: legacy_unmapped
+  module_reverse_dependency: NORM-LAYER-002
+  multi_tenant_isolation: NORM-SEC-001
+  no_duplicate_routes: NORM-API-003
   no_parallel_agent_framework_deps: NORM-RUNTIME-001
   no_parallel_agent_framework_imports: NORM-RUNTIME-001
   no_parallel_agent_framework_npm: NORM-RUNTIME-001
-  no_str_iteration_bug: legacy_unmapped
-  no_untracked_debt_todos: legacy_unmapped
-  observability_trace_span: legacy_unmapped
-  on_error_reflector_registered: legacy_unmapped
-  otel_span_in_syscalls: legacy_unmapped
-  parallel_executor_method_wired: legacy_unmapped
-  parallel_executor_wired: legacy_unmapped
+  no_str_iteration_bug: NORM-SEC-002
+  no_untracked_debt_todos: NORM-LAYER-001
+  observability_trace_span: NORM-OBS-001
+  on_error_reflector_registered: NORM-WIRE-001
+  otel_span_in_syscalls: NORM-OBS-001
+  parallel_executor_method_wired: NORM-WIRE-001
+  parallel_executor_wired: NORM-WIRE-001
   path_contract_in_arch_guard: NORM-FRONT-001
-  pattern_cache_store_wired: legacy_unmapped
-  perf_sync_subprocess: legacy_unmapped
-  pii_detection_in_llm_syscall: legacy_unmapped
-  pipeline_config_4step: legacy_unmapped
-  platform_auth_symbols_forbidden_in_infra: legacy_unmapped
-  platform_auth_symbols_warn_in_core: legacy_unmapped
+  pattern_cache_store_wired: NORM-KB-001
+  perf_sync_subprocess: NORM-SEC-002
+  pii_detection_in_llm_syscall: NORM-SEC-001
+  pipeline_config_4step: NORM-RUNTIME-004
+  platform_auth_symbols_forbidden_in_infra: NORM-KERNEL-002
+  platform_auth_symbols_warn_in_core: NORM-SEC-001
   platform_harness_direct_import: NORM-RUNTIME-003
   platform_kb_no_embed_cache: NORM-KB-001
   platform_kb_no_parsers: NORM-KB-001
-  platform_no_agent_discovery: legacy_unmapped
+  platform_no_agent_discovery: NORM-LAYER-002
   platform_no_direct_engine: NORM-RUNTIME-003
   platform_no_model_imports: NORM-MODEL-001
   platform_query_retrieval_algo: NORM-KB-001
@@ -156,51 +156,51 @@ map:
   prompt_hardcode_in_routers_apps: NORM-CONTENT-001
   prompt_hardcode_system_role_dict: NORM-CONTENT-001
   prompt_loader_domain_leak: NORM-CONTENT-001
-  property_extraction_parallel: legacy_unmapped
-  provenance_scanner_in_write_page: legacy_unmapped
-  provenance_scanner_wired: legacy_unmapped
-  raw_sqlite_api_layer: legacy_unmapped
-  registry_consistency: legacy_unmapped
+  property_extraction_parallel: NORM-KB-001
+  provenance_scanner_in_write_page: NORM-KB-001
+  provenance_scanner_wired: NORM-KB-001
+  raw_sqlite_api_layer: NORM-LAYER-002
+  registry_consistency: NORM-WIRE-001
   response_model_dict_baseline: NORM-API-003
-  retrieval_crag_hyde_fallback: legacy_unmapped
-  retrieval_robustness_4pillars: legacy_unmapped
-  retrieval_security_sanitize: legacy_unmapped
-  router_thin_proxy_detection: legacy_unmapped
+  retrieval_crag_hyde_fallback: NORM-KB-001
+  retrieval_robustness_4pillars: NORM-KB-001
+  retrieval_security_sanitize: NORM-KB-001
+  router_thin_proxy_detection: NORM-LAYER-002
   ruff_f821_ratchet: NORM-YAML-001
-  schema_file_size_guard: legacy_unmapped
-  sdk_backend_exposure: legacy_unmapped
+  schema_file_size_guard: NORM-SEC-002
+  sdk_backend_exposure: NORM-API-003
   secret_detection: NORM-SEC-001
   security_hardcoded_passwords: NORM-SEC-001
-  semantic_cache_invalidate_on_reindex: legacy_unmapped
-  semantic_cache_invalidate_wired: legacy_unmapped
-  semantic_cache_wired: legacy_unmapped
-  signature_ripple: legacy_unmapped
-  skill_effects_required: legacy_unmapped
+  semantic_cache_invalidate_on_reindex: NORM-KB-001
+  semantic_cache_invalidate_wired: NORM-KB-001
+  semantic_cache_wired: NORM-KB-001
+  signature_ripple: NORM-API-003
+  skill_effects_required: NORM-CONTENT-002
   skill_empty_scripts_dir: NORM-CONTENT-002
   skill_handler_for_scripts: NORM-CONTENT-002
-  skill_nested_not_in_revisions: legacy_unmapped
-  skill_nested_revisions: legacy_unmapped
-  skill_nested_skill_md: legacy_unmapped
-  solid_srp_monolithic: legacy_unmapped
-  structured_error_envelope: legacy_unmapped
-  subprocess_bare_python3: legacy_unmapped
-  synthesis_source_instances_ast: legacy_unmapped
-  synthesis_version_lock: legacy_unmapped
-  syscall_missing_trace_id: legacy_unmapped
-  sysprompt_flow_corefacade: legacy_unmapped
-  sysprompt_flow_loop: legacy_unmapped
-  sysprompt_flow_stage_runner: legacy_unmapped
-  tool_name_uniqueness: legacy_unmapped
-  tool_name_uniqueness_duplicate_name: legacy_unmapped
-  traversal_cache_ast: legacy_unmapped
-  traversal_cache_invalidate: legacy_unmapped
-  ui_no_artifact_key_branching: legacy_unmapped
+  skill_nested_not_in_revisions: NORM-AGENT-002
+  skill_nested_revisions: NORM-AGENT-002
+  skill_nested_skill_md: NORM-AGENT-002
+  solid_srp_monolithic: NORM-SEC-002
+  structured_error_envelope: NORM-API-003
+  subprocess_bare_python3: NORM-SEC-002
+  synthesis_source_instances_ast: NORM-RUNTIME-004
+  synthesis_version_lock: NORM-RUNTIME-004
+  syscall_missing_trace_id: NORM-OBS-001
+  sysprompt_flow_corefacade: NORM-CONTENT-001
+  sysprompt_flow_loop: NORM-CONTENT-001
+  sysprompt_flow_stage_runner: NORM-CONTENT-001
+  tool_name_uniqueness: NORM-API-003
+  tool_name_uniqueness_duplicate_name: NORM-API-003
+  traversal_cache_ast: NORM-KB-001
+  traversal_cache_invalidate: NORM-KB-001
+  ui_no_artifact_key_branching: NORM-KERNEL-001
   untyped_response_model: NORM-API-003
-  wiring_integration_tests_present: legacy_unmapped
-  workbench_no_agent_topology: legacy_unmapped
-  workbench_no_fake_progress: legacy_unmapped
-  workflow_nested_path: legacy_unmapped
-  workspace_namespace_isolation: legacy_unmapped
-  workspace_skill_quality_lint: legacy_unmapped
+  wiring_integration_tests_present: NORM-WIRE-001
+  workbench_no_agent_topology: NORM-LAYER-002
+  workbench_no_fake_progress: NORM-HITL-002
+  workflow_nested_path: NORM-AGENT-002
+  workspace_namespace_isolation: NORM-LAYER-001
+  workspace_skill_quality_lint: NORM-CONTENT-002
   yaml_frontmatter_parse: NORM-YAML-001
   zero_caller_todo_wire: NORM-WIRE-001
