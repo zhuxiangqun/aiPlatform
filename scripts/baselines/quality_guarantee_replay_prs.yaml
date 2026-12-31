@@ -1,0 +1,31 @@
+# 固定 replay 集：验收时对比「新门是否拦住历史事故」，禁止每次临时抽检
+version: 1
+updated: '2026-12-30'
+target_block_rate: '>=4/5'
+prs:
+  - number: 1189
+    title: factory purpose alias + FDE dashboard dispatch
+    expect_catch:
+      - NORM-MODEL-002 purpose alias / parallel purpose
+      - NORM-LAYER reverse apps.fde import
+    notes: 本批对照；合入后作正向样例
+  - number: null
+    title: TBD — parallel purpose_profiles key without alias
+    expect_catch:
+      - purpose_profiles_ratchet
+    notes: 选定历史 PR 后填 number；未填前 posture 标 replay_incomplete
+  - number: null
+    title: TBD — CAPABILITIES without capability_registry
+    expect_catch:
+      - dual_capability_register
+    notes: 选定后填 number
+  - number: null
+    title: TBD — core reverse import platform apps
+    expect_catch:
+      - layer_boundary_apps_import
+    notes: 选定后填 number
+  - number: null
+    title: TBD — skip_claude_md by agent_id branch
+    expect_catch:
+      - NORM-INJECT-001
+    notes: P1 机械门就绪后填

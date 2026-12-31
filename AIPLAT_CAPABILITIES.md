@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6152
+total_capabilities: 6155
 last_updated: 2026-12-29
 version: "30.22"
 auto_sync: true
@@ -2077,6 +2077,9 @@ scan_hash: 8f9548ec24f4
 | arch_guard message ratchet | `scripts/check_arch_guard_messages.py` + `baselines/arch_guard_messages_baseline.txt` + arch_guard §99c + pre-commit | ✅ | 新规则 message 须 ≥40 字且含正确路径指引（应/走/Use/via/CoreFacade…）；存量弱文案已清零（123→0，201 条规则均有强 message）；基线 ratchet 至 0；生成物适用：不适用（工程横切） | 本批 |
 | 规范↔守卫对齐（norm_index） / collect_warnings / load_rule_ids / load_index_mappings / write_map_and_baseline / load_map / load_baseline / write_reports / print_summary | `scripts/norm_index.yaml` + `norm_index.schema.md` + `arch_guard_norm_map.yaml` + `report_norm_guard_p0.py` + `check_norm_guard_drift.py` + arch_guard §99d + pre-commit 5.57 | ✅ | 规范唯一裁决源；索引只存引用/投影元数据；map 全覆盖（201/201 → NORM-*，`legacy_unmapped=0`）；CACHE 已毕业为 guard；漂移检查**默认 STRICT**（`AIPLAT_NORM_GUARD_DRIFT_STRICT=0` 降级）；生成物适用：不适用（平台横切治理） | 本批 |
 | 规范改动面清单（defect-gate） / match_norms / path_matches / load_norms / changed_paths / receipt_fields / format_human | `scripts/norm_checklist_for_diff.py` + `defect_gate_validate.py` 回执三字段 + defect-gate SKILL | ✅ | 按 `touch_globs` 提示 `agent_checks`；回执 `norm_checklist_pass` / `arch_guard_pass` / `norm_ids_checked`（**默认 STRICT**，`AIPLAT_NORM_CHECKLIST_STRICT=0` 降级）；架构守卫绿≠规范门；生成物适用：不适用（工程横切） | 本批 |
+| 质量保证闭环姿态 / build_posture | `scripts/report_quality_guarantee_posture.py` + `docs/architecture/plans/quality-guarantee-closed-loop.md` | ✅ | G1–G5 度量；`hard_invariant_guard_ratio` 仅统计 hard_invariant；G3 分 `independent_review_mode`/`solo_maintainer_mode`（solo 不算达标）；生成物适用：不适用（工程横切） | 本批 |
+| purpose_profiles ratchet / check / collect_live_keys | `scripts/check_purpose_profiles_ratchet.py` + `baselines/purpose_profiles_baseline.yaml` | ✅ | NORM-MODEL-002 B0：存量 baseline + aliases；净增默认 WARNING（`--strict` 升 ERROR）；与 `_PURPOSE_ALIAS` 对齐；生成物适用：不适用（工程横切） | 本批 |
+| 能力双写门 / check_dual_capability_register | `scripts/check_dual_capability_register.py` | ✅ | G5：CAPS↔registry 同批 + 委托 `auto_register_capability --check-only`；生成物适用：不适用（工程横切） | 本批 |
 | 注入语料↔规范对齐（boundary_rules） / iter_boundary_inject_nodes / collect_inject_rows / write_inject_only_report | `architecture/boundary_rules.yaml` + `check_norm_guard_drift.py` + `inject_only.yaml` | ✅ | 注入节点挂 `norm_id`（pending 已转正 NORM-CONTENT-003 / NORM-MGMT-001）；禁止注入冒充 CI；生成物适用：不适用（工程横切） | 本批 |
 | FDE Ontology三层 + 旁路 + AI-Native诚实门 + 回灌 | `fdeOntologyLayers*` / `fdeLegacyBoundary*` / `fdeAiNativeHonesty*` / `fdeBackprop*` | ✅ | 语义/控制/服务探针；CRM/ERP 旁路；无签收·Eval·三层禁宣称闭环；回灌卡→Evolve 建议；生成物适用：已接线 | 本批 |
 | FDE 动作安全条 + 多镜审阅 | `fdeActionSafety*` / `fdeReviewLenses*` + `fdeActionCards` | ✅ | 执行回执映射安全条；业务/产品/技术/交付镜勾选摘要；生成物适用：已接线 | 本批 |
@@ -4176,7 +4179,7 @@ scan_hash: 8f9548ec24f4
 | 知识引擎（本体） | 291 | 641 | 24 | 956 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
 | 知识基础设施 | 31 | 0 | 59 | 90 |
-| Agent 系统 | 249 | 913 | 2 | 1164 |
+| Agent 系统 | 252 | 913 | 2 | 1167 |
 | Skill 系统 | 202 | 114 | 15 | 331 |
 | 安全与治理 | 154 | 75 | 36 | 265 |
 | 可观测性 | 30 | 14 | 1 | 45 |
@@ -4216,10 +4219,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2902** | **3009** | **241** | **6152** |
+| **总计** | **2905** | **3009** | **241** | **6155** |
 
-> 人工确认占比：**2902/6152 = 47.2%**（回执 3009 + 待确认 241 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2902** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2905/6155 = 47.2%**（回执 3009 + 待确认 241 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2905** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

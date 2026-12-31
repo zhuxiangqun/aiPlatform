@@ -862,6 +862,38 @@ else
     head -30 /tmp/aiplat_norm_drift_s99d.txt 2>/dev/null | sed 's/^/   /'
 fi
 
+# ── §99e: purpose_profiles 净增 ratchet（NORM-MODEL-002 B0；默认 WARNING）──
+# AIPLAT_PURPOSE_PROFILES_STRICT=1 时 --strict 硬拦；稳定后再默认 STRICT。
+echo -n "§99e: purpose_profiles ratchet: "
+if [ "${AIPLAT_PURPOSE_PROFILES_STRICT:-0}" = "1" ]; then
+    if python3 scripts/check_purpose_profiles_ratchet.py --strict >/tmp/aiplat_purpose_ratchet.txt 2>&1; then
+        echo "✅"
+    else
+        echo "❌ (STRICT)"
+        FAIL=1
+        head -20 /tmp/aiplat_purpose_ratchet.txt 2>/dev/null | sed 's/^/   /'
+    fi
+else
+    python3 scripts/check_purpose_profiles_ratchet.py >/tmp/aiplat_purpose_ratchet.txt 2>&1 || true
+    if grep -q '^WARNING:' /tmp/aiplat_purpose_ratchet.txt 2>/dev/null; then
+        echo "⚠️ (warn-only; set AIPLAT_PURPOSE_PROFILES_STRICT=1 to hard-fail)"
+        head -20 /tmp/aiplat_purpose_ratchet.txt 2>/dev/null | sed 's/^/   /'
+    else
+        echo "✅"
+    fi
+fi
+
+# ── §99f: G5 CAPS↔registry 双写门（PR/分支相对 origin/main 硬拦）──
+echo -n "§99f: dual capability register: "
+_DUAL_BASE="${AIPLAT_DUAL_REGISTER_BASE:-origin/main}"
+if python3 scripts/check_dual_capability_register.py --base "$_DUAL_BASE" >/tmp/aiplat_dual_cap.txt 2>&1; then
+    echo "✅"
+else
+    echo "❌"
+    FAIL=1
+    head -30 /tmp/aiplat_dual_cap.txt 2>/dev/null | sed 's/^/   /'
+fi
+
 # ── §73: Capability consumer verification (replaces deprecated caller_verify.sh) ──
 # Phase 2.5 method-level wiring runs in phase_check.sh (method_verify.sh + wiring tests).
 echo -n "§73: capability consumers wired: "

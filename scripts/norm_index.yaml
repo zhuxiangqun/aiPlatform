@@ -1,8 +1,7 @@
-# norm_index — 规范条款 ↔ 投影元数据（不复制正文）
-# 裁决见 source 指向的 CLAUDE.md / docs；字段约束见 norm_index.schema.md
 version: 1
 updated: '2026-12-30'
-notes: legacy_unmapped 清债：孤儿 arch_guard 挂入 NORM；CACHE 毕业为 guard；新增 OBS/FEAT/RUNTIME-004/HITL-002
+notes: legacy_unmapped 清债：孤儿 arch_guard 挂入 NORM；CACHE 毕业为 guard；新增 OBS/FEAT/RUNTIME-004/HITL-002;
+  touch_globs filled for quality-guarantee Phase A
 norms:
 - id: NORM-MODEL-001
   title: 选模中心化（禁平行解析链）
@@ -32,6 +31,7 @@ norms:
   source:
   - CLAUDE.md#核心约束每次注入保持短
   - CLAUDE.md#12-模型解析中心化
+  - docs/architecture/plans/quality-guarantee-closed-loop.md
   class: process
   enforce: agent_checklist
   agent_checks:
@@ -42,7 +42,11 @@ norms:
   - '**/llm_profile.yaml'
   - '**/purpose_profiles*'
   - '**/model_injection.py'
-  notes: P0 抽样：不新增 purpose 分叉类 grep/守卫
+  - '**/generation_protocol.py'
+  notes: >-
+    B0 script:scripts/check_purpose_profiles_ratchet.py（WARNING）；
+    baseline scripts/baselines/purpose_profiles_baseline.yaml。
+    class=process 不得为冲 hard_invariant guard 占比改 enforce=guard。
 - id: NORM-MODEL-003
   title: Core 不直连厂商 LLM SDK
   source:
@@ -51,6 +55,9 @@ norms:
   enforce: guard
   guards:
   - arch_guard:llm_api_bypass
+  touch_globs:
+  - '**/harness/infrastructure/**'
+  - '**/adapters/llm/**'
 - id: NORM-RUNTIME-001
   title: 禁平行 Agent 框架依赖
   source:
@@ -85,6 +92,9 @@ norms:
   guards:
   - arch_guard:platform_no_direct_engine
   - arch_guard:platform_harness_direct_import
+  touch_globs:
+  - '**/aiPlat-platform/**'
+  - '**/core/api/core_facade.py'
 - id: NORM-LAYER-001
   title: 新能力出生目录约束
   source:
@@ -124,6 +134,9 @@ norms:
   - arch_guard:raw_sqlite_api_layer
   - arch_guard:router_thin_proxy_detection
   - arch_guard:workbench_no_agent_topology
+  touch_globs:
+  - '**/aiPlat-*/**/*.py'
+  - '**/tests/constitution/**'
 - id: NORM-LAYER-003
   title: App 层不自建 API/DB
   source:
@@ -133,6 +146,8 @@ norms:
   guards:
   - arch_guard:app_no_api_server
   - arch_guard:app_no_direct_db
+  touch_globs:
+  - '**/aiPlat-app/**'
 - id: NORM-LAYER-004
   title: Core 不定义平台路由
   source:
@@ -141,6 +156,8 @@ norms:
   enforce: guard
   guards:
   - arch_guard:core_no_platform_routes
+  touch_globs:
+  - '**/aiPlat-core/core/api/routers/**'
 - id: NORM-KERNEL-001
   title: Harness/引擎去业务化
   source:
@@ -179,6 +196,8 @@ norms:
   - arch_guard:infra_agnostic_crypto_salts
   - arch_guard:infra_no_vendor_strings
   - arch_guard:platform_auth_symbols_forbidden_in_infra
+  touch_globs:
+  - '**/aiPlat-infra/**'
 - id: NORM-KERNEL-003
   title: 引擎绕过前置证明
   source:
@@ -208,6 +227,9 @@ norms:
   - arch_guard:harness_no_new_subclass
   - arch_guard:legacy_agent_dir
   - arch_guard:meta_agent_module
+  touch_globs:
+  - '**/apps/agents/**'
+  - '**/engine/agents/**'
 - id: NORM-AGENT-002
   title: Agent 配置与 handoff 字段完整
   source:
@@ -226,6 +248,9 @@ norms:
   - arch_guard:skill_nested_revisions
   - arch_guard:skill_nested_skill_md
   - arch_guard:workflow_nested_path
+  touch_globs:
+  - '**/AGENT.md'
+  - '**/workspace_seeds/agents/**'
 - id: NORM-API-001
   title: 平台经 CoreFacade；能力入口唯一
   source:
@@ -246,6 +271,9 @@ norms:
   enforce: guard
   guards:
   - arch_guard:execute_path_uniqueness
+  touch_globs:
+  - '**/api/**/*.py'
+  - '**/routers/**/*.py'
 - id: NORM-API-003
   title: 禁 response_model=dict 增长
   source:
@@ -263,6 +291,9 @@ norms:
   - arch_guard:structured_error_envelope
   - arch_guard:tool_name_uniqueness
   - arch_guard:tool_name_uniqueness_duplicate_name
+  touch_globs:
+  - '**/aiPlat-platform/**/*.py'
+  - '**/common_schemas/**'
 - id: NORM-POLICY-001
   title: 审批单次检查 / PolicyGate 唯一
   source:
@@ -290,6 +321,10 @@ norms:
   - arch_guard:sysprompt_flow_corefacade
   - arch_guard:sysprompt_flow_loop
   - arch_guard:sysprompt_flow_stage_runner
+  touch_globs:
+  - '**/routers/**/*.py'
+  - '**/apps/**/*.py'
+  - '**/prompt_loader.py'
 - id: NORM-CONTENT-002
   title: Skill execution_type 真实性
   source:
@@ -303,6 +338,9 @@ norms:
   - arch_guard:engine_skill_quality_lint
   - arch_guard:skill_effects_required
   - arch_guard:workspace_skill_quality_lint
+  touch_globs:
+  - '**/SKILL.md'
+  - '**/engine/skills/**'
 - id: NORM-CONTENT-003
   title: 内容归属单一真相源
   source:
@@ -352,6 +390,8 @@ norms:
   class: hard_invariant
   enforce: evidence
   evidence: script:scripts/verify_claude_md_evidence.py
+  touch_globs:
+  - '**/CLAUDE.md'
 - id: NORM-DOC-003
   title: 代码-文档映射
   source:
@@ -359,6 +399,9 @@ norms:
   class: hard_invariant
   enforce: evidence
   evidence: script:scripts/check_code_doc_map.py
+  touch_globs:
+  - '**/docs/**'
+  - '**/code_doc_map*'
 - id: NORM-DOC-004
   title: 生成物适用性评估
   source:
@@ -367,6 +410,9 @@ norms:
   enforce: guard
   guards:
   - script:scripts/check_generated_artifact_wiring.py
+  touch_globs:
+  - '**/AIPLAT_CAPABILITIES.md'
+  - '**/platform/**'
 - id: NORM-AGENT-CORR-001
   title: 纠正优先可报错检查；禁借口注释
   source:
@@ -376,6 +422,9 @@ norms:
   guards:
   - script:scripts/check_excuse_comments.py
   - script:scripts/check_arch_guard_messages.py
+  touch_globs:
+  - '**/scripts/check_excuse_comments.py'
+  - '**/arch_guard_rules.yaml'
 - id: NORM-DOCSTRING-001
   title: Python docstring / 为什么注释
   source:
@@ -384,6 +433,8 @@ norms:
   enforce: guard
   guards:
   - script:scripts/check_python_docstring_guard.py
+  touch_globs:
+  - '**/*.py'
 - id: NORM-SEC-001
   title: 密钥与硬编码口令
   source:
@@ -399,6 +450,10 @@ norms:
   - arch_guard:multi_tenant_isolation
   - arch_guard:pii_detection_in_llm_syscall
   - arch_guard:platform_auth_symbols_warn_in_core
+  touch_globs:
+  - '**/*.py'
+  - '**/*.env*'
+  - '**/secrets/**'
 - id: NORM-SEC-002
   title: 静默吞错门禁
   source:
@@ -417,6 +472,8 @@ norms:
   - arch_guard:schema_file_size_guard
   - arch_guard:solid_srp_monolithic
   - arch_guard:subprocess_bare_python3
+  touch_globs:
+  - '**/*.py'
 - id: NORM-FRONT-001
   title: 前端路径契约
   source:
@@ -427,6 +484,9 @@ norms:
   - arch_guard:guard_frontend_path_contract
   - arch_guard:path_contract_in_arch_guard
   - arch_guard:mgmt_proxy_coverage_overview
+  touch_globs:
+  - '**/frontend/**'
+  - '**/vite.config.ts'
 - id: NORM-YAML-001
   title: YAML frontmatter / F821 ratchet
   source:
@@ -436,6 +496,10 @@ norms:
   guards:
   - arch_guard:yaml_frontmatter_parse
   - arch_guard:ruff_f821_ratchet
+  touch_globs:
+  - '**/AGENT.md'
+  - '**/SKILL.md'
+  - '**/CLAUDE.md'
 - id: NORM-WIRE-001
   title: 禁零 caller / 待接线掩盖
   source:
@@ -468,6 +532,9 @@ norms:
   - arch_guard:parallel_executor_wired
   - arch_guard:registry_consistency
   - arch_guard:wiring_integration_tests_present
+  touch_globs:
+  - '**/core/harness/**'
+  - '**/core/apps/**'
 - id: NORM-CACHE-001
   title: Prompt Cache 不可侵犯
   source:
@@ -507,6 +574,10 @@ norms:
   guards:
   - arch_guard:extension_cost_hierarchy
   - script:scripts/check_cost_ladder.py
+  touch_globs:
+  - '**/syscalls/**'
+  - '**/mcps/**'
+  - '**/check_cost_ladder.py'
 - id: NORM-GATE-001
   title: 宣称完成前缺陷门禁
   source:
@@ -573,6 +644,9 @@ norms:
   - arch_guard:semantic_cache_wired
   - arch_guard:traversal_cache_ast
   - arch_guard:traversal_cache_invalidate
+  touch_globs:
+  - '**/aiPlat-platform/kb/**'
+  - '**/harness/syscalls/retrieval.py'
 - id: NORM-RUNTIME-004
   title: 编排/阶段机械守卫（fanout/langgraph/pipeline）
   source:
@@ -606,6 +680,9 @@ norms:
   - arch_guard:otel_span_in_syscalls
   - arch_guard:syscall_missing_trace_id
   notes: otel/trace/diag/l5/metrics 类 arch_guard 投影
+  touch_globs:
+  - '**/diagnostics/**'
+  - '**/syscalls/**'
 - id: NORM-GATE-FEAT-001
   title: 能力默关与防平行实现
   source:
@@ -617,6 +694,9 @@ norms:
   - arch_guard:capability_duplication_cross_layer
   - arch_guard:disabled_by_default
   notes: disabled_by_default / capability_duplication 等
+  touch_globs:
+  - '**/core/harness/**'
+  - '**/core/apps/**'
 - id: NORM-HITL-002
   title: Workbench/HITL 进度诚实
   source:
@@ -626,3 +706,6 @@ norms:
   guards:
   - arch_guard:workbench_no_fake_progress
   notes: 与 NORM-HITL-001 checklist 互补
+  touch_globs:
+  - '**/workbench/**'
+  - '**/pages/**/Factory/**'

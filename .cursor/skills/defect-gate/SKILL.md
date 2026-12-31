@@ -60,6 +60,14 @@ Findings cannot be closed by "my new tests cover it." Close only by fixing code
 and re-reviewing to zero findings, or by adding a test that fails while the
 defect remains and citing that test next to the finding.
 
+## G3 modes & break-glass (quality-guarantee v1.1)
+
+- **`independent_review_mode`**（有第二 write collaborator）：CI 非作者 Approve 才算 G3 达标；自签合入 = 未保证。
+- **`solo_maintainer_mode`**：允许自签，须在 note/posture 记 `solo_self_approved`；**不算** G3 达标。
+- 敏感路径（`harness/**`、`policy_gate*`、`model_injection.py`、`api/routers/**`）审查须全覆盖，或显式 `scope: docs-only|non-sensitive`+理由；禁止「30% 文件」凑数。
+- 紧急豁免见 `scripts/baselines/break_glass.schema.md`；禁止注释/删除守卫冒充豁免。
+- 计划：`docs/architecture/plans/quality-guarantee-closed-loop.md`
+
 ## Receipt (required)
 
 After a clean review, write:

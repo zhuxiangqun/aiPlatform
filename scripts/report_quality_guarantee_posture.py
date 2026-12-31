@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""质量保证姿态报表（Phase A2）。
+
+输出 G1–G5 相关可度量字段；``enforce=guard`` 占比**仅**统计 class=hard_invariant。
+G3 分模式：有第二 write collaborator 才可能 ``g3_guaranteed``。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+from collections import Counter
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+INDEX = ROOT / "scripts" / "norm_index.yaml"
+MAP = ROOT / "scripts" / "arch_guard_norm_map.yaml"
+GAPS = ROOT / "scripts" / "baselines" / "quality_guarantee_gaps.yaml"
+REPLAY = ROOT / "scripts" / "baselines" / "quality_guarantee_replay_prs.yaml"
+
+
+def _load(path: Path) -> Any:
+    if not path.is_file():
+        return None
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def _g3_mode() -> Dict[str, Any]:
+    """推断独立审查模式（环境可覆盖）。
+
+    Returns:
+        g3_mode / g3_guaranteed / solo_self_approved 槽位。
+    """
+    forced = (os.environ.get("AIPLAT_G3_MODE") or "").strip()
+    if forced in ("independent_review_mode", "solo_maintainer_mode"):
+        mode = forced
+    else:
+        # CI 可注入协作人数；本地默认保守标 solo（不算达标）
+        collab = os.environ.get("AIPLAT_WRITE_COLLABORATOR_COUNT")
+        try:
+            n = int(collab) if collab is not None else 1
+        except ValueError:
+            n = 1
+        mode = "independent_review_mode" if n >= 2 else "solo_maintainer_mode"
+    require = os.environ.get("AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE", "").strip() in (
+        "1",
+        "true",
+        "True",
+    )
+    guaranteed = mode == "independent_review_mode" and require
+    return {
+        "g3_mode": mode,
+        "g3_guaranteed": guaranteed,
+        "solo_self_approved_slot": mode == "solo_maintainer_mode",
+        "non_author_approve_env": require,
+    }
+
+
+def build_posture() -> Dict[str, Any]:
+    """汇总姿态字典。"""
+    idx = _load(INDEX) or {}
+    norms: List[Dict[str, Any]] = list(idx.get("norms") or [])
+    by_enforce = Counter(str(n.get("enforce")) for n in norms)
+    by_class = Counter(str(n.get("class")) for n in norms)
+    hi = [n for n in norms if n.get("class") == "hard_invariant"]
+    hi_guard = [n for n in hi if n.get("enforce") == "guard"]
+    hi_ratio = (len(hi_guard) / len(hi)) if hi else 0.0
+    no_touch = [n["id"] for n in norms if not n.get("touch_globs")]
+    checklist = [n["id"] for n in norms if n.get("enforce") == "agent_checklist"]
+    m = (_load(MAP) or {}).get("map") or {}
+    legacy = sum(1 for v in m.values() if v == "legacy_unmapped")
+    gaps = _load(GAPS) or {}
+    replay = _load(REPLAY) or {}
+    replay_prs = list(replay.get("prs") or [])
+    replay_filled = sum(1 for p in replay_prs if p.get("number"))
+    g3 = _g3_mode()
+    return {
+        "schema": "aiplat.quality_guarantee_posture.v1",
+        "norms_total": len(norms),
+        "enforce_counts": dict(by_enforce),
+        "class_counts": dict(by_class),
+        "hard_invariant_guard_ratio": round(hi_ratio, 4),
+        "hard_invariant_guard_ratio_note": "only class=hard_invariant; process/intent excluded",
+        "hard_invariant_total": len(hi),
+        "hard_invariant_guard": len(hi_guard),
+        "checklist_count": len(checklist),
+        "checklist_ids": checklist,
+        "touch_globs_missing": no_touch,
+        "legacy_unmapped": legacy,
+        "arch_guard_map_rules": len(m),
+        "gaps_mechanize": [
+            {"id": i.get("id"), "mechanize": i.get("mechanize")}
+            for i in (gaps.get("items") or [])
+        ],
+        "replay_filled": f"{replay_filled}/{len(replay_prs)}",
+        "replay_incomplete": replay_filled < len(replay_prs),
+        "ci_gate_duration_seconds": None,  # CI 注入；本地占位
+        "break_glass_active": [],
+        **g3,
+    }
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    """CLI。
+
+    Args:
+        argv: 可选参数。
+    """
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--json", action="store_true", help="机器可读 JSON")
+    args = ap.parse_args(argv)
+    posture = build_posture()
+    if args.json:
+        print(json.dumps(posture, ensure_ascii=False, indent=2))
+    else:
+        print("=== quality guarantee posture ===")
+        for k in (
+            "norms_total",
+            "hard_invariant_guard_ratio",
+            "checklist_count",
+            "touch_globs_missing",
+            "legacy_unmapped",
+            "g3_mode",
+            "g3_guaranteed",
+            "replay_filled",
+            "replay_incomplete",
+        ):
+            print(f"{k}: {posture.get(k)}")
+        print("enforce_counts:", posture.get("enforce_counts"))
+        print("gaps_mechanize:", posture.get("gaps_mechanize"))
+    # 无 touch_globs 视为 Phase A 未完成
+    if posture.get("touch_globs_missing"):
+        print("ERROR: touch_globs still missing", posture["touch_globs_missing"])
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
