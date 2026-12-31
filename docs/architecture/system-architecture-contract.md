@@ -59,7 +59,7 @@ review_cycle: 90d
 > 2026-12-23：P0-G G2——`approval_trust`：生产/预发忽略 tool_args `_auto_approve`/`_approval_reviewer`（除非 env+`AIPLAT_APPROVAL_REVIEWER_ALLOW_TOOL_ARGS`）；`/platform/approvals` 签批人只用 `_resolve_identity` 可信 actor，禁 body 默认 `admin`。**加强**签批可信源，**不改变** `run_id`/`trace_id`/`request_id` 或 JWT/API-key 透传字段语义。probes: n/a。`clause-sync`
 > 2026-12-23：Agent Harness Phase 1——`forbid_default_multi` soft-block（sanitize 覆盖前保留 `original_architecture_mode`，`multi`/`multi_agent`→`agent`）；P0-G G1：`ApprovalGate` browser `click`/`submit` LOW→HIGH→ASK（禁 LOW 直通 ALLOW）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 > 2026-12-23：Agent Harness Phase 0——`harness_placement`（选型手册/Skill）+ architecture `harness_intent` 只存/软推荐 + 进化/经验 `harness_change.layer` warn-only（platform 经 CoreFacade）；发布输入合同见 `docs/architecture/plans/harness-release-input-vs-eval-phase-d.md`（执行仍归评测 Phase D）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
-> 2026-12-23：Agent 工厂 `ensure_agent_app_cross_artifact_consistency`——`skill_routing` / AGENT `required_skills` 每个键必须有 `skills/<name>/SKILL.md` FILE；禁空 `skills` catalog 占位放行（`fail_on_agent_app_contract` → `contract_blocking`）。**不改变** `run_id`/`trace_id`/`request_id` 或流水线阶段语义。probes: n/a。`clause-sync`
+> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 
 ---
