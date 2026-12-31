@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-31T19:35:53+08:00",
+  "reviewed_at": "2026-12-31T19:57:18+08:00",
   "base_ref": "origin/main",
   "merge_base": "6361b60291bb2ef3f8680749990030438c71cd14",
-  "diff_sha256": "1495eea9a8df518682f37cd543c3027258f8af318747e45b08787b662c0b74f2",
-  "head_sha": "cc6a45058",
+  "diff_sha256": "d43e99fd7d558e8d4e0df6ea52036577fb3ab37506a776d8b7083fdee339406a",
+  "head_sha": "7a3aa5189",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,9 +16,9 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "solo_self_approved; traces_graphs→PolicyGate.check_execute (7→6); residual deps/guard HTTP rbac_check_permission only. NORM-POLICY-001 allowlist shrink verified.",
+  "note": "solo_self_approved; policy single-check closed: guard→check_http_rbac + syscall get_policy_gate (allowlist 6→2 definition-only). check_policy_single_check files=2.",
   "scope": "sensitive-full",
-  "scope_reason": "review all sensitive path(s) in merge diff: routers/traces_graphs, policy_gate, plus prior runs/integration/healing on branch",
+  "scope_reason": "review all sensitive paths in merge diff including policy_gate, deps/guard, syscalls, routers",
   "norm_checklist_pass": true,
   "norm_ids_checked": [
     "NORM-POLICY-001",
@@ -35,6 +35,9 @@
     "aiPlat-core/core/harness/execution/pipeline_healing.py",
     "aiPlat-core/core/harness/infrastructure/gates/policy_gate.py",
     "aiPlat-core/core/harness/integration/agent.py",
-    "aiPlat-core/core/harness/integration/skill.py"
+    "aiPlat-core/core/harness/integration/skill.py",
+    "aiPlat-core/core/harness/syscalls/agent.py",
+    "aiPlat-core/core/harness/syscalls/skill.py",
+    "aiPlat-core/core/harness/syscalls/tool.py"
   ]
 }
