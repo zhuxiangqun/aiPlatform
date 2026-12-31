@@ -151,7 +151,7 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 |----|------|
 | checklist ≤5 | 6 条已有机械门的 `process` 规范：`enforce` `agent_checklist`→`guard`（**不改 class**，不冲 hard_invariant 占比） |
 | 升级 | `NORM-MODEL-002` / `DOC-001` / `COST-001` / `INJECT-001` / `RUNTIME-002` / `MGMT-001` |
-| 保留 checklist | `API-001` / `POLICY-001` / `CONTENT-003` / `HITL-001` / `GATE-001`（语义残差或过程门） |
+| 保留 checklist | Phase J 后仅 `GATE-001`（过程门）；`API/POLICY/CONTENT-003/HITL` 已升 guard |
 | 失败用例 | 既有 tool_correctness + `test_purpose_profiles_ratchet` + 新增 `test_check_dual_capability_register` |
 | 非目标 | 不改 G3 硬独立审查默认；不把 process 改成 hard_invariant |
 
