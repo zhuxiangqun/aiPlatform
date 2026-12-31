@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2026-12-31：质量保证 P1 skip_claude 收敛——examples/eval/memory 去 `skip_claude_md`（改 slim）；inference 透传去掉字面量 True（allowlist 22→16）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 P1 policy syscall lazy-import——skill/tool syscall 内懒加载 `get_policy_gate`（破 facade→execution→loop 环；修 `sys_tool_call` ImportError）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 P1 policy single-check 收口——`deps/guard`→`check_http_rbac`；syscall agent/skill/tool→`get_policy_gate`（allowlist 6→2；仅 facade+policy_gate 定义位点）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 P1 policy traces_graphs——graph resume HTTP ACL 改 `get_policy_gate().check_execute`（删 allowlist traces 行；allowlist 7→6）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
@@ -58,8 +59,8 @@ review_cycle: 90d
 > 2026-12-23：Agent 工厂 `ensure_agent_app_cross_artifact_consistency`——`skill_routing` / AGENT `required_skills` 每个键必须有 `skills/<name>/SKILL.md` FILE；禁空 `skills` catalog 占位放行（`fail_on_agent_app_contract` → `contract_blocking`）。**不改变** `run_id`/`trace_id`/`request_id` 或流水线阶段语义。probes: n/a。`clause-sync`
 > 2026-12-22：UserWorkbench `submit` 失败文案诚实化——展示后端 `detail`/`HTTP status`，禁「workbench 端点尚未实现」误导。**不改变** `run_id`/`trace_id`/`request_id` 或 submit 契约语义。probes: n/a。`clause-sync`
 > 2026-12-22：Factory incomplete UX——黄条展示真实 `state.error`；默认 CTA「从此阶段续跑」（整管重建次级）。**不改变** `run_id`/`trace_id`/`request_id` 或流水线阶段语义。probes: n/a。`clause-sync`
-> 2026-12-22：Factory resume 进度可见——`stage-operation` 先 HTTP `accepted` 再后台 `_reconstruct_engine`；Platform 超时软 accepted；FE 乐观 executing + 45s rebuild grace（防陈旧 incomplete/Model-error 打回）。**不改变** `run_id`/`trace_id`/`request_id` 或阶段语义。probes: n/a。`clause-sync`
-> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
+
+
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 
 ---

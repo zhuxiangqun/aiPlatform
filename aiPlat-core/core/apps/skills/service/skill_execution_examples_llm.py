@@ -120,10 +120,11 @@ async def generate_skill_execution_examples_llm(
         },
         {"role": "user", "content": prompt},
     ]
+    # 为什么：示例生成非 prompt-SOP 执行；走默认 slim，禁止 skip_claude_md（NORM-INJECT-001）
     resp = await sys_llm_generate(  # noqa: context-assembly-ok
         model,
         messages,
-        trace_context={"skip_claude_md": True, "source": "skill_execution_examples"},
+        trace_context={"source": "skill_execution_examples", "purpose": "skill_execution"},
         gate_mode="minimal",  # minimal-ok: envelope ratchet
     )
     text = str(resp.content if hasattr(resp, "content") else resp)

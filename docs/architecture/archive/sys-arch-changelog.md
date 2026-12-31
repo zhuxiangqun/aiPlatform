@@ -10,7 +10,11 @@ purpose: SYS_ARCH changelog 超长条目归档（D2；主文件 keep_head=40）
 
 > 由 `scripts/check_sys_arch_changelog_probes.py --apply-archive` 生成；主文件仅保留最近条目。
 
-> 2026-12-22：infra `LLMManager.get_model_stats` / `get_routing_stats` 诚实不可用——禁硬编码请求/延迟/吞吐假数；无测得 latency 时 `least_latency` 回退 round_robin。**不改变** `run_id`/`trace_id`/`request_id` 或生产选模（`best_model_for_purpose` / ModelManager）语义。probes: n/a。`clause-sync`
+> 2026-12-22：Factory resume 进度可见——`stage-operation` 先 HTTP `accepted` 再后台 `_reconstruct_engine`；Platform 超时软 accepted；FE 乐观 executing + 45s rebuild grace（防陈旧 incomplete/Model-error 打回）。**不改变** `run_id`/`trace_id`/`request_id` 或阶段语义。probes: n/a。`clause-sync`
+
+---
+
+6-12-22：infra `LLMManager.get_model_stats` / `get_routing_stats` 诚实不可用——禁硬编码请求/延迟/吞吐假数；无测得 latency 时 `least_latency` 回退 round_robin。**不改变** `run_id`/`trace_id`/`request_id` 或生产选模（`best_model_for_purpose` / ModelManager）语义。probes: n/a。`clause-sync`
 
 ---
 

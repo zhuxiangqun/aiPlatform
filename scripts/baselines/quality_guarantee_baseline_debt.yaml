@@ -26,11 +26,11 @@ items:
   - id: skip_claude_md
     path: scripts/baselines/skip_claude_md_allowlist.yaml
     priority: P1
-    approx_entries: 22
+    approx_entries: 16
     status: open
     notes: >-
-      合法 skip 须 reason；2026-12-31 other 9→0（clarify/prompt_skill 重分类完毕）。
-      仍 open：位点总数未降，收敛=改 slim/full 或删 skip。
+      2026-12-31：22→16——删 examples/eval/memory 的 skip（改 slim）；
+      inference 透传去掉字面量 True。残留多为 clarify/prompt_skill + YES/NO eval。
   - id: purpose_profiles
     path: scripts/baselines/purpose_profiles_baseline.yaml
     priority: P1

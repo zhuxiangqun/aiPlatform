@@ -617,9 +617,10 @@ async def reason(
             ),
             "purpose": _llm_purpose,
         }
-        # Explicit opt-in only (AGENT.md / caller); never inferred for "doc agents".
-        if state.context.get("_skip_claude_md"):
-            trace_ctx["skip_claude_md"] = True
+        # Explicit opt-in only（透传调用方，禁止本文件字面量 True — NORM-INJECT-001）
+        _skip_claude = state.context.get("_skip_claude_md")
+        if _skip_claude in (True, "1", "true"):
+            trace_ctx["skip_claude_md"] = _skip_claude
         # 为什么：agent backend（StageRunner）须挂 pipeline_state，否则工厂页无分阶段 token
         try:
             from core.harness.utils.execute_session import attach_pipeline_state_to_trace

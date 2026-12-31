@@ -365,12 +365,13 @@ async def generate_llm_candidate_cases(
             '"must_contain":["..."]},"category":"...","difficulty":"easy|medium|hard"}. '
             f"Theme: {theme_s}. Produce exactly {count} items. Seed={sid}."
         )
+        # 为什么：用例生成走 slim，非澄清/prompt-SOP；禁止 skip_claude_md（NORM-INJECT-001）
         resp = await sys_llm_generate(
             model,
             [{"role": "user", "content": prompt}],
             trace_context={
-                "skip_claude_md": True,
                 "source": "case_llm_candidates",
+                "purpose": "clarify",
             },
             gate_mode="minimal",  # minimal-ok: envelope ratchet
         )

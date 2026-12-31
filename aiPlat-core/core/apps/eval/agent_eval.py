@@ -268,10 +268,11 @@ async def _llm_dimensions(fm: Dict[str, Any], history: str) -> List[Dict[str, An
         {"role": "system", "content": await _async_prompt_resolve("eval-metrics-system")},
         {"role": "user", "content": prompt},
     ]
+    # 为什么：评测维度生成走 slim，非澄清/prompt-SOP；禁止 skip_claude_md（NORM-INJECT-001）
     resp = await sys_llm_generate(
         model,
         messages,
-        trace_context={"skip_claude_md": True, "source": "agent_eval"},
+        trace_context={"source": "agent_eval", "purpose": "eval_code"},
         gate_mode="minimal",  # minimal-ok: envelope ratchet
     )
     llm_text = getattr(resp, "content", None) or str(resp)
