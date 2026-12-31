@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-31T12:18:00+08:00",
+  "reviewed_at": "2026-12-31T12:30:26+08:00",
   "base_ref": "origin/main",
   "merge_base": "8d94c167bedba8789890981d83690bcbab2e0fd6",
-  "diff_sha256": "6195293323da8a2d19d592bca0d432eb08c644149bf30d5b237eb39a445bb149",
-  "head_sha": "16b8fdbdf524df259b309de228c760cdbdd5c830",
+  "diff_sha256": "02a047eaa7d63470c6f6e733a446e610d156888c096f38648e896db52e909119",
+  "head_sha": "aabc03faf3c2bf66b53e40188eb2d4d6b91fdab5",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,16 +16,20 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Phase I: NORM-API-001 enforce=guard via parallel-entry ratchet; G3 auto-hard when second write collaborator. solo_self_approved for this PR. Residual: unknown collaborator list still soft unless env=1; 5 grandfathered parallel pairs in baseline.",
+  "note": "Phase I+J tip: API-001 entry uniqueness + G3 auto-hard; POLICY/CONTENT-003/HITL elevate to enforce=guard via existing STRICT §99k/l/n. checklist residual GATE-001 only. solo_self_approved.",
   "scope": "non-sensitive",
-  "scope_reason": "governance scripts/tests/docs/CI workflow; no harness/policy_gate/routers runtime paths",
+  "scope_reason": "governance norms/docs/scripts wiring; no harness/policy_gate/routers runtime behavior change",
   "norm_checklist_pass": "true",
   "norm_ids_checked": [
     "NORM-API-001",
+    "NORM-CONTENT-003",
+    "NORM-POLICY-001",
+    "NORM-HITL-001",
     "NORM-GATE-001",
-    "NORM-CONTENT-002",
     "NORM-DOC-001",
-    "NORM-DOCSTRING-001"
+    "NORM-DOC-002",
+    "NORM-DOC-003",
+    "NORM-YAML-001"
   ],
   "arch_guard_pass": true
 }
