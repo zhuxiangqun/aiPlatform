@@ -4102,8 +4102,8 @@ async def accept_suggestion(suggestion_id: str, reviewer: str = "", collection: 
 
 
 @router.post("/ontology/suggestions/{suggestion_id}/reject", response_model=Dict[str, Any])
-async def reject_suggestion(suggestion_id: str, reason: str = "", reviewer: str = "", collection: str = DomainRouter.default_collection()):
-    """Reject an ontology evolution suggestion.
+async def reject_ontology_suggestion(suggestion_id: str, reason: str = "", reviewer: str = "", collection: str = DomainRouter.default_collection()):
+    """Reject an ontology evolution suggestion（HTTP 面；实现委托 knowledge.reject_suggestion）。
 
     Args:
         suggestion_id: suggestion 标识。

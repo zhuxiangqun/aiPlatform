@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6205
+total_capabilities: 6209
 last_updated: 2026-12-31
 version: "30.22"
 auto_sync: true
@@ -1190,7 +1190,8 @@ scan_hash: 8f9548ec24f4
 | footprint ladder / 无 caller 批量门 | `scripts/check_footprint_ladder.py` + `baselines/footprint_ladder_allowlist.txt` | ✅ | NORM-COST-001：Phase F `enforce=guard`；相对 base 新增生产 `.py` 须有非测试 caller；**>3 无 caller 硬拦**；默认 STRICT（`AIPLAT_FOOTPRINT_STRICT=0` / `AIPLAT_FOOTPRINT_WARN_ONLY=1` 降 WARNING；>3 始终硬拦）；§99g + pre-commit Phase 43c；生成物适用：不适用（工程横切） | 本批 |
 | skip_claude_md allowlist | `scripts/check_skip_claude_md_allowlist.py` + `baselines/skip_claude_md_allowlist.yaml` | ✅ | NORM-INJECT-001：Phase F `enforce=guard`；生产设 `skip_claude_md`/`_skip_claude_md`=真须登记文件+reason；默认 STRICT；`AIPLAT_SKIP_CLAUDE_STRICT=0` 降 WARNING；§99h + Phase 43d；生成物适用：不适用（工程横切） | 本批 |
 | platform→CoreFacade 机械门 | `scripts/check_platform_corefacade.py` | ✅ | NORM-API-001：扫 `aiPlat-platform` 禁 `core.harness` 直导与 `PipelineEngine()`；存量 0 默认硬拦（`AIPLAT_PLATFORM_FACADE_WARN_ONLY=1` 降级）；§99i + Phase 43e；生成物适用：不适用（工程横切） | 本批 |
-| 同一能力入口唯一 ratchet | `scripts/check_capability_entry_uniqueness.py` + `baselines/capability_entry_parallel_baseline.yaml` | ✅ | NORM-API-001 Phase I `enforce=guard`：同名 def + 参数重叠≥3 的 API/apps 平行入口净增默认 STRICT（`AIPLAT_CAP_ENTRY_STRICT=0` 降 WARNING）；§99u + Phase 43p；业务「是否同一能力」PR 仍可补证据；生成物适用：不适用（工程横切） | 本批 |
+| 同一能力入口唯一 ratchet | `scripts/check_capability_entry_uniqueness.py` + `baselines/capability_entry_parallel_baseline.yaml` | ✅ | NORM-API-001 `enforce=guard`：同名 def + 参数重叠≥3 净增 STRICT；clause-sync 后 grandfather **0** pair；§99u + Phase 43p；业务「是否同一能力」PR 仍可补证据；生成物适用：不适用（工程横切） | 本批 |
+| 质量保证 baseline 债台账 | `scripts/baselines/quality_guarantee_baseline_debt.yaml` | ✅ | 大 allowlist/baseline 优先收敛清单（非豁免令）；净增仍 STRICT；GATE-001/LLM 正确率禁假升 hard_invariant；生成物适用：不适用（工程横切） | 本批 |
 | ReActLoop 实例化 allowlist | `scripts/check_reactloop_allowlist.py` + `baselines/reactloop_allowlist.yaml` | ✅ | NORM-RUNTIME-002：Phase F `enforce=guard`；生产 `ReActLoop(` 须登记文件+reason（优先 PipelineEngine）；默认 STRICT；`AIPLAT_REACTLOOP_STRICT=0` 降 WARNING；§99j + Phase 43f；平行框架依赖见 RUNTIME-001；生成物适用：不适用（工程横切） | 本批 |
 | PolicyGate 单次检查位点门 | `scripts/check_policy_single_check.py` + `baselines/policy_single_check_allowlist.yaml` | ✅ | NORM-POLICY-001 Phase J `enforce=guard`：权限判定调用/`PolicyGate()` 生产位点须登记；默认 STRICT；`AIPLAT_POLICY_SINGLE_STRICT=0` 降 WARNING；§99k + Phase 43g；运行时「只判一次」PR 仍可补证据；生成物适用：不适用（工程横切） | 本批 |
 | workflow config.prompt 指纹门 | `scripts/check_workflow_prompt_fingerprint.py` + `baselines/workflow_prompt_fingerprint_baseline.yaml` | ✅ | NORM-CONTENT-003 Phase J `enforce=guard`：扫 workflow JSON/YAML 多行 `config.prompt`；归一化指纹撞 AGENT.md/SKILL.md → 警告；默认 STRICT；`AIPLAT_WORKFLOW_PROMPT_STRICT=0` 降 WARNING；§99l + Phase 43h；SOP 归属 PR 仍可补证据；生成物适用：不适用（工程横切） | 本批 |
@@ -3120,7 +3121,8 @@ scan_hash: 8f9548ec24f4
 | demo_success_flags | `packages/aiplat-evaluation/app/scoring/unit_success_bill.py` | ✅ | 生产接线；非测试 caller≈2（如 packages/aiplat-evaluation/scripts/unit_success_bill_sample.py）；生成物适用：已接线 | 本批 |
 | demo_audits_with_retry | `packages/aiplat-evaluation/app/scoring/unit_success_bill.py` | ✅ | 生产接线；非测试 caller≈2（如 packages/aiplat-evaluation/scripts/unit_success_bill_sample.py）；生成物适用：已接线 | 本批 |
 | run_xiaozhu_answer_gold | `packages/aiplat-evaluation/app/worker/runners/xiaozhu_answer_gold.py` | ✅ | 生产接线；非测试 caller≈1（如 packages/aiplat-evaluation/app/worker/runners/__init__.py）；生成物适用：已接线 | 本批 |
-| get_reports | `aiPlat-platform/apps/eval/api/xiaozhu_answer_gold.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-platform/apps/eval/api/code_review_gold.py）；生成物适用：已接线 | 本批 |
+| get_xiaozhu_answer_gold_reports | `aiPlat-platform/apps/eval/api/xiaozhu_answer_gold.py` | ✅ | 生产接线；列出小朱答法金标报告；生成物适用：已接线 | 本批 |
+| get_code_review_gold_reports | `aiPlat-platform/apps/eval/api/code_review_gold.py` | ✅ | 生产接线；列出 code_review gold 报告；生成物适用：已接线 | 本批 |
 | score_verify_gate_case | `core/apps/evaluation/xiaozhu_answer_gold.py` | ✅ | 同模块 helper（`core/apps/evaluation/xiaozhu_answer_gold.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | score_guides_case | `core/apps/evaluation/xiaozhu_answer_gold.py` | ✅ | 同模块 helper（`core/apps/evaluation/xiaozhu_answer_gold.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | list_xiaozhu_answer_gold_reports | `core/api/core_facade.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-platform/apps/eval/api/xiaozhu_answer_gold.py）；生成物适用：已接线 | 本批 |
@@ -3634,6 +3636,8 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| code_review_gold | `aiPlat-platform/apps/eval/api/code_review_gold.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| harness_admin | `api/routers/harness_admin.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | apply_archive | `scripts/check_sys_arch_changelog_probes.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | compat | `api/routers/compat.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | routes | `aiPlat-platform/apps/org/api/routes.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -4224,7 +4228,7 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 737 | 462 | 60 | 1259 |
+| Harness 执行引擎 | 738 | 462 | 60 | 1260 |
 | 记忆子系统 | 40 | 55 | 0 | 95 |
 | 知识引擎（本体） | 291 | 641 | 24 | 956 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
@@ -4237,7 +4241,7 @@ scan_hash: 8f9548ec24f4
 | 部署与运维 | 22 | 1 | 3 | 26 |
 | 扩展与学习 | 143 | 57 | 1 | 201 |
 | Gate 系统 | 115 | 90 | 1 | 206 |
-| 评估系统 | 331 | 305 | 0 | 636 |
+| 评估系统 | 332 | 305 | 0 | 637 |
 | MCP 协议 | 7 | 4 | 0 | 11 |
 | A2A 协议 | 7 | 2 | 0 | 9 |
 | 文档智能 | 27 | 3 | 15 | 45 |
@@ -4246,7 +4250,7 @@ scan_hash: 8f9548ec24f4
 | 部署与灰度 | 4 | 3 | 0 | 7 |
 | 运行时干预 | 15 | 23 | 0 | 38 |
 | Arena & 调度 | 4 | 3 | 0 | 7 |
-| 平台治理 | 110 | 65 | 9 | 184 |
+| 平台治理 | 110 | 65 | 11 | 186 |
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
@@ -4269,10 +4273,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2921** | **3009** | **275** | **6205** |
+| **总计** | **2923** | **3009** | **277** | **6209** |
 
-> 人工确认占比：**2921/6205 = 47.1%**（回执 3009 + 待确认 275 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2921** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2923/6209 = 47.1%**（回执 3009 + 待确认 277 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2923** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

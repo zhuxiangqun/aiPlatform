@@ -115,7 +115,7 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 | C2 敏感面 | `defect_gate_validate`：`scope=docs-only\|non-sensitive\|sensitive-full` + `scope_reason`；敏感路径禁抽样 |
 | 修正 #5 | `check_break_glass.py`：schema/过期硬拦；§99o + Phase 43k；posture `break_glass_active` |
 | C4 | `check_security_review_fallback.py`：bot 不可用须 `security-review` label；默认 STRICT（Phase E）；`AIPLAT_SECURITY_REVIEW_STRICT=0` 降 WARNING；§99p + Phase 43l |
-| G3 硬独立审查 | 仍仅 `AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1` 在 `independent_review_mode` 生效 |
+| G3 硬独立审查 | Phase I 起：有第二 human write collaborator → 自动 `independent_review_mode` hard；solo 仍软且不算达标；collaborator 未知时可 `AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1` |
 
 ## Phase D（本切片：`chore/quality-guarantee-phase-d`）
 
@@ -213,5 +213,6 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 - [x] Phase G replay ≥4/5 + 夹具（`chore/quality-guarantee-phase-g`）  
 - [x] Phase H ci_gate_duration + 收口（`chore/quality-guarantee-phase-h`）  
 - [x] Phase I NORM-API-001 升 guard + G3 第二协作者自动 hard（`chore/quality-guarantee-api001-g3`）  
-- [ ] Phase J POLICY/CONTENT-003/HITL 升 guard（`chore/quality-guarantee-phase-j`）  
+- [x] Phase J POLICY/CONTENT-003/HITL 升 guard（`chore/quality-guarantee-phase-j` / #1207）  
+- [x] clause-sync：计划/G3 表述/GATE 伪 § 清理/`gaps` status/docs source；平行入口去同名；baseline 债台账  
 

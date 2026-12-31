@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5278
+total_capabilities: 5279
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -16592,7 +16592,7 @@ domains:
   evaluation-system:
     section: "十三"
     section_name: "评估系统"
-    caps_count: 693
+    caps_count: 694
     provides:
       - symbol: estimate_m2_deferred_modes
         type: function
@@ -19347,10 +19347,14 @@ domains:
         type: function
         signature: '跑小朱答法金标（默认 guides_match_only，无 LLM）。'
         module: aiPlat-platform/apps/eval/api/xiaozhu_answer_gold.py
-      - symbol: get_reports
+      - symbol: get_xiaozhu_answer_gold_reports
         type: function
         signature: '列出小朱答法金标报告。'
         module: aiPlat-platform/apps/eval/api/xiaozhu_answer_gold.py
+      - symbol: get_code_review_gold_reports
+        type: function
+        signature: '列出 code_review gold 评测报告。'
+        module: aiPlat-platform/apps/eval/api/code_review_gold.py
       - symbol: run_xiaozhu_answer_gold
         type: function
         signature: '对账 payload.cases[*].ok 与 expected_pass_count（工程烟雾，非准确率）。'

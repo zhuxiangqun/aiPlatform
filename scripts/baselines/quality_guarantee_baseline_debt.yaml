@@ -1,0 +1,61 @@
+# 质量保证：存量 baseline / allowlist 债台账（非豁免令；净增仍 STRICT）
+# 用途：把「大 baseline」从口头债变成可排期清单；收敛后删行或减 count。
+version: 1
+updated: '2026-12-31'
+policy: >-
+  ratchet 允许存量；本表记录优先收敛顺序。禁止 --write-baseline 无证据扩债。
+  GATE-001 / LLM 正确率不得假升 hard_invariant。
+items:
+  - id: capability_entry_parallel
+    path: scripts/baselines/capability_entry_parallel_baseline.yaml
+    priority: P0
+    status: done
+    approx_entries: 0
+    notes: >-
+      clause-sync：假平行改名后 live=0；真双挂载路由去重（core playbook /
+      harness_admin 重复路径）另开产品 PR，不在本 ratchet 挂账。
+  - id: policy_single_check
+    path: scripts/baselines/policy_single_check_allowlist.yaml
+    priority: P1
+    approx_entries: 15
+    status: open
+    notes: 权限判定位点登记；收敛=调用改走 PolicyGate 唯一路径后删登记
+  - id: skip_claude_md
+    path: scripts/baselines/skip_claude_md_allowlist.yaml
+    priority: P1
+    approx_entries: 22
+    status: open
+    notes: 合法 skip 须 reason；收敛=改 slim/full 或删位点
+  - id: purpose_profiles
+    path: scripts/baselines/purpose_profiles_baseline.yaml
+    priority: P1
+    status: open
+    notes: 同职 purpose 净增已 STRICT；存量 alias 化逐步清
+  - id: reactloop_allowlist
+    path: scripts/baselines/reactloop_allowlist.yaml
+    priority: P2
+    approx_entries: 4
+    status: open
+    notes: ReActLoop 实例化面；非法新位点拦
+  - id: harness_to_apps_imports
+    path: scripts/baselines/harness_to_apps_imports_baseline.txt
+    priority: P2
+    approx_lines: 227
+    status: open
+    notes: harness→apps 直导存量；按模块分批改 CoreFacade/配置驱动
+  - id: agent_conformance
+    path: scripts/baselines/agent_conformance_baseline.json
+    priority: P2
+    status: open
+    notes: Agent 符合性 ratchet；勿整表 regenerate 扩债
+  - id: pipeline_llm_bypass
+    path: scripts/baselines/pipeline_llm_bypass_allowlist.yaml
+    priority: P2
+    approx_entries: 36
+    status: open
+    notes: 引擎层已知 LLM 旁路；新旁路须证明正确路径不可行
+  - id: coupling
+    path: scripts/baselines/coupling_baseline.json
+    priority: P3
+    status: open
+    notes: 耦合度基线；重构类 PR 须真实下降

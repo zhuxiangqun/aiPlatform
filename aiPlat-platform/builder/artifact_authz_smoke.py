@@ -130,13 +130,13 @@ PROBE_TEMPLATES: Dict[str, List[Probe]] = {
 Transport = Callable[[str, str, Optional[Dict[str, Any]], Dict[str, str]], Tuple[int, str]]
 
 
-def default_http_transport(
+def smoke_http_transport(
     method: str,
     url: str,
     body: Optional[Dict[str, Any]] = None,
     headers: Optional[Dict[str, str]] = None,
 ) -> Tuple[int, str]:
-    """default_http_transport。
+    """artifact_authz smoke 专用 HTTP transport（与 eval default_http_transport 区分）。
 
     Args:
         method: method 参数。
@@ -217,7 +217,7 @@ def run_authz_smoke(
             "probes": [],
         }
     probes = PROBE_TEMPLATES[app_type]
-    xport = transport or default_http_transport
+    xport = transport or smoke_http_transport
     results: List[Dict[str, Any]] = []
     base = base_url.rstrip("/")
     unreachable = False

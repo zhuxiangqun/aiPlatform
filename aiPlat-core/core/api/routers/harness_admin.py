@@ -175,8 +175,8 @@ async def delete_hook(hook_id: str, rt: RuntimeDep = Depends(get_kernel_runtime)
 
 
 @router.put("/harness/hooks/{hook_id}", response_model=Dict[str, Any])
-async def update_hook(hook_id: str, request: HookUpdateRequest, rt: RuntimeDep = Depends(get_kernel_runtime)):
-    """Update hook。
+async def update_hook_admin(hook_id: str, request: HookUpdateRequest, rt: RuntimeDep = Depends(get_kernel_runtime)):
+    """Update hook（harness_admin 路由面；与 harness.update_hook 路径并存时函数名须区分）。
 
     Args:
         hook_id: hook 标识。

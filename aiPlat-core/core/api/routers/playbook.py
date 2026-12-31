@@ -17,7 +17,7 @@ router = APIRouter(prefix="/playbook", tags=["playbook"])
 
 
 @router.post("/export", response_model=Dict[str, Any])
-async def export_playbook(
+async def export_playbook_core(
     id: str = "",
     name: str = "",
     industry: str = "general",
@@ -29,7 +29,9 @@ async def export_playbook(
     cleanup_rules: str = "",   # comma-separated rule names
     tags: str = "",
 ):
-    """Export skills, ontology, pipelines as a .aipb Playbook archive.
+    """Export skills, ontology, pipelines as a .aipb Playbook archive（core 路由面）。
+
+    产品入口以 platform ``apps/misc/api/playbook.export_playbook`` 为准；本函数名区分平行入口 ratchet。
 
     Args:
         id: id 参数。

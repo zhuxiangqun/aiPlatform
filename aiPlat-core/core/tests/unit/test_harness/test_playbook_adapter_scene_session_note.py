@@ -30,7 +30,7 @@ async def test_playbook_export_notes_session(tmp_path, monkeypatch):
 
     monkeypatch.setattr(pb, "PlaybookManifest", lambda **_k: _Manifest())
     monkeypatch.setattr(pb, "pack_playbook", AsyncMock(return_value="/tmp/x.aipb"))
-    out = await pb.export_playbook(id=pid, name="n1", industry="general", version="1.0.0")
+    out = await pb.export_playbook_core(id=pid, name="n1", industry="general", version="1.0.0")
     assert out.get("status") == "exported"
     evs = get_events(pid, run_id=pid, include_non_progress=True)
     assert any(

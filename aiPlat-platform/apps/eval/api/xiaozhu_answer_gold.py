@@ -73,7 +73,7 @@ async def evaluate_gold(
 
 
 @router.get("/reports", response_model=ItemResponse)
-async def get_reports(
+async def get_xiaozhu_answer_gold_reports(
     tenant_id: str = "",
     limit: int = 20,
     _auth: str = Depends(require_auth),
