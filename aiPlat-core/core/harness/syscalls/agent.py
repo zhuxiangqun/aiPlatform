@@ -108,11 +108,11 @@ async def sys_agent_call(
 
         try:
 
-            from core.harness.infrastructure.gates.policy_gate import PolicyGate, PolicyDecision
+            from core.api.core_facade import get_policy_gate
+            from core.harness.infrastructure.gates.policy_gate import PolicyDecision
 
-            pg = PolicyGate()
-
-            pr = await pg.check_agent(
+            # 为什么：NORM-POLICY-001 — syscall 经 get_policy_gate，禁止直构 PolicyGate()
+            pr = await get_policy_gate().check_agent(
 
                 user_id="",
 

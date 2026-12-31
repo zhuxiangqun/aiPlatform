@@ -10,7 +10,11 @@ purpose: SYS_ARCH changelog 超长条目归档（D2；主文件 keep_head=40）
 
 > 由 `scripts/check_sys_arch_changelog_probes.py --apply-archive` 生成；主文件仅保留最近条目。
 
-> 2026-12-22：技术债收口（诚实探测）——`AdapterManager.test_connection` 禁固定假绿（有模型→infra chat ping；无模型→HTTP `/models`；401/403 失败）；`search/logs` 与 skill `captures` 无 store → `available:false`；`evidence_chain` database 源显式 `database_source_unavailable`（禁 `[DB]…` 伪 data）；evolution tool→skill 映射禁硬编码假 ID。**不改变** `run_id`/`trace_id`/`request_id` 语义。probes: n/a。`clause-sync`
+> 2026-12-22：platform `api/rest/routes.py` 静默 `except Exception` 卫生——无 log/noqa 处补 `# noqa` + `platform.routes` debug/warning（软 JSON 降级 / 资产隐藏 / 可选依赖）；`list_api_keys`/billing 失败不再无日志空返回。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
+
+---
+
+6-12-22：技术债收口（诚实探测）——`AdapterManager.test_connection` 禁固定假绿（有模型→infra chat ping；无模型→HTTP `/models`；401/403 失败）；`search/logs` 与 skill `captures` 无 store → `available:false`；`evidence_chain` database 源显式 `database_source_unavailable`（禁 `[DB]…` 伪 data）；evolution tool→skill 映射禁硬编码假 ID。**不改变** `run_id`/`trace_id`/`request_id` 语义。probes: n/a。`clause-sync`
 
 ---
 

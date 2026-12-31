@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2026-12-31：质量保证 P1 policy single-check 收口——`deps/guard`→`check_http_rbac`；syscall agent/skill/tool→`get_policy_gate`（allowlist 6→2；仅 facade+policy_gate 定义位点）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 P1 policy traces_graphs——graph resume HTTP ACL 改 `get_policy_gate().check_execute`（删 allowlist traces 行；allowlist 7→6）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 P1 policy runs dedupe——`runs` 去掉 `rbac_check_permission`+`rbac_guard` 叠床，统一 `rbac_decide`（allowlist 8→7）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 P1 policy get_policy_gate——operator/k_wave/pipeline_healing/fde 3d 直构改 `get_policy_gate`（allowlist 13→8）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
@@ -58,18 +59,6 @@ review_cycle: 90d
 > 2026-12-22：Factory incomplete UX——黄条展示真实 `state.error`；默认 CTA「从此阶段续跑」（整管重建次级）。**不改变** `run_id`/`trace_id`/`request_id` 或流水线阶段语义。probes: n/a。`clause-sync`
 > 2026-12-22：Factory resume 进度可见——`stage-operation` 先 HTTP `accepted` 再后台 `_reconstruct_engine`；Platform 超时软 accepted；FE 乐观 executing + 45s rebuild grace（防陈旧 incomplete/Model-error 打回）。**不改变** `run_id`/`trace_id`/`request_id` 或阶段语义。probes: n/a。`clause-sync`
 > 2026-12-22：infra `LLMManager.get_model_stats` / `get_routing_stats` 诚实不可用——禁硬编码请求/延迟/吞吐假数；无测得 latency 时 `least_latency` 回退 round_robin。**不改变** `run_id`/`trace_id`/`request_id` 或生产选模（`best_model_for_purpose` / ModelManager）语义。probes: n/a。`clause-sync`
-> 2026-12-22：platform `api/rest/routes.py` 静默 `except Exception` 卫生——无 log/noqa 处补 `# noqa` + `platform.routes` debug/warning（软 JSON 降级 / 资产隐藏 / 可选依赖）；`list_api_keys`/billing 失败不再无日志空返回。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
-> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
-> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
-> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
-> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
-> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
-> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
-> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
-> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
-> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
-> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
-> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 
 ---

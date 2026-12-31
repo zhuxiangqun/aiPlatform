@@ -8,9 +8,13 @@ from typing import Any, Dict, Optional, Tuple
 from fastapi import Request
 from fastapi.responses import JSONResponse
 
-from core.api.core_facade import get_kernel_runtime  # P0-A2: 经 CoreFacade
+from core.api.core_facade import (  # P0-A2: 经 CoreFacade
+    PolicyDecision,
+    get_kernel_runtime,
+    get_policy_gate,
+)
 from core.schemas_run import RunStatus
-from core.security.rbac import check_permission as rbac_check_permission, should_enforce as rbac_should_enforce
+from core.security.rbac import should_enforce as rbac_should_enforce
 from core.utils.ids import new_prefixed_id
 
 from .actor import actor_from_http
@@ -44,11 +48,13 @@ async def rbac_decide(
         ``(False, None)`` warn 拒绝。
     """
     actor = actor_from_http(http_request, payload)
-    # 为什么：全仓 HTTP RBAC 只在此判一次；routers 禁止再直调 rbac_check_permission
-    decision = rbac_check_permission(
-        actor_role=actor.get("actor_role"), action=action, resource_type=resource_type
+    # 为什么：NORM-POLICY-001 — HTTP RBAC 判定只经 PolicyGate；此处仅组装审计/403
+    pr = get_policy_gate().check_http_rbac(
+        actor_role=actor.get("actor_role"),
+        action=action,
+        resource_type=resource_type,
     )
-    if decision.allowed:
+    if pr.decision == PolicyDecision.ALLOW:
         return True, None
 
     rt = get_kernel_runtime()
@@ -66,7 +72,7 @@ async def rbac_decide(
                 run_id=str(run_id) if run_id else None,
                 request_id=http_request.headers.get("X-AIPLAT-REQUEST-ID")
                 or http_request.headers.get("x-aiplat-request-id"),
-                detail={"reason": decision.reason},
+                detail={"reason": pr.reason},
             )
         except Exception as e:
             logging.debug(str(e), exc_info=True)
@@ -82,7 +88,7 @@ async def rbac_decide(
             "error": {
                 "code": "FORBIDDEN",
                 "message": "forbidden",
-                "detail": {"reason": decision.reason},
+                "detail": {"reason": pr.reason},
             },
             "error_code": "FORBIDDEN",
             "error_message": "forbidden",

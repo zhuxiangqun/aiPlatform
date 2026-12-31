@@ -2642,6 +2642,42 @@ class PolicyGate:
 
 
 
+    def check_http_rbac(
+        self,
+        *,
+        actor_role: Optional[str],
+        action: str,
+        resource_type: str,
+    ) -> PolicyResult:
+
+        """HTTP 角色 RBAC 判定（经 PolicyGate 单点，禁止 deps/guard 直调 rbac）。
+
+        包装 ``core.security.rbac.check_permission``；不读 ``_disable_approvals``
+        （与既有 HTTP enforce/warn 语义一致）。
+
+        Args:
+            actor_role: 角色（空则 normalize 为 viewer）。
+            action: RBAC action（execute/resume/redo/...）。
+            resource_type: 资源类型（run/agent/...）。
+
+        Returns:
+            ALLOW 或 DENY（``reason`` 透传 RBACDecision.reason）。
+        """
+
+        from core.security.rbac import check_permission as rbac_check_permission
+
+        decision = rbac_check_permission(
+            actor_role=actor_role, action=action, resource_type=resource_type
+        )
+
+        if decision.allowed:
+
+            return PolicyResult(decision=PolicyDecision.ALLOW, reason=decision.reason)
+
+        return PolicyResult(decision=PolicyDecision.DENY, reason=decision.reason)
+
+
+
 
 
 async def check_stage_ontology_guard(
