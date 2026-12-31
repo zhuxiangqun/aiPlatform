@@ -38,7 +38,6 @@ from core.harness.interfaces.skill import SkillStreamEvent
 from ..interfaces import SkillContext, SkillResult
 
 from core.harness.knowledge.domain_router import DomainRouter
-from core.api.core_facade import get_policy_gate
 from core.harness.infrastructure.gates import TraceGate, ContextGate, ResilienceGate, PolicyDecision
 
 from core.harness.kernel.runtime import get_kernel_runtime
@@ -99,6 +98,9 @@ async def sys_skill_call(
     ctx_gate = ContextGate()
 
     res_gate = ResilienceGate()
+
+    # 为什么：懒加载 CoreFacade——模块顶 import 会经 facade→execution→loop→syscall 环死
+    from core.api.core_facade import get_policy_gate
 
     # 为什么：NORM-POLICY-001 — syscall 经 get_policy_gate，禁止直构 PolicyGate()
     policy_gate = get_policy_gate()
