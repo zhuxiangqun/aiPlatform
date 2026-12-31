@@ -1,5 +1,5 @@
 # F2 residual harness→apps imports (non-shim). Ratchet: only NEW edges fail.
-# regenerated 2026-12-31 after drop ALLOWED overlap; count=194
+# regenerated 2026-12-31 after CoreFacade skill_evolver/recursion; count=191
 harness/evo_compute/__init__.py	apps/evaluation
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_baseline
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_coverage
@@ -13,7 +13,6 @@ harness/evo_compute/evolution_engine.py	apps/learning/agent_refiner
 harness/evo_compute/evolution_engine.py	apps/learning/experience_vector
 harness/evo_compute/evolution_engine.py	apps/learning/feedback_radar
 harness/evo_compute/evolution_engine.py	apps/learning/skill_curator
-harness/evo_compute/evolution_engine.py	apps/learning/skill_evolver
 harness/evo_compute/evolution_engine.py	apps/learning/skill_simulator
 harness/evo_compute/evolution_engine.py	apps/learning/tool_drift_detector
 harness/evo_compute/evolution_engine.py	apps/ops/deployment/canary
@@ -139,7 +138,6 @@ harness/meta/org_harness_metrics.py	apps/evaluation/harness_factors
 harness/meta/org_harness_metrics.py	apps/evaluation/harness_recursion
 harness/meta/org_harness_metrics.py	apps/evaluation/online_sample
 harness/meta/org_harness_metrics.py	apps/evaluation/release_scorecard
-harness/observability/production_depth.py	apps/evaluation
 harness/observability/production_depth.py	apps/tools
 harness/ontology_engine/action_registry.py	apps/evaluation/lv4_false_positive_gate
 harness/ontology_engine/action_registry.py	apps/evaluation/ontology_case_learning
@@ -159,7 +157,6 @@ harness/scheduler/cron.py	apps/evaluation/rag_diagnostics_collector
 harness/scheduler/cron.py	apps/learning/apply_mature_refinements
 harness/scheduler/cron.py	apps/learning/feedback_radar
 harness/scheduler/cron.py	apps/learning/kpi_tracker
-harness/security/immune_memory.py	apps/learning/skill_evolver
 harness/syscalls/code_intel_syscall.py	apps/evaluation/security_view
 harness/syscalls/evaluation.py	apps/evaluation/hallucination_tracker
 harness/syscalls/evaluation.py	apps/evaluation/rag_diagnosis

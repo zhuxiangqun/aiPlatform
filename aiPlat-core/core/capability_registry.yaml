@@ -12121,7 +12121,7 @@ domains:
         module: aiPlat-core/core/apps/learning/skill_evolver.py
       - symbol: get_skill_evolver
         type: function
-        signature: '获取 skill_evolver。'
+        signature: '获取 skill_evolver；harness 经 CoreFacade 调用（禁 apps 直导）。'
         module: aiPlat-core/core/apps/learning/skill_evolver.py
       - symbol: ValidationResult
         type: dataclass

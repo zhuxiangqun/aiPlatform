@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-31T23:46:29+0800",
+  "reviewed_at": "2027-01-01T00:13:34+0800",
   "base_ref": "origin/main",
-  "merge_base": "ec32cf30cb9616863c289115981c777d1701eb14",
-  "diff_sha256": "8c54dcf127b5005d26de5040c15eded38c38456a8cd7600ef08f7e9cef3992fa",
-  "head_sha": "347044d497c63db57c2cb228873dd036d33dd189",
+  "merge_base": "c4c6db6e60e7505b85fdf26d419ff885800c32c6",
+  "diff_sha256": "954647bbac43dbd75e3ab8184ba23a2264ee750e46785f832a552374b487abae",
+  "head_sha": "38c8b075b65ed677b5ecb61b31c1eab7372aef66",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,14 +16,19 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "solo_self_approved. Mark reactloop debt done; rebased onto #1217; archive trim. Local lock only.",
-  "scope": "non-sensitive",
-  "scope_reason": "baselines + docs only; no ReActLoop call-site changes",
+  "note": "solo_self_approved. True harness→apps via CoreFacade; baseline 194→191; rebased onto #1218. Local lock only.",
+  "scope": "sensitive-full",
+  "scope_reason": "reviewed sensitive harness paths: immune_memory, evolution_engine, production_depth",
   "norm_checklist_pass": true,
   "norm_ids_checked": [
-    "NORM-RUNTIME-002",
+    "NORM-LAYER-002",
     "NORM-DOC-001",
     "NORM-GATE-001"
   ],
-  "arch_guard_pass": true
+  "arch_guard_pass": true,
+  "sensitive_paths_reviewed": [
+    "aiPlat-core/core/harness/security/immune_memory.py",
+    "aiPlat-core/core/harness/evo_compute/evolution_engine.py",
+    "aiPlat-core/core/harness/observability/production_depth.py"
+  ]
 }

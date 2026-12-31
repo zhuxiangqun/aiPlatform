@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2026-12-31：质量保证 P2 harness→apps 真收敛——`immune_memory`/`evolution_engine` 的 `get_skill_evolver` 与 `production_depth` 的 harness_recursion 改走 CoreFacade（baseline 194→191）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 P2 reactloop allowlist——残留 4 标 done（definition_facade / trainer / optimizer×2；NORM-RUNTIME-002 合法，非 grandfather；净增仍 STRICT）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 P2 harness→apps baseline——删与 ALLOWED_HARNESS_TO_APPS 重叠边（225→194）；真收敛仍分批。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 P2 pipeline_llm_bypass——守卫改多文件扫描（stage_core/skill_runner/healing）；删已迁 InfraReranker 的 `workflow_kb_rerank`（假 36→真 4 keep/keep_capped，标 done）；skip_claude 残留 11 标 done（NORM 合法澄清/prompt_skill）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
@@ -58,7 +59,7 @@ review_cycle: 90d
 > 2026-12-23：P0-R `release_input`——评测 E5 `run_e5_gate(mode=release, release_input=)` 消费 Harness 验证/选型输入；`pack_pass`/契约门一票否决；`accuracy_claim` 钳制 false。**不**新增第二发布执行器。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 > 2026-12-23：P0-G G1 EXTERNAL——`approval_gate` 为 email/slack/notifier 升 HIGH→ASK；PolicyGate 对 `RiskClass.EXTERNAL` 未命中细规则时默认 `REQUIRE_APPROVAL`（`external_default`）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 > 2026-12-23：P0-G G2——`approval_trust`：生产/预发忽略 tool_args `_auto_approve`/`_approval_reviewer`（除非 env+`AIPLAT_APPROVAL_REVIEWER_ALLOW_TOOL_ARGS`）；`/platform/approvals` 签批人只用 `_resolve_identity` 可信 actor，禁 body 默认 `admin`。**加强**签批可信源，**不改变** `run_id`/`trace_id`/`request_id` 或 JWT/API-key 透传字段语义。probes: n/a。`clause-sync`
-> 2026-12-23：Agent Harness Phase 1——`forbid_default_multi` soft-block（sanitize 覆盖前保留 `original_architecture_mode`，`multi`/`multi_agent`→`agent`）；P0-G G1：`ApprovalGate` browser `click`/`submit` LOW→HIGH→ASK（禁 LOW 直通 ALLOW）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
+> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
