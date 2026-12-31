@@ -14726,7 +14726,7 @@ domains:
       - symbol: "check_pipeline_llm_bypass"
         module: scripts/check_pipeline_llm_bypass.py
         type: doc
-        signature: "pipeline_engine sys_llm_generate 旁路台账：# bypass-ok + allowlist ratchet（A2 / §91）"
+        signature: "pipeline_stage_core/skill_runner/healing sys_llm_generate 旁路台账：# bypass-ok + allowlist ratchet（A2 / §91）"
         notes: "conceptual or non-export; retained for domain map"
       - symbol: "check_excuse_comments"
         module: scripts/check_excuse_comments.py

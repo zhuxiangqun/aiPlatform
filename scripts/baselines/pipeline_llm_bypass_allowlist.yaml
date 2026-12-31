@@ -1,24 +1,26 @@
-# pipeline_engine.py 内 sys_llm_generate 旁路台账（A2 / CLAUDE.md §8b）
+# 引擎层 sys_llm_generate 旁路台账（A2 / CLAUDE.md §8b）
 # disposition:
 #   keep          — 合法例外（节点/配置路径本身就是 LLM）
 #   keep_capped   — 合法但须封顶（自愈等），后续加 max_calls
 #   migrate       — 应迁出引擎（检索重排等），暂登记防继续增殖
 #
+# 扫描面：pipeline_* mixin（引擎已拆分；不再只看 pipeline_engine.py）
 # 新增调用必须：1) 本文件登记  2) 调用点上一行写 # bypass-ok: <id>
 # 验证：python3 scripts/check_pipeline_llm_bypass.py --ci
+#
+# 2026-12-31：workflow_kb_rerank 已迁 InfraReranker（pipeline_stage_core knowledge 节点），
+# 自 allowlist 删除；守卫改多文件扫描。
 
 version: 1
-file: aiPlat-core/core/harness/execution/pipeline_engine.py
+files:
+  - aiPlat-core/core/harness/execution/pipeline_stage_core.py
+  - aiPlat-core/core/harness/execution/pipeline_skill_runner.py
+  - aiPlat-core/core/harness/execution/pipeline_healing.py
 entries:
   - id: workflow_canvas_llm
     method: _run_stage_core
     disposition: keep
     reason: "workflow canvas node_type=llm — 节点语义即直调 LLM"
-
-  - id: workflow_kb_rerank
-    method: _run_stage_core
-    disposition: migrate
-    reason: "knowledge 节点可选 LLM rerank；应迁 CRAG/InfraReranker，禁止在引擎拼 prompt"
 
   - id: workflow_plan_node
     method: _run_stage_core
