@@ -8,19 +8,19 @@ files:
     reason: propagate
     lines: [166]
   - path: aiPlat-core/core/apps/digital_human/service/answer_audit.py
-    reason: other
+    reason: clarify
     lines: [850]
   - path: aiPlat-core/core/apps/digital_human/service/consult_clarify.py
     reason: clarify
     lines: [217]
   - path: aiPlat-core/core/apps/digital_human/service/consult_turn_plan.py
-    reason: other
+    reason: clarify
     lines: [623]
   - path: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
-    reason: other
+    reason: clarify
     lines: [419]
   - path: aiPlat-core/core/apps/digital_human/service/voice_pipeline.py
-    reason: other
+    reason: clarify
     lines: [400, 1461]
   - path: aiPlat-core/core/apps/eval/agent_eval.py
     reason: eval
@@ -53,7 +53,7 @@ files:
     reason: prompt_skill
     lines: [272, 298]
   - path: aiPlat-core/core/harness/execution/artifact_digest.py
-    reason: other
+    reason: clarify
     lines: [284]
   - path: aiPlat-core/core/harness/execution/loop/inference.py
     reason: propagate

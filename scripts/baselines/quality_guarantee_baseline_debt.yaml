@@ -26,9 +26,8 @@ items:
     approx_entries: 22
     status: open
     notes: >-
-      合法 skip 须 reason；2026-12-31 将 stage_reflection/approval_reviewer/fde
-      clarify 位点与 delivery_plan prompt_skill 重分类（other 9→5）。
-      收敛=改 slim/full 或删位点；剩 other=5（digital_human×4 + artifact_digest）。
+      合法 skip 须 reason；2026-12-31 other 9→0（clarify/prompt_skill 重分类完毕）。
+      仍 open：位点总数未降，收敛=改 slim/full 或删 skip。
   - id: purpose_profiles
     path: scripts/baselines/purpose_profiles_baseline.yaml
     priority: P1
