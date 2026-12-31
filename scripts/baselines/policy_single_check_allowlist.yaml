@@ -2,7 +2,7 @@
 # reason: definition | policy_gate | syscall | facade | grandfather | other
 # 新增 HTTP/router 权限判定应收敛到 PolicyGate；禁止叠床架屋。
 version: 1
-updated: '2026-12-30'
+updated: '2026-12-31'
 files:
   - path: aiPlat-core/core/api/core_facade.py
     reason: facade
@@ -33,7 +33,7 @@ files:
     kinds: ['PolicyGate()']
     lines: [503]
   - path: aiPlat-core/core/harness/execution/pipeline_healing.py
-    reason: other
+    reason: grandfather
     kinds: ['PolicyGate()']
     lines: [287]
   - path: aiPlat-core/core/harness/infrastructure/gates/policy_gate.py
@@ -41,11 +41,11 @@ files:
     kinds: ['perm_mgr.check_permission']
     lines: [1462, 2138, 2480, 2572]
   - path: aiPlat-core/core/harness/integration/agent.py
-    reason: other
+    reason: grandfather
     kinds: ['perm_mgr.check_permission']
     lines: [61, 137]
   - path: aiPlat-core/core/harness/integration/skill.py
-    reason: other
+    reason: grandfather
     kinds: ['perm_mgr.check_permission']
     lines: [29]
   - path: aiPlat-core/core/harness/syscalls/agent.py

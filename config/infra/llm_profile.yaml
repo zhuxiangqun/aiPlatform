@@ -7,8 +7,7 @@ purpose_profiles:
     prefer_local: true
   agent:
     # Keep infra agent quality bars; only bias toward local when comparable
-    prefer_local: true
-  agent_creation:
+    # （含历史 agent_creation：代码 _PURPOSE_ALIAS → agent，勿再开平行 purpose_profiles）
     prefer_local: true
   code_gen:
     # false：编码质量优先；有云端 coder 时不应被本地 7b 行政加分锁死

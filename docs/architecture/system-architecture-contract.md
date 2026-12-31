@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2026-12-31：质量保证 P1 purpose/policy——`agent_creation` alias→`agent`（去 overlay 平行键）；policy allowlist `other`→`grandfather`（integration/healing；真收敛仍待改走 PolicyGate）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 P1 baseline 债——删未挂载 `harness_admin`；`artifact_digest` 语义 digest 直写 purpose=`clarify`（去掉 overlay `factory_digest`；非 local 仍 skip）；skip_claude `other` 重分类；`auto_sync` 不再补登 staged delete。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 clause-sync——计划/G3 表述/`gaps` status/GATE 去伪 `§99*`/norm 挂 docs source；平行入口去同名（playbook/hooks/gold reports/wiki reject/smoke transport）；`quality_guarantee_baseline_debt.yaml` 台账。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 Phase J——NORM-POLICY-001 / CONTENT-003 / HITL-001 `enforce=guard`（既有 §99k/§99l/§99n STRICT 机械门）；checklist 仅留 GATE-001。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
@@ -58,7 +59,7 @@ review_cycle: 90d
 > 2026-12-22：技术债收口——`meta_agent` 失败信号改为同步读 pipeline run store（禁事件循环内 `asyncio.run` / 不存在的 `list_recent_failures`）；`harness_recursion` `commit=True` 写入 improvement library（库空仍 unavailable，禁假成功率）；HTTP `ingest_seed` 将 entities 合成 `text` 对齐 process-and-write。**不改变** `run_id`/`trace_id`/`request_id` 语义。probes: n/a。`clause-sync`
 > 2026-12-21：`core_chat` / `resolve_core_chat_loop_binding`——`conversational` 若声明 `required_tools`/`required_skills` 或厚 `architecture_profile`，提升为 `react` 并绑定，禁止薄快路径吞掉厚声明；纯对话仍 direct_syscall。**不改变** `run_id`/`trace_id`/`request_id` 语义（session≠run）。probes: n/a。`clause-sync`
 > 2026-12-21：workbench `POST /submit` 厚路径——`core_chat` + 稳定 `session_id`（显式或 `wb_{capability}[_tenant][_user]` / `run_id`）；`AIPLAT_WORKBENCH_SIMULATE` / 无模型 / Agent 失败时模拟 fallback；未知 capability 可委托 Builder。验收清单 §5。**不改变** `run_id`/`trace_id`/`request_id` 语义（session≠run）。probes: n/a。`clause-sync`
-> 2026-12-21：工厂执行路径收口——编码 stage（落盘+autoreview）须厚路径（`architecture_profile=react_tools` 等，`KEEP_LLM` 不得留 oneshot）；生成应用 `execute/{skill}` 稳定 `session_id`（显式或 `{project_id}_fe[+tenant][+user]`，媒体 Path0 与 Agent 共用）；PRD 定稿薄路径硬拦；验收清单见 `execution-path-acceptance-checklist.md`。**不改变** `run_id`/`trace_id`/`request_id` 语义（session≠run）。probes: n/a。`clause-sync`
+> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
