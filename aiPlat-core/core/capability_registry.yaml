@@ -14907,7 +14907,7 @@ domains:
         module: scripts/check_policy_single_check.py
         type: function
         signature: "check(*,strict,warn_only)→int — 权限判定/PolicyGate() 位点 allowlist"
-        notes: "NORM-POLICY-001 / §99k / Phase 43g"
+        notes: "NORM-POLICY-001 / §99k / Phase 43g；integration agent/skill 已出 allowlist（get_policy_gate）"
       - symbol: "collect_sites"
         module: scripts/check_policy_single_check.py
         type: function

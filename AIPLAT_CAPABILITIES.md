@@ -1193,7 +1193,7 @@ scan_hash: 8f9548ec24f4
 | 同一能力入口唯一 ratchet | `scripts/check_capability_entry_uniqueness.py` + `baselines/capability_entry_parallel_baseline.yaml` | ✅ | NORM-API-001 `enforce=guard`：同名 def + 参数重叠≥3 净增 STRICT；clause-sync 后 grandfather **0** pair；§99u + Phase 43p；业务「是否同一能力」PR 仍可补证据；生成物适用：不适用（工程横切） | 本批 |
 | 质量保证 baseline 债台账 | `scripts/baselines/quality_guarantee_baseline_debt.yaml` | ✅ | 大 allowlist/baseline 优先收敛清单（非豁免令）；净增仍 STRICT；GATE-001/LLM 正确率禁假升 hard_invariant；生成物适用：不适用（工程横切） | 本批 |
 | ReActLoop 实例化 allowlist | `scripts/check_reactloop_allowlist.py` + `baselines/reactloop_allowlist.yaml` | ✅ | NORM-RUNTIME-002：Phase F `enforce=guard`；生产 `ReActLoop(` 须登记文件+reason（优先 PipelineEngine）；默认 STRICT；`AIPLAT_REACTLOOP_STRICT=0` 降 WARNING；§99j + Phase 43f；平行框架依赖见 RUNTIME-001；生成物适用：不适用（工程横切） | 本批 |
-| PolicyGate 单次检查位点门 | `scripts/check_policy_single_check.py` + `baselines/policy_single_check_allowlist.yaml` | ✅ | NORM-POLICY-001 Phase J `enforce=guard`：权限判定调用/`PolicyGate()` 生产位点须登记；默认 STRICT；`AIPLAT_POLICY_SINGLE_STRICT=0` 降 WARNING；§99k + Phase 43g；运行时「只判一次」PR 仍可补证据；生成物适用：不适用（工程横切） | 本批 |
+| PolicyGate 单次检查位点门 | `scripts/check_policy_single_check.py` + `baselines/policy_single_check_allowlist.yaml` | ✅ | NORM-POLICY-001 Phase J `enforce=guard`：权限判定调用/`PolicyGate()` 生产位点须登记；默认 STRICT；`AIPLAT_POLICY_SINGLE_STRICT=0` 降 WARNING；§99k + Phase 43g；integration agent/skill 已改 `get_policy_gate().check_*`（allowlist 15→13）；生成物适用：不适用（工程横切） | 已接线 |
 | workflow config.prompt 指纹门 | `scripts/check_workflow_prompt_fingerprint.py` + `baselines/workflow_prompt_fingerprint_baseline.yaml` | ✅ | NORM-CONTENT-003 Phase J `enforce=guard`：扫 workflow JSON/YAML 多行 `config.prompt`；归一化指纹撞 AGENT.md/SKILL.md → 警告；默认 STRICT；`AIPLAT_WORKFLOW_PROMPT_STRICT=0` 降 WARNING；§99l + Phase 43h；SOP 归属 PR 仍可补证据；生成物适用：不适用（工程横切） | 本批 |
 | 管理端菜单平面门 | `scripts/check_mgmt_menu_plane.py` + `baselines/mgmt_menu_plane_allowlist.yaml` | ✅ | NORM-MGMT-001：core/infra `ROLE_MENUS`/`_ROLE_MENU_GROUPS` 须登记或迁 management `roleMenuAccess`；默认 STRICT；`AIPLAT_MGMT_MENU_STRICT=0` 降 WARNING；§99m + Phase 43i；生成物适用：不适用（工程横切） | 本批 |
 | Factory HITL L1 reason 金标门 | `scripts/check_hitl_l1_reason_codes.py` + `baselines/hitl_l1_reason_codes_golden.yaml` | ✅ | NORM-HITL-001 Phase J `enforce=guard`：FE `formatL1SkippedMessage` ↔ BE `drop_reason` 金标；禁 `endpoint_down` 误标未配置；HITL wait 测试锚点；默认 STRICT；`AIPLAT_HITL_L1_STRICT=0` 降 WARNING；§99n + Phase 43j；constraint retry PR 仍可补证据；生成物适用：不适用（工程横切） | 本批 |
@@ -1249,7 +1249,7 @@ scan_hash: 8f9548ec24f4
 | 收敛检测 | harness/coordination/detector/convergence.py | ✅ | 多 Agent 投票收敛 | 已合入 |
 | Pipeline Sandbox | harness/execution/pipeline_sandbox.py | ✅ | 流水线沙箱执行 | 已合入 |
 | PatternCache | harness/execution/pattern_cache.py | ✅ | MD5执行路径晶体化，重复管道模式跳过LLM | 已合入 |
-| PatternCache agent store query | `harness/integration/agent.py` | ✅ | agent 路径 store 用用户原文 query + domain_id=agent_id（禁用 execution_id），使 PATTERN HINT 可命中 | 本批 |
+| PatternCache agent store query | `harness/integration/agent.py` | ✅ | agent 路径 store 用用户原文 query + domain_id=agent_id（禁用 execution_id），使 PATTERN HINT 可命中；权限经 `get_policy_gate().check_agent/tool` | 已接线 |
 | inject_pattern_hint_overlay / format_pattern_hint | `harness/execution/pattern_cache.py` + `syscalls/llm.py` | ✅ | 神经层：PatternCache.match → ephemeral `[PATTERN HINT]`（禁 auto skip_stages；非 production_write）；生成物适用：不适用 | 本批 |
 | LangGraph Checkpoint/Resume | harness/execution/langgraph/core.py:217 | ✅ | 图状态checkpoint持久化 + 任意节点crash-safe恢复 | 已合入 |
 | EmbeddingBridge | apps/agents/parallel_executor.py:210 | ✅ | 嵌入向量压缩，子Agent间高效通信 | 已合入 |
