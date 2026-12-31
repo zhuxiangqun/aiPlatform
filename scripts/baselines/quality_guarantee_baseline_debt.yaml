@@ -49,11 +49,11 @@ items:
   - id: harness_to_apps_imports
     path: scripts/baselines/harness_to_apps_imports_baseline.txt
     priority: P2
-    approx_lines: 191
+    approx_lines: 184
     status: open
     notes: >-
-      2026-12-31：225→194→191——ALLOWED 重叠删边后，真收敛 skill_evolver×2 +
-      production_depth→harness_recursion 改走 CoreFacade；其余仍分批。
+      2026-12-31→2027-01-01：225→194→191→184——ALLOWED 重叠删边后，真收敛
+      skill_evolver/recursion + org_harness_metrics 评测面改走 CoreFacade；其余仍分批。
   - id: agent_conformance
     path: scripts/baselines/agent_conformance_baseline.json
     priority: P2

@@ -19925,7 +19925,7 @@ domains:
       - symbol: "build_duty_board"
         module: core/harness/meta/org_harness_metrics.py
         type: function
-        signature: "build_duty_board(payload, adoption=None, thresholds=None)→Dict go/watch/block/unavailable (no fake success_rate)"
+        signature: "build_duty_board(...); eval/adoption/scorecard/gold via CoreFacade (no harness→apps)"
       - symbol: "load_duty_board_thresholds"
         module: core/harness/meta/org_harness_metrics.py
         type: function

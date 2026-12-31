@@ -403,7 +403,8 @@ def summarize_gold_regression(reports: Sequence[Dict[str, Any]]) -> Dict[str, An
     )
     factor_delta: Dict[str, Any] = {}
     try:
-        from core.apps.evaluation.harness_factors import harness_factors_delta
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import harness_factors_delta
 
         factor_delta = harness_factors_delta(
             latest.get("harness_factors") if isinstance(latest.get("harness_factors"), dict) else {},
@@ -851,7 +852,8 @@ def load_adoption_snapshot() -> Dict[str, Any]:
     """
     out: Dict[str, Any] = {}
     try:
-        from core.apps.evaluation.adoption_metrics import AdoptionTracker
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import AdoptionTracker
 
         report = AdoptionTracker().compute_metrics()
         out.update(
@@ -940,8 +942,8 @@ def build_duty_board(
     gold_trend_summary = gr.get("trend_summary") if isinstance(gr.get("trend_summary"), dict) else None
     merge_gates = collect_merge_gates_posture()
     p0g_switches = collect_p0g_switch_posture()
-    from core.apps.evaluation.harness_recursion import summarize_library
-    from core.apps.evaluation.online_sample import summarize_online_samples
+    # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+    from core.api.core_facade import summarize_library, summarize_online_samples
     from core.harness.utils.task_model_lock import summarize_task_model_routes
 
     online_eval = summarize_online_samples()
@@ -1279,7 +1281,8 @@ def build_duty_board(
             status = "unavailable"
 
     # --- release scorecard (6 dims) + online sample summary ---
-    from core.apps.evaluation.release_scorecard import (
+    # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+    from core.api.core_facade import (
         build_release_scorecard,
         metrics_from_duty_summary,
         metrics_from_faithfulness_values,
@@ -1307,7 +1310,8 @@ def build_duty_board(
             merged.setdefault(key, val)
         faith_vals: List[Any] = []
         try:
-            from core.apps.evaluation.hallucination_tracker import get_hallucination_tracker
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import get_hallucination_tracker
 
             faith_vals = [
                 row.get("faithfulness")
@@ -1652,9 +1656,10 @@ def serial_chain_recommendations(
 
 def _load_gold_reports(*, tenant_id: str = "", limit: int = 20) -> List[Dict[str, Any]]:
     try:
-        from core.apps.evaluation.code_review_gold import list_eval_reports
+        # 为什么：harness→apps 禁止直导；经 CoreFacade 列表黄金报告（NORM-LAYER / F2）
+        from core.api.core_facade import list_code_review_gold_reports
 
-        return list(list_eval_reports(tenant_id=tenant_id or "", limit=limit) or [])
+        return list(list_code_review_gold_reports(tenant_id=tenant_id or "", limit=limit) or [])
     except Exception as e:
         logger.debug("org_harness gold reports skipped: %s", e, exc_info=True)
         return []
