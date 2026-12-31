@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Tuple
 
 from fastapi import Request
 from fastapi.responses import JSONResponse
@@ -17,7 +17,7 @@ from .actor import actor_from_http
 import logging
 
 
-async def rbac_guard(
+async def rbac_decide(
     *,
     http_request: Request,
     payload: Optional[Dict[str, Any]],
@@ -25,23 +25,32 @@ async def rbac_guard(
     resource_type: str,
     resource_id: Optional[str] = None,
     run_id: Optional[str] = None,
-) -> Optional[JSONResponse]:
-    """Return JSONResponse when denied, otherwise None.
+) -> Tuple[bool, Optional[JSONResponse]]:
+    """单次 RBAC 判定：返回 (allowed, deny_response)。
+
+    warn 模式（未 enforce）下 denied 仍返回 ``(False, None)``，供调用方
+    做 fail-closed（如禁用 auto_resume），避免再直调 ``rbac_check_permission``。
 
     Args:
-        http_request: http_request 参数。
-        payload: 载荷 dict。
-        action: action 参数。
-        resource_type: resource_type 参数。
-        resource_id: resource 标识。
-        run_id: 运行 ID。
+        http_request: FastAPI Request。
+        payload: 可选 body（身份提取）。
+        action: RBAC action。
+        resource_type: 资源类型。
+        resource_id: 资源 ID（审计）。
+        run_id: 运行 ID（审计 / 403 body）。
+
+    Returns:
+        ``(True, None)`` 允许；``(False, JSONResponse)`` enforce 拒绝；
+        ``(False, None)`` warn 拒绝。
     """
     actor = actor_from_http(http_request, payload)
-    decision = rbac_check_permission(actor_role=actor.get("actor_role"), action=action, resource_type=resource_type)
+    # 为什么：全仓 HTTP RBAC 只在此判一次；routers 禁止再直调 rbac_check_permission
+    decision = rbac_check_permission(
+        actor_role=actor.get("actor_role"), action=action, resource_type=resource_type
+    )
     if decision.allowed:
-        return None
+        return True, None
 
-    # audit best-effort
     rt = get_kernel_runtime()
     store = getattr(rt, "execution_store", None) if rt else None
     if store:
@@ -55,7 +64,8 @@ async def rbac_guard(
                 resource_type=str(resource_type),
                 resource_id=str(resource_id) if resource_id else None,
                 run_id=str(run_id) if run_id else None,
-                request_id=http_request.headers.get("X-AIPLAT-REQUEST-ID") or http_request.headers.get("x-aiplat-request-id"),
+                request_id=http_request.headers.get("X-AIPLAT-REQUEST-ID")
+                or http_request.headers.get("x-aiplat-request-id"),
                 detail={"reason": decision.reason},
             )
         except Exception as e:
@@ -69,12 +79,46 @@ async def rbac_guard(
             "status": RunStatus.failed.value,
             "legacy_status": "forbidden",
             "output": None,
-            "error": {"code": "FORBIDDEN", "message": "forbidden", "detail": {"reason": decision.reason}},
+            "error": {
+                "code": "FORBIDDEN",
+                "message": "forbidden",
+                "detail": {"reason": decision.reason},
+            },
             "error_code": "FORBIDDEN",
             "error_message": "forbidden",
         }
-        return JSONResponse(status_code=403, content=body)
-    return None
+        return False, JSONResponse(status_code=403, content=body)
+    return False, None
+
+
+async def rbac_guard(
+    *,
+    http_request: Request,
+    payload: Optional[Dict[str, Any]],
+    action: str,
+    resource_type: str,
+    resource_id: Optional[str] = None,
+    run_id: Optional[str] = None,
+) -> Optional[JSONResponse]:
+    """Return JSONResponse when denied under enforce mode, otherwise None.
+
+    Args:
+        http_request: http_request 参数。
+        payload: 载荷 dict。
+        action: action 参数。
+        resource_type: resource_type 参数。
+        resource_id: resource 标识。
+        run_id: 运行 ID。
+    """
+    _allowed, deny = await rbac_decide(
+        http_request=http_request,
+        payload=payload,
+        action=action,
+        resource_type=resource_type,
+        resource_id=resource_id,
+        run_id=run_id,
+    )
+    return deny
 
 
 # ── Rate Limiting ───────────────────────────────────────────────

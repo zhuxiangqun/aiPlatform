@@ -10,6 +10,10 @@ purpose: SYS_ARCH changelog 超长条目归档（D2；主文件 keep_head=40）
 
 > 由 `scripts/check_sys_arch_changelog_probes.py --apply-archive` 生成；主文件仅保留最近条目。
 
+> 2026-12-22：技术债收口——`meta_agent` 失败信号改为同步读 pipeline run store（禁事件循环内 `asyncio.run` / 不存在的 `list_recent_failures`）；`harness_recursion` `commit=True` 写入 improvement library（库空仍 unavailable，禁假成功率）；HTTP `ingest_seed` 将 entities 合成 `text` 对齐 process-and-write。**不改变** `run_id`/`trace_id`/`request_id` 语义。probes: n/a。`clause-sync`
+
+---
+
 > 2026-12-21：`core_chat` / `resolve_core_chat_loop_binding`——`conversational` 若声明 `required_tools`/`required_skills` 或厚 `architecture_profile`，提升为 `react` 并绑定，禁止薄快路径吞掉厚声明；纯对话仍 direct_syscall。**不改变** `run_id`/`trace_id`/`request_id` 语义（session≠run）。probes: n/a。`clause-sync`
 
 ---

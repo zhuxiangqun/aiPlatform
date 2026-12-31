@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2026-12-31：质量保证 P1 policy runs dedupe——`runs` 去掉 `rbac_check_permission`+`rbac_guard` 叠床，统一 `rbac_decide`（allowlist 8→7）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 P1 policy get_policy_gate——operator/k_wave/pipeline_healing/fde 3d 直构改 `get_policy_gate`（allowlist 13→8）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 P1 policy integration——`integration` agent/skill 权限判定改 `get_policy_gate().check_*`（删 allowlist 两行；须 ActiveRequestContext）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 P1 purpose/policy——`agent_creation` alias→`agent`（去 overlay 平行键）；policy allowlist `other`→`grandfather`（integration/healing；真收敛仍待改走 PolicyGate）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
@@ -58,7 +59,7 @@ review_cycle: 90d
 > 2026-12-22：infra `LLMManager.get_model_stats` / `get_routing_stats` 诚实不可用——禁硬编码请求/延迟/吞吐假数；无测得 latency 时 `least_latency` 回退 round_robin。**不改变** `run_id`/`trace_id`/`request_id` 或生产选模（`best_model_for_purpose` / ModelManager）语义。probes: n/a。`clause-sync`
 > 2026-12-22：platform `api/rest/routes.py` 静默 `except Exception` 卫生——无 log/noqa 处补 `# noqa` + `platform.routes` debug/warning（软 JSON 降级 / 资产隐藏 / 可选依赖）；`list_api_keys`/billing 失败不再无日志空返回。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 > 2026-12-22：技术债收口（诚实探测）——`AdapterManager.test_connection` 禁固定假绿（有模型→infra chat ping；无模型→HTTP `/models`；401/403 失败）；`search/logs` 与 skill `captures` 无 store → `available:false`；`evidence_chain` database 源显式 `database_source_unavailable`（禁 `[DB]…` 伪 data）；evolution tool→skill 映射禁硬编码假 ID。**不改变** `run_id`/`trace_id`/`request_id` 语义。probes: n/a。`clause-sync`
-> 2026-12-22：技术债收口——`meta_agent` 失败信号改为同步读 pipeline run store（禁事件循环内 `asyncio.run` / 不存在的 `list_recent_failures`）；`harness_recursion` `commit=True` 写入 improvement library（库空仍 unavailable，禁假成功率）；HTTP `ingest_seed` 将 entities 合成 `text` 对齐 process-and-write。**不改变** `run_id`/`trace_id`/`request_id` 语义。probes: n/a。`clause-sync`
+> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。

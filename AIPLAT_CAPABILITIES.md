@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6210
+total_capabilities: 6211
 last_updated: 2026-12-31
 version: "30.22"
 auto_sync: true
@@ -1193,7 +1193,7 @@ scan_hash: 8f9548ec24f4
 | 同一能力入口唯一 ratchet | `scripts/check_capability_entry_uniqueness.py` + `baselines/capability_entry_parallel_baseline.yaml` | ✅ | NORM-API-001 `enforce=guard`：同名 def + 参数重叠≥3 净增 STRICT；clause-sync 后 grandfather **0** pair；§99u + Phase 43p；业务「是否同一能力」PR 仍可补证据；生成物适用：不适用（工程横切） | 本批 |
 | 质量保证 baseline 债台账 | `scripts/baselines/quality_guarantee_baseline_debt.yaml` | ✅ | 大 allowlist/baseline 优先收敛清单（非豁免令）；净增仍 STRICT；GATE-001/LLM 正确率禁假升 hard_invariant；生成物适用：不适用（工程横切） | 本批 |
 | ReActLoop 实例化 allowlist | `scripts/check_reactloop_allowlist.py` + `baselines/reactloop_allowlist.yaml` | ✅ | NORM-RUNTIME-002：Phase F `enforce=guard`；生产 `ReActLoop(` 须登记文件+reason（优先 PipelineEngine）；默认 STRICT；`AIPLAT_REACTLOOP_STRICT=0` 降 WARNING；§99j + Phase 43f；平行框架依赖见 RUNTIME-001；生成物适用：不适用（工程横切） | 本批 |
-| PolicyGate 单次检查位点门 | `scripts/check_policy_single_check.py` + `baselines/policy_single_check_allowlist.yaml` | ✅ | NORM-POLICY-001 Phase J `enforce=guard`：权限判定调用/`PolicyGate()` 生产位点须登记；默认 STRICT；`AIPLAT_POLICY_SINGLE_STRICT=0` 降 WARNING；§99k + Phase 43g；业务/平台/integration 改 `get_policy_gate`（allowlist 15→8；HTTP rbac 残留）；生成物适用：不适用（工程横切） | 已接线 |
+| PolicyGate 单次检查位点门 | `scripts/check_policy_single_check.py` + `baselines/policy_single_check_allowlist.yaml` | ✅ | NORM-POLICY-001 Phase J `enforce=guard`：权限判定调用/`PolicyGate()` 生产位点须登记；默认 STRICT；`AIPLAT_POLICY_SINGLE_STRICT=0` 降 WARNING；§99k + Phase 43g；`get_policy_gate`+`runs` `rbac_decide` 去叠床（allowlist 15→7；HTTP guard/traces 残留）；生成物适用：不适用（工程横切） | 已接线 |
 | workflow config.prompt 指纹门 | `scripts/check_workflow_prompt_fingerprint.py` + `baselines/workflow_prompt_fingerprint_baseline.yaml` | ✅ | NORM-CONTENT-003 Phase J `enforce=guard`：扫 workflow JSON/YAML 多行 `config.prompt`；归一化指纹撞 AGENT.md/SKILL.md → 警告；默认 STRICT；`AIPLAT_WORKFLOW_PROMPT_STRICT=0` 降 WARNING；§99l + Phase 43h；SOP 归属 PR 仍可补证据；生成物适用：不适用（工程横切） | 本批 |
 | 管理端菜单平面门 | `scripts/check_mgmt_menu_plane.py` + `baselines/mgmt_menu_plane_allowlist.yaml` | ✅ | NORM-MGMT-001：core/infra `ROLE_MENUS`/`_ROLE_MENU_GROUPS` 须登记或迁 management `roleMenuAccess`；默认 STRICT；`AIPLAT_MGMT_MENU_STRICT=0` 降 WARNING；§99m + Phase 43i；生成物适用：不适用（工程横切） | 本批 |
 | Factory HITL L1 reason 金标门 | `scripts/check_hitl_l1_reason_codes.py` + `baselines/hitl_l1_reason_codes_golden.yaml` | ✅ | NORM-HITL-001 Phase J `enforce=guard`：FE `formatL1SkippedMessage` ↔ BE `drop_reason` 金标；禁 `endpoint_down` 误标未配置；HITL wait 测试锚点；默认 STRICT；`AIPLAT_HITL_L1_STRICT=0` 降 WARNING；§99n + Phase 43j；constraint retry PR 仍可补证据；生成物适用：不适用（工程横切） | 本批 |
@@ -3636,6 +3636,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| runs | `api/routers/runs.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | fde | `aiPlat-platform/apps/fde/api/fde.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | code_review_gold | `aiPlat-platform/apps/eval/api/code_review_gold.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | harness（admin 面） | `aiPlat-core/core/api/routers/harness.py` | ✅ | 原未挂载 harness_admin 副本已删；唯一挂载 admin 面 | 已接线 |
@@ -4251,7 +4252,7 @@ scan_hash: 8f9548ec24f4
 | 部署与灰度 | 4 | 3 | 0 | 7 |
 | 运行时干预 | 15 | 23 | 0 | 38 |
 | Arena & 调度 | 4 | 3 | 0 | 7 |
-| 平台治理 | 111 | 65 | 11 | 187 |
+| 平台治理 | 111 | 65 | 12 | 188 |
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
@@ -4274,9 +4275,9 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2924** | **3009** | **277** | **6210** |
+| **总计** | **2924** | **3009** | **278** | **6211** |
 
-> 人工确认占比：**2924/6210 = 47.1%**（回执 3009 + 待确认 277 不计认证）。
+> 人工确认占比：**2924/6211 = 47.1%**（回执 3009 + 待确认 278 不计认证）。
 > 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2924** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 

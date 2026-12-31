@@ -4,19 +4,19 @@ volume_id: commercial-value
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2026-12-31T10:56:32Z"
+generated_at: "2026-12-31T11:10:34Z"
 audience: "CEO、CFO、业务负责人、投资方"
 core_question: "投资回报与 TCO 如何？"
 priority: P3
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "c8e66358c846096583bda990306f5f9d4eedce111a22b0b23f3314124b925c0d"
+caps_sha256: "57eef64cc51f62d713a3c79a91b8379a2370e48c4381dea66d1ef4bfc4899a72"
 scores_sha256: "bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=commercial-value suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=c8e66358c846096583bda990306f5f9d4eedce111a22b0b23f3314124b925c0d scores_sha256=bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2 -->
+<!-- volume_stamp id=commercial-value suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=57eef64cc51f62d713a3c79a91b8379a2370e48c4381dea66d1ef4bfc4899a72 scores_sha256=bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2 -->
 
 # aiPlat 商业价值白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 投资回报与 TCO 如何？ |
 | 优先级 | P3 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2026-12-31T10:56:32Z` |
-| CAPABILITIES sha256 | `c8e66358c846…` |
+| 生成时间 (UTC) | `2026-12-31T11:10:34Z` |
+| CAPABILITIES sha256 | `57eef64cc51f…` |
 | assessment-scores sha256 | `bd7da6b9e880…` |
 
 **备注**：
