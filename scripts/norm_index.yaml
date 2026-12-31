@@ -94,6 +94,7 @@ norms:
   title: Platform 禁直构引擎
   source:
   - CLAUDE.md#10-API入口唯一性
+  - docs/architecture/system-architecture-contract.md
   class: hard_invariant
   enforce: guard
   guards:
@@ -123,6 +124,7 @@ norms:
   title: 层间导入方向
   source:
   - CLAUDE.md#0-架构守卫与审计铁律
+  - docs/architecture/system-architecture-contract.md
   class: hard_invariant
   enforce: guard
   guards:
@@ -262,6 +264,7 @@ norms:
   title: 平台经 CoreFacade；能力入口唯一
   source:
   - CLAUDE.md#10-API入口唯一性
+  - docs/architecture/system-architecture-contract.md
   class: process
   # Phase I：机械门 STRICT（§99i CoreFacade + §99u 平行入口）；直构引擎硬不变量见 NORM-RUNTIME-003
   enforce: guard
@@ -316,6 +319,7 @@ norms:
   title: 审批单次检查 / PolicyGate 唯一
   source:
   - CLAUDE.md#11-审批单次检查
+  - docs/standards/规范-platform-鉴权与身份透传.md
   class: process
   # Phase J：机械门 STRICT（§99k allowlist）；运行时「只判一次」PR 仍可补证据
   enforce: guard
@@ -636,8 +640,9 @@ norms:
   source:
   - CLAUDE.md#核心约束每次注入保持短
   - .cursor/skills/defect-gate/SKILL.md
+  - docs/architecture/plans/quality-guarantee-closed-loop.md
   class: process
-  # 机械投影：敏感 scope + break_glass 过期 + C4 fallback；独立审查过程仍 checklist
+  # 机械投影挂真实 script；独立审查过程仍 checklist（禁止假升 hard_invariant）
   enforce: agent_checklist
   guards:
   - script:scripts/defect_gate_validate.py
@@ -647,13 +652,7 @@ norms:
   - script:scripts/check_sys_arch_changelog_probes.py
   - script:scripts/check_quality_guarantee_replay.py
   - script:scripts/report_quality_guarantee_posture.py
-  - arch_guard:§99o
-  - arch_guard:§99p
-  - arch_guard:§99q
-  - arch_guard:§99r
-  - arch_guard:§99s
-  - arch_guard:§99t
-  - arch_guard:§99u
+  - script:scripts/check_capability_entry_uniqueness.py
   agent_checks:
   - 宣称完成/开 PR/push 前：独立缺陷审查 + defect_gate_validate.py
   - 架构守卫绿 ≠ 规范门 / 缺陷门通过；回执区分 arch_guard_pass 与 norm_checklist_pass
@@ -771,6 +770,8 @@ norms:
   title: 可观测性与诊断接线
   source:
   - CLAUDE.md#15-审计矩阵扩展
+  - docs/standards/规范-core-run_id-trace_id-request_id.md
+  - docs/architecture/system-architecture-contract.md
   class: hard_invariant
   enforce: guard
   guards:

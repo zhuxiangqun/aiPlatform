@@ -1,62 +1,81 @@
 version: 1
 updated: '2026-12-31'
+notes: >-
+  历史 mechanize 排期已完成（A–J）。status=done 表示 enforce=guard（或 keep checklist）；
+  residual 仅语义不可全机械证明或过程门。勿再按 P0/P1 当作「未机械化」。
 items:
 - id: NORM-MODEL-002
   title: 禁为同职新开 purpose / 平行选模分叉
   class: process
-  mechanize: P0
-  notes: Phase F：enforce=guard（purpose ratchet §99e + baseline + 失败用例）；class=process
+  status: done
+  mechanize: done
+  notes: enforce=guard（purpose ratchet §99e + baseline + 失败用例）
 - id: NORM-DOC-001
   title: 新公共符号同步 CAPABILITIES + registry
   class: process
-  mechanize: P0
-  notes: Phase F：enforce=guard（dual register §99f + test_check_dual_capability_register）
+  status: done
+  mechanize: done
+  notes: enforce=guard（dual register §99f）
 - id: NORM-COST-001
   title: 新能力成本阶梯
   class: process
-  mechanize: P1
-  notes: Phase F：enforce=guard（footprint ladder §99g）；class=process
+  status: done
+  mechanize: done
+  notes: enforce=guard（footprint ladder §99g）
 - id: NORM-INJECT-001
   title: skip_claude_md 使用边界
   class: process
-  mechanize: P1
-  notes: Phase F：enforce=guard（skip_claude allowlist §99h）
+  status: done
+  mechanize: done
+  notes: enforce=guard（skip_claude allowlist §99h）
 - id: NORM-API-001
   title: 平台经 CoreFacade；能力入口唯一
   class: process
-  mechanize: P1
-  notes: Phase I：enforce=guard（CoreFacade §99i + 同签名平行入口 ratchet §99u /
-    check_capability_entry_uniqueness + baseline）；业务「是否同一能力」PR 证据仍可补；class=process
+  status: done
+  mechanize: done
+  residual: semantic
+  notes: >-
+    enforce=guard（CoreFacade + 平行入口 ratchet）；业务「是否同一能力」仍可 PR 补证据；
+    平行入口 grandfather 已在 clause-sync 切片收敛改名
 - id: NORM-RUNTIME-002
   title: 线性编排走 PipelineEngine/ReActLoop
   class: process
-  mechanize: P1
-  notes: Phase F：enforce=guard（ReActLoop allowlist §99j）
+  status: done
+  mechanize: done
+  notes: enforce=guard（ReActLoop allowlist §99j）
 - id: NORM-POLICY-001
   title: 审批单次检查 / PolicyGate 唯一
   class: process
-  mechanize: P2
-  notes: Phase J：enforce=guard（§99k / check_policy_single_check STRICT）；运行时「只判一次」PR
-    证据仍可补；class=process
+  status: done
+  mechanize: done
+  residual: semantic
+  notes: enforce=guard（§99k allowlist）；运行时「只判一次」未全机械证明
 - id: NORM-CONTENT-003
   title: 内容归属单一真相源
   class: process
-  mechanize: P2
-  notes: Phase J：enforce=guard（§99l / workflow prompt fingerprint STRICT）；SOP 归属 PR
-    证据仍可补；class=process
+  status: done
+  mechanize: done
+  residual: semantic
+  notes: enforce=guard（§99l fingerprint）；SOP 归属语义未全机械证明
 - id: NORM-MGMT-001
   title: 管理端菜单/角色可见性归属管理平面
   class: process
-  mechanize: P2
-  notes: Phase F：enforce=guard（mgmt menu plane §99m）
+  status: done
+  mechanize: done
+  notes: enforce=guard（mgmt menu plane §99m）
 - id: NORM-HITL-001
   title: Factory/HITL 执行面诚实性
   class: process
-  mechanize: P2
-  notes: Phase J：enforce=guard（§99n / hitl L1 reason codes STRICT）；constraint retry PR
-    证据仍可补；class=process
+  status: done
+  mechanize: done
+  residual: semantic
+  notes: enforce=guard（§99n L1）；constraint retry 语义未全机械证明
 - id: NORM-GATE-001
   title: 宣称完成前缺陷门禁
   class: process
+  status: keep_checklist
   mechanize: keep
-  notes: keep checklist；独立审查过程 / G3 分模式；机械投影仍挂 guards（§99o–u 等）
+  residual: process
+  notes: >-
+    故意保持 agent_checklist；禁止为冲指标改 hard_invariant；
+    机械投影挂真实 script（无伪 arch_guard:§99*）；G3 solo 不算达标
