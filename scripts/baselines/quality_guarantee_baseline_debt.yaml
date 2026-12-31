@@ -27,11 +27,10 @@ items:
     path: scripts/baselines/skip_claude_md_allowlist.yaml
     priority: P1
     approx_entries: 11
-    status: open
+    status: done
     notes: >-
-      2026-12-31：16→11——删 knowledge_gold/artifact_digest/stage_reflection/
-      approval_reviewer/answer_audit 的 skip（改 slim）；残留均为真澄清或
-      prompt_skill SOP。
+      2026-12-31 收敛完毕：22→16→11。残留 11 均为 NORM-INJECT-001 合法场景
+      （真澄清对话 / prompt_skill SOP），非 grandfather 误标；净增仍 STRICT。
   - id: purpose_profiles
     path: scripts/baselines/purpose_profiles_baseline.yaml
     priority: P1
@@ -59,9 +58,12 @@ items:
   - id: pipeline_llm_bypass
     path: scripts/baselines/pipeline_llm_bypass_allowlist.yaml
     priority: P2
-    approx_entries: 36
-    status: open
-    notes: 引擎层已知 LLM 旁路；新旁路须证明正确路径不可行
+    approx_entries: 4
+    status: done
+    notes: >-
+      2026-12-31 收敛完毕：守卫改扫 pipeline_stage_core/skill_runner/healing；
+      删已迁 InfraReranker 的 workflow_kb_rerank（假 36→真 4）。残留 4 均为
+      keep/keep_capped 合法旁路；新旁路须证明正确路径不可行（STRICT）。
   - id: coupling
     path: scripts/baselines/coupling_baseline.json
     priority: P3

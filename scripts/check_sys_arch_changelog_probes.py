@@ -185,9 +185,11 @@ def apply_archive(*, keep_head: int = DEFAULT_KEEP) -> int:
     )
     body = "".join(archived_lines)
     if prior.strip():
-        # prepend newest archived chunk under a separator
+        # 为什么：禁止 str.lstrip(header)——lstrip 按字符集剥离，会把
+        # "> 2026-…" 剥成 "6-…"；只去掉精确 header 前缀。
+        rest = prior[len(header) :] if prior.startswith(header) else prior
         ARCHIVE.write_text(
-            header + body + "\n---\n\n" + prior.lstrip(header),
+            header + body + "\n---\n\n" + rest.lstrip("\n"),
             encoding="utf-8",
         )
     else:
