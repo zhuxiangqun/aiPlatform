@@ -274,9 +274,10 @@ def build_production_depth_report() -> Dict[str, Any]:
     )
     default_infra_ok = True
     try:
-        from core.apps.tools import code as _code_mod
+        # 为什么：深度探针经 CoreFacade 取 CodeExecutionTool，禁 harness→apps 直导
+        from core.api.core_facade import CodeExecutionTool
 
-        src = inspect.getsource(_code_mod.CodeExecutionTool.execute)
+        src = inspect.getsource(CodeExecutionTool.execute)
         # 为什么：默认须 ensure_exec_handle；legacy drivers 已删（legacy_removed）
         default_infra_ok = (
             "ensure_exec_handle" in src

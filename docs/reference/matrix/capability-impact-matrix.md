@@ -8,7 +8,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 # Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 5281 capabilities (caps_count) | 5281 symbols (provides)
+> Version: 1.1.0 | 34 domains | 5282 capabilities (caps_count) | 5282 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 
@@ -161,7 +161,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 | management-and-quality | §二十五 管理 & 质量 | 227 | Pipeline 质量评分 |
 | orchestration-layer | §二十六 编排层 | 7 | Pipeline → Swarm/Debate/Roundtable/MoA dispatch |
 | agent-system | §五 Agent 系统 | 1398 | Pipeline 调度 Agent |
-| observability | §八 可观测性 | 23 | Pipeline trace 事件 |
+| observability | §八 可观测性 | 24 | Pipeline trace 事件 |
 | extension-and-learning | §十一 扩展与学习 | 23 | Pipeline 故障→StrategySearchEngine |
 | gate-system | §十二 Gate 系统 | 176 | Pipeline 阶段 Gate 检查 |
 
@@ -430,7 +430,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 - **core/harness/syscalls/moa_executor.py** — MoA 引擎多模型路由
 - **core/harness/execution/pipeline_engine.py** — Pipeline 阶段模型选择
 
-### §八 可观测性 (23 caps)
+### §八 可观测性 (24 caps)
 
 - **core/harness/execution/pipeline_engine.py** — Pipeline trace 事件
 

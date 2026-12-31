@@ -13,7 +13,8 @@ import os
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from core.apps.evaluation.harness_recursion import CONTRAST_STATE_KEYS as _CONTRAST_SIGNAL_KEYS
+# 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+from core.api.core_facade import CONTRAST_STATE_KEYS as _CONTRAST_SIGNAL_KEYS
 
 _log = logging.getLogger("aiplat.stage_reflection")
 
@@ -192,7 +193,7 @@ def _bind_stage_artifact(stage: Any, state: Dict[str, Any]) -> None:
     elif isinstance(art, str):
         text = art
     try:
-        from core.apps.evaluation.harness_recursion import file_paths_from_text
+        from core.api.core_facade import file_paths_from_text
 
         files = file_paths_from_text(text)
     except Exception:
@@ -207,10 +208,10 @@ def _maybe_contrastive_step(state: Dict[str, Any], stage: Any = None) -> Optiona
     payload = state.get("_harness_probes")
     try:
         if isinstance(payload, dict) and payload.get("probes"):
-            from core.apps.evaluation.harness_recursion import run_contrastive_step
+            from core.api.core_facade import run_contrastive_step
 
             return run_contrastive_step(payload)
-        from core.apps.evaluation.harness_recursion import step_from_state
+        from core.api.core_facade import step_from_state
 
         return step_from_state(state, stage_id=str(getattr(stage, "id", "") or ""))
     except Exception:

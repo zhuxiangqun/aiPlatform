@@ -139,12 +139,10 @@ def test_publish_task_skill_solution_requires_hot(team_brain_env):
 
 
 def test_harness_component_summary_drops_command(team_brain_env, monkeypatch):
-    import core.apps.evaluation.harness_recursion as hr
-
     tb = team_brain_env["tb"]
+    # 为什么：_load_harness_library_solutions 经 CoreFacade 取 recall_library；须 patch facade 绑定
     monkeypatch.setattr(
-        hr,
-        "recall_library",
+        "core.api.core_facade.recall_library",
         lambda *a, **k: [{
             "id": "h1",
             "task_id": "check",

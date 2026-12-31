@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5281
+total_capabilities: 5282
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -15467,12 +15467,12 @@ domains:
         reason: "compute_skill_compat 合流 ContentGate"
 
   # ══════════════════════════════════════════════════════════════
-  # 八、可观测性 (23 caps)
+  # 八、可观测性 (24 caps)
   # ══════════════════════════════════════════════════════════════
   observability:
     section: "八"
     section_name: "可观测性"
-    caps_count: 23
+    caps_count: 24
     provides:
       - symbol: "get_observability_contract"
         module: core/harness/observability/contract.py
@@ -15502,6 +15502,10 @@ domains:
         module: core/api/core_facade.py
         type: function
         signature: "CoreFacade: production depth readiness for diagnostics UI"
+      - symbol: "CodeExecutionTool"
+        module: core/api/core_facade.py
+        type: class
+        signature: "CoreFacade re-export: code tool class for production_depth exec probe (禁 harness→apps 直导)"
       - symbol: "EventBus"
         module: core/harness/observation/event_bus.py
         type: class
@@ -19925,7 +19929,7 @@ domains:
       - symbol: "build_duty_board"
         module: core/harness/meta/org_harness_metrics.py
         type: function
-        signature: "build_duty_board(payload, adoption=None, thresholds=None)→Dict go/watch/block/unavailable (no fake success_rate)"
+        signature: "build_duty_board(...); eval/adoption/scorecard/gold via CoreFacade (no harness→apps)"
       - symbol: "load_duty_board_thresholds"
         module: core/harness/meta/org_harness_metrics.py
         type: function

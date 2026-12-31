@@ -19,6 +19,9 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2027-01-01：质量保证 P2 harness→apps 真收敛——`contrast_signals`/`stage_reflection` 的 harness_recursion 改走 CoreFacade（baseline 181→179）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
+> 2027-01-01：质量保证 P2 harness→apps 真收敛——`MemoryManager`/`team_brain` 的 harness_recursion 与 `production_depth` 的 `CodeExecutionTool` 改走 CoreFacade（baseline 184→181）；org duty_board 单测改 patch facade。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
+> 2027-01-01：质量保证 P2 harness→apps 真收敛——`org_harness_metrics` 评测/adoption/scorecard/gold 改走 CoreFacade（baseline 191→184）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 P2 harness→apps 真收敛——`immune_memory`/`evolution_engine` 的 `get_skill_evolver` 与 `production_depth` 的 harness_recursion 改走 CoreFacade（baseline 194→191）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 P2 reactloop allowlist——残留 4 标 done（definition_facade / trainer / optimizer×2；NORM-RUNTIME-002 合法，非 grandfather；净增仍 STRICT）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 P2 harness→apps baseline——删与 ALLOWED_HARNESS_TO_APPS 重叠边（225→194）；真收敛仍分批。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
@@ -56,12 +59,6 @@ review_cycle: 90d
 > 2026-12-23：Harness V1 Skill 验证包——`skill_pack_v1.run_skill_verification_pack`（点名/隐式/负例，离线）产出 `pack_pass`→`release_input`；**不**第二发布执行器、**不** live LLM。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 > 2026-12-23：Agent Harness `harness_change` hard——`AIPLAT_HARNESS_CHANGE_HARD=1` 时非法/缺层或单提案不同 layer ≥3 硬拒（`attach_harness_change` → 经验登记/进化提案）；默认仍 warn-only。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 > 2026-12-23：P0-G 豁免台账——`approval_exemption` YAML（具名 `approved_by`+`expires_at`）；PolicyGate 对非 hard-floor ASK/EXTERNAL 默认可放行（`approval_source=exemption`）；到期自动失效；HTTP `GET/POST /platform/approvals/exemptions` + `POST …/revoke`（可信签批人）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
-> 2026-12-23：P0-R `release_input`——评测 E5 `run_e5_gate(mode=release, release_input=)` 消费 Harness 验证/选型输入；`pack_pass`/契约门一票否决；`accuracy_claim` 钳制 false。**不**新增第二发布执行器。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
-> 2026-12-23：P0-G G1 EXTERNAL——`approval_gate` 为 email/slack/notifier 升 HIGH→ASK；PolicyGate 对 `RiskClass.EXTERNAL` 未命中细规则时默认 `REQUIRE_APPROVAL`（`external_default`）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
-> 2026-12-23：P0-G G2——`approval_trust`：生产/预发忽略 tool_args `_auto_approve`/`_approval_reviewer`（除非 env+`AIPLAT_APPROVAL_REVIEWER_ALLOW_TOOL_ARGS`）；`/platform/approvals` 签批人只用 `_resolve_identity` 可信 actor，禁 body 默认 `admin`。**加强**签批可信源，**不改变** `run_id`/`trace_id`/`request_id` 或 JWT/API-key 透传字段语义。probes: n/a。`clause-sync`
-> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
-> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
-> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 
 ---

@@ -10,6 +10,18 @@ purpose: SYS_ARCH changelog 超长条目归档（D2；主文件 keep_head=40）
 
 > 由 `scripts/check_sys_arch_changelog_probes.py --apply-archive` 生成；主文件仅保留最近条目。
 
+> 2026-12-23：P0-R `release_input`——评测 E5 `run_e5_gate(mode=release, release_input=)` 消费 Harness 验证/选型输入；`pack_pass`/契约门一票否决；`accuracy_claim` 钳制 false。**不**新增第二发布执行器。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
+
+---
+
+> 2026-12-23：P0-G G1 EXTERNAL——`approval_gate` 为 email/slack/notifier 升 HIGH→ASK；PolicyGate 对 `RiskClass.EXTERNAL` 未命中细规则时默认 `REQUIRE_APPROVAL`（`external_default`）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
+
+---
+
+> 2026-12-23：P0-G G2——`approval_trust`：生产/预发忽略 tool_args `_auto_approve`/`_approval_reviewer`（除非 env+`AIPLAT_APPROVAL_REVIEWER_ALLOW_TOOL_ARGS`）；`/platform/approvals` 签批人只用 `_resolve_identity` 可信 actor，禁 body 默认 `admin`。**加强**签批可信源，**不改变** `run_id`/`trace_id`/`request_id` 或 JWT/API-key 透传字段语义。probes: n/a。`clause-sync`
+
+---
+
 > 2026-12-23：Agent Harness Phase 1——`forbid_default_multi` soft-block（sanitize 覆盖前保留 `original_architecture_mode`，`multi`/`multi_agent`→`agent`）；P0-G G1：`ApprovalGate` browser `click`/`submit` LOW→HIGH→ASK（禁 LOW 直通 ALLOW）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 
 ---
