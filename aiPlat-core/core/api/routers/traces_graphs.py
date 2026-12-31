@@ -13,11 +13,10 @@ from fastapi.responses import JSONResponse
 
 from core.api.deps import actor_from_http
 from core.api.utils.run_contract import wrap_execution_result_as_run_summary
-from core.api.facades.security_facade import get_permission_manager
-from core.apps.tools.permission import Permission  # noqa: data type
 from core.api.core_facade import KernelRuntime, get_harness  # P0-A2: 经 CoreFacade
 from core.api.core_facade import get_kernel_runtime  # P0-A2: 经 CoreFacade
 from core.api.core_facade import ExecutionRequest  # P0-A2: 经 CoreFacade
+from core.api.core_facade import get_policy_gate, PolicyDecision  # P0-A2: 经 CoreFacade
 from core.services.trace_service import SpanStatus
 import logging
 
@@ -249,12 +248,17 @@ async def resume_graph_run(run_id: str, request: dict, rt: RuntimeDep = None):
 
     user_id = request.get("user_id", "system")
     if user_id != "system":
-        perm_mgr = get_permission_manager()
+        # 为什么：NORM-POLICY-001 — graph HTTP ACL 只经 PolicyGate，禁止直调 perm_mgr
         parent = await store.get_graph_run(run_id)
         graph_name = parent.get("graph_name") if parent else None
         resource_id = f"graph:{graph_name}" if graph_name else f"graph_run:{run_id}"
-        if not perm_mgr.check_permission(user_id, resource_id, Permission.EXECUTE):
-            raise HTTPException(status_code=403, detail=f"User '{user_id}' lacks EXECUTE permission for '{resource_id}'")
+        pr = await get_policy_gate().check_execute(user_id=str(user_id), resource_id=resource_id)
+        if pr.decision == PolicyDecision.DENY:
+            raise HTTPException(
+                status_code=403,
+                detail=pr.reason
+                or f"User '{user_id}' lacks EXECUTE permission for '{resource_id}'",
+            )
 
     checkpoint_id = request.get("checkpoint_id")
     step = request.get("step")
@@ -355,12 +359,17 @@ async def resume_and_execute_compiled_graph(run_id: str, request: dict, rt: Runt
 
     user_id = request.get("user_id", "system")
     if user_id != "system":
-        perm_mgr = get_permission_manager()
+        # 为什么：NORM-POLICY-001 — graph HTTP ACL 只经 PolicyGate，禁止直调 perm_mgr
         parent = await store.get_graph_run(run_id)
         graph_name = parent.get("graph_name") if parent else None
         resource_id = f"graph:{graph_name}" if graph_name else f"graph_run:{run_id}"
-        if not perm_mgr.check_permission(user_id, resource_id, Permission.EXECUTE):
-            raise HTTPException(status_code=403, detail=f"User '{user_id}' lacks EXECUTE permission for '{resource_id}'")
+        pr = await get_policy_gate().check_execute(user_id=str(user_id), resource_id=resource_id)
+        if pr.decision == PolicyDecision.DENY:
+            raise HTTPException(
+                status_code=403,
+                detail=pr.reason
+                or f"User '{user_id}' lacks EXECUTE permission for '{resource_id}'",
+            )
 
     checkpoint_id = request.get("checkpoint_id")
     step = request.get("step")

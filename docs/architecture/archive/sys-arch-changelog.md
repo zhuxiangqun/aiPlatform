@@ -10,7 +10,11 @@ purpose: SYS_ARCH changelog 超长条目归档（D2；主文件 keep_head=40）
 
 > 由 `scripts/check_sys_arch_changelog_probes.py --apply-archive` 生成；主文件仅保留最近条目。
 
-> 2026-12-22：技术债收口——`meta_agent` 失败信号改为同步读 pipeline run store（禁事件循环内 `asyncio.run` / 不存在的 `list_recent_failures`）；`harness_recursion` `commit=True` 写入 improvement library（库空仍 unavailable，禁假成功率）；HTTP `ingest_seed` 将 entities 合成 `text` 对齐 process-and-write。**不改变** `run_id`/`trace_id`/`request_id` 语义。probes: n/a。`clause-sync`
+> 2026-12-22：技术债收口（诚实探测）——`AdapterManager.test_connection` 禁固定假绿（有模型→infra chat ping；无模型→HTTP `/models`；401/403 失败）；`search/logs` 与 skill `captures` 无 store → `available:false`；`evidence_chain` database 源显式 `database_source_unavailable`（禁 `[DB]…` 伪 data）；evolution tool→skill 映射禁硬编码假 ID。**不改变** `run_id`/`trace_id`/`request_id` 语义。probes: n/a。`clause-sync`
+
+---
+
+6-12-22：技术债收口——`meta_agent` 失败信号改为同步读 pipeline run store（禁事件循环内 `asyncio.run` / 不存在的 `list_recent_failures`）；`harness_recursion` `commit=True` 写入 improvement library（库空仍 unavailable，禁假成功率）；HTTP `ingest_seed` 将 entities 合成 `text` 对齐 process-and-write。**不改变** `run_id`/`trace_id`/`request_id` 语义。probes: n/a。`clause-sync`
 
 ---
 

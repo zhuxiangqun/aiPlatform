@@ -12,14 +12,10 @@ files:
     reason: grandfather
     kinds: ['rbac_check_permission']
     lines: [48]
-  - path: aiPlat-core/core/api/routers/traces_graphs.py
-    reason: grandfather
-    kinds: ['perm_mgr.check_permission']
-    lines: [256, 362]
   - path: aiPlat-core/core/harness/infrastructure/gates/policy_gate.py
     reason: policy_gate
     kinds: ['perm_mgr.check_permission']
-    lines: [1462, 2138, 2480, 2572]
+    lines: [1462, 2138, 2480, 2572, 2625]
   - path: aiPlat-core/core/harness/syscalls/agent.py
     reason: syscall
     kinds: ['PolicyGate()']

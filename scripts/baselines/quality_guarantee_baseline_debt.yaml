@@ -17,11 +17,11 @@ items:
   - id: policy_single_check
     path: scripts/baselines/policy_single_check_allowlist.yaml
     priority: P1
-    approx_entries: 7
+    approx_entries: 6
     status: open
     notes: >-
-      2026-12-31 get_policy_gate 收敛至 8；runs 去叠床（rbac_decide，allowlist 8→7）。
-      仍 open：deps/guard（HTTP 唯一判点）+ traces_graphs perm_mgr。
+      2026-12-31 get_policy_gate→8；runs rbac_decide→7；traces_graphs 改
+      PolicyGate.check_execute→6。仍 open：deps/guard（HTTP 唯一判点）。
   - id: skip_claude_md
     path: scripts/baselines/skip_claude_md_allowlist.yaml
     priority: P1
