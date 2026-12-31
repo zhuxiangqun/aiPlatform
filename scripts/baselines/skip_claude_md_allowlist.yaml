@@ -4,9 +4,6 @@
 version: 1
 updated: '2026-12-31'
 files:
-  - path: aiPlat-core/core/apps/agents/service/agent_execution_examples_llm.py
-    reason: propagate
-    lines: [166]
   - path: aiPlat-core/core/apps/digital_human/service/answer_audit.py
     reason: clarify
     lines: [850]
@@ -22,12 +19,6 @@ files:
   - path: aiPlat-core/core/apps/digital_human/service/voice_pipeline.py
     reason: clarify
     lines: [400, 1461]
-  - path: aiPlat-core/core/apps/eval/agent_eval.py
-    reason: eval
-    lines: [274]
-  - path: aiPlat-core/core/apps/eval/service/case_generation.py
-    reason: eval
-    lines: [371]
   - path: aiPlat-core/core/apps/evaluation/knowledge_gold_eval.py
     reason: eval
     lines: [170]
@@ -40,9 +31,6 @@ files:
   - path: aiPlat-core/core/apps/skills/registry.py
     reason: prompt_skill
     lines: [1911, 2105, 2138]
-  - path: aiPlat-core/core/apps/skills/service/skill_execution_examples_llm.py
-    reason: prompt_skill
-    lines: [126]
   - path: aiPlat-core/core/engine/skills/field_assessment/handler.py
     reason: prompt_skill
     lines: [481]
@@ -54,19 +42,13 @@ files:
     lines: [272, 298]
   - path: aiPlat-core/core/harness/execution/artifact_digest.py
     reason: clarify
-    lines: [284]
-  - path: aiPlat-core/core/harness/execution/loop/inference.py
-    reason: propagate
-    lines: [622]
+    lines: [285]
   - path: aiPlat-core/core/harness/execution/stage_reflection.py
     reason: clarify
     lines: [136]
   - path: aiPlat-core/core/harness/infrastructure/gates/approval_reviewer.py
     reason: clarify
     lines: [361]
-  - path: aiPlat-core/core/harness/memory/manager.py
-    reason: harness_bg
-    lines: [2631]
   - path: aiPlat-platform/apps/fde/api/fde.py
     reason: clarify
     lines: [1343]

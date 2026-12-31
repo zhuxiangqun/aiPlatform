@@ -1419,7 +1419,7 @@ class MemoryManager:
             )
 
             # Fire background importance scoring (never blocks main loop).
-            # Use background callable (skip_claude_md) so scoring cannot nest a
+            # Use background callable (slim + minimal) so scoring cannot nest a
             # full ReAct-weight generate behind the primary sys_llm_generate.
             if self._episodic._scoring_enabled:
 
@@ -2628,10 +2628,11 @@ class MemoryManager:
                     "trace_context": {"source": "memory_manager", "purpose": "doc_llm"},
                 }
                 if _background:
+                    # 为什么：后台摘要走默认 slim + minimal，禁止 skip_claude_md（NORM-INJECT-001）
                     kwargs["trace_context"] = {
-                        "skip_claude_md": True,
                         "source": "memory_manager",
                         "purpose": "doc_llm",
+                        "coding_policy_profile": "minimal",
                     }
                     kwargs["inject_context"] = False
                     kwargs["gate_mode"] = "minimal"

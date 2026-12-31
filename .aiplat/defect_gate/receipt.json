@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-31T21:03:29+08:00",
+  "reviewed_at": "2026-12-31T21:30:30+08:00",
   "base_ref": "origin/main",
-  "merge_base": "6361b60291bb2ef3f8680749990030438c71cd14",
-  "diff_sha256": "295bd22a6686ad11d49f92dad2eaecebaadd0c4277680d4b650bfb3c3aaf8b76",
-  "head_sha": "855145a0f",
+  "merge_base": "d2cc548005800aba9eb7a53499032638d2321917",
+  "diff_sha256": "cf6417cd74ddc36afeca0faac98f754b816669d07c2521ab5253dc32e5a30977",
+  "head_sha": "c219696f1",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,25 +16,18 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "solo_self_approved; CI fail was obsolete PolicyGate monkeypatch after lazy-import; test now only asserts ensure_exec_handle; local pytest test_exec_adapter_c 5 passed.",
+  "note": "solo_self_approved; skip_claude 22→16 after #1213; files=16.",
   "scope": "sensitive-full",
-  "scope_reason": "review sensitive paths in merge diff; test-only fix for syscall lazy-import compatibility",
+  "scope_reason": "review sensitive harness paths in merge diff",
   "norm_checklist_pass": true,
   "norm_ids_checked": [
-    "NORM-POLICY-001",
+    "NORM-INJECT-001",
     "NORM-LAYER-001",
-    "NORM-WIRE-001"
+    "NORM-DOC-001"
   ],
   "arch_guard_pass": true,
   "sensitive_paths_reviewed": [
-    "aiPlat-core/core/api/routers/runs.py",
-    "aiPlat-core/core/api/routers/traces_graphs.py",
-    "aiPlat-core/core/harness/execution/pipeline_healing.py",
-    "aiPlat-core/core/harness/infrastructure/gates/policy_gate.py",
-    "aiPlat-core/core/harness/integration/agent.py",
-    "aiPlat-core/core/harness/integration/skill.py",
-    "aiPlat-core/core/harness/syscalls/agent.py",
-    "aiPlat-core/core/harness/syscalls/skill.py",
-    "aiPlat-core/core/harness/syscalls/tool.py"
+    "aiPlat-core/core/harness/execution/loop/inference.py",
+    "aiPlat-core/core/harness/memory/manager.py"
   ]
 }
