@@ -47,9 +47,11 @@ items:
   - id: harness_to_apps_imports
     path: scripts/baselines/harness_to_apps_imports_baseline.txt
     priority: P2
-    approx_lines: 227
+    approx_lines: 194
     status: open
-    notes: harness→apps 直导存量；按模块分批改 CoreFacade/配置驱动
+    notes: >-
+      2026-12-31：225→194——删已在 ALLOWED_HARNESS_TO_APPS 的重叠边（DI/数据类型
+      白名单，非真收敛）；真收敛仍按模块改 CoreFacade/配置驱动。
   - id: agent_conformance
     path: scripts/baselines/agent_conformance_baseline.json
     priority: P2
