@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-31T12:30:26+08:00",
+  "reviewed_at": "2026-12-31T13:32:41+08:00",
   "base_ref": "origin/main",
-  "merge_base": "8d94c167bedba8789890981d83690bcbab2e0fd6",
-  "diff_sha256": "02a047eaa7d63470c6f6e733a446e610d156888c096f38648e896db52e909119",
-  "head_sha": "aabc03faf3c2bf66b53e40188eb2d4d6b91fdab5",
+  "merge_base": "a5b2f06611cb05a030b107d5d11e0d95050476fb",
+  "diff_sha256": "054ef3dadd7caa2d09d5cd2e695c13c35b6d1c998861ab2f91a641ecfea63ac8",
+  "head_sha": "5b2a71a17cdb4f571796c60b8b5d0a197d71ac4e",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,20 +16,18 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Phase I+J tip: API-001 entry uniqueness + G3 auto-hard; POLICY/CONTENT-003/HITL elevate to enforce=guard via existing STRICT §99k/l/n. checklist residual GATE-001 only. solo_self_approved.",
+  "note": "clause-sync: docs/index/G3/gaps/GATE; parallel-entry live=0 via rename; baseline_debt ledger. Remaining large allowlists tracked, not fake-cleared. GATE-001 stays checklist. solo_self_approved.",
   "scope": "non-sensitive",
-  "scope_reason": "governance norms/docs/scripts wiring; no harness/policy_gate/routers runtime behavior change",
+  "scope_reason": "governance docs/index + handler renames (HTTP paths unchanged) + baselines; no policy_gate/harness runtime semantic change",
   "norm_checklist_pass": "true",
   "norm_ids_checked": [
     "NORM-API-001",
-    "NORM-CONTENT-003",
-    "NORM-POLICY-001",
-    "NORM-HITL-001",
     "NORM-GATE-001",
+    "NORM-RUNTIME-003",
+    "NORM-LAYER-002",
     "NORM-DOC-001",
-    "NORM-DOC-002",
     "NORM-DOC-003",
-    "NORM-YAML-001"
+    "NORM-DOCSTRING-001"
   ],
   "arch_guard_pass": true
 }
