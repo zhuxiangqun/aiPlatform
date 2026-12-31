@@ -7,7 +7,8 @@ from __future__ import annotations
 
 from typing import Any, Dict
 
-from core.apps.evaluation.harness_recursion import CONTRAST_STATE_KEYS
+# 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+from core.api.core_facade import CONTRAST_STATE_KEYS
 
 
 def clear_contrast_signals(state: Dict[str, Any]) -> None:

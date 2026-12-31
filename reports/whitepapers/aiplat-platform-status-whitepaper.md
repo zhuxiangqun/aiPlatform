@@ -3,10 +3,10 @@ title: "aiPlat 平台现状白皮书"
 type: platform-status-whitepaper
 authority: derived-from-capabilities
 status: generated
-generated_at: "2026-12-31T17:23:23Z"
+generated_at: "2026-12-31T17:41:50Z"
 source: AIPLAT_CAPABILITIES.md
 doc_type: Report
-source_sha256: "473a47a67778d177f064b7f45bd3698eafcb8dba1d911c3e24c634ae3d973b7a"
+source_sha256: "f5657df5a3f1c646052331178e5b4b50f16bdf13c7dcc4c763fabe1acd8942a0"
 scores_sha256: "bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2"
 total_capabilities: 6216
 capabilities_version: "30.22"
@@ -15,7 +15,7 @@ language: zh-CN
 packaging: executive-digest
 ---
 
-<!-- whitepaper_stamp source_sha256=473a47a67778d177f064b7f45bd3698eafcb8dba1d911c3e24c634ae3d973b7a scores_sha256=bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2 total_capabilities=6216 -->
+<!-- whitepaper_stamp source_sha256=f5657df5a3f1c646052331178e5b4b50f16bdf13c7dcc4c763fabe1acd8942a0 scores_sha256=bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2 total_capabilities=6216 -->
 
 # aiPlat 平台现状白皮书
 
@@ -47,8 +47,8 @@ packaging: executive-digest
 
 | 字段 | 值 |
 |------|-----|
-| 生成时间 (UTC) | `2026-12-31T17:23:23Z` |
-| CAPABILITIES SHA-256 | `473a47a67778d177f064b7f45bd3698eafcb8dba1d911c3e24c634ae3d973b7a` |
+| 生成时间 (UTC) | `2026-12-31T17:41:50Z` |
+| CAPABILITIES SHA-256 | `f5657df5a3f1c646052331178e5b4b50f16bdf13c7dcc4c763fabe1acd8942a0` |
 | assessment-scores SHA-256 | `bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2` |
 | CAPABILITIES version | `30.22` |
 | CAPABILITIES last_updated | `2027-01-01` |
@@ -99,8 +99,8 @@ aiPlat 是企业级 AI **操作系统式平台**：以执行内核（Harness）�
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 738 | 462 | 61 | 1261 |
-| 记忆子系统 | 40 | 55 | 1 | 96 |
+| Harness 执行引擎 | 738 | 462 | 62 | 1262 |
+| 记忆子系统 | 40 | 55 | 0 | 95 |
 | 知识引擎（本体） | 291 | 641 | 24 | 956 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
 | 知识基础设施 | 32 | 0 | 59 | 91 |
@@ -250,8 +250,8 @@ aiPlat 是企业级 AI **操作系统式平台**：以执行内核（Harness）�
 
 | 子系统 / 章节 | 人工确认 | 自动回执 | 待确认 | 一句话（若有） |
 |---------------|---:|---:|---:|----------------|
-| 一、Harness 执行引擎 | 738 | 0 | 61 | — |
-| 二、记忆子系统 | 40 | 0 | 1 | — |
+| 一、Harness 执行引擎 | 738 | 0 | 62 | — |
+| 二、记忆子系统 | 40 | 0 | 0 | — |
 | 三、知识引擎（本体） | 291 | 0 | 24 | — |
 | 四、RAG 检索 | 54 | 0 | 0 | — |
 | 四附、知识基础设施（Knowledge） | 32 | 0 | 59 | — |

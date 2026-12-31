@@ -1,5 +1,5 @@
 # F2 residual harness→apps imports (non-shim). Ratchet: only NEW edges fail.
-# regenerated 2027-01-01 after memory/team_brain/production_depth→CoreFacade; count=181
+# regenerated 2027-01-01 after memory/team_brain/production_depth/contrast/stage_reflection→CoreFacade; count=179
 harness/evo_compute/__init__.py	apps/evaluation
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_baseline
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_coverage
@@ -20,7 +20,6 @@ harness/evo_compute/evolution_engine.py	apps/value/value_calculator
 harness/evo_compute/evolution_engine.py	apps/workbench/spec_lifecycle
 harness/evo_compute/live_sources.py	apps/evaluation/evo_compute_coverage
 harness/execution/app_page_skill_inject.py	apps/multimodal/media_pack_api
-harness/execution/contrast_signals.py	apps/evaluation/harness_recursion
 harness/execution/e2e_verifier.py	apps/evaluation/adversarial_test_suite
 harness/execution/e2e_verifier.py	apps/evaluation/conversation_ingestor
 harness/execution/e2e_verifier.py	apps/evaluation/knowledge_roi
@@ -59,7 +58,6 @@ harness/execution/pipeline_quality.py	apps/evaluation/knowledge_quality
 harness/execution/pipeline_skill_runner.py	apps/multimodal/media_pack_api
 harness/execution/prd_gate_loader.py	apps/multimodal/media_pack_api
 harness/execution/prd_quality_gate.py	apps/multimodal/media_pack_api
-harness/execution/stage_reflection.py	apps/evaluation/harness_recursion
 harness/execution/true_test_runtime.py	apps/multimodal/media_ops
 harness/execution/true_test_runtime.py	apps/multimodal/media_pack_api
 harness/execution/true_test_runtime.py	apps/multimodal/media_pack_true_test

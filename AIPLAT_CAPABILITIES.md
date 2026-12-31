@@ -640,6 +640,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| contrast_signals | `harness/execution/contrast_signals.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | stage_reflection | `harness/execution/stage_reflection.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | upstream_id_coverage | `harness/execution/upstream_id_coverage.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | team_stage_wiring | `harness/execution/team_stage_wiring.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -1448,7 +1449,6 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| team_brain | `harness/memory/team_brain.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | MemoryAdmissionDecision | `core/harness/memory/admission.py` | ✅ | 同模块 helper（`core/harness/memory/admission.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | apply_admission_to_metadata | `core/harness/memory/admission.py` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-core/core/harness/memory/manager.py）；生成物适用：已接线 | 本批 |
 | semantic | `harness/memory/semantic.py` | ✅ | 模块/符号登记；caller 扫描易噪（basename）；位置 `harness/memory/semantic.py`；生成物适用：已接线 | 本批 |
@@ -2732,7 +2732,7 @@ scan_hash: 8f9548ec24f4
 | TrendDetector (熵增预警) | harness/infrastructure/trend_detector.py | ✅ | 6桶滑动窗口+双缓冲+状态机(NORMAL/ALERTING/HIGH_ALERT/RESOLVED)+7天基线 | 已合入 |
 | **Observability Contract** | `harness/observability/contract.py` + CoreFacade.get_observability_contract + diagnostics health | ✅ | 生产可观测契约：Prometheus + EventBus + run_graph + syscall_events；ELK 明确 out_of_contract | 已合入 |
 | **AgentEventIngress** | `harness/infrastructure/agent_event_ingress.py` + server lifespan | ✅ | 外部事件唤醒 Agent：文件 inbox + 可选 Kafka/Redis → run_workspace_agent（AIPLAT_AGENT_EVENT_INGRESS） | 已合入 |
-| **Stage Reflection** | `harness/execution/stage_reflection.py` → pipeline_engine._capture_stage_reflection | ✅ | Pipeline 阶段反思闭合：确定性 health/error/artifact → crystallize 自改进；可选 LLM（AIPLAT_STAGE_REFLECTION_LLM） | 已合入 |
+| **Stage Reflection** | `harness/execution/stage_reflection.py` → pipeline_engine._capture_stage_reflection | ✅ | Pipeline 阶段反思闭合：确定性 health/error/artifact → crystallize 自改进；可选 LLM（AIPLAT_STAGE_REFLECTION_LLM）；harness_recursion 符号经 CoreFacade（禁 harness→apps 直导） | 已合入 |
 | enrich_reflection_with_llm | `core/harness/execution/stage_reflection.py` | ✅ | 可选 LLM 增强阶段反思（AIPLAT_STAGE_REFLECTION_LLM） | 已合入 |
 | **Production Exec/Sandbox Prefer Docker** | `core/harness/execution/exec_backend.py` + sandbox.create_sandbox | ✅ | PREFER_DOCKER 用 docker CLI 探针；生产默认 infra.exec | 已合入 |
 | **resolve_vector_backend** | infra_bridge.resolve_vector_backend | ✅ | 向量后端解析：env → production 默认 milvus → faiss | 已合入 |
@@ -4235,8 +4235,8 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 738 | 462 | 61 | 1261 |
-| 记忆子系统 | 40 | 55 | 1 | 96 |
+| Harness 执行引擎 | 738 | 462 | 62 | 1262 |
+| 记忆子系统 | 40 | 55 | 0 | 95 |
 | 知识引擎（本体） | 291 | 641 | 24 | 956 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
 | 知识基础设施 | 32 | 0 | 59 | 91 |
