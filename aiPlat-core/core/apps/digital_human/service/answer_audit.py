@@ -839,6 +839,7 @@ async def _llm_independent_judge(
             from core.api.core_facade import best_model_for_purpose, sys_llm_generate
 
             model_name = best_model_for_purpose("clarify")
+            # 为什么：独立裁判非澄清对话；走 slim，禁止 skip_claude_md（NORM-INJECT-001）
             result = await sys_llm_generate(
                 None,
                 [{"role": "user", "content": prompt}],
@@ -847,7 +848,9 @@ async def _llm_independent_judge(
                 max_tokens=220,
                 purpose="clarify",
                 session_id=(session_id or "").strip() or None,
-                trace_context={"skip_claude_md": True, "purpose": "clarify"},
+                inject_context=False,
+                gate_mode="minimal",  # minimal-ok: independent judge
+                trace_context={"source": "answer_audit", "purpose": "clarify"},
             )
         else:
             result = await llm_generate(prompt)

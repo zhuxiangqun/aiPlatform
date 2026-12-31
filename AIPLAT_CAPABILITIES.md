@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6214
+total_capabilities: 6215
 last_updated: 2026-12-31
 version: "30.22"
 auto_sync: true
@@ -640,6 +640,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| stage_reflection | `harness/execution/stage_reflection.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | upstream_id_coverage | `harness/execution/upstream_id_coverage.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | team_stage_wiring | `harness/execution/team_stage_wiring.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | factory_asset_ssot_mode | `core/harness/maintenance/asset_admit.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -1188,7 +1189,7 @@ scan_hash: 8f9548ec24f4
 | 执行决策矩阵闭环（execution_type） | `execution_type_policy`（默认 fail closed + E5 FAIL_OPEN 治理）+ `Skill.execute` + `_run_stage_skill`（handler 先于 backend）+ Living Spec **v1.9** + `scripts/lint_engine_skills.py`/`check_cost_ladder.py`(E4/O1 证明质量) + `lint_team_yaml_profile_drift.py`(O2) + 工厂 `architecture_profile`(E1) + handler Skill(E2) + conformance | ✅ | 未知类型**默认硬失败**；SOFT_DEV/`FAIL_CLOSED=0` 才 soft；FAIL_OPEN 须 REASON/BY/UNTIL + 健康检查 WARNING/`expires_within_24h`；Stage×Skill 完整矩阵；路径卡含 stage/skill/handler/fail_closed；新 Syscall/MCP 证明模板或 `# ladder-ok` 质量门槛；生成物适用：已接线（Harness 横切选型） | 已合入 |
 | 成本阶梯 ratchet（Syscall/MCP） | `scripts/check_cost_ladder.py` + `scripts/baselines/cost_ladder_*.txt` | ✅ | 新增 `sys_*` / MCP seed 超出基线须**证明模板**（why_not_1–4/rung/blast_radius）或合格 `# ladder-ok: <reason≥15>`（可 `temporary until`）；仅写 CAPABILITIES 名不够；pre-commit `--staged` + architecture_guard 全量；生成物适用：不适用（平台横切合入闸门） | 已合入 |
 | footprint ladder / 无 caller 批量门 | `scripts/check_footprint_ladder.py` + `baselines/footprint_ladder_allowlist.txt` | ✅ | NORM-COST-001：Phase F `enforce=guard`；相对 base 新增生产 `.py` 须有非测试 caller；**>3 无 caller 硬拦**；默认 STRICT（`AIPLAT_FOOTPRINT_STRICT=0` / `AIPLAT_FOOTPRINT_WARN_ONLY=1` 降 WARNING；>3 始终硬拦）；§99g + pre-commit Phase 43c；生成物适用：不适用（工程横切） | 本批 |
-| skip_claude_md allowlist | `scripts/check_skip_claude_md_allowlist.py` + `baselines/skip_claude_md_allowlist.yaml` | ✅ | NORM-INJECT-001：Phase F `enforce=guard`；生产设 `skip_claude_md`/`_skip_claude_md`=真须登记文件+reason；默认 STRICT；`AIPLAT_SKIP_CLAUDE_STRICT=0` 降 WARNING；§99h + Phase 43d；P1 收敛 22→16（examples/eval/memory→slim；inference 透传无字面量 True）；生成物适用：不适用（工程横切） | 本批 |
+| skip_claude_md allowlist | `scripts/check_skip_claude_md_allowlist.py` + `baselines/skip_claude_md_allowlist.yaml` | ✅ | NORM-INJECT-001：Phase F `enforce=guard`；生产设 `skip_claude_md`/`_skip_claude_md`=真须登记文件+reason；默认 STRICT；`AIPLAT_SKIP_CLAUDE_STRICT=0` 降 WARNING；§99h + Phase 43d；P1 收敛 22→11（误标 clarify/eval→slim；残留真澄清+prompt_skill）；生成物适用：不适用（工程横切） | 本批 |
 | platform→CoreFacade 机械门 | `scripts/check_platform_corefacade.py` | ✅ | NORM-API-001：扫 `aiPlat-platform` 禁 `core.harness` 直导与 `PipelineEngine()`；存量 0 默认硬拦（`AIPLAT_PLATFORM_FACADE_WARN_ONLY=1` 降级）；§99i + Phase 43e；生成物适用：不适用（工程横切） | 本批 |
 | 同一能力入口唯一 ratchet | `scripts/check_capability_entry_uniqueness.py` + `baselines/capability_entry_parallel_baseline.yaml` | ✅ | NORM-API-001 `enforce=guard`：同名 def + 参数重叠≥3 净增 STRICT；clause-sync 后 grandfather **0** pair；§99u + Phase 43p；业务「是否同一能力」PR 仍可补证据；生成物适用：不适用（工程横切） | 本批 |
 | 质量保证 baseline 债台账 | `scripts/baselines/quality_guarantee_baseline_debt.yaml` | ✅ | 大 allowlist/baseline 优先收敛清单（非豁免令）；净增仍 STRICT；GATE-001/LLM 正确率禁假升 hard_invariant；生成物适用：不适用（工程横切） | 本批 |
@@ -4233,7 +4234,7 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 738 | 462 | 60 | 1260 |
+| Harness 执行引擎 | 738 | 462 | 61 | 1261 |
 | 记忆子系统 | 40 | 55 | 0 | 95 |
 | 知识引擎（本体） | 291 | 641 | 24 | 956 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
@@ -4278,9 +4279,9 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2926** | **3009** | **279** | **6214** |
+| **总计** | **2926** | **3009** | **280** | **6215** |
 
-> 人工确认占比：**2926/6214 = 47.1%**（回执 3009 + 待确认 279 不计认证）。
+> 人工确认占比：**2926/6215 = 47.1%**（回执 3009 + 待确认 280 不计认证）。
 > 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2926** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 

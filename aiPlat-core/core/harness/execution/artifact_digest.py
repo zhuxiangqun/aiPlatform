@@ -282,8 +282,9 @@ async def _semantic_digest_local_only(
     session_id = ""
     if isinstance(state, dict):
         session_id = str(state.get("session_id") or "")
+    # 为什么：语义 digest 非澄清对话；走 slim + minimal，禁止 skip_claude_md（NORM-INJECT-001）
     trace: Dict[str, Any] = {
-        "skip_claude_md": True,
+        "source": "artifact_digest",
         "purpose": "clarify",
         "route_class": "local",
     }

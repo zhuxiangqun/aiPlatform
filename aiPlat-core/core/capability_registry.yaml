@@ -14802,7 +14802,7 @@ domains:
         module: scripts/check_skip_claude_md_allowlist.py
         type: function
         signature: "check(*,strict,warn_only)→int — skip_claude_md 生产位点 allowlist"
-        notes: "NORM-INJECT-001 / §99h / Phase 43d；allowlist 22→16（examples/eval/memory→slim）"
+        notes: "NORM-INJECT-001 / §99h / Phase 43d；allowlist 22→11（误标 clarify/eval→slim；残留真澄清+prompt_skill）"
       - symbol: "collect_sites"
         module: scripts/check_skip_claude_md_allowlist.py
         type: function
