@@ -519,7 +519,8 @@ class EvolutionEngine:
 
         try:
 
-            from core.apps.learning.skill_evolver import get_skill_evolver, ScanConfig
+            # 为什么：harness→apps 禁止直导；经 CoreFacade 取 SkillEvolver（NORM-LAYER / F2）
+            from core.api.core_facade import ScanConfig, get_skill_evolver
 
             enabled = os.getenv("AIPLAT_CROSS_TENANT_SCAN_ENABLED", "0") in ("1", "true", "yes")
 

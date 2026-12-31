@@ -222,7 +222,9 @@ class ImmuneMemory:
 
     @classmethod
     async def _publish_async(cls, draft: Dict[str, Any]) -> None:
-        from core.apps.learning.skill_evolver import get_skill_evolver
+        # 为什么：harness→apps 禁止直导；经 CoreFacade 取 SkillEvolver（NORM-LAYER / F2）
+        from core.api.core_facade import get_skill_evolver
+
         await get_skill_evolver().submit_shared_draft(draft)
         logger.info("ImmuneMemory: defense skill '%s' published", draft.get("name"))
 

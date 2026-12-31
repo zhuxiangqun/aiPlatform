@@ -49,18 +49,23 @@ def build_production_depth_report() -> Dict[str, Any]:
     recursion_ok = False
     recursion_detail = ""
     try:
-        from core.apps.evaluation import harness_recursion as hr
+        # 为什么：深度探针经 CoreFacade 取 harness_recursion 符号，禁 harness→apps 直导
+        from core.api.core_facade import (
+            format_library_overlay,
+            library_path,
+            step_from_state,
+        )
         from core.harness.execution.langgraph.stage_runner import StageRunner
 
         src = inspect.getsource(StageRunner.run)
         recursion_ok = (
             "copy_contrast_signals" in src
-            and callable(getattr(hr, "step_from_state", None))
-            and callable(getattr(hr, "format_library_overlay", None))
+            and callable(step_from_state)
+            and callable(format_library_overlay)
         )
         recursion_detail = (
-            f"module={hr.__name__} surface={recursion_ok} "
-            f"library={hr.library_path().name}"
+            f"module=harness_recursion surface={recursion_ok} "
+            f"library={library_path().name}"
         )
     except Exception as e:
         recursion_detail = f"{type(e).__name__}: {e}"

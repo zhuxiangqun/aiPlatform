@@ -49,11 +49,11 @@ items:
   - id: harness_to_apps_imports
     path: scripts/baselines/harness_to_apps_imports_baseline.txt
     priority: P2
-    approx_lines: 194
+    approx_lines: 191
     status: open
     notes: >-
-      2026-12-31：225→194——删已在 ALLOWED_HARNESS_TO_APPS 的重叠边（DI/数据类型
-      白名单，非真收敛）；真收敛仍按模块改 CoreFacade/配置驱动。
+      2026-12-31：225→194→191——ALLOWED 重叠删边后，真收敛 skill_evolver×2 +
+      production_depth→harness_recursion 改走 CoreFacade；其余仍分批。
   - id: agent_conformance
     path: scripts/baselines/agent_conformance_baseline.json
     priority: P2
