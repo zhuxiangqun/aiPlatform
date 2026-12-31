@@ -20,22 +20,6 @@ files:
     reason: grandfather
     kinds: ['perm_mgr.check_permission']
     lines: [256, 362]
-  - path: aiPlat-core/core/apps/agents/operator_agent.py
-    reason: grandfather
-    kinds: ['PolicyGate()']
-    lines: [185]
-  - path: aiPlat-core/core/apps/fde/service/k_wave_approve.py
-    reason: grandfather
-    kinds: ['PolicyGate()']
-    lines: [37]
-  - path: aiPlat-core/core/apps/fde/service/k_wave_arbit.py
-    reason: grandfather
-    kinds: ['PolicyGate()']
-    lines: [503]
-  - path: aiPlat-core/core/harness/execution/pipeline_healing.py
-    reason: grandfather
-    kinds: ['PolicyGate()']
-    lines: [287]
   - path: aiPlat-core/core/harness/infrastructure/gates/policy_gate.py
     reason: policy_gate
     kinds: ['perm_mgr.check_permission']
@@ -52,7 +36,3 @@ files:
     reason: syscall
     kinds: ['PolicyGate()']
     lines: [92]
-  - path: aiPlat-platform/apps/fde/api/fde.py
-    reason: grandfather
-    kinds: ['PolicyGate()']
-    lines: [3465]

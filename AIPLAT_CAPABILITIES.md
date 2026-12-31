@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6209
+total_capabilities: 6210
 last_updated: 2026-12-31
 version: "30.22"
 auto_sync: true
@@ -780,7 +780,7 @@ scan_hash: 8f9548ec24f4
 | PipelineSkillRunnerMixin | `harness/execution/pipeline_skill_runner.py` | ✅ | `_run_stage_skill` / chained / artifact 落盘 / deploy；PipelineEngine 多重继承；生成物适用：**已接线** | 本批 |
 | PipelineStageCoreMixin | `harness/execution/pipeline_stage_core.py` | ✅ | `_run_stage_core` 等 stage 核心执行；PipelineEngine 多重继承；生成物适用：**已接线** | 本批 |
 | PipelineOrchestrateMixin | `harness/execution/pipeline_orchestrate.py` | ✅ | `run` / `_run_stages_from` / `_exec_single_stage` / review·dynamic routing；PipelineEngine 多重继承；生成物适用：**已接线** | 本批 |
-| PipelineHealingMixin（self-harness） | `harness/execution/pipeline_healing.py` | ✅ | strategy + consolidate / self-harness cycle / propose；自 engine 迁入；生成物适用：**已接线** | 本批 |
+| PipelineHealingMixin（self-harness） | `harness/execution/pipeline_healing.py` | ✅ | strategy + consolidate / self-harness cycle / propose；escalation 经 `get_policy_gate`；生成物适用：**已接线** | 已接线 |
 | PlanExecuteLoop（迁出） | `harness/execution/loop/plan_execute_loop.py` | ✅ | 自 `_facade` 迁出；`create_loop`/`loop` 包仍 re-export；生成物适用：**已接线** | 本批 |
 | ReActRoutingMixin | `harness/execution/loop/react_routing.py` | ✅ | routing_id / 候选快照 / strict_eval / explain emit；ReActLoop 多重继承；生成物适用：**已接线** | 本批 |
 | ReActDispatchMixin | `harness/execution/loop/react_dispatch.py` | ✅ | skill/tool dispatch、eager finalize、`_commit_react_finish`；ReActLoop 多重继承；生成物适用：**已接线** | 本批 |
@@ -1193,7 +1193,7 @@ scan_hash: 8f9548ec24f4
 | 同一能力入口唯一 ratchet | `scripts/check_capability_entry_uniqueness.py` + `baselines/capability_entry_parallel_baseline.yaml` | ✅ | NORM-API-001 `enforce=guard`：同名 def + 参数重叠≥3 净增 STRICT；clause-sync 后 grandfather **0** pair；§99u + Phase 43p；业务「是否同一能力」PR 仍可补证据；生成物适用：不适用（工程横切） | 本批 |
 | 质量保证 baseline 债台账 | `scripts/baselines/quality_guarantee_baseline_debt.yaml` | ✅ | 大 allowlist/baseline 优先收敛清单（非豁免令）；净增仍 STRICT；GATE-001/LLM 正确率禁假升 hard_invariant；生成物适用：不适用（工程横切） | 本批 |
 | ReActLoop 实例化 allowlist | `scripts/check_reactloop_allowlist.py` + `baselines/reactloop_allowlist.yaml` | ✅ | NORM-RUNTIME-002：Phase F `enforce=guard`；生产 `ReActLoop(` 须登记文件+reason（优先 PipelineEngine）；默认 STRICT；`AIPLAT_REACTLOOP_STRICT=0` 降 WARNING；§99j + Phase 43f；平行框架依赖见 RUNTIME-001；生成物适用：不适用（工程横切） | 本批 |
-| PolicyGate 单次检查位点门 | `scripts/check_policy_single_check.py` + `baselines/policy_single_check_allowlist.yaml` | ✅ | NORM-POLICY-001 Phase J `enforce=guard`：权限判定调用/`PolicyGate()` 生产位点须登记；默认 STRICT；`AIPLAT_POLICY_SINGLE_STRICT=0` 降 WARNING；§99k + Phase 43g；integration agent/skill 已改 `get_policy_gate().check_*`（allowlist 15→13）；生成物适用：不适用（工程横切） | 已接线 |
+| PolicyGate 单次检查位点门 | `scripts/check_policy_single_check.py` + `baselines/policy_single_check_allowlist.yaml` | ✅ | NORM-POLICY-001 Phase J `enforce=guard`：权限判定调用/`PolicyGate()` 生产位点须登记；默认 STRICT；`AIPLAT_POLICY_SINGLE_STRICT=0` 降 WARNING；§99k + Phase 43g；业务/平台/integration 改 `get_policy_gate`（allowlist 15→8；HTTP rbac 残留）；生成物适用：不适用（工程横切） | 已接线 |
 | workflow config.prompt 指纹门 | `scripts/check_workflow_prompt_fingerprint.py` + `baselines/workflow_prompt_fingerprint_baseline.yaml` | ✅ | NORM-CONTENT-003 Phase J `enforce=guard`：扫 workflow JSON/YAML 多行 `config.prompt`；归一化指纹撞 AGENT.md/SKILL.md → 警告；默认 STRICT；`AIPLAT_WORKFLOW_PROMPT_STRICT=0` 降 WARNING；§99l + Phase 43h；SOP 归属 PR 仍可补证据；生成物适用：不适用（工程横切） | 本批 |
 | 管理端菜单平面门 | `scripts/check_mgmt_menu_plane.py` + `baselines/mgmt_menu_plane_allowlist.yaml` | ✅ | NORM-MGMT-001：core/infra `ROLE_MENUS`/`_ROLE_MENU_GROUPS` 须登记或迁 management `roleMenuAccess`；默认 STRICT；`AIPLAT_MGMT_MENU_STRICT=0` 降 WARNING；§99m + Phase 43i；生成物适用：不适用（工程横切） | 本批 |
 | Factory HITL L1 reason 金标门 | `scripts/check_hitl_l1_reason_codes.py` + `baselines/hitl_l1_reason_codes_golden.yaml` | ✅ | NORM-HITL-001 Phase J `enforce=guard`：FE `formatL1SkippedMessage` ↔ BE `drop_reason` 金标；禁 `endpoint_down` 误标未配置；HITL wait 测试锚点；默认 STRICT；`AIPLAT_HITL_L1_STRICT=0` 降 WARNING；§99n + Phase 43j；constraint retry PR 仍可补证据；生成物适用：不适用（工程横切） | 本批 |
@@ -1330,7 +1330,7 @@ scan_hash: 8f9548ec24f4
 | **跨租户 facade/system/eval/infra（v4.3.1 N09 K29）** | CoreFacade 残余 + system/wiki_ontology_domains/diagnostics + constraint_validator + dynamic_mapper/rule_validator/semantic_gate → `tenant_id` / `_resolve_graph_tenant` | ✅ | 证据 `phase2-cross-tenant-facade-system-infra-evidence.md`。**未宣称** N09 certified（skills/pipeline 见 K30）。生成物适用：已接线（facade/system/infra） | 本批 |
 | **跨租户 skills/pipeline/router（v4.3.1 N09 K30）** | skills/registry + org_kpi + pipeline_engine + execution router → `_skills_graph_tenant` / `_resolve_graph_tenant` | ✅ | 证据 `phase2-cross-tenant-skills-pipeline-router-evidence.md`。**未宣称** N09 certified（platform FDE API 见 K31）。生成物适用：已接线（skills/pipeline/router） | 本批 |
 | **跨租户 platform FDE API wave1（v4.3.1 N09 K31）** | `fde_graph_tenant` + CoreFacade `resolve_graph_tenant` + action/ask/delivery/dashboard/trends/sessions_compare/governance/rapid_insight → `GraphIndex.load(..., tenant_id=)` | ✅ | 证据 `phase2-cross-tenant-platform-fde-api-evidence.md`。**未宣称** N09 certified（wave2 见 K32）。生成物适用：已接线（platform FDE API wave1） | 本批 |
-| **跨租户 platform FDE API wave2（v4.3.1 N09 K32）** | aiPlat-platform/apps/fde/api/fde.py/sessions_v2/diagnostics_v2/bootstrap/validate/manuals → `fde_graph_tenant` | ✅ | 证据 `phase2-cross-tenant-platform-fde-api-wave2-evidence.md`。**未宣称** N09 certified（handlers/scripts 见 K33；ctor 见 K34）。生成物适用：已接线（platform FDE API wave2） | 本批 |
+| **跨租户 platform FDE API wave2（v4.3.1 N09 K32）** | ⚠️ deprecated aiPlat-platform/apps/fde/api/fde.py/sessions_v2/diagnostics_v2/bootstrap/validate/manuals → `fde_graph_tenant` | ✅ | 证据 `phase2-cross-tenant-platform-fde-api-wave2-evidence.md`。**未宣称** N09 certified（handlers/scripts 见 K33；ctor 见 K34）。生成物适用：已接线（platform FDE API wave2） | 本批 |
 | **跨租户 handlers/scripts（v4.3.1 N09 K33）** | custom_handlers + quick_seed `--tenant` / scaffold 模板 → `tenant_id` / `resolve_graph_tenant` | ✅ | 证据 `phase2-cross-tenant-handlers-scripts-evidence.md`。**未宣称** 域名硬编码消除 / N09 certified。生成物适用：已接线（handlers/scripts） | 本批 |
 | **跨租户 GraphIndex 直构/branch（v4.3.1 N09 K34）** | ontology_branch DB 前缀 + okf/importer/recon/retrieval/validator/wiki/hallucination/doc_quality ctor + FDE API 透传 | ✅ | 证据 `phase2-cross-tenant-graphindex-ctor-evidence.md`。**未宣称** N09 certified；scripts ctor 见 K35。生成物适用：已接线（GraphIndex ctor/branch） | 本批 |
 | **跨租户 scripts GraphIndex 直构（v4.3.1 N09 K35）** | benchmark/seed/scaffold → `--tenant` / `_script_graph_tenant` | ✅ | 证据 `phase2-cross-tenant-scripts-ctor-evidence.md`。**未宣称** N09 certified。生成物适用：已接线（scripts ctor） | 本批 |
@@ -2021,7 +2021,7 @@ scan_hash: 8f9548ec24f4
 | load_envelope_matrix | `core/harness/assembly/envelope.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/harness/assembly/__init__.py）；生成物适用：已接线 | 本批 |
 | retrieval_budget_for_profile | `core/harness/assembly/envelope.py` | ✅ | 生产接线；非测试 caller≈3（如 aiPlat-core/core/harness/syscalls/llm.py）；生成物适用：已接线 | 本批 |
 | agent_execution_examples_llm | `apps/agents/service/agent_execution_examples_llm.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/api/routers/workspace_agents.py）；生成物适用：已接线 | 本批 |
-| operator_agent | `apps/agents/operator_agent.py` | ✅ | 生产接线；非测试 caller≈3（如 aiPlat-core/core/constants.py）；生成物适用：已接线 | 本批 |
+| operator_agent | `apps/agents/operator_agent.py` | ✅ | 生产接线；HITL pause 经 `get_policy_gate().check_agent`；生成物适用：已接线 | 已接线 |
 | kb_planner | `apps/agents/kb_planner.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/harness/syscalls/llm.py）；生成物适用：已接线 | 本批 |
 | format_clarify_from_turn_plan | `core/apps/digital_human/service/consult_turn_plan.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/apps/digital_human/service/voice_pipeline.py）；生成物适用：已接线 | 本批 |
 | turn_plan_to_lookup | `core/apps/digital_human/service/consult_turn_plan.py` | ✅ | 生产接线；非测试 caller≈1（如 aiPlat-core/core/apps/digital_human/service/voice_pipeline.py）；生成物适用：已接线 | 本批 |
@@ -3636,6 +3636,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| fde | `aiPlat-platform/apps/fde/api/fde.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | code_review_gold | `aiPlat-platform/apps/eval/api/code_review_gold.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | harness（admin 面） | `aiPlat-core/core/api/routers/harness.py` | ✅ | 原未挂载 harness_admin 副本已删；唯一挂载 admin 面 | 已接线 |
 | apply_archive | `scripts/check_sys_arch_changelog_probes.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -4250,7 +4251,7 @@ scan_hash: 8f9548ec24f4
 | 部署与灰度 | 4 | 3 | 0 | 7 |
 | 运行时干预 | 15 | 23 | 0 | 38 |
 | Arena & 调度 | 4 | 3 | 0 | 7 |
-| 平台治理 | 111 | 65 | 10 | 186 |
+| 平台治理 | 111 | 65 | 11 | 187 |
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
@@ -4273,9 +4274,9 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2924** | **3009** | **276** | **6209** |
+| **总计** | **2924** | **3009** | **277** | **6210** |
 
-> 人工确认占比：**2924/6209 = 47.1%**（回执 3009 + 待确认 276 不计认证）。
+> 人工确认占比：**2924/6210 = 47.1%**（回执 3009 + 待确认 277 不计认证）。
 > 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2924** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 

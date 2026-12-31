@@ -10,6 +10,10 @@ purpose: SYS_ARCH changelog 超长条目归档（D2；主文件 keep_head=40）
 
 > 由 `scripts/check_sys_arch_changelog_probes.py --apply-archive` 生成；主文件仅保留最近条目。
 
+> 2026-12-21：`core_chat` / `resolve_core_chat_loop_binding`——`conversational` 若声明 `required_tools`/`required_skills` 或厚 `architecture_profile`，提升为 `react` 并绑定，禁止薄快路径吞掉厚声明；纯对话仍 direct_syscall。**不改变** `run_id`/`trace_id`/`request_id` 语义（session≠run）。probes: n/a。`clause-sync`
+
+---
+
 > 2026-12-21：workbench `POST /submit` 厚路径——`core_chat` + 稳定 `session_id`（显式或 `wb_{capability}[_tenant][_user]` / `run_id`）；`AIPLAT_WORKBENCH_SIMULATE` / 无模型 / Agent 失败时模拟 fallback；未知 capability 可委托 Builder。验收清单 §5。**不改变** `run_id`/`trace_id`/`request_id` 语义（session≠run）。probes: n/a。`clause-sync`
 
 ---

@@ -497,10 +497,11 @@ def rollback_ticket_edge(ticket_id: str, *, role: str) -> Dict[str, Any]:
         ticket_id: ticket 标识。
         role: role 参数。
     """
-    from core.api.core_facade import PolicyDecision, PolicyGate
+    from core.api.core_facade import PolicyDecision, get_policy_gate
     from core.api.core_facade import TIER_EDGE
 
-    decision = PolicyGate().decide_ontology_approval(role, TIER_EDGE)
+    # 为什么：权限判定经 CoreFacade get_policy_gate，禁止业务面直构 PolicyGate()
+    decision = get_policy_gate().decide_ontology_approval(role, TIER_EDGE)
     if decision.decision != PolicyDecision.ALLOW:
         return {
             "ok": False,

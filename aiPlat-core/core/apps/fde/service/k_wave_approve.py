@@ -19,7 +19,7 @@ from core.harness.knowledge.domain_router import DomainRouter
     """
     from core.apps.fde.service.k_wave_signal import live_yaml_hash
     from core.api.core_facade import ActionStore
-    from core.api.core_facade import PolicyDecision, PolicyGate
+    from core.api.core_facade import PolicyDecision, get_policy_gate
     from core.api.core_facade import VersionedOntologyStore
 
     store = ActionStore()
@@ -34,7 +34,8 @@ from core.harness.knowledge.domain_router import DomainRouter
         }
     impact = json.loads(proposal.get("impact_analysis") or "{}") or {}
     tier = str(impact.get("max_tier") or "logic")
-    decision = PolicyGate().decide_ontology_approval(role, tier)
+    # 为什么：权限判定经 CoreFacade get_policy_gate，禁止业务面直构 PolicyGate()
+    decision = get_policy_gate().decide_ontology_approval(role, tier)
     if decision.decision != PolicyDecision.ALLOW:
         return {
             "success": False,

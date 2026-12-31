@@ -3460,10 +3460,10 @@ async def check_security_3d(
     Args:
         payload: 载荷 dict。
     """
-    from core.api.core_facade import PolicyGate
+    from core.api.core_facade import get_policy_gate
 
-    gate = PolicyGate()
-    result = await gate.check_tool_3d(
+    # 为什么：平台面经 CoreFacade get_policy_gate，禁止直构 PolicyGate()
+    result = await get_policy_gate().check_tool_3d(
         user_id=payload.get("user_id", "system"),
         tool_name=payload.get("tool_name", ""),
         tool_args=payload.get("tool_args"),
