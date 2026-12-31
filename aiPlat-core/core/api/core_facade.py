@@ -3051,6 +3051,7 @@ async def kb_summarize_document(*, tenant_id: str, collection_id: str, doc_id: s
 
 
 from core.apps.tools.permission import Permission  # noqa: E402
+from core.apps.tools.code import CodeExecutionTool  # noqa: E402  # production_depth / meta_tool 探针面
 
 
 # P0-B4 (2026-08-19): get_agent_registry_facade 已删除 — 0 调用者，与

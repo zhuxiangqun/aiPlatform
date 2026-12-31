@@ -1,5 +1,5 @@
 # F2 residual harness→apps imports (non-shim). Ratchet: only NEW edges fail.
-# regenerated 2027-01-01 after org_harness_metrics→CoreFacade; count=184
+# regenerated 2027-01-01 after memory/team_brain/production_depth→CoreFacade; count=181
 harness/evo_compute/__init__.py	apps/evaluation
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_baseline
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_coverage
@@ -128,10 +128,7 @@ harness/maintenance/asset_admit.py	apps/tools/discovery
 harness/maintenance/asset_boundary.py	apps/multimodal/media_pack_api
 harness/maintenance/asset_compat.py	apps/multimodal/media_pack_api
 harness/maintenance/asset_compat.py	apps/tools/base
-harness/memory/manager.py	apps/evaluation/harness_recursion
 harness/memory/pattern_accumulator.py	apps/learning/cmm_graduation
-harness/memory/team_brain.py	apps/evaluation/harness_recursion
-harness/observability/production_depth.py	apps/tools
 harness/ontology_engine/action_registry.py	apps/evaluation/lv4_false_positive_gate
 harness/ontology_engine/action_registry.py	apps/evaluation/ontology_case_learning
 harness/ontology_engine/engine.py	apps/evaluation/class_mapper

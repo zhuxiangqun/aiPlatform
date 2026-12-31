@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6215
+total_capabilities: 6216
 last_updated: 2027-01-01
 version: "30.22"
 auto_sync: true
@@ -1212,7 +1212,7 @@ scan_hash: 8f9548ec24f4
 | CAPABILITIES 待确认建议 | `scripts/suggest_capability_confirm.py` | ✅ | 扫描 ⚠️ 自动登记行的非测试 caller → promote/orphan/internal 建议；**不自动升 ✅**；生成物不适用（文档治理） | 本批 |
 | Ontology 全量引擎 in-process ingest | `scripts/ingest_seed_inprocess.py` | ✅ | 无 uvicorn：`load_engine`→`process_chunks`→可选 `write_page`（对齐 process-and-write）；与 `quick_seed` 直写 ABox / `ingest_seed` HTTP 互补；生成物不适用（运维脚本） | 本批 |
 | 任务模型锁定（可选） | `task_model_lock.held_model_for_task` / `summarize_task_model_routes` / `bind_task_model_scope` + `model_injection` / ReActLoop | ✅ | 默认关（`AIPLAT_TASK_MODEL_LOCK`）；关时 held→None 走原选择链；值班板路由摘要不影响 status；生成物不适用（Harness 横切） | 已合入 |
-| Harness 递归库摘要 | `harness_recursion.summarize_library` / `append_library_entry` / `step_from_state(commit)` / `recursion_budget` + duty_board / team_brain | ✅ | 库空→unavailable；`commit=True` 写入 improvement library（禁假成功率）；对比步预算配置驱动；生成物不适用（Harness 横切） | 已合入 |
+| Harness 递归库摘要 | `harness_recursion.summarize_library` / `append_library_entry` / `step_from_state(commit)` / `recursion_budget` + duty_board / team_brain / MemoryManager（均经 CoreFacade） | ✅ | 库空→unavailable；`commit=True` 写入 improvement library（禁假成功率）；对比步预算配置驱动；生成物不适用（Harness 横切） | 已合入 |
 | 值班板阈值 YAML | `load_duty_board_thresholds` + `load_duty_board_playbook` + `workspace_seeds/org/duty_board.yaml` | ✅ | override → `AIPLAT_DUTY_BOARD_CONFIG` → `$AIPLAT_HOME/org/duty_board.yaml` → seed；thresholds + playbook（go/watch/block/unavailable 固定动作）共用；含 gate_meta 窗口/率阈值；生成物不适用（平台横切） | 已合入 |
 | 治理闭环补齐（Gold 趋势 + 代理配置化） | `summarize_gold_regression.trend*` + `_apps_yaml_platform_routes` + `aiPlat-platform/registry/apps.yaml` `proxy_prefixes` | ✅ | 复用 gold JSONL 出趋势条；FE proxy 从 registry 生成 platform:8003 路由（禁手写 pin 漂移 #226）；生成物不适用（平台横切） | 已合入 |
 | 物理合入闸门 P0（通胀+形态） | `aiPlat-core/core/harness/meta/physical_merge_gates.py` + `scripts/check_physical_merge_gates.py` + `workspace_seeds/org/physical_merge_gates.yaml` + contracts-guard / pre-commit | ✅ | 合入时否决器（≠运行时入口校验/PolicyGate）：净增行/文件/新依赖/新类/新目录 + 禁 generic/framework/EventBus/深继承；mode=`block`（2026-10-23 升硬；原 `block_after` 2026-10-25）；`profile_neutral_globs` 使 CAPABILITIES/docs/registry 不逼 business；**豁免即负债**（owner+reason+expires、`max_active_exemptions`、到期未复审/非法/超限→block，值班板可见）；生成物不适用（平台横切发布门禁） | 已合入 |
@@ -1448,6 +1448,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| team_brain | `harness/memory/team_brain.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | MemoryAdmissionDecision | `core/harness/memory/admission.py` | ✅ | 同模块 helper（`core/harness/memory/admission.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | apply_admission_to_metadata | `core/harness/memory/admission.py` | ✅ | 生产接线；非测试 caller≈2（如 aiPlat-core/core/harness/memory/manager.py）；生成物适用：已接线 | 本批 |
 | semantic | `harness/memory/semantic.py` | ✅ | 模块/符号登记；caller 扫描易噪（basename）；位置 `harness/memory/semantic.py`；生成物适用：已接线 | 本批 |
@@ -1468,7 +1469,7 @@ scan_hash: 8f9548ec24f4
 | ProfileBuilder | harness/memory/profile_builder.py | ✅ | 用户画像提取，原地更新 | 已合入 |
 | SystemReminders | harness/memory/reminders.py:33 | ✅ | 事件驱动提醒，user-role 注入 | 已合入 |
 | SharedMemory | harness/memory/shared_memory.py | ✅ | 跨实例共享，置信度去重 | 已合入 |
-| Team Brain（共享解法 Auto-Recall） | `harness/memory/team_brain.py` + `GET/POST /memory/team-brain` + `MemoryManager.build_context` 注入 + Memory 页 UI | ✅ | Hivemind 对齐薄聚合（不新建平行库）：hot TaskSkill + shared_memory `team_solution:*` + promoted experience → 关键词召回注入 system 卡；晶体化 `publish_task_skill_solution`；经验升级后 `publish_team_brain_manual`；inspect 暴露 `_last_team_brain_recall`；管理端 Memory→Team Brain；生成物适用：已接线（平台横切记忆） | 已合入 |
+| Team Brain（共享解法 Auto-Recall） | `harness/memory/team_brain.py` + `GET/POST /memory/team-brain` + `MemoryManager.build_context` 注入 + Memory 页 UI | ✅ | Hivemind 对齐薄聚合（不新建平行库）：hot TaskSkill + shared_memory `team_solution:*` + promoted experience → 关键词召回注入 system 卡；harness_recursion/`recall_library` 经 CoreFacade（禁 harness→apps 直导）；晶体化 `publish_task_skill_solution`；经验升级后 `publish_team_brain_manual`；inspect 暴露 `_last_team_brain_recall`；管理端 Memory→Team Brain；生成物适用：已接线（平台横切记忆） | 已合入 |
 | IDE 旁路捕获（Cursor/CC → Team Brain） | `harness/memory/ide_capture.py` + `POST /memory/ide-capture` + `POST /platform/memory/capture` + `scripts/ide_capture.py` + `.cursor/hooks/ide-capture.sh` | ✅ | Hivemind Auto-Capture 对齐：钩子/CLI 只投递，入库仍走 shared_memory / Team Brain；失败记 medium learning；可选 `write_wiki`；种子 `workspace_seeds/hooks/ide_capture_hooks.json.example`；生成物适用：已接线（平台横切记忆入口） | 已合入 |
 | IDE 编码意图 → 工厂受治理交接 | `harness/memory/ide_governed_handoff.py` ← `ingest_ide_capture.governed_handoff` + Memory Team Brain UI 卡片 | ✅ | 写代码/修 bug/委托编码等只返回 Factory handoff（沙箱/done_verify/autoreview），**禁止**钩子直启 coding run；管理端可点「去应用工厂确认并构建」；生成物适用：已接线（平台横切） | 已合入 |
 | Session→Wiki Worker | `harness/memory/session_wiki.py` + `SESSION_END` hook + `CoreFacade.write_session_wiki` | ✅ | 编码/Agent 会话收尾写短 draft Wiki（`wiki_engine.write_page`，opt-in `AIPLAT_SESSION_WIKI`）；CC `SessionEnd` 已映射 `HookPhase.SESSION_END`；生成物适用：已接线（平台横切知识沉淀） | 已合入 |
@@ -2735,7 +2736,7 @@ scan_hash: 8f9548ec24f4
 | enrich_reflection_with_llm | `core/harness/execution/stage_reflection.py` | ✅ | 可选 LLM 增强阶段反思（AIPLAT_STAGE_REFLECTION_LLM） | 已合入 |
 | **Production Exec/Sandbox Prefer Docker** | `core/harness/execution/exec_backend.py` + sandbox.create_sandbox | ✅ | PREFER_DOCKER 用 docker CLI 探针；生产默认 infra.exec | 已合入 |
 | **resolve_vector_backend** | infra_bridge.resolve_vector_backend | ✅ | 向量后端解析：env → production 默认 milvus → faiss | 已合入 |
-| **Production Depth Report** | `harness/observability/production_depth.py` + `diagnostics/checks/production_depth.py` + GET `/diagnostics/production-depth` + 前端 ProductionDepth | ✅ | 五处生产深度缺口聚合自检；一键诊断类别 production_depth；Doctor 摘要卡；ELK out_of_contract；harness_recursion 探针经 CoreFacade 符号（禁 harness→apps 直导） | 已合入 |
+| **Production Depth Report** | `harness/observability/production_depth.py` + `diagnostics/checks/production_depth.py` + GET `/diagnostics/production-depth` + 前端 ProductionDepth | ✅ | 五处生产深度缺口聚合自检；一键诊断类别 production_depth；Doctor 摘要卡；ELK out_of_contract；harness_recursion / CodeExecutionTool 探针经 CoreFacade 符号（禁 harness→apps 直导） | 已合入 |
 
 ---
 
@@ -4235,7 +4236,7 @@ scan_hash: 8f9548ec24f4
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
 | Harness 执行引擎 | 738 | 462 | 61 | 1261 |
-| 记忆子系统 | 40 | 55 | 0 | 95 |
+| 记忆子系统 | 40 | 55 | 1 | 96 |
 | 知识引擎（本体） | 291 | 641 | 24 | 956 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
 | 知识基础设施 | 32 | 0 | 59 | 91 |
@@ -4279,9 +4280,9 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2926** | **3009** | **280** | **6215** |
+| **总计** | **2926** | **3009** | **281** | **6216** |
 
-> 人工确认占比：**2926/6215 = 47.1%**（回执 3009 + 待确认 280 不计认证）。
+> 人工确认占比：**2926/6216 = 47.1%**（回执 3009 + 待确认 281 不计认证）。
 > 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2926** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 

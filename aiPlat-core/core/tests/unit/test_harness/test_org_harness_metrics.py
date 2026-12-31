@@ -586,8 +586,9 @@ def test_duty_board_model_route_does_not_change_status(monkeypatch):
             "by_purpose": {"agent": {"success_rate": 0.5, "upgrade_rate": 1.0}},
         },
     )
+    # 为什么：build_duty_board 经 CoreFacade 取 summarize_library；须 patch facade 绑定
     monkeypatch.setattr(
-        "core.apps.evaluation.harness_recursion.summarize_library",
+        "core.api.core_facade.summarize_library",
         lambda recent=5: {
             "available": True,
             "library_entries": 2,
