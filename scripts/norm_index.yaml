@@ -263,13 +263,11 @@ norms:
   source:
   - CLAUDE.md#10-API入口唯一性
   class: process
-  # 机械投影：check_platform_corefacade（禁 harness 直导 / PipelineEngine()）；「同一能力」语义仍 checklist
-  enforce: agent_checklist
+  # Phase I：机械门 STRICT（§99i CoreFacade + §99u 平行入口）；直构引擎硬不变量见 NORM-RUNTIME-003
+  enforce: guard
   guards:
   - script:scripts/check_platform_corefacade.py
-  - arch_guard:§99i
-  - arch_guard:platform_harness_direct_import
-  - arch_guard:platform_no_direct_engine
+  - script:scripts/check_capability_entry_uniqueness.py
   agent_checks:
   - 新增能力前 grep 已有实现，禁止平行入口
   - platform 只经 CoreFacade；不直 new PipelineEngine
@@ -277,6 +275,12 @@ norms:
   - '**/core/api/core_facade.py'
   - '**/aiPlat-platform/**'
   - '**/check_platform_corefacade.py'
+  - '**/check_capability_entry_uniqueness.py'
+  - '**/capability_entry_parallel_baseline.yaml'
+  notes: >-
+    Phase I：enforce=guard；platform_harness_direct_import /
+    platform_no_direct_engine 归属 NORM-RUNTIME-003（map 唯一）；§99i/§99u 为
+    architecture_guard.sh 接线标签，不进 arch_guard_rules rule_id。
 - id: NORM-API-002
   title: execute 路径唯一性
   source:
@@ -313,11 +317,10 @@ norms:
   source:
   - CLAUDE.md#11-审批单次检查
   class: process
-  # 机械投影：check_policy_single_check（位点 allowlist）；运行时「只判一次」仍 checklist
-  enforce: agent_checklist
+  # Phase J：机械门 STRICT（§99k allowlist）；运行时「只判一次」PR 仍可补证据
+  enforce: guard
   guards:
   - script:scripts/check_policy_single_check.py
-  - arch_guard:§99k
   agent_checks:
   - 同一请求同一资源权限检查整链只一次，委托 PolicyGate
   - 上游只做身份注入，不做权限判断
@@ -327,6 +330,9 @@ norms:
   - '**/auth/**'
   - '**/check_policy_single_check.py'
   - '**/policy_single_check_allowlist.yaml'
+  notes: >-
+    Phase J：enforce=guard；§99k 为 architecture_guard.sh 接线标签，不进
+    arch_guard_rules rule_id。
 - id: NORM-CONTENT-001
   title: 禁 router/apps 硬编码多行 Prompt
   source:
@@ -367,11 +373,10 @@ norms:
   source:
   - CLAUDE.md#内容归属规范
   class: process
-  # 机械投影：workflow config.prompt 指纹；SOP/格式归属仍 checklist
-  enforce: agent_checklist
+  # Phase J：机械门 STRICT（§99l fingerprint）；SOP/格式归属 PR 仍可补证据
+  enforce: guard
   guards:
   - script:scripts/check_workflow_prompt_fingerprint.py
-  - arch_guard:§99l
   agent_checks:
   - SOP 只在 AGENT.md；输出格式/反模式只在 SKILL.md
   - 域数据走 ontology/registry；prompt 正文走 prompt_loader；权限配置在 platform
@@ -386,6 +391,9 @@ norms:
   - '**/workflow_prompt_fingerprint_baseline.yaml'
   - '**/workflow*.yaml'
   - '**/workflow*.json'
+  notes: >-
+    Phase J：enforce=guard；§99l 为 architecture_guard.sh 接线标签，不进
+    arch_guard_rules rule_id。
 - id: NORM-MGMT-001
   title: 管理端菜单/角色可见性归属管理平面
   source:
@@ -645,6 +653,7 @@ norms:
   - arch_guard:§99r
   - arch_guard:§99s
   - arch_guard:§99t
+  - arch_guard:§99u
   agent_checks:
   - 宣称完成/开 PR/push 前：独立缺陷审查 + defect_gate_validate.py
   - 架构守卫绿 ≠ 规范门 / 缺陷门通过；回执区分 arch_guard_pass 与 norm_checklist_pass
@@ -654,6 +663,7 @@ norms:
   - SYS_ARCH 敏感 changelog 须 probes: 字段；超长迁 archive（D2）
   - replay 集须 ≥4/5 填满且夹具绿（Phase G）
   - ci_gate_duration 超预算先优化；STRICT 仅 AIPLAT_CI_GATE_DURATION_STRICT=1（Phase H）
+  - 第二 write collaborator 时 CI 自动要求非作者 Approve（Phase I G3）
   touch_globs:
   - '**/*'
   - '**/defect_gate_validate.py'
@@ -691,11 +701,10 @@ norms:
   source:
   - CLAUDE.md
   class: process
-  # 机械投影：check_hitl_l1_reason_codes（L1 金标 + HITL wait 测试锚点）；constraint retry 语义仍 checklist
-  enforce: agent_checklist
+  # Phase J：机械门 STRICT（§99n L1 金标）；constraint retry 语义 PR 仍可补证据
+  enforce: guard
   guards:
   - script:scripts/check_hitl_l1_reason_codes.py
-  - arch_guard:§99n
   agent_checks:
   - 改 pipeline orchestrate / stage 时核对 constraint retry 与 HITL wait 不被覆盖
   - 前端 L1 标签与后端 reason_code 对齐，禁止误标未配置
@@ -706,6 +715,9 @@ norms:
   - '**/decision_shadow/**'
   - '**/check_hitl_l1_reason_codes.py'
   - '**/hitl_l1_reason_codes_golden.yaml'
+  notes: >-
+    Phase J：enforce=guard；§99n 为 architecture_guard.sh 接线标签，不进
+    arch_guard_rules rule_id。
 - id: NORM-KB-001
   title: Platform KB 不自建解析/嵌入缓存平行路径
   source:

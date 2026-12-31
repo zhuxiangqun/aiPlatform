@@ -10,7 +10,15 @@ purpose: SYS_ARCH changelog 超长条目归档（D2；主文件 keep_head=40）
 
 > 由 `scripts/check_sys_arch_changelog_probes.py --apply-archive` 生成；主文件仅保留最近条目。
 
-> 2026-12-15：`field_assessment` 痛点映射输入闭集诚实——空痛点却有映射行视为编造；fallback 注入输入约束；禁串域工单模板当成功。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。probes: n/a。`clause-sync`
+> 2026-12-15：`fde_notifier` 同步入口对齐 MessagingGateway async API；无通道配置早退，禁止丢弃裸协程。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。probes: n/a。`clause-sync`
+
+---
+
+6-12-15：`srs_delivery_review/compliance_presets.json` 为评估合规勾选字面量 SSOT；前端 `compliancePresets.json` 镜像；bootstrap 注入 understand-spec；禁前端别名表归一。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。probes: n/a。`clause-sync`
+
+---
+
+6-12-15：`field_assessment` 痛点映射输入闭集诚实——空痛点却有映射行视为编造；fallback 注入输入约束；禁串域工单模板当成功。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。probes: n/a。`clause-sync`
 
 ---
 

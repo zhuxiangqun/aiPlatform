@@ -17,7 +17,7 @@ language: zh-CN
 - 改动保持最小。规则要能在一次 review 里判断有没有遵守。
 - 纠正 agent：优先写成会报错的检查（arch_guard / eslint / constitution / SSOT），同批清存量同类写法；散文只写检查表达不了的意图。禁借口注释当规范样板。守卫：`python3 scripts/check_excuse_comments.py --check`；新 arch_guard `message` 须含正确路径：`python3 scripts/check_arch_guard_messages.py --check`。
 - 线性无分支/无断点需求勿硬套 Agent 循环；编排唯一走 `PipelineEngine`/`ReActLoop`（LangGraph 仅透明化）。禁止平行引入 crewai/autogen/mem0/browser-use 等第二运行时——记忆用 `MemoryManager`，网页用 BrowserTest。守卫：`arch_guard` 禁平行 Agent 框架依赖。
-- 宣称完成 / 开 PR / push 前：独立缺陷门禁（`.cursor/skills/defect-gate`）→ 本地零发现回执 → `python3 scripts/defect_gate_validate.py`。CI「Zero-findings」默认软门禁（初期不强制非作者 Approve）；恢复硬门禁设 `AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1`。架构守卫绿 ≠ 本地门禁通过。
+- 宣称完成 / 开 PR / push 前：独立缺陷门禁（`.cursor/skills/defect-gate`）→ 本地零发现回执 → `python3 scripts/defect_gate_validate.py`。CI「Zero-findings」：有第二 human write collaborator 时自动要求非作者 Approve；solo 仍可自签（不算 G3 达标）。collaborator 未知时可设 `AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1` 强制。架构守卫绿 ≠ 本地门禁通过。
 - Python 可读性注释（全仓）：公共模块 docstring；public 符号一句话 + `Args:`；安全/诚实锁/绕过写「为什么」；禁废话注释。守卫：`scripts/check_python_docstring_guard.py`。
 - 历史债务、已修复清单、长架构叙述在本标记之后，不进常驻提示词。改 harness / 模型 / 工具时再读 `aiPlat-core/CLAUDE.md` 对应节。
 
@@ -298,7 +298,7 @@ scripts/ruff_f821_baseline.json        ← F821 基线快照（ratchet 对比基
        $ # 按 .cursor/skills/defect-gate/SKILL.md 做独立缺陷审查（五条核对）
        $ # 写入 .aiplat/defect_gate/receipt.json（本地锁；diff_sha256 用 --print-template）
        $ python3 scripts/defect_gate_validate.py
-       $ # CI「Zero-findings receipt」默认软门禁；硬门禁需 AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1
+       $ # CI「Zero-findings」：第二 write collaborator 自动 hard；solo 软；未知时可 AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1
     ```
 
     **归属矩阵**（按变更文件自动选择必须的验证项）：

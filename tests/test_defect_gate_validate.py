@@ -154,15 +154,29 @@ def test_non_author_approval_pass():
     assert "alice" in msg
 
 
-def test_early_stage_passes_without_non_author_approve(monkeypatch):
+def test_early_stage_passes_when_collaborators_unknown(monkeypatch):
+    """collaborator 列表未知且未开 env → 仍 early-stage soft。"""
+    monkeypatch.delenv("AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE", raising=False)
+    ok, msg = indep.check_independence(
+        author="bob",
+        reviews=[],
+        write_collaborators=None,
+    )
+    assert ok, msg
+    assert "early-stage" in msg.lower()
+
+
+def test_second_write_collaborator_auto_requires_approve(monkeypatch):
+    """有第二写协作者 → 自动 hard（无需 env）。"""
     monkeypatch.delenv("AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE", raising=False)
     ok, msg = indep.check_independence(
         author="bob",
         reviews=[],
         write_collaborators=["bob", "alice"],
     )
-    assert ok, msg
-    assert "early-stage" in msg.lower()
+    assert not ok
+    assert "needs APPROVED" in msg
+    assert "independent_review_mode" in msg
 
 
 def test_author_self_approve_ignored_when_hard_gate(monkeypatch):

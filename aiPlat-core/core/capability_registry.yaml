@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5272
+total_capabilities: 5278
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -13940,7 +13940,7 @@ domains:
   skill-system:
     section: "六"
     section_name: "Skill 系统"
-    caps_count: 337
+    caps_count: 343
     provides:
       - symbol: "finalize_skill_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -14757,7 +14757,7 @@ domains:
         module: scripts/report_quality_guarantee_posture.py
         type: function
         signature: "build_posture()→dict — G1–G5 姿态；hard_invariant_only guard 占比；G3 分模式；ci_gate_duration"
-        notes: "plans/quality-guarantee-closed-loop.md；solo 不算 g3_guaranteed；Phase H 读 AIPLAT_CI_GATE_DURATION_SECONDS"
+        notes: "plans/quality-guarantee-closed-loop.md；Phase I：independent_review_mode 即 g3_guaranteed；solo 不算达标"
       - symbol: "check_budget"
         module: scripts/report_quality_guarantee_posture.py
         type: function
@@ -14843,6 +14843,36 @@ domains:
         type: function
         signature: "iter_platform_py()→list[Path] — platform 生产 .py"
         notes: "排除 tests"
+      - symbol: "check"
+        module: scripts/check_capability_entry_uniqueness.py
+        type: function
+        signature: "check(*,strict,write_baseline)→int — 同名def+参数重叠≥3平行入口ratchet"
+        notes: "NORM-API-001 / §99u / Phase 43p；AIPLAT_CAP_ENTRY_STRICT=0 降 WARNING"
+      - symbol: "find_parallel_pairs"
+        module: scripts/check_capability_entry_uniqueness.py
+        type: function
+        signature: "find_parallel_pairs(defs=None)→list[dict] — 扫描或夹具平行入口对"
+        notes: "排除 CoreFacade/facades；须至少一侧 API/apps 面"
+      - symbol: "collect_defs"
+        module: scripts/check_capability_entry_uniqueness.py
+        type: function
+        signature: "collect_defs()→dict[str,list] — 顶层公开def形参≥3"
+        notes: "core+platform 生产树"
+      - symbol: "rebuild_baseline"
+        module: scripts/check_capability_entry_uniqueness.py
+        type: function
+        signature: "rebuild_baseline()→str — 重建 parallel baseline YAML 文本"
+        notes: "baselines/capability_entry_parallel_baseline.yaml"
+      - symbol: "pair_key"
+        module: scripts/check_capability_entry_uniqueness.py
+        type: function
+        signature: "pair_key(name,path_a,path_b)→str — 稳定平行入口 pair 键"
+        notes: "路径排序后 name|a|b"
+      - symbol: "baseline_keys"
+        module: scripts/check_capability_entry_uniqueness.py
+        type: function
+        signature: "baseline_keys(data)→set[str] — baseline pair key 集合"
+        notes: "ratchet 对比用"
       - symbol: "check"
         module: scripts/check_reactloop_allowlist.py
         type: function

@@ -653,6 +653,20 @@ if [ -z "${SKIP_QG_REPLAY:-}" ]; then
     echo "  ✅ quality_guarantee replay"
 fi
 
+# ── Phase 43p: capability-entry uniqueness (NORM-API-001; default STRICT) ──
+if [ -z "${SKIP_CAP_ENTRY:-}" ]; then
+    if [ "${AIPLAT_CAP_ENTRY_STRICT:-1}" != "0" ]; then
+        if ! python3 "$WORKSPACE/scripts/check_capability_entry_uniqueness.py" --strict; then
+            echo "  ❌ capability-entry uniqueness: new parallel def pair (same name + ≥3 param overlap)."
+            echo "  → Converge to one CoreFacade entry, or review + --write-baseline after justification"
+            exit 1
+        fi
+    else
+        python3 "$WORKSPACE/scripts/check_capability_entry_uniqueness.py" --warn-only || true
+    fi
+    echo "  ✅ capability-entry uniqueness"
+fi
+
 # ── Phase 46: Entity registration guard (agent_type, API key, directory whitelist) ──
 if [ -z "${SKIP_ENTITY_GUARD:-}" ]; then
     ENTITY_ISSUES=0

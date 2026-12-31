@@ -573,8 +573,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             "findings": [],
             "reviewer": "agent",
             "note": (
-                "Local lock only. CI Zero-findings soft by default "
-                "(AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1 to harden). "
+                "Local lock only. CI Zero-findings: second write collaborator "
+                "auto-hard; solo soft; unknown list can set "
+                "AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1. "
                 "head_sha informational; diff_sha256 is the lock. "
                 "架构守卫绿 ≠ 规范门：对照 norm_checklist_for_diff.py 后填写 "
                 "norm_checklist_pass / arch_guard_pass / norm_ids_checked。"

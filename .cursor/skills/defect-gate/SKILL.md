@@ -16,9 +16,10 @@ defect-first review and write a machine-checkable **local** receipt.
 Trust model:
 
 - Local receipt unlocks Cursor `git push` / `gh pr create` only.
-- CI **Zero-findings receipt** 默认软门禁（初期试错不强制非作者 Approve）。
-  恢复硬门禁：`AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1`（见
-  `scripts/defect_gate_independence.py`）。
+- CI **Zero-findings receipt**（G3）：有第二 human write collaborator →
+  自动要求非作者 APPROVED；solo 仍允许自签（不算达标）。collaborator
+  列表未知时可设 `AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1`
+  （见 `scripts/defect_gate_independence.py`）。
 - 作者自签 `receipt.json` 仍只服务本地 hook，不是「独立审查」证明。
 
 ## When this skill applies
@@ -62,7 +63,7 @@ defect remains and citing that test next to the finding.
 
 ## G3 modes & break-glass (quality-guarantee v1.1)
 
-- **`independent_review_mode`**（有第二 write collaborator）：CI 非作者 Approve 才算 G3 达标；自签合入 = 未保证。
+- **`independent_review_mode`**（有第二 write collaborator）：CI **自动**要求非作者 Approve 才算 G3 达标；自签合入 = 未保证。
 - **`solo_maintainer_mode`**：允许自签，须在 note/posture 记 `solo_self_approved`；**不算** G3 达标。
 - 敏感路径（`harness/**`、`policy_gate*`、`model_injection.py`、`api/routers/**`）审查须全覆盖，或显式 `scope: docs-only|non-sensitive`+理由；禁止「30% 文件」凑数。
 - 紧急豁免见 `scripts/baselines/break_glass.schema.md`；禁止注释/删除守卫冒充豁免。

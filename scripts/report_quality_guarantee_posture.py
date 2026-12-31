@@ -78,6 +78,11 @@ def _g3_mode() -> Dict[str, Any]:
 
     Returns:
         g3_mode / g3_guaranteed / solo_self_approved 槽位。
+
+    Notes:
+        Phase I：``independent_review_mode``（≥2 write collaborator）即视为
+        硬独立审查已启用（``defect_gate_independence`` 自动要求非作者 Approve），
+        不再依赖手动 ``AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1``。
     """
     forced = (os.environ.get("AIPLAT_G3_MODE") or "").strip()
     if forced in ("independent_review_mode", "solo_maintainer_mode"):
@@ -95,12 +100,14 @@ def _g3_mode() -> Dict[str, Any]:
         "true",
         "True",
     )
-    guaranteed = mode == "independent_review_mode" and require
+    # independent_review_mode → 自动 hard；env=1 在 collaborator 未知时仍可强制
+    guaranteed = mode == "independent_review_mode"
     return {
         "g3_mode": mode,
         "g3_guaranteed": guaranteed,
         "solo_self_approved_slot": mode == "solo_maintainer_mode",
         "non_author_approve_env": require,
+        "non_author_approve_auto": mode == "independent_review_mode",
     }
 
 

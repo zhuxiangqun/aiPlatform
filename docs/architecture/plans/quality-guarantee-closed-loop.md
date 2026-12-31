@@ -151,7 +151,7 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 |----|------|
 | checklist ≤5 | 6 条已有机械门的 `process` 规范：`enforce` `agent_checklist`→`guard`（**不改 class**，不冲 hard_invariant 占比） |
 | 升级 | `NORM-MODEL-002` / `DOC-001` / `COST-001` / `INJECT-001` / `RUNTIME-002` / `MGMT-001` |
-| 保留 checklist | `API-001` / `POLICY-001` / `CONTENT-003` / `HITL-001` / `GATE-001`（语义残差或过程门） |
+| 保留 checklist | Phase J 后仅 `GATE-001`（过程门）；`API/POLICY/CONTENT-003/HITL` 已升 guard |
 | 失败用例 | 既有 tool_correctness + `test_purpose_profiles_ratchet` + 新增 `test_check_dual_capability_register` |
 | 非目标 | 不改 G3 硬独立审查默认；不把 process 改成 hard_invariant |
 
@@ -172,6 +172,24 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 | 接线 | `architecture_guard` 自计墙钟 + **§99t** `--check-budget`（默认 WARNING；`AIPLAT_CI_GATE_DURATION_STRICT=1` 硬拦） |
 | 收口 | 计划度量：hard_invariant_guard≥85%、checklist≤5、touch_globs=0、legacy=0、replay≥4/5 均已达标；G3 solo 仍「未独立保证」 |
 | 非目标 | 不默认开启 G3 硬独立审查；超预算先优化再 STRICT |
+
+## Phase I（本切片：`chore/quality-guarantee-api001-g3`）
+
+| 项 | 交付 |
+|----|------|
+| NORM-API-001 | `enforce=guard`：`check_capability_entry_uniqueness.py`（同名 def + 参数重叠≥3 平行入口 ratchet + baseline）+ 既有 CoreFacade 门；§99u + Phase 43p |
+| checklist | 5→4（保留 `POLICY-001` / `CONTENT-003` / `HITL-001` / `GATE-001`） |
+| G3 自动 hard | 有第二 human write collaborator → `independent_review_mode` 自动要求非作者 Approve（`defect_gate_independence`）；solo 仍允许自签且不算达标 |
+| posture | `g3_guaranteed=true` 当且仅当 `g3_mode=independent_review_mode` |
+| 非目标 | 不把剩余 4 条 process checklist 强改 hard_invariant；不伪造第二协作者 |
+
+## Phase J（本切片：`chore/quality-guarantee-phase-j`）
+
+| 项 | 交付 |
+|----|------|
+| POLICY / CONTENT-003 / HITL | `enforce=guard`（既有 STRICT 机械门：§99k / §99l / §99n；去掉伪 `arch_guard:§99*` 标签） |
+| checklist | 4→1（仅保留 `GATE-001` 过程门） |
+| 非目标 | 不把 GATE-001 改成 hard_invariant；不声称运行时「只判一次」/SOP 归属/constraint retry 已全机械证明 |
 
 ## 裁决（A1 摘要）
 
@@ -194,4 +212,6 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 - [x] Phase F checklist ≤5（`chore/quality-guarantee-phase-f`）  
 - [x] Phase G replay ≥4/5 + 夹具（`chore/quality-guarantee-phase-g`）  
 - [x] Phase H ci_gate_duration + 收口（`chore/quality-guarantee-phase-h`）  
+- [x] Phase I NORM-API-001 升 guard + G3 第二协作者自动 hard（`chore/quality-guarantee-api001-g3`）  
+- [ ] Phase J POLICY/CONTENT-003/HITL 升 guard（`chore/quality-guarantee-phase-j`）  
 
