@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-31T23:03:46+0800",
+  "reviewed_at": "2026-12-31T23:21:47+0800",
   "base_ref": "origin/main",
-  "merge_base": "5cc0b44f2b30c539388045811801802a2a6e48ff",
-  "diff_sha256": "6a91c3c670e8107a2216df11360591f23edd40a587e368ddc6c26fca70d226fe",
-  "head_sha": "4aec7922a28cfbb19dffeb09eb061da0fc29091d",
+  "merge_base": "5ee95f4e2fcb4162dd78438e8d59a1dfa10c99cb",
+  "diff_sha256": "940fd0da4e68b3eb616907e794e1f29252f485602fec18020e10375ba8148790",
+  "head_sha": "87658e70668ae3e2f9b3294ec7230aaa361159db",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,16 +16,14 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "solo_self_approved. Multi-file bypass scan; kb_rerank dropped; archive lstrip fix; skip+bypass debt done. Local lock only.",
+  "note": "solo_self_approved. Drop ALLOWED-overlap harness→apps baseline edges 225→194; no runtime import change. Rebased onto #1216 main. Local lock only.",
   "scope": "non-sensitive",
-  "scope_reason": "scripts/guards + baselines + docs/tests; no new harness LLM call sites",
+  "scope_reason": "baselines + docs only; no harness/runtime code paths changed",
   "norm_checklist_pass": true,
   "norm_ids_checked": [
-    "NORM-KERNEL-003",
+    "NORM-LAYER-002",
     "NORM-DOC-001",
-    "NORM-RUNTIME-004",
-    "NORM-GATE-001",
-    "NORM-INJECT-001"
+    "NORM-GATE-001"
   ],
   "arch_guard_pass": true
 }
