@@ -6,7 +6,7 @@
   "base_ref": "origin/main",
   "merge_base": "d441db2184b94a68640e6b3f3a2dcef5233cbb95",
   "diff_sha256": "089610ed57c356972f4157876fc29e7e810760fab692b7b8113452f2b4c5c45d",
-  "head_sha": "6c1dfae3eaaceb0d7f7e39a44f04cb196bddd43b",
+  "head_sha": "bac202254d4cd435836811ccfb96045dfda07475",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -19,7 +19,7 @@
   "note": "solo_self_approved; import-only CoreFacade converge (org_metrics+memory/team_brain/production_depth+contrast/stage_reflection); F2 constitution test green; baseline 191→179. Local lock only.",
   "scope": "sensitive-full",
   "scope_reason": "review all 6 sensitive path(s) in merge diff",
-  "norm_checklist_pass": "pass",
+  "norm_checklist_pass": true,
   "norm_ids_checked": [
     "NORM-RUNTIME-002",
     "NORM-RUNTIME-003",
