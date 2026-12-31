@@ -206,6 +206,58 @@ def test_dismissed_latest_state_blocks_when_hard_gate(monkeypatch):
     assert not ok
 
 
+def test_sensitive_path_detects_harness_and_routers():
+    assert mod.is_sensitive_path("aiPlat-core/core/harness/syscalls/llm.py")
+    assert mod.is_sensitive_path("aiPlat-core/core/api/routers/compat.py")
+    assert mod.is_sensitive_path("core/harness/infrastructure/gates/policy_gate.py")
+    assert mod.is_sensitive_path("aiPlat-core/core/harness/utils/model_injection.py")
+    assert not mod.is_sensitive_path("docs/architecture/plans/foo.md")
+    assert not mod.is_sensitive_path("scripts/check_break_glass.py")
+
+
+def test_sensitive_scope_requires_full_when_harness_in_diff():
+    data = _pass_receipt()
+    data["norm_checklist_pass"] = "true"
+    data["arch_guard_pass"] = True
+    data["norm_ids_checked"] = ["NORM-GATE-001"]
+    data["scope"] = "non-sensitive"
+    data["scope_reason"] = "looks like docs only really"
+    errs, warns = mod.validate_sensitive_scope(
+        data,
+        ["aiPlat-core/core/harness/syscalls/llm.py"],
+        strict=True,
+    )
+    assert errs
+    assert any("sensitive-full" in e or "cannot use" in e for e in errs)
+    assert not warns
+
+
+def test_sensitive_scope_full_ok_with_reason():
+    data = _pass_receipt()
+    data["scope"] = "sensitive-full"
+    data["scope_reason"] = "reviewed all harness files in this PR"
+    errs, warns = mod.validate_sensitive_scope(
+        data,
+        ["aiPlat-core/core/harness/syscalls/llm.py"],
+        strict=True,
+    )
+    assert not errs, errs
+    assert not warns
+
+
+def test_sensitive_scope_reviewed_list_must_cover():
+    data = _pass_receipt()
+    data["scope"] = "sensitive-full"
+    data["scope_reason"] = "partial file list is not enough"
+    data["sensitive_paths_reviewed"] = ["other.py"]
+    errs, _w = mod.validate_sensitive_scope(
+        data,
+        ["aiPlat-core/core/api/routers/compat.py"],
+        strict=True,
+    )
+    assert any("sensitive_paths_reviewed" in e for e in errs)
+
+
 def test_independence_cli_offline():
     reviews = [{"user": {"login": "alice"}, "state": "APPROVED"}]
     with tempfile.TemporaryDirectory() as td:

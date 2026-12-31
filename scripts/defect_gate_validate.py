@@ -36,8 +36,16 @@ REQUIRED_CHECKS = (
     "self_certifying_health",
 )
 NORM_CHECKLIST_VALUES = ("true", "false", "not_applicable")
+SCOPE_VALUES = ("docs-only", "non-sensitive", "sensitive-full")
 DEFAULT_RECEIPT = Path(".aiplat/defect_gate/receipt.json")
 RECEIPT_REL = ".aiplat/defect_gate/receipt.json"
+# 修正 #4：敏感路径须全覆盖或显式 scope + 理由（禁止 30% 凑数）
+_SENSITIVE_PATH_RES = (
+    re.compile(r"(^|/|\\)harness(/|\\)"),
+    re.compile(r"policy_gate", re.I),
+    re.compile(r"(^|/|\\)model_injection\.py$"),
+    re.compile(r"(^|/|\\)api(/|\\)routers(/|\\)"),
+)
 _SCRIPTS = Path(__file__).resolve().parent
 if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
@@ -186,6 +194,116 @@ def _norm_fields_present(data: Dict[str, Any]) -> bool:
     )
 
 
+def is_sensitive_path(path: str) -> bool:
+    """是否敏感合入面（harness / policy_gate / model_injection / api/routers）。
+
+    Args:
+        path: 相对仓库路径。
+    """
+    p = (path or "").replace("\\", "/")
+    return any(rx.search(p) for rx in _SENSITIVE_PATH_RES)
+
+
+def resolve_receipt_scope(data: Dict[str, Any]) -> Tuple[str, str]:
+    """解析 scope 与理由（专用字段优先，其次 note 内 ``scope:``）。
+
+    Args:
+        data: receipt 对象。
+
+    Returns:
+        (scope|'', reason)
+    """
+    scope = str(data.get("scope") or "").strip().lower()
+    reason = str(data.get("scope_reason") or "").strip()
+    note = str(data.get("note") or "")
+    if not scope:
+        m = re.search(
+            r"\bscope:\s*(docs-only|non-sensitive|sensitive-full)\b",
+            note,
+            re.I,
+        )
+        if m:
+            scope = m.group(1).lower()
+    if not reason and note:
+        # 取 scope 后括号/短句作理由；否则整段 note（≥8）
+        m2 = re.search(
+            r"\bscope:\s*(?:docs-only|non-sensitive|sensitive-full)\s*"
+            r"[\(\[]?([^\]\);]+)",
+            note,
+            re.I,
+        )
+        if m2 and len(m2.group(1).strip()) >= 8:
+            reason = m2.group(1).strip()[:200]
+        elif len(note.strip()) >= 8:
+            reason = note.strip()[:200]
+    return scope, reason
+
+
+def validate_sensitive_scope(
+    data: Dict[str, Any],
+    changed: Optional[List[str]],
+    *,
+    strict: bool = True,
+) -> Tuple[List[str], List[str]]:
+    """敏感路径全覆盖 / 显式 scope（修正 #4）。
+
+    Args:
+        data: receipt。
+        changed: merge diff 路径；None 跳过。
+        strict: True 时违规硬拦。
+
+    Returns:
+        (errors, warnings)
+    """
+    errors: List[str] = []
+    warnings: List[str] = []
+    if changed is None:
+        return errors, warnings
+    sensitive = sorted({p for p in changed if is_sensitive_path(p)})
+    scope, reason = resolve_receipt_scope(data)
+    if not sensitive:
+        if scope in ("docs-only", "non-sensitive") and len(reason) < 8:
+            msg = (
+                "scope=docs-only|non-sensitive requires scope_reason or "
+                "note reason (≥8 chars)"
+            )
+            (errors if strict else warnings).append(msg)
+        return errors, warnings
+
+    # 有敏感路径：禁止用 docs-only/non-sensitive 开脱
+    if scope in ("docs-only", "non-sensitive"):
+        msg = (
+            f"sensitive paths in diff ({len(sensitive)}) cannot use "
+            f"scope={scope}; use sensitive-full or shrink the change"
+        )
+        (errors if strict else warnings).append(msg)
+        return errors, warnings
+
+    if scope != "sensitive-full":
+        msg = (
+            f"sensitive paths in diff ({len(sensitive)}): set "
+            "scope=sensitive-full (full review of those files) or "
+            "narrow the PR; forbid 30%-file sampling"
+        )
+        (errors if strict else warnings).append(msg)
+        return errors, warnings
+
+    if len(reason) < 8:
+        msg = "scope=sensitive-full requires scope_reason or note (≥8 chars)"
+        (errors if strict else warnings).append(msg)
+
+    reviewed = data.get("sensitive_paths_reviewed")
+    if isinstance(reviewed, list) and reviewed:
+        missing = [p for p in sensitive if p not in {str(x) for x in reviewed}]
+        if missing:
+            msg = (
+                f"sensitive_paths_reviewed missing {len(missing)} path(s): "
+                f"{missing[:5]}"
+            )
+            (errors if strict else warnings).append(msg)
+    return errors, warnings
+
+
 def validate_norm_receipt_fields(
     data: Dict[str, Any],
     *,
@@ -263,6 +381,8 @@ def validate_receipt(
     expect_merge_base: str,
     allow_fail: bool = False,
     norm_strict: bool = False,
+    changed_paths: Optional[List[str]] = None,
+    sensitive_strict: bool = True,
 ) -> Tuple[bool, List[str], List[str]]:
     """校验 defect-gate 回执。
 
@@ -272,6 +392,8 @@ def validate_receipt(
         expect_merge_base: 期望的 merge_base。
         allow_fail: 允许 status=fail 的格式校验。
         norm_strict: 规范三字段是否硬拦。
+        changed_paths: merge diff 路径（敏感面校验）。
+        sensitive_strict: 敏感 scope 是否硬拦。
 
     Returns:
         (ok, errors, warnings)
@@ -346,6 +468,12 @@ def validate_receipt(
     errors.extend(n_err)
     warnings.extend(n_warn)
 
+    s_err, s_warn = validate_sensitive_scope(
+        data, changed_paths, strict=sensitive_strict
+    )
+    errors.extend(s_err)
+    warnings.extend(s_warn)
+
     return (len(errors) == 0), errors, warnings
 
 
@@ -390,6 +518,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     # 默认 STRICT；显式 =0 才降级为缺字段 WARNING
     _ncs = os.environ.get("AIPLAT_NORM_CHECKLIST_STRICT", "1").strip().lower()
     norm_strict = _ncs not in ("0", "false", "no", "off")
+    _scs = os.environ.get("AIPLAT_SENSITIVE_SCOPE_STRICT", "1").strip().lower()
+    sensitive_strict = _scs not in ("0", "false", "no", "off")
 
     # Template before bypass so AIPLAT_DEFECT_GATE=0 cannot swallow --print-template.
     if args.print_template:
@@ -448,9 +578,30 @@ def main(argv: Optional[List[str]] = None) -> int:
                 "head_sha informational; diff_sha256 is the lock. "
                 "架构守卫绿 ≠ 规范门：对照 norm_checklist_for_diff.py 后填写 "
                 "norm_checklist_pass / arch_guard_pass / norm_ids_checked。"
+                " Sensitive diffs: set scope=sensitive-full + scope_reason; "
+                "else scope=docs-only|non-sensitive + reason."
             ),
+            "scope": "",
+            "scope_reason": "",
             **norm_fields,
         }
+        # 预填敏感面提示
+        try:
+            from norm_checklist_for_diff import changed_paths as _cp  # type: ignore
+
+            _paths = _cp(base=args.base)
+            _sens = [p for p in _paths if is_sensitive_path(p)]
+            if _sens:
+                template["scope"] = "sensitive-full"
+                template["scope_reason"] = (
+                    f"review all {len(_sens)} sensitive path(s) in merge diff"
+                )
+                template["sensitive_paths_reviewed"] = _sens
+            else:
+                template["scope"] = "non-sensitive"
+                template["scope_reason"] = "no harness/policy_gate/routers in diff"
+        except Exception:  # noqa: BLE001
+            pass
         print(json.dumps(template, ensure_ascii=False, indent=2))
         return 0
 
@@ -500,7 +651,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"defect_gate: cannot read receipt: {e}", file=sys.stderr)
         return 1
 
-    # P2 提示：宣称完成前打印改动面规范清单（非阻塞）
+    # P2 提示：宣称完成前打印改动面规范清单（非阻塞）+ 敏感面路径
+    tip_paths: Optional[List[str]] = None
     try:
         from norm_checklist_for_diff import (  # type: ignore
             changed_paths,
@@ -513,7 +665,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         if tip_hits:
             print(format_human(tip_hits, tip_paths), file=sys.stderr)
     except Exception:  # noqa: BLE001
-        pass
+        tip_paths = None
 
     ok, errors, warnings = validate_receipt(
         data,
@@ -521,6 +673,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         expect_merge_base=merge_base,
         allow_fail=args.allow_fail,
         norm_strict=norm_strict,
+        changed_paths=tip_paths,
+        sensitive_strict=sensitive_strict,
     )
     for w in warnings:
         print(f"defect_gate: WARNING {w}", file=sys.stderr)

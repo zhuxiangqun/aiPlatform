@@ -1,0 +1,10 @@
+# NORM-MGMT-001：core/infra 菜单可见性标识 grandfather
+# reason: mirror_brief | grandfather | other
+# 权威定义应在 aiPlat-management/.../roleMenuAccess.ts；core 勿再扩副本。
+version: 1
+updated: '2026-12-30'
+files:
+  - path: aiPlat-core/core/apps/digital_human/service/platform_status_brief.py
+    reason: mirror_brief
+    kinds: ['_ROLE_MENU_GROUPS']
+    lines: [24, 134]

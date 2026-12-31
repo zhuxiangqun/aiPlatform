@@ -7,7 +7,7 @@ language: zh-CN
 <!-- inject:always -->
 # 核心约束（每次注入，保持短）
 
-- 子仓规约优先于本文件；与代码冲突时以代码为准，24 小时内同步规约。
+- 子仓规约优先于本文件；**规范裁决口径**见 `docs/architecture/system-architecture-contract.md` §0（新行为不豁免；架构边界以 docs 为准；审计有无以代码搜索为准）。与代码冲突时 24 小时内 `clause-sync`。
 - core / infra 禁止硬编码业务角色、阶段名、artifact key；行为用配置，不用 `if agent_id ==`。
 - 新能力出生：有产品名/用户角色面 → 先 `apps.yaml`，代码只进 `core/apps/{id}` + `platform/apps/{id}`。禁止在 harness/infra/engine **新建顶层包**，禁止往已错放包加文件。守卫：`python3 scripts/check_layer_birth.py`。禁止「先放内核以后再搬」。
 - 选模只走 `best_model_for_purpose` → `unified_pipeline`。`/model` 优先。任务内锁定后只升不降。敏感或离线用 `local_only` / `AIPLAT_LOCAL_ONLY=1`，不另写一套路由。

@@ -1,0 +1,62 @@
+version: 1
+updated: '2026-12-31'
+items:
+- id: NORM-MODEL-002
+  title: 禁为同职新开 purpose / 平行选模分叉
+  class: process
+  mechanize: P0
+  notes: Phase F：enforce=guard（purpose ratchet §99e + baseline + 失败用例）；class=process
+- id: NORM-DOC-001
+  title: 新公共符号同步 CAPABILITIES + registry
+  class: process
+  mechanize: P0
+  notes: Phase F：enforce=guard（dual register §99f + test_check_dual_capability_register）
+- id: NORM-COST-001
+  title: 新能力成本阶梯
+  class: process
+  mechanize: P1
+  notes: Phase F：enforce=guard（footprint ladder §99g）；class=process
+- id: NORM-INJECT-001
+  title: skip_claude_md 使用边界
+  class: process
+  mechanize: P1
+  notes: Phase F：enforce=guard（skip_claude allowlist §99h）
+- id: NORM-API-001
+  title: 平台经 CoreFacade；能力入口唯一
+  class: process
+  mechanize: P1
+  notes: check_platform_corefacade.py 已接线 §99i/Phase 43e（存量0硬拦）；「是否同一能力」语义仍 checklist+PR
+    证据块；enforce=guard 另开 PR；Phase F 保留 checklist（语义残差）
+- id: NORM-RUNTIME-002
+  title: 线性编排走 PipelineEngine/ReActLoop
+  class: process
+  mechanize: P1
+  notes: Phase F：enforce=guard（ReActLoop allowlist §99j）
+- id: NORM-POLICY-001
+  title: 审批单次检查 / PolicyGate 唯一
+  class: process
+  mechanize: P2
+  notes: check_policy_single_check.py 已接线 §99k/Phase 43g；15 位点 baseline；未登记默认 WARNING；运行时单次语义仍
+    checklist；Phase F 保留 checklist（语义残差）
+- id: NORM-CONTENT-003
+  title: 内容归属单一真相源
+  class: process
+  mechanize: P2
+  notes: check_workflow_prompt_fingerprint.py 已接线 §99l/Phase 43h；多行 config.prompt
+    + AGENT/SKILL 撞指纹；未登记默认 WARNING；SOP 归属语义仍 checklist；Phase F 保留 checklist（语义残差）
+- id: NORM-MGMT-001
+  title: 管理端菜单/角色可见性归属管理平面
+  class: process
+  mechanize: P2
+  notes: Phase F：enforce=guard（mgmt menu plane §99m）
+- id: NORM-HITL-001
+  title: Factory/HITL 执行面诚实性
+  class: process
+  mechanize: P2
+  notes: check_hitl_l1_reason_codes.py 已接线 §99n/Phase 43j；L1 FE↔BE 金标 + HITL wait
+    测试锚点；未对齐默认 WARNING；constraint retry 语义仍 checklist；Phase F 保留 checklist（语义残差）
+- id: NORM-GATE-001
+  title: 宣称完成前缺陷门禁
+  class: process
+  mechanize: keep
+  notes: keep checklist；Phase C–E 机械投影仍挂 guards；独立审查过程 / G3 分模式

@@ -5,12 +5,13 @@
 
 ## 冲突与裁决（执行）
 
-执行裁决默认以规范为准：
+权威正文：`docs/architecture/system-architecture-contract.md` §0。摘要：
 
-1. 子仓 `CLAUDE.md` > 根 `CLAUDE.md` > `docs/` 执行条款
-2. 代码现状**只用于发现文档漂移**，**不构成违规豁免**
-3. 经批准的架构变更须先 `clause-sync` 更新规范，再以新规范裁决；未同步前不得以「代码已经这样了」放行新违规
+1. 架构边界 / 跨层契约：以 `docs/` 为准；执行细则：子仓 `CLAUDE.md` > 根 `CLAUDE.md`
+2. 代码现状**只用于发现文档漂移**，**不构成新违规豁免**；须先 `clause-sync`
+3. 审计「能力有无」以代码搜索为准（防文档推断缺失）
 4. `norm_index` **不裁决**正文冲突，只引用已裁决条款
+5. `enforce=guard` 占比 KPI **仅**统计 `class=hard_invariant`；禁止为冲指标把 process/intent 改弱 guard
 
 ## 顶层结构
 

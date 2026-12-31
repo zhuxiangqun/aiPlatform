@@ -132,6 +132,40 @@ mapping:
     domain: skill-system
   - pattern: "scripts/check_arch_guard_messages"
     domain: skill-system
+  - pattern: "scripts/check_footprint_ladder"
+    domain: platform-governance
+  - pattern: "scripts/check_skip_claude_md_allowlist"
+    domain: platform-governance
+  - pattern: "scripts/check_platform_corefacade"
+    domain: platform-governance
+  - pattern: "scripts/check_reactloop_allowlist"
+    domain: platform-governance
+  - pattern: "scripts/check_policy_single_check"
+    domain: platform-governance
+  - pattern: "scripts/check_workflow_prompt_fingerprint"
+    domain: platform-governance
+  - pattern: "scripts/check_mgmt_menu_plane"
+    domain: platform-governance
+  - pattern: "scripts/check_hitl_l1_reason_codes"
+    domain: platform-governance
+  - pattern: "scripts/check_break_glass"
+    domain: platform-governance
+  - pattern: "scripts/check_security_review_fallback"
+    domain: platform-governance
+  - pattern: "scripts/contract_probes"
+    domain: platform-governance
+  - pattern: "scripts/check_sys_arch_changelog_probes"
+    domain: platform-governance
+  - pattern: "scripts/check_quality_guarantee_replay"
+    domain: platform-governance
+  - pattern: "scripts/check_purpose_profiles_ratchet"
+    domain: platform-governance
+  - pattern: "scripts/check_dual_capability_register"
+    domain: platform-governance
+  - pattern: "scripts/check_cost_ladder"
+    domain: platform-governance
+  - pattern: "scripts/report_quality_guarantee_posture"
+    domain: platform-governance
 
   # ── Frontend ──
   - pattern: "frontend/src/components/"

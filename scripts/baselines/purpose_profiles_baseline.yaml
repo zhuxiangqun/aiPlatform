@@ -1,0 +1,49 @@
+# NORM-MODEL-002 存量基线（B0）：净增 key 须 alias 或 allowlist，不得直接 ERROR 杀存量
+# 权威代码别名：aiPlat-core/.../generation_protocol.py::_PURPOSE_ALIAS
+version: 1
+updated: '2026-12-30'
+sources:
+  - aiPlat-infra/config/infra/llm_profile.yaml
+  - config/infra/llm_profile.yaml
+# 逻辑名 → 已有 purpose（禁止为工厂另开选模分叉）
+aliases:
+  factory_codegen: code_gen
+  factory_scaffold: skill_execution
+  factory_digest: clarify
+# 允许作为独立 purpose_profiles 键的存量（grandfather）
+keys:
+  agent:
+    source: both
+    status: canonical
+  agent_creation:
+    source: workspace_overlay
+    status: grandfathered
+    notes: 工作区 overlay；与 agent 同职倾向，后续优先调权重勿再增同类
+  chat:
+    source: both
+    status: canonical
+  clarify:
+    source: infra
+    status: canonical
+  code_gen:
+    source: both
+    status: canonical
+  factory_digest:
+    source: workspace_overlay
+    status: grandfathered_remove_candidate
+    alias_of: clarify
+    notes: 代码侧已 alias→clarify；overlay 键为历史残留，新 PR 勿再依赖此键名增权重
+  ontology_gen:
+    source: both
+    status: canonical
+  reasoning:
+    source: infra
+    status: canonical
+  skill_execution:
+    source: infra
+    status: canonical
+  wiki_curation:
+    source: infra
+    status: canonical
+# 显式允许净增（空=默认禁止；加键须 PR 论证 + 更新本文件）
+allow_new_keys: []

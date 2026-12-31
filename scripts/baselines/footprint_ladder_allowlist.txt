@@ -1,0 +1,2 @@
+# Grandfather paths for check_footprint_ladder.py (one relative path per line).
+# Prefer wiring callers over adding entries. Empty = no exemptions.

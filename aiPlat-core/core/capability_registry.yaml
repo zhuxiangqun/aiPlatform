@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5196
+total_capabilities: 5272
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -13940,7 +13940,7 @@ domains:
   skill-system:
     section: "六"
     section_name: "Skill 系统"
-    caps_count: 266
+    caps_count: 337
     provides:
       - symbol: "finalize_skill_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -14753,6 +14753,361 @@ domains:
         type: function
         signature: "match_norms(paths)→hits — touch_globs→agent_checks；回执三字段"
         notes: "defect_gate_validate 预填；默认 STRICT（AIPLAT_NORM_CHECKLIST_STRICT=0 降级）"
+      - symbol: "build_posture"
+        module: scripts/report_quality_guarantee_posture.py
+        type: function
+        signature: "build_posture()→dict — G1–G5 姿态；hard_invariant_only guard 占比；G3 分模式；ci_gate_duration"
+        notes: "plans/quality-guarantee-closed-loop.md；solo 不算 g3_guaranteed；Phase H 读 AIPLAT_CI_GATE_DURATION_SECONDS"
+      - symbol: "check_budget"
+        module: scripts/report_quality_guarantee_posture.py
+        type: function
+        signature: "check_budget(*,strict)→int — ci_gate_duration 相对预算（默认 WARNING）"
+        notes: "Phase H / §99t；AIPLAT_CI_GATE_BUDGET_SECONDS 默认 1200；STRICT=1 硬拦"
+      - symbol: "check"
+        module: scripts/check_purpose_profiles_ratchet.py
+        type: function
+        signature: "check(*,strict)→int — purpose_profiles 净增 ratchet（B0 WARNING）"
+        notes: "baselines/purpose_profiles_baseline.yaml；NORM-MODEL-002"
+      - symbol: "collect_live_keys"
+        module: scripts/check_purpose_profiles_ratchet.py
+        type: function
+        signature: "collect_live_keys()→set[str] — 汇总 llm_profile purpose_profiles 键"
+        notes: "infra+workspace overlay"
+      - symbol: "check"
+        module: scripts/check_dual_capability_register.py
+        type: function
+        signature: "check(*,base)→int — CAPS↔registry 同批 + auto_register --check-only"
+        notes: "G5 dual register"
+      - symbol: "check"
+        module: scripts/check_footprint_ladder.py
+        type: function
+        signature: "check(*,base,strict,warn_only,max_zero)→int — 新生产.py 无caller；>3硬拦"
+        notes: "NORM-COST-001 / §99g / Phase 43c"
+      - symbol: "list_new_production_py"
+        module: scripts/check_footprint_ladder.py
+        type: function
+        signature: "list_new_production_py(*,base)→list[str] — 相对base新增生产.py"
+        notes: "排除 tests/__init__"
+      - symbol: "load_allowlist"
+        module: scripts/check_footprint_ladder.py
+        type: function
+        signature: "load_allowlist()→set[str] — grandfather 路径"
+        notes: "baselines/footprint_ladder_allowlist.txt"
+      - symbol: "count_production_callers"
+        module: scripts/check_footprint_ladder.py
+        type: function
+        signature: "count_production_callers(rel)→list[str] — 非测试生产引用"
+        notes: "rg 模块名/import 路径"
+      - symbol: "check"
+        module: scripts/check_skip_claude_md_allowlist.py
+        type: function
+        signature: "check(*,strict,warn_only)→int — skip_claude_md 生产位点 allowlist"
+        notes: "NORM-INJECT-001 / §99h / Phase 43d"
+      - symbol: "collect_sites"
+        module: scripts/check_skip_claude_md_allowlist.py
+        type: function
+        signature: "collect_sites()→dict[str,list[int]] — AST 扫描 skip=True 位点"
+        notes: "排除 tests"
+      - symbol: "scan_file"
+        module: scripts/check_skip_claude_md_allowlist.py
+        type: function
+        signature: "scan_file(path)→list[int] — 单文件 AST 行号"
+        notes: "skip_claude_md/_skip_claude_md 真值"
+      - symbol: "iter_production_py"
+        module: scripts/check_skip_claude_md_allowlist.py
+        type: function
+        signature: "iter_production_py()→list[Path] — 待扫描生产 .py"
+        notes: "core+platform 排除 tests"
+      - symbol: "allowed_paths"
+        module: scripts/check_skip_claude_md_allowlist.py
+        type: function
+        signature: "allowed_paths(data)→set[str] — allowlist 路径集合"
+        notes: "baselines/skip_claude_md_allowlist.yaml"
+      - symbol: "rebuild_allowlist"
+        module: scripts/check_skip_claude_md_allowlist.py
+        type: function
+        signature: "rebuild_allowlist(sites,prev)→str — 重建 YAML 文本"
+        notes: "--rebuild"
+      - symbol: "check"
+        module: scripts/check_platform_corefacade.py
+        type: function
+        signature: "check(*,warn_only)→int — platform 禁 harness 直导/PipelineEngine()"
+        notes: "NORM-API-001 / §99i / Phase 43e"
+      - symbol: "scan_file"
+        module: scripts/check_platform_corefacade.py
+        type: function
+        signature: "scan_file(path)→list — 单文件违规 (lineno,kind,snippet)"
+        notes: "生产扫描入口"
+      - symbol: "iter_platform_py"
+        module: scripts/check_platform_corefacade.py
+        type: function
+        signature: "iter_platform_py()→list[Path] — platform 生产 .py"
+        notes: "排除 tests"
+      - symbol: "check"
+        module: scripts/check_reactloop_allowlist.py
+        type: function
+        signature: "check(*,strict,warn_only)→int — ReActLoop( 实例化 allowlist"
+        notes: "NORM-RUNTIME-002 / §99j / Phase 43f"
+      - symbol: "collect_sites"
+        module: scripts/check_reactloop_allowlist.py
+        type: function
+        signature: "collect_sites()→dict[str,list[int]] — 扫描 ReActLoop( 位点"
+        notes: "排除 class 定义与 tests"
+      - symbol: "scan_file"
+        module: scripts/check_reactloop_allowlist.py
+        type: function
+        signature: "scan_file(path)→list[int] — 单文件实例化行号"
+        notes: "跳过 class ReActLoop"
+      - symbol: "load_allowlist"
+        module: scripts/check_reactloop_allowlist.py
+        type: function
+        signature: "load_allowlist()→dict — 读 reactloop_allowlist.yaml"
+        notes: "baselines"
+      - symbol: "allowed_paths"
+        module: scripts/check_reactloop_allowlist.py
+        type: function
+        signature: "allowed_paths(data)→set[str] — allowlist 路径集合"
+        notes: ""
+      - symbol: "rebuild_allowlist"
+        module: scripts/check_reactloop_allowlist.py
+        type: function
+        signature: "rebuild_allowlist(sites,prev)→str — 重建 YAML"
+        notes: "--rebuild"
+      - symbol: "check"
+        module: scripts/check_policy_single_check.py
+        type: function
+        signature: "check(*,strict,warn_only)→int — 权限判定/PolicyGate() 位点 allowlist"
+        notes: "NORM-POLICY-001 / §99k / Phase 43g"
+      - symbol: "collect_sites"
+        module: scripts/check_policy_single_check.py
+        type: function
+        signature: "collect_sites()→dict[str,list] — 扫描权限判定调用位点"
+        notes: "core+platform 生产 .py"
+      - symbol: "scan_file"
+        module: scripts/check_policy_single_check.py
+        type: function
+        signature: "scan_file(path)→list[(lineno,kind)] — 单文件判定调用"
+        notes: "跳过 def check_permission"
+      - symbol: "load_allowlist"
+        module: scripts/check_policy_single_check.py
+        type: function
+        signature: "load_allowlist()→dict — 读 policy_single_check_allowlist.yaml"
+        notes: "baselines"
+      - symbol: "allowed_paths"
+        module: scripts/check_policy_single_check.py
+        type: function
+        signature: "allowed_paths(data)→set[str] — allowlist 路径集合"
+        notes: ""
+      - symbol: "rebuild_allowlist"
+        module: scripts/check_policy_single_check.py
+        type: function
+        signature: "rebuild_allowlist(sites,prev)→str — 重建 YAML"
+        notes: "--rebuild"
+      - symbol: "check"
+        module: scripts/check_workflow_prompt_fingerprint.py
+        type: function
+        signature: "check(*,strict,warn_only)→int — workflow config.prompt 指纹 vs AGENT/SKILL"
+        notes: "NORM-CONTENT-003 / §99l / Phase 43h"
+      - symbol: "fingerprint"
+        module: scripts/check_workflow_prompt_fingerprint.py
+        type: function
+        signature: "fingerprint(text)→str — 归一化 SHA256 前 16 hex"
+        notes: ""
+      - symbol: "collect_workflow_prompts"
+        module: scripts/check_workflow_prompt_fingerprint.py
+        type: function
+        signature: "collect_workflow_prompts()→list[dict] — 扫多行 config.prompt"
+        notes: "workflow JSON/YAML"
+      - symbol: "collect_corpus_fingerprints"
+        module: scripts/check_workflow_prompt_fingerprint.py
+        type: function
+        signature: "collect_corpus_fingerprints()→dict[str,str] — AGENT/SKILL 指纹→路径"
+        notes: ""
+      - symbol: "normalize_prompt"
+        module: scripts/check_workflow_prompt_fingerprint.py
+        type: function
+        signature: "normalize_prompt(text)→str — 空白归一化"
+        notes: ""
+      - symbol: "rebuild_baseline"
+        module: scripts/check_workflow_prompt_fingerprint.py
+        type: function
+        signature: "rebuild_baseline(prompts,prev)→str — 重建 baseline YAML"
+        notes: "--rebuild"
+      - symbol: "is_body_prompt"
+        module: scripts/check_workflow_prompt_fingerprint.py
+        type: function
+        signature: "is_body_prompt(text)→bool — 多行/长文 SOP 型 prompt"
+        notes: ""
+      - symbol: "allowed_fps"
+        module: scripts/check_workflow_prompt_fingerprint.py
+        type: function
+        signature: "allowed_fps(data)→set[str] — baseline 指纹集合"
+        notes: ""
+      - symbol: "check"
+        module: scripts/check_mgmt_menu_plane.py
+        type: function
+        signature: "check(*,strict,warn_only)→int — core/infra 菜单可见性 allowlist"
+        notes: "NORM-MGMT-001 / §99m / Phase 43i"
+      - symbol: "collect_sites"
+        module: scripts/check_mgmt_menu_plane.py
+        type: function
+        signature: "collect_sites()→dict[str,list] — 扫描 ROLE_MENUS 等标识"
+        notes: "core+infra 生产"
+      - symbol: "scan_file"
+        module: scripts/check_mgmt_menu_plane.py
+        type: function
+        signature: "scan_file(path)→list[(lineno,kind)] — 单文件菜单标识"
+        notes: ""
+      - symbol: "load_allowlist"
+        module: scripts/check_mgmt_menu_plane.py
+        type: function
+        signature: "load_allowlist()→dict — 读 mgmt_menu_plane_allowlist.yaml"
+        notes: "baselines"
+      - symbol: "allowed_paths"
+        module: scripts/check_mgmt_menu_plane.py
+        type: function
+        signature: "allowed_paths(data)→set[str] — allowlist 路径集合"
+        notes: ""
+      - symbol: "rebuild_allowlist"
+        module: scripts/check_mgmt_menu_plane.py
+        type: function
+        signature: "rebuild_allowlist(sites,prev)→str — 重建 YAML"
+        notes: "--rebuild"
+      - symbol: "check"
+        module: scripts/check_hitl_l1_reason_codes.py
+        type: function
+        signature: "check(*,strict,warn_only)→int — L1 FE↔BE reason 金标 + HITL wait 锚点"
+        notes: "NORM-HITL-001 / §99n / Phase 43j"
+      - symbol: "extract_backend_drop_reasons"
+        module: scripts/check_hitl_l1_reason_codes.py
+        type: function
+        signature: "extract_backend_drop_reasons()→set[str] — 扫静态 drop_reason"
+        notes: "decision_shadow + factory_hitl"
+      - symbol: "extract_frontend_exact_codes"
+        module: scripts/check_hitl_l1_reason_codes.py
+        type: function
+        signature: "extract_frontend_exact_codes()→set[str] — FE r=== 精确码"
+        notes: "prereviewPanelHelpers"
+      - symbol: "rebuild_golden"
+        module: scripts/check_hitl_l1_reason_codes.py
+        type: function
+        signature: "rebuild_golden()→str — 重建金标 YAML"
+        notes: "--rebuild"
+      - symbol: "load_golden"
+        module: scripts/check_hitl_l1_reason_codes.py
+        type: function
+        signature: "load_golden()→dict — 读 hitl_l1_reason_codes_golden.yaml"
+        notes: "baselines"
+      - symbol: "extract_fe_unconfigured_block"
+        module: scripts/check_hitl_l1_reason_codes.py
+        type: function
+        signature: "extract_fe_unconfigured_block()→str — FE「未配置」分支源码窗口"
+        notes: "禁 endpoint_down 误标"
+      - symbol: "is_sensitive_path"
+        module: scripts/defect_gate_validate.py
+        type: function
+        signature: "is_sensitive_path(path)→bool — harness/policy_gate/model_injection/api/routers"
+        notes: "NORM-GATE-001 修正 #4"
+      - symbol: "validate_sensitive_scope"
+        module: scripts/defect_gate_validate.py
+        type: function
+        signature: "validate_sensitive_scope(data,changed,*,strict)→(errors,warnings) — 敏感面全覆盖"
+        notes: "forbid 30% sampling"
+      - symbol: "resolve_receipt_scope"
+        module: scripts/defect_gate_validate.py
+        type: function
+        signature: "resolve_receipt_scope(data)→(scope,reason) — 解析 scope 字段或 note"
+        notes: ""
+      - symbol: "load_entries"
+        module: scripts/check_break_glass.py
+        type: function
+        signature: "load_entries()→list[(Path,dict)] — 加载 .aiplat/break_glass YAML"
+        notes: ""
+      - symbol: "resolve_receipt_scope"
+        module: scripts/defect_gate_validate.py
+        type: function
+        signature: "resolve_receipt_scope(data)→(scope,reason) — 解析 scope 字段或 note"
+        notes: ""
+      - symbol: "load_entries"
+        module: scripts/check_break_glass.py
+        type: function
+        signature: "load_entries()→list[(Path,dict)] — 加载 .aiplat/break_glass YAML"
+        notes: ""
+      - symbol: "resolve_receipt_scope"
+        module: scripts/defect_gate_validate.py
+        type: function
+        signature: "resolve_receipt_scope(data)→(scope,reason) — 解析 scope 字段或 note"
+        notes: ""
+      - symbol: "load_entries"
+        module: scripts/check_break_glass.py
+        type: function
+        signature: "load_entries()→list[(Path,dict)] — 加载 .aiplat/break_glass YAML"
+        notes: ""
+      - symbol: "check"
+        module: scripts/check_break_glass.py
+        type: function
+        signature: "check(*,warn_only,strict)→int — break-glass schema/过期硬拦"
+        notes: "修正 #5 / §99o / Phase 43k"
+      - symbol: "validate_entry"
+        module: scripts/check_break_glass.py
+        type: function
+        signature: "validate_entry(path,data,*,now)→list[str] — 单条豁免错误"
+        notes: ""
+      - symbol: "active_entries"
+        module: scripts/check_break_glass.py
+        type: function
+        signature: "active_entries(*,now)→list[dict] — 未过期摘要供 posture"
+        notes: ""
+      - symbol: "check"
+        module: scripts/check_security_review_fallback.py
+        type: function
+        signature: "check(*,strict,warn_only)→int — C4 bot 不可用须 security-review label"
+        notes: "§99p / Phase 43l"
+      - symbol: "bot_unavailable"
+        module: scripts/check_security_review_fallback.py
+        type: function
+        signature: "bot_unavailable()→bool — AIPLAT_SECURITY_BOT_UNAVAILABLE"
+        notes: ""
+      - symbol: "label_present"
+        module: scripts/check_security_review_fallback.py
+        type: function
+        signature: "label_present()→bool — AIPLAT_SECURITY_REVIEW_LABEL_PRESENT"
+        notes: ""
+      - symbol: "check"
+        module: scripts/contract_probes/run_all.py
+        type: function
+        signature: "check(*,strict)→int — 串行跑 D1 契约语义探针"
+        notes: "Phase D / G2 / §99q / Phase 43m"
+      - symbol: "load_golden"
+        module: scripts/contract_probes/common.py
+        type: function
+        signature: "load_golden()→dict — 读 contract_probes_golden.yaml"
+        notes: ""
+      - symbol: "emit"
+        module: scripts/contract_probes/common.py
+        type: function
+        signature: "emit(name,errors,*,strict)→(status,exit_code) — WARNING/ERROR 输出"
+        notes: ""
+      - symbol: "check"
+        module: scripts/contract_probes/probe_run_id_semantics.py
+        type: function
+        signature: "check(*,strict)→int — 信封 session_id 不得绑 run_id"
+        notes: ""
+      - symbol: "check"
+        module: scripts/contract_probes/probe_auth_passthrough.py
+        type: function
+        signature: "check(*,strict)→int — X-AIPLAT-* header 集合 vs golden"
+        notes: ""
+      - symbol: "check"
+        module: scripts/contract_probes/probe_core_facade_only.py
+        type: function
+        signature: "check(*,strict)→int — 复用 check_platform_corefacade 扫描"
+        notes: "no parallel rule"
+      - symbol: "check"
+        module: scripts/contract_probes/probe_session_vs_run.py
+        type: function
+        signature: "check(*,strict)→int — _os_envelope_generate_kwargs 结构锚点"
+        notes: ""
       - symbol: "check_team_routing_mode"
         module: scripts/check_team_routing_mode.py
         type: doc
@@ -19817,7 +20172,7 @@ domains:
   platform-governance:
     section: "二十一"
     section_name: "平台治理"
-    caps_count: 55
+    caps_count: 60
     provides:
       - symbol: "GovernancePipeline"
         module: core/apps/evaluation/governance_pipeline.py
@@ -20044,6 +20399,31 @@ domains:
         type: function
         signature: '物化全部 Agent 种子：缺失则安装；种子 version 更高时可升级覆盖。'
         module: aiPlat-core/core/management/agent_seed_sync.py
+      - symbol: "check"
+        module: scripts/check_sys_arch_changelog_probes.py
+        type: function
+        signature: "check(*,strict,keep_head)→int — SYS_ARCH changelog 长度与 probes: 字段"
+        notes: "Phase D+ / §99r / Phase 43n"
+      - symbol: "apply_archive"
+        module: scripts/check_sys_arch_changelog_probes.py
+        type: function
+        signature: "apply_archive(*,keep_head)→int — 超长条目迁 archive 并补 probes: n/a"
+        notes: ""
+      - symbol: "main"
+        module: scripts/check_sys_arch_changelog_probes.py
+        type: function
+        signature: "main(argv=None)→int — CLI（--strict/--apply-archive/--keep-head）"
+        notes: ""
+      - symbol: "check"
+        module: scripts/check_quality_guarantee_replay.py
+        type: function
+        signature: "check(*,strict)→int — replay≥4/5 + 合成夹具（purpose/dual/skip/layer）"
+        notes: "Phase G / §99s / Phase 43o"
+      - symbol: "main"
+        module: scripts/check_quality_guarantee_replay.py
+        type: function
+        signature: "main(argv=None)→int — CLI（--strict / AIPLAT_QG_REPLAY_STRICT）"
+        notes: ""
     breaks: []
     consumers_expected:
       - module: "scripts/verify_capability_truth.py"

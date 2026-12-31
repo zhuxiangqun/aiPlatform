@@ -1,6 +1,6 @@
 ---
-total_capabilities: 6154
-last_updated: 2026-12-30
+total_capabilities: 6200
+last_updated: 2026-12-31
 version: "30.22"
 auto_sync: true
 core_guarantees:
@@ -1187,6 +1187,20 @@ scan_hash: 8f9548ec24f4
 | 工作区 Execute 编码闭环 | `inject_workspace_coding_defaults` + `workspace_agent_needs_coding_defaults` + `_execute_workspace_agent_background` + `CoreFacade` 同名导出 | ✅ | 绑定 `uses_file_output` 技能 / `coding_closed_loop` / `coding_intensity` 时注入与工厂相同的 sandbox+done_verify+testability+autoreview；`coding_closed_loop:false` 可关；**不**因 `coding_policy_profile` 单独 opt-in；非编码 trial 仍 `_coding_policy_profile=off`；生成物适用：已接线（工作区手改/Execute） | 已合入 |
 | 执行决策矩阵闭环（execution_type） | `execution_type_policy`（默认 fail closed + E5 FAIL_OPEN 治理）+ `Skill.execute` + `_run_stage_skill`（handler 先于 backend）+ Living Spec **v1.9** + `scripts/lint_engine_skills.py`/`check_cost_ladder.py`(E4/O1 证明质量) + `lint_team_yaml_profile_drift.py`(O2) + 工厂 `architecture_profile`(E1) + handler Skill(E2) + conformance | ✅ | 未知类型**默认硬失败**；SOFT_DEV/`FAIL_CLOSED=0` 才 soft；FAIL_OPEN 须 REASON/BY/UNTIL + 健康检查 WARNING/`expires_within_24h`；Stage×Skill 完整矩阵；路径卡含 stage/skill/handler/fail_closed；新 Syscall/MCP 证明模板或 `# ladder-ok` 质量门槛；生成物适用：已接线（Harness 横切选型） | 已合入 |
 | 成本阶梯 ratchet（Syscall/MCP） | `scripts/check_cost_ladder.py` + `scripts/baselines/cost_ladder_*.txt` | ✅ | 新增 `sys_*` / MCP seed 超出基线须**证明模板**（why_not_1–4/rung/blast_radius）或合格 `# ladder-ok: <reason≥15>`（可 `temporary until`）；仅写 CAPABILITIES 名不够；pre-commit `--staged` + architecture_guard 全量；生成物适用：不适用（平台横切合入闸门） | 已合入 |
+| footprint ladder / 无 caller 批量门 | `scripts/check_footprint_ladder.py` + `baselines/footprint_ladder_allowlist.txt` | ✅ | NORM-COST-001：Phase F `enforce=guard`；相对 base 新增生产 `.py` 须有非测试 caller；**>3 无 caller 硬拦**；默认 STRICT（`AIPLAT_FOOTPRINT_STRICT=0` / `AIPLAT_FOOTPRINT_WARN_ONLY=1` 降 WARNING；>3 始终硬拦）；§99g + pre-commit Phase 43c；生成物适用：不适用（工程横切） | 本批 |
+| skip_claude_md allowlist | `scripts/check_skip_claude_md_allowlist.py` + `baselines/skip_claude_md_allowlist.yaml` | ✅ | NORM-INJECT-001：Phase F `enforce=guard`；生产设 `skip_claude_md`/`_skip_claude_md`=真须登记文件+reason；默认 STRICT；`AIPLAT_SKIP_CLAUDE_STRICT=0` 降 WARNING；§99h + Phase 43d；生成物适用：不适用（工程横切） | 本批 |
+| platform→CoreFacade 机械门 | `scripts/check_platform_corefacade.py` | ✅ | NORM-API-001：扫 `aiPlat-platform` 禁 `core.harness` 直导与 `PipelineEngine()`；存量 0 默认硬拦（`AIPLAT_PLATFORM_FACADE_WARN_ONLY=1` 降级）；§99i + Phase 43e；「同一能力」语义仍 checklist；生成物适用：不适用（工程横切） | 本批 |
+| ReActLoop 实例化 allowlist | `scripts/check_reactloop_allowlist.py` + `baselines/reactloop_allowlist.yaml` | ✅ | NORM-RUNTIME-002：Phase F `enforce=guard`；生产 `ReActLoop(` 须登记文件+reason（优先 PipelineEngine）；默认 STRICT；`AIPLAT_REACTLOOP_STRICT=0` 降 WARNING；§99j + Phase 43f；平行框架依赖见 RUNTIME-001；生成物适用：不适用（工程横切） | 本批 |
+| PolicyGate 单次检查位点门 | `scripts/check_policy_single_check.py` + `baselines/policy_single_check_allowlist.yaml` | ✅ | NORM-POLICY-001：权限判定调用/`PolicyGate()` 生产位点须登记；默认 STRICT；`AIPLAT_POLICY_SINGLE_STRICT=0` 降 WARNING；§99k + Phase 43g；运行时「只判一次」仍 checklist；生成物适用：不适用（工程横切） | 本批 |
+| workflow config.prompt 指纹门 | `scripts/check_workflow_prompt_fingerprint.py` + `baselines/workflow_prompt_fingerprint_baseline.yaml` | ✅ | NORM-CONTENT-003：扫 workflow JSON/YAML 多行 `config.prompt`；归一化指纹撞 AGENT.md/SKILL.md → 警告；默认 STRICT；`AIPLAT_WORKFLOW_PROMPT_STRICT=0` 降 WARNING；§99l + Phase 43h；SOP 归属语义仍 checklist；生成物适用：不适用（工程横切） | 本批 |
+| 管理端菜单平面门 | `scripts/check_mgmt_menu_plane.py` + `baselines/mgmt_menu_plane_allowlist.yaml` | ✅ | NORM-MGMT-001：core/infra `ROLE_MENUS`/`_ROLE_MENU_GROUPS` 须登记或迁 management `roleMenuAccess`；默认 STRICT；`AIPLAT_MGMT_MENU_STRICT=0` 降 WARNING；§99m + Phase 43i；生成物适用：不适用（工程横切） | 本批 |
+| Factory HITL L1 reason 金标门 | `scripts/check_hitl_l1_reason_codes.py` + `baselines/hitl_l1_reason_codes_golden.yaml` | ✅ | NORM-HITL-001：FE `formatL1SkippedMessage` ↔ BE `drop_reason` 金标；禁 `endpoint_down` 误标未配置；HITL wait 测试锚点；默认 STRICT；`AIPLAT_HITL_L1_STRICT=0` 降 WARNING；§99n + Phase 43j；constraint retry 语义仍 checklist；生成物适用：不适用（工程横切） | 本批 |
+| 缺陷门敏感面 scope | `scripts/defect_gate_validate.py`（`scope` / `scope_reason`） | ✅ | NORM-GATE-001 修正 #4：`harness`/`policy_gate`/`model_injection`/`api/routers` 须 `sensitive-full` 全覆盖或缩小 diff；禁止 30% 抽样；`AIPLAT_SENSITIVE_SCOPE_STRICT=0` 降级 WARNING；生成物适用：不适用（工程横切） | 本批 |
+| break-glass 豁免过期门 | `scripts/check_break_glass.py` + `baselines/break_glass.schema.md` | ✅ | 修正 #5：`.aiplat/break_glass/*.yaml` schema/reason/owner/expires_on/gates；过期无 `follow_up_pr` 硬拦；§99o + Phase 43k；posture `break_glass_active`；生成物适用：不适用（工程横切） | 本批 |
+| C4 security-review fallback | `scripts/check_security_review_fallback.py` | ✅ | bot 不可用（`AIPLAT_SECURITY_BOT_UNAVAILABLE=1`）须 PR `security-review` label；默认 STRICT；`AIPLAT_SECURITY_REVIEW_STRICT=0` 降 WARNING；§99p + Phase 43l；生成物适用：不适用（工程横切） | 本批 |
+| 契约语义探针 D1（G2） | `scripts/contract_probes/` + `baselines/contract_probes_golden.yaml` | ✅ | Phase D：`probe_run_id_semantics` / `probe_auth_passthrough` / `probe_core_facade_only` / `probe_session_vs_run`；默认 STRICT；`AIPLAT_CONTRACT_PROBES_STRICT=0` 降 WARNING；§99q + Phase 43m + contracts-guard 敏感面触发；changelog 不单独过门；生成物适用：不适用（工程横切） | 本批 |
+| SYS_ARCH changelog probes D2 | `scripts/check_sys_arch_changelog_probes.py` + `docs/architecture/archive/sys-arch-changelog.md` | ✅ | Phase D+：敏感「不改变」声明须 `probes:`（all/n/a/探针 id）；`keep_head=40`；超长 `--apply-archive`；默认 STRICT；`AIPLAT_SYS_ARCH_PROBES_STRICT=0` 降 WARNING；§99r + Phase 43n；生成物适用：不适用（工程横切） | 本批 |
+| quality-guarantee replay 集 | `scripts/check_quality_guarantee_replay.py` + `baselines/quality_guarantee_replay_prs.yaml` | ✅ | Phase G：固定 5 PR replay（≥4/5）；合成夹具证明 purpose/dual/skip_claude/layer 可拦；默认 STRICT；`AIPLAT_QG_REPLAY_STRICT=0` 降 WARNING；§99s + Phase 43o；生成物适用：不适用（工程横切） | 本批 |
 | Code 元工具偏好（图灵完备出口） | `harness/execution/meta_tool.py` + `ReActLoop._build_tools_desc` + `PipelineStageConfig.meta_tool` + StageRunner/CoreFacade/team_planner 注入 | ✅ | 算术/日期/解析/逃逸舱口 → `[META TOOL]` 提示 + 置顶 `code`；配置 `{enabled, auto_bind, force}`；`AIPLAT_META_TOOL_AUTO_BIND=auto`（生产 on / 开发 off）；`AIPLAT_META_TOOL_CODE` 总开关；生成物适用：已接线（Harness 横切） | 已合入 |
 | 空 Tool 白名单清单（无占位句） | `format_react_capability_blocks` + `ReActLoop._build_tools_desc` + `prompt_assembler` / `react-reasoning` | ✅ | 空 whitelist → `tools_desc=""` 且整段 Available tools 省略；无「不可用」占位句；模型只从列出的 tools/skills 选通道；`_sync_resolve("react-reasoning"` 须单行以便 auto_classify；生成物适用：已接线（Harness 横切，顾问 Agent） | 本批 |
 | 组织 Harness 暗账本（HITL/审批 Amdahl） | `harness/meta/org_harness_metrics.py` + `CoreFacade.org_harness_status` + `GET /governance/org-harness` + Governance 面板 + eval_observability 可选切片 | ✅ | `serial_ratio`/审批 + **四指标**（P·R·P0miss·comments/time）+ `serial_chain_recommendations`（串行链改造建议）；vite/proxy；生成物不适用（平台横切治理观测） | 已合入 |
@@ -2078,6 +2092,9 @@ scan_hash: 8f9548ec24f4
 | arch_guard message ratchet | `scripts/check_arch_guard_messages.py` + `baselines/arch_guard_messages_baseline.txt` + arch_guard §99c + pre-commit | ✅ | 新规则 message 须 ≥40 字且含正确路径指引（应/走/Use/via/CoreFacade…）；存量弱文案已清零（123→0，201 条规则均有强 message）；基线 ratchet 至 0；生成物适用：不适用（工程横切） | 本批 |
 | 规范↔守卫对齐（norm_index） / collect_warnings / load_rule_ids / load_index_mappings / write_map_and_baseline / load_map / load_baseline / write_reports / print_summary | `scripts/norm_index.yaml` + `norm_index.schema.md` + `arch_guard_norm_map.yaml` + `report_norm_guard_p0.py` + `check_norm_guard_drift.py` + arch_guard §99d + pre-commit 5.57 | ✅ | 规范唯一裁决源；索引只存引用/投影元数据；map 全覆盖（201/201 → NORM-*，`legacy_unmapped=0`）；CACHE 已毕业为 guard；漂移检查**默认 STRICT**（`AIPLAT_NORM_GUARD_DRIFT_STRICT=0` 降级）；生成物适用：不适用（平台横切治理） | 本批 |
 | 规范改动面清单（defect-gate） / match_norms / path_matches / load_norms / changed_paths / receipt_fields / format_human | `scripts/norm_checklist_for_diff.py` + `defect_gate_validate.py` 回执三字段 + defect-gate SKILL | ✅ | 按 `touch_globs` 提示 `agent_checks`；回执 `norm_checklist_pass` / `arch_guard_pass` / `norm_ids_checked`（**默认 STRICT**，`AIPLAT_NORM_CHECKLIST_STRICT=0` 降级）；架构守卫绿≠规范门；生成物适用：不适用（工程横切） | 本批 |
+| 质量保证闭环姿态 / build_posture / check_budget | `scripts/report_quality_guarantee_posture.py` + `docs/architecture/plans/quality-guarantee-closed-loop.md` | ✅ | G1–G5 度量；`hard_invariant_guard_ratio` 仅统计 hard_invariant；checklist≤5（Phase F）；replay 5/5（Phase G）；`ci_gate_duration`/`check_budget`（Phase H，默认预算 1200s，§99t WARNING）；G3 分 `independent_review_mode`/`solo_maintainer_mode`（solo 不算达标）；生成物适用：不适用（工程横切） | 本批 |
+| purpose_profiles ratchet / check / collect_live_keys | `scripts/check_purpose_profiles_ratchet.py` + `baselines/purpose_profiles_baseline.yaml` | ✅ | NORM-MODEL-002：Phase F `enforce=guard`；存量 baseline + aliases；净增默认 STRICT（`AIPLAT_PURPOSE_PROFILES_STRICT=0` 降 WARNING）；与 `_PURPOSE_ALIAS` 对齐；生成物适用：不适用（工程横切） | 本批 |
+| 能力双写门 / check_dual_capability_register | `scripts/check_dual_capability_register.py` | ✅ | NORM-DOC-001 Phase F `enforce=guard`；G5：CAPS↔registry 同批 + 委托 `auto_register_capability --check-only`；失败用例 `test_check_dual_capability_register`；生成物适用：不适用（工程横切） | 本批 |
 | 注入语料↔规范对齐（boundary_rules） / iter_boundary_inject_nodes / collect_inject_rows / write_inject_only_report | `architecture/boundary_rules.yaml` + `check_norm_guard_drift.py` + `inject_only.yaml` | ✅ | 注入节点挂 `norm_id`（pending 已转正 NORM-CONTENT-003 / NORM-MGMT-001）；禁止注入冒充 CI；生成物适用：不适用（工程横切） | 本批 |
 | FDE Ontology三层 + 旁路 + AI-Native诚实门 + 回灌 | `fdeOntologyLayers*` / `fdeLegacyBoundary*` / `fdeAiNativeHonesty*` / `fdeBackprop*` | ✅ | 语义/控制/服务探针；CRM/ERP 旁路；无签收·Eval·三层禁宣称闭环；回灌卡→Evolve 建议；生成物适用：已接线 | 本批 |
 | FDE 动作安全条 + 多镜审阅 | `fdeActionSafety*` / `fdeReviewLenses*` + `fdeActionCards` | ✅ | 执行回执映射安全条；业务/产品/技术/交付镜勾选摘要；生成物适用：已接线 | 本批 |
@@ -2224,6 +2241,34 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| label_present | `scripts/check_security_review_fallback.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| bot_unavailable | `scripts/check_security_review_fallback.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| active_entries | `scripts/check_break_glass.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| validate_entry | `scripts/check_break_glass.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| load_entries | `scripts/check_break_glass.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| resolve_receipt_scope | `scripts/defect_gate_validate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| validate_sensitive_scope | `scripts/defect_gate_validate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| is_sensitive_path | `scripts/defect_gate_validate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| extract_fe_unconfigured_block | `scripts/check_hitl_l1_reason_codes.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| load_golden | `scripts/check_hitl_l1_reason_codes.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| rebuild_golden | `scripts/check_hitl_l1_reason_codes.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| extract_frontend_exact_codes | `scripts/check_hitl_l1_reason_codes.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| extract_backend_drop_reasons | `scripts/check_hitl_l1_reason_codes.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| allowed_fps | `scripts/check_workflow_prompt_fingerprint.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| is_body_prompt | `scripts/check_workflow_prompt_fingerprint.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| rebuild_baseline | `scripts/check_workflow_prompt_fingerprint.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| normalize_prompt | `scripts/check_workflow_prompt_fingerprint.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| collect_corpus_fingerprints | `scripts/check_workflow_prompt_fingerprint.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| collect_workflow_prompts | `scripts/check_workflow_prompt_fingerprint.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| iter_platform_py | `scripts/check_platform_corefacade.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| rebuild_allowlist | `scripts/check_skip_claude_md_allowlist.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| allowed_paths | `scripts/check_skip_claude_md_allowlist.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| iter_production_py | `scripts/check_skip_claude_md_allowlist.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| scan_file | `scripts/check_skip_claude_md_allowlist.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| collect_sites | `scripts/check_skip_claude_md_allowlist.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| count_production_callers | `scripts/check_footprint_ladder.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| load_allowlist | `scripts/check_footprint_ladder.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| list_new_production_py | `scripts/check_footprint_ladder.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | revoke_exemption | `core/harness/infrastructure/gates/approval_exemption.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | upsert_exemption | `core/harness/infrastructure/gates/approval_exemption.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | list_exemptions | `core/harness/infrastructure/gates/approval_exemption.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -3584,6 +3629,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| apply_archive | `scripts/check_sys_arch_changelog_probes.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | compat | `api/routers/compat.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | routes | `aiPlat-platform/apps/org/api/routes.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | extraction_routes | `aiPlat-platform/apps/fde/api/extraction_routes.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -4173,13 +4219,13 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 722 | 462 | 60 | 1244 |
+| Harness 执行引擎 | 736 | 462 | 60 | 1258 |
 | 记忆子系统 | 40 | 55 | 0 | 95 |
 | 知识引擎（本体） | 291 | 641 | 24 | 956 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
 | 知识基础设施 | 32 | 0 | 59 | 91 |
-| Agent 系统 | 249 | 913 | 2 | 1164 |
-| Skill 系统 | 202 | 114 | 15 | 331 |
+| Agent 系统 | 252 | 913 | 2 | 1167 |
+| Skill 系统 | 202 | 114 | 43 | 359 |
 | 安全与治理 | 154 | 75 | 36 | 265 |
 | 可观测性 | 30 | 14 | 1 | 45 |
 | 模型基础设施 | 46 | 7 | 6 | 59 |
@@ -4195,7 +4241,7 @@ scan_hash: 8f9548ec24f4
 | 部署与灰度 | 4 | 3 | 0 | 7 |
 | 运行时干预 | 15 | 23 | 0 | 38 |
 | Arena & 调度 | 4 | 3 | 0 | 7 |
-| 平台治理 | 110 | 65 | 8 | 183 |
+| 平台治理 | 110 | 65 | 9 | 184 |
 | Infra 基础设施 | 13 | 7 | 0 | 20 |
 | 核心API统一入口 | 7 | 0 | 0 | 7 |
 | 编排系统 | 8 | 2 | 0 | 10 |
@@ -4218,10 +4264,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2903** | **3009** | **242** | **6154** |
+| **总计** | **2920** | **3009** | **271** | **6200** |
 
-> 人工确认占比：**2903/6154 = 47.2%**（回执 3009 + 待确认 242 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2903** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2920/6200 = 47.1%**（回执 3009 + 待确认 271 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2920** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。
