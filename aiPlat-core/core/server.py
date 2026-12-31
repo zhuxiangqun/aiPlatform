@@ -2569,7 +2569,7 @@ def _is_approval_resolved_approved(approval_request_id: str) -> bool:
 # - core.api.routers.memory
 # - core.api.routers.knowledge
 # - core.api.routers.adapters
-# - core.api.routers.harness_admin
+# - core.api.routers.harness（harness_admin 未挂载副本已删除）
 
 
 # /tools* endpoints moved to core.api.routers.tools

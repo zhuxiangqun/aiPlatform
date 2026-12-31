@@ -1,7 +1,7 @@
 # NORM-MODEL-002 存量基线（B0）：净增 key 须 alias 或 allowlist，不得直接 ERROR 杀存量
 # 权威代码别名：aiPlat-core/.../generation_protocol.py::_PURPOSE_ALIAS
 version: 1
-updated: '2026-12-30'
+updated: '2026-12-31'
 sources:
   - aiPlat-infra/config/infra/llm_profile.yaml
   - config/infra/llm_profile.yaml
@@ -28,11 +28,6 @@ keys:
   code_gen:
     source: both
     status: canonical
-  factory_digest:
-    source: workspace_overlay
-    status: grandfathered_remove_candidate
-    alias_of: clarify
-    notes: 代码侧已 alias→clarify；overlay 键为历史残留，新 PR 勿再依赖此键名增权重
   ontology_gen:
     source: both
     status: canonical

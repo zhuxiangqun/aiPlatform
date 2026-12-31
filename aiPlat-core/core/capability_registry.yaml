@@ -8455,7 +8455,7 @@ domains:
       - symbol: "maybe_semantic_digest"
         module: aiPlat-core/core/harness/execution/artifact_digest.py
         type: function
-        signature: "maybe_semantic_digest(name, artifact, *, det_digest, generate_fn=, coverage_min=, state=)→str — local_only only"
+        signature: "maybe_semantic_digest(name, artifact, *, det_digest, generate_fn=, coverage_min=, state=)→str — purpose=clarify; skip unless route_class=local"
       - symbol: "resolve_stage_max_completion_tokens"
         module: aiPlat-core/core/harness/execution/generation_protocol.py
         type: function
