@@ -1254,7 +1254,8 @@ async def _execute_agent_impl(self, req: ExecutionRequest) -> ExecutionResult:
 
         try:
 
-            from core.apps.evaluation.self_review import self_review
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import self_review
 
             out = getattr(result, "output", {}) if hasattr(result, "output") else {}
 
@@ -1275,7 +1276,8 @@ async def _execute_agent_impl(self, req: ExecutionRequest) -> ExecutionResult:
 
         try:
 
-            from core.apps.evaluation.hallucination_tracker import get_hallucination_tracker
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import get_hallucination_tracker
 
             tracker = get_hallucination_tracker()
 

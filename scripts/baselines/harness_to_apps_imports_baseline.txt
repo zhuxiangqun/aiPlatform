@@ -1,5 +1,5 @@
 # F2 residual harness→apps imports (non-shim). Ratchet: only NEW edges fail.
-# regenerated 2027-01-01 after memory/team_brain/production_depth/contrast/stage_reflection→CoreFacade; count=179
+# regenerated 2027-01-01 after hallucination/self_review/learning→CoreFacade; count=168
 harness/evo_compute/__init__.py	apps/evaluation
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_baseline
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_coverage
@@ -79,8 +79,6 @@ harness/integration/__init__.py	apps/evaluation/workbench
 harness/integration/__init__.py	apps/ops/canary/escalation
 harness/integration/__init__.py	apps/ops/canary/recommendation
 harness/integration/agent.py	apps/agents/action_bridge
-harness/integration/agent.py	apps/evaluation/hallucination_tracker
-harness/integration/agent.py	apps/evaluation/self_review
 harness/integration/graph.py	apps/ops/smoke/e2e
 harness/knowledge/__init__.py	apps/evaluation/model_audit
 harness/knowledge/__init__.py	apps/evaluation/model_fingerprint
@@ -136,20 +134,14 @@ harness/ontology_engine/engine.py	apps/evaluation/property_extractor
 harness/ontology_engine/engine.py	apps/evaluation/relation_mapper
 harness/optimization/goal_executor.py	apps/ops/deployment/deploy_engine
 harness/optimization/prompt_optimizer.py	apps/evaluation/evolution_runner
-harness/optimization/tool_bootstrap.py	apps/learning/skill_simulator
 harness/optimization/tool_bootstrap.py	apps/ops/deployment/deploy_engine
 harness/scheduler/cron.py	apps/evaluation/auto_garden
 harness/scheduler/cron.py	apps/evaluation/conversation_ingestor
-harness/scheduler/cron.py	apps/evaluation/hallucination_tracker
 harness/scheduler/cron.py	apps/evaluation/rag_diagnostics_collector
 harness/scheduler/cron.py	apps/learning/apply_mature_refinements
-harness/scheduler/cron.py	apps/learning/feedback_radar
 harness/scheduler/cron.py	apps/learning/kpi_tracker
 harness/syscalls/code_intel_syscall.py	apps/evaluation/security_view
-harness/syscalls/evaluation.py	apps/evaluation/hallucination_tracker
 harness/syscalls/evaluation.py	apps/evaluation/rag_diagnosis
-harness/syscalls/evaluation.py	apps/evaluation/self_review
-harness/syscalls/file.py	apps/evaluation/hallucination_tracker
 harness/syscalls/file.py	apps/evaluation/self_heal_gate
 harness/syscalls/file.py	apps/evaluation/staleness_monitor
 harness/syscalls/graph.py	apps/evaluation/fact_query_audit
@@ -157,7 +149,6 @@ harness/syscalls/graph_extract.py	apps/evaluation/class_mapper
 harness/syscalls/graph_extract.py	apps/evaluation/property_extractor
 harness/syscalls/graph_extract.py	apps/evaluation/relation_mapper
 harness/syscalls/graph_validate.py	apps/evaluation/ontology_validator
-harness/syscalls/llm.py	apps/evaluation/hallucination_tracker
 harness/syscalls/multimodal.py	apps/multimodal
 harness/syscalls/ontology.py	apps/evaluation/fact_query_audit
 harness/syscalls/ontology_context.py	apps/evaluation/fact_query_audit
@@ -174,8 +165,6 @@ harness/syscalls/retrieval_crag.py	apps/document/converters/_mineru
 harness/syscalls/retrieval_crag.py	apps/evaluation/cost_estimator
 harness/syscalls/retrieval_crag.py	apps/evaluation/fact_query_audit
 harness/syscalls/retrieval_crag.py	apps/evaluation/retriever
-harness/syscalls/skill.py	apps/learning/operation_recorder
-harness/syscalls/tool.py	apps/learning/operation_recorder
 harness/syscalls/tool.py	apps/learning/tool_drift_detector
 harness/syscalls/wiki_context.py	apps/evaluation/fact_query_audit
 harness/syscalls/wiki_context.py	apps/evaluation/query_abstain_citations
