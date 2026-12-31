@@ -61,38 +61,13 @@ async def test_sys_tool_call_lazy_provisions_for_code_tool(monkeypatch):
     """Q6: first hand-needing tool triggers infra provision; chat-only tools must not."""
     from infra.exec import create_exec_manager, reset_exec_manager_for_tests
     from core.harness.execution import exec_adapter as ea
-    from core.harness.interfaces import ToolResult
 
     reset_exec_manager_for_tests()
     ea._clear_session_markers()
     monkeypatch.setenv("AIPLAT_EXEC_BACKEND", "remote_stub")
 
-    class _CodeTool:
-        name = "code"
-
-        async def execute(self, params):
-            return ToolResult(success=True, output={"ok": True})
-
-    # Patch gates/heavy deps to no-op path after ensure
-    import core.harness.syscalls.tool as tool_mod
-
-    class _DummyGate:
-        async def start(self, *a, **k):
-            class _S:
-                trace_id = "t"
-
-            return _S()
-
-        async def end(self, *a, **k):
-            return None
-
-    monkeypatch.setattr(tool_mod, "PolicyGate", lambda: _DummyGate())
-    monkeypatch.setattr(tool_mod, "TraceGate", lambda: _DummyGate())
-    monkeypatch.setattr(tool_mod, "ContextGate", lambda: type("C", (), {"check": lambda *a, **k: None})())
-    monkeypatch.setattr(tool_mod, "ResilienceGate", lambda: type("R", (), {})())
-
-    # Stop after ensure — short-circuit by making tool missing after ensure... 
-    # Instead call ensure path by invoking the provision block via a thin helper test:
+    # 为什么：本用例只验 ensure_exec_handle 懒供给；syscall 顶层已无 PolicyGate
+    # 符号（改 get_policy_gate 懒加载），禁止再 monkeypatch tool_mod.PolicyGate。
     mgr = create_exec_manager()
     assert mgr.has_session_handle("sess_tool_q6") is False
     ea.ensure_exec_handle("sess_tool_q6", reason="tool:code")
