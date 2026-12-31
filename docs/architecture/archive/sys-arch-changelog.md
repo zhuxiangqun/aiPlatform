@@ -10,6 +10,10 @@ purpose: SYS_ARCH changelog 超长条目归档（D2；主文件 keep_head=40）
 
 > 由 `scripts/check_sys_arch_changelog_probes.py --apply-archive` 生成；主文件仅保留最近条目。
 
+> 2026-12-23：Agent Harness Phase 0——`harness_placement`（选型手册/Skill）+ architecture `harness_intent` 只存/软推荐 + 进化/经验 `harness_change.layer` warn-only（platform 经 CoreFacade）；发布输入合同见 `docs/architecture/plans/harness-release-input-vs-eval-phase-d.md`（执行仍归评测 Phase D）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
+
+---
+
 > 2026-12-23：Agent 工厂 `ensure_agent_app_cross_artifact_consistency`——`skill_routing` / AGENT `required_skills` 每个键必须有 `skills/<name>/SKILL.md` FILE；禁空 `skills` catalog 占位放行（`fail_on_agent_app_contract` → `contract_blocking`）。**不改变** `run_id`/`trace_id`/`request_id` 或流水线阶段语义。probes: n/a。`clause-sync`
 
 ---
