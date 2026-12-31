@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-31T10:36:00+08:00",
+  "reviewed_at": "2026-12-31T12:18:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "3ca43c8a49015ea3c2b5023f6dabd40dbf28468c",
-  "diff_sha256": "7bd64f8449fc3d4edd3ccb759fad827a9da9141a5ad6f21e096e59e640f0f425",
-  "head_sha": "23e9c541a0e6f4e0090877a9ef512fee90131d9c",
+  "merge_base": "8d94c167bedba8789890981d83690bcbab2e0fd6",
+  "diff_sha256": "6195293323da8a2d19d592bca0d432eb08c644149bf30d5b237eb39a445bb149",
+  "head_sha": "16b8fdbdf524df259b309de228c760cdbdd5c830",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,24 +16,16 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Merge main into #1189 after QG tip land. factory_* aliases into code_gen; FDE dashboard via CoreFacade dispatch; learning prompts moved. solo_self_approved.",
-  "scope": "sensitive-full",
-  "scope_reason": "reviewed all 5 sensitive paths: model_injection alias, llm purpose resolve, factory_fix_plan, pipeline_orchestrate, compat FDE dispatch",
+  "note": "Phase I: NORM-API-001 enforce=guard via parallel-entry ratchet; G3 auto-hard when second write collaborator. solo_self_approved for this PR. Residual: unknown collaborator list still soft unless env=1; 5 grandfathered parallel pairs in baseline.",
+  "scope": "non-sensitive",
+  "scope_reason": "governance scripts/tests/docs/CI workflow; no harness/policy_gate/routers runtime paths",
   "norm_checklist_pass": "true",
   "norm_ids_checked": [
-    "NORM-MODEL-001",
-    "NORM-MODEL-002",
-    "NORM-KERNEL-001",
     "NORM-API-001",
+    "NORM-GATE-001",
+    "NORM-CONTENT-002",
     "NORM-DOC-001",
-    "NORM-GATE-001"
+    "NORM-DOCSTRING-001"
   ],
-  "arch_guard_pass": true,
-  "sensitive_paths_reviewed": [
-    "aiPlat-core/core/api/routers/compat.py",
-    "aiPlat-core/core/harness/execution/factory_fix_plan.py",
-    "aiPlat-core/core/harness/execution/pipeline_orchestrate.py",
-    "aiPlat-core/core/harness/syscalls/llm.py",
-    "aiPlat-core/core/harness/utils/model_injection.py"
-  ]
+  "arch_guard_pass": true
 }
