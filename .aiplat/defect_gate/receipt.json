@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-31T23:03:10+0800",
+  "reviewed_at": "2026-12-31T23:03:46+0800",
   "base_ref": "origin/main",
   "merge_base": "5cc0b44f2b30c539388045811801802a2a6e48ff",
   "diff_sha256": "6a91c3c670e8107a2216df11360591f23edd40a587e368ddc6c26fca70d226fe",
-  "head_sha": "b88a3efbc72df32877de5d449a9b2447951526e4",
+  "head_sha": "4aec7922a28cfbb19dffeb09eb061da0fc29091d",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -18,7 +18,7 @@
   "reviewer": "agent",
   "note": "solo_self_approved. Multi-file bypass scan; kb_rerank dropped; archive lstrip fix; skip+bypass debt done. Local lock only.",
   "scope": "non-sensitive",
-  "scope_reason": "scripts/guards + baselines + docs; no new harness runtime bypass behavior",
+  "scope_reason": "scripts/guards + baselines + docs/tests; no new harness LLM call sites",
   "norm_checklist_pass": true,
   "norm_ids_checked": [
     "NORM-KERNEL-003",
