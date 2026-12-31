@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-31T13:32:41+08:00",
+  "reviewed_at": "2026-12-31T13:33:30+08:00",
   "base_ref": "origin/main",
   "merge_base": "a5b2f06611cb05a030b107d5d11e0d95050476fb",
   "diff_sha256": "054ef3dadd7caa2d09d5cd2e695c13c35b6d1c998861ab2f91a641ecfea63ac8",
-  "head_sha": "5b2a71a17cdb4f571796c60b8b5d0a197d71ac4e",
+  "head_sha": "78d43641c0be238f61e380f1ea3006314e7f0497",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,9 +16,9 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "clause-sync: docs/index/G3/gaps/GATE; parallel-entry live=0 via rename; baseline_debt ledger. Remaining large allowlists tracked, not fake-cleared. GATE-001 stays checklist. solo_self_approved.",
-  "scope": "non-sensitive",
-  "scope_reason": "governance docs/index + handler renames (HTTP paths unchanged) + baselines; no policy_gate/harness runtime semantic change",
+  "note": "clause-sync + parallel-entry rename. Sensitive routers reviewed in full: playbook/harness_admin/wiki handler renames only (paths/decorators unchanged); playbook adapter test updated. Remaining allowlist debt in quality_guarantee_baseline_debt.yaml. GATE-001 stays checklist. solo_self_approved.",
+  "scope": "sensitive-full",
+  "scope_reason": "diff touches core/api/routers/* (playbook, harness_admin, wiki) and harness unit test; reviewed all sensitive files fully—rename-only, no PolicyGate/auth/runtime semantic change",
   "norm_checklist_pass": "true",
   "norm_ids_checked": [
     "NORM-API-001",
@@ -27,7 +27,10 @@
     "NORM-LAYER-002",
     "NORM-DOC-001",
     "NORM-DOC-003",
-    "NORM-DOCSTRING-001"
+    "NORM-DOCSTRING-001",
+    "NORM-LAYER-004",
+    "NORM-API-002",
+    "NORM-CONTENT-001"
   ],
   "arch_guard_pass": true
 }
