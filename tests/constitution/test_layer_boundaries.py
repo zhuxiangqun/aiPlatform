@@ -236,6 +236,38 @@ class TestCoreDoesNotImportPlatformOrApp:
             + "\n".join(f"  {p}:{l}: {s}" for p, l, s in hits)
         )
 
+    def test_core_does_not_import_platform_apps_package(self):
+        """platform 应用包名为 ``apps.*``，正则 ``platform.`` 扫不到。
+
+        必须走 CoreFacade.register_handler / dispatch。相对导入 ``from ...apps.tools``
+        是 core 内部包，不算反向依赖。
+        """
+        plat_root = WORKSPACE_ROOT / "aiPlat-platform" / "apps"
+        plat_apps = {p.name for p in plat_root.iterdir() if p.is_dir() and not p.name.startswith("_")}
+        files = _production_files("aiPlat-core")
+        violations = []
+        for fp in files:
+            try:
+                tree = ast.parse(_read_file(fp))
+            except SyntaxError:
+                continue
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ImportFrom) and node.level == 0:
+                    mod = node.module or ""
+                    head = mod.split(".")[1] if mod.startswith("apps.") else ""
+                    if head and head in plat_apps:
+                        violations.append((fp, node.lineno, mod))
+                elif isinstance(node, ast.Import):
+                    for alias in node.names:
+                        head = alias.name.split(".")[1] if alias.name.startswith("apps.") else ""
+                        if head and head in plat_apps:
+                            violations.append((fp, node.lineno, alias.name))
+        assert not violations, (
+            "aiPlat-core MUST NOT import platform apps.* (use CoreFacade.dispatch). Found "
+            f"{len(violations)}:\n"
+            + "\n".join(f"  {p}:{l}: {mod}" for p, l, mod in violations)
+        )
+
 
 class TestInfraDoesNotImportInternal:
     """aiPlat-infra MUST NOT import from any internal layer."""

@@ -111,7 +111,7 @@ def materialize_workspace_agent_seeds(
     """物化全部 Agent 种子：缺失则安装；种子 version 更高时可升级覆盖。
 
     为什么：平台创建/启动应导入角色规范；已装副本默认不盲覆盖，但种子升版
-    （如架构师 FR/US 原文编号约束）须能随启动进入运行时，无需手改 ``~/.aiplat``。
+    （如上游 FR/US 原文编号约束）须能随启动进入运行时，无需手改 ``~/.aiplat``。
 
     Args:
         refresh_newer: True 时当种子 version > 已装 version 则 force 重导入。

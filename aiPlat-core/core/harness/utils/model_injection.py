@@ -1732,6 +1732,14 @@ def best_model_for_purpose(purpose: str, messages: list = None) -> str:
         purpose: purpose 参数。
         messages: messages 参数。
     """
+    # 为什么：工厂 stage 写 factory_codegen 等逻辑名；禁止另开 purpose_profiles。
+    try:
+        from core.harness.execution.generation_protocol import _alias_purpose
+
+        purpose = _alias_purpose(purpose)
+    except Exception:
+        logging.getLogger(__name__).debug("purpose alias skipped", exc_info=True)
+
     # Step 0: Session-level model override (/model command)
     override = _get_session_model_override()
     if override:

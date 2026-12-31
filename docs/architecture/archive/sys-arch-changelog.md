@@ -10,7 +10,11 @@ purpose: SYS_ARCH changelog 超长条目归档（D2；主文件 keep_head=40）
 
 > 由 `scripts/check_sys_arch_changelog_probes.py --apply-archive` 生成；主文件仅保留最近条目。
 
-> 2026-12-14：FDE 诊断/引导停碰词字段抽取——前端 `extractAssessFieldsFromDraft` 与 `clarify_dialog.simple_extract_fields` 改为空桩；`srs_delivery_review` bootstrap 提示改为「有主张才填 / 禁标题标签词表碰词」。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。probes: n/a。`clause-sync`
+> 2026-12-15：`field_assessment` 痛点映射输入闭集诚实——空痛点却有映射行视为编造；fallback 注入输入约束；禁串域工单模板当成功。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。probes: n/a。`clause-sync`
+
+---
+
+6-12-14：FDE 诊断/引导停碰词字段抽取——前端 `extractAssessFieldsFromDraft` 与 `clarify_dialog.simple_extract_fields` 改为空桩；`srs_delivery_review` bootstrap 提示改为「有主张才填 / 禁标题标签词表碰词」。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。probes: n/a。`clause-sync`
 
 ---
 

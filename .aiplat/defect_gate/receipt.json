@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-31T09:45:00+08:00",
+  "reviewed_at": "2026-12-31T10:36:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "8868bcdcdd4ad564b15382c1d5e9555c0cbf66d2",
-  "diff_sha256": "d77ac446c95eed121373e96599e8448a337bdd2561163de8431df77d51fb065e",
-  "head_sha": "3b52c5e41b5c963b974ef8379997fa37de7c1d5b",
+  "merge_base": "3ca43c8a49015ea3c2b5023f6dabd40dbf28468c",
+  "diff_sha256": "7bd64f8449fc3d4edd3ccb759fad827a9da9141a5ad6f21e096e59e640f0f425",
+  "head_sha": "23e9c541a0e6f4e0090877a9ef512fee90131d9c",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,15 +16,24 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Phase H tip + NORM-MODEL-002 drift test aligned with Phase F purpose ratchet. solo_self_approved for stack land.",
-  "scope": "non-sensitive",
-  "scope_reason": "governance scripts/tests/docs; no harness/policy_gate/routers",
+  "note": "Merge main into #1189 after QG tip land. factory_* aliases into code_gen; FDE dashboard via CoreFacade dispatch; learning prompts moved. solo_self_approved.",
+  "scope": "sensitive-full",
+  "scope_reason": "reviewed all 5 sensitive paths: model_injection alias, llm purpose resolve, factory_fix_plan, pipeline_orchestrate, compat FDE dispatch",
   "norm_checklist_pass": "true",
   "norm_ids_checked": [
-    "NORM-GATE-001",
-    "NORM-INJECT-001",
-    "NORM-HITL-001",
-    "NORM-MODEL-002"
+    "NORM-MODEL-001",
+    "NORM-MODEL-002",
+    "NORM-KERNEL-001",
+    "NORM-API-001",
+    "NORM-DOC-001",
+    "NORM-GATE-001"
   ],
-  "arch_guard_pass": true
+  "arch_guard_pass": true,
+  "sensitive_paths_reviewed": [
+    "aiPlat-core/core/api/routers/compat.py",
+    "aiPlat-core/core/harness/execution/factory_fix_plan.py",
+    "aiPlat-core/core/harness/execution/pipeline_orchestrate.py",
+    "aiPlat-core/core/harness/syscalls/llm.py",
+    "aiPlat-core/core/harness/utils/model_injection.py"
+  ]
 }
