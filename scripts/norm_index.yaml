@@ -317,11 +317,10 @@ norms:
   source:
   - CLAUDE.md#11-审批单次检查
   class: process
-  # 机械投影：check_policy_single_check（位点 allowlist）；运行时「只判一次」仍 checklist
-  enforce: agent_checklist
+  # Phase J：机械门 STRICT（§99k allowlist）；运行时「只判一次」PR 仍可补证据
+  enforce: guard
   guards:
   - script:scripts/check_policy_single_check.py
-  - arch_guard:§99k
   agent_checks:
   - 同一请求同一资源权限检查整链只一次，委托 PolicyGate
   - 上游只做身份注入，不做权限判断
@@ -331,6 +330,9 @@ norms:
   - '**/auth/**'
   - '**/check_policy_single_check.py'
   - '**/policy_single_check_allowlist.yaml'
+  notes: >-
+    Phase J：enforce=guard；§99k 为 architecture_guard.sh 接线标签，不进
+    arch_guard_rules rule_id。
 - id: NORM-CONTENT-001
   title: 禁 router/apps 硬编码多行 Prompt
   source:
@@ -371,11 +373,10 @@ norms:
   source:
   - CLAUDE.md#内容归属规范
   class: process
-  # 机械投影：workflow config.prompt 指纹；SOP/格式归属仍 checklist
-  enforce: agent_checklist
+  # Phase J：机械门 STRICT（§99l fingerprint）；SOP/格式归属 PR 仍可补证据
+  enforce: guard
   guards:
   - script:scripts/check_workflow_prompt_fingerprint.py
-  - arch_guard:§99l
   agent_checks:
   - SOP 只在 AGENT.md；输出格式/反模式只在 SKILL.md
   - 域数据走 ontology/registry；prompt 正文走 prompt_loader；权限配置在 platform
@@ -390,6 +391,9 @@ norms:
   - '**/workflow_prompt_fingerprint_baseline.yaml'
   - '**/workflow*.yaml'
   - '**/workflow*.json'
+  notes: >-
+    Phase J：enforce=guard；§99l 为 architecture_guard.sh 接线标签，不进
+    arch_guard_rules rule_id。
 - id: NORM-MGMT-001
   title: 管理端菜单/角色可见性归属管理平面
   source:
@@ -697,11 +701,10 @@ norms:
   source:
   - CLAUDE.md
   class: process
-  # 机械投影：check_hitl_l1_reason_codes（L1 金标 + HITL wait 测试锚点）；constraint retry 语义仍 checklist
-  enforce: agent_checklist
+  # Phase J：机械门 STRICT（§99n L1 金标）；constraint retry 语义 PR 仍可补证据
+  enforce: guard
   guards:
   - script:scripts/check_hitl_l1_reason_codes.py
-  - arch_guard:§99n
   agent_checks:
   - 改 pipeline orchestrate / stage 时核对 constraint retry 与 HITL wait 不被覆盖
   - 前端 L1 标签与后端 reason_code 对齐，禁止误标未配置
@@ -712,6 +715,9 @@ norms:
   - '**/decision_shadow/**'
   - '**/check_hitl_l1_reason_codes.py'
   - '**/hitl_l1_reason_codes_golden.yaml'
+  notes: >-
+    Phase J：enforce=guard；§99n 为 architecture_guard.sh 接线标签，不进
+    arch_guard_rules rule_id。
 - id: NORM-KB-001
   title: Platform KB 不自建解析/嵌入缓存平行路径
   source:

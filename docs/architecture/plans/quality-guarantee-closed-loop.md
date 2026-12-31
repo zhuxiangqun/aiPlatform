@@ -183,6 +183,14 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 | posture | `g3_guaranteed=true` 当且仅当 `g3_mode=independent_review_mode` |
 | 非目标 | 不把剩余 4 条 process checklist 强改 hard_invariant；不伪造第二协作者 |
 
+## Phase J（本切片：`chore/quality-guarantee-phase-j`）
+
+| 项 | 交付 |
+|----|------|
+| POLICY / CONTENT-003 / HITL | `enforce=guard`（既有 STRICT 机械门：§99k / §99l / §99n；去掉伪 `arch_guard:§99*` 标签） |
+| checklist | 4→1（仅保留 `GATE-001` 过程门） |
+| 非目标 | 不把 GATE-001 改成 hard_invariant；不声称运行时「只判一次」/SOP 归属/constraint retry 已全机械证明 |
+
 ## 裁决（A1 摘要）
 
 1. 架构边界 / 跨层契约：以 `docs/`（含本契约）为准。  
@@ -205,4 +213,5 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 - [x] Phase G replay ≥4/5 + 夹具（`chore/quality-guarantee-phase-g`）  
 - [x] Phase H ci_gate_duration + 收口（`chore/quality-guarantee-phase-h`）  
 - [x] Phase I NORM-API-001 升 guard + G3 第二协作者自动 hard（`chore/quality-guarantee-api001-g3`）  
+- [ ] Phase J POLICY/CONTENT-003/HITL 升 guard（`chore/quality-guarantee-phase-j`）  
 
