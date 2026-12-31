@@ -30,3 +30,4 @@ def test_factory_alias_table_matches_generation_protocol():
 
     assert _PURPOSE_ALIAS["factory_codegen"] == "code_gen"
     assert _PURPOSE_ALIAS["factory_digest"] == "clarify"
+    assert _PURPOSE_ALIAS["agent_creation"] == "agent"

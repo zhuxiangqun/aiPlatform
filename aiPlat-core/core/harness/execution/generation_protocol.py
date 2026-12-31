@@ -59,6 +59,8 @@ _PURPOSE_ALIAS = {
     "factory_codegen": "code_gen",
     "factory_scaffold": "skill_execution",
     "factory_digest": "clarify",
+    # 为什么：agent_creation 与 agent 同职；overlay 仅 prefer_local，禁止平行 purpose_profiles
+    "agent_creation": "agent",
 }
 
 

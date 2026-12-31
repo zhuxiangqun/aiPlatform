@@ -19,7 +19,9 @@ items:
     priority: P1
     approx_entries: 15
     status: open
-    notes: 权限判定位点登记；收敛=调用改走 PolicyGate 唯一路径后删登记
+    notes: >-
+      权限判定位点登记；2026-12-31 other→grandfather（integration/healing）。
+      真收敛=HTTP/integration 的 rbac/perm_mgr 改走 PolicyGate 后删登记。
   - id: skip_claude_md
     path: scripts/baselines/skip_claude_md_allowlist.yaml
     priority: P1
@@ -31,11 +33,10 @@ items:
   - id: purpose_profiles
     path: scripts/baselines/purpose_profiles_baseline.yaml
     priority: P1
-    status: open
+    status: done
     notes: >-
-      同职 purpose 净增已 STRICT；2026-12-31 移除 overlay factory_digest 键，
-      artifact_digest 直写 clarify；_PURPOSE_ALIAS 保留兼容。
-      存量 grandfathered 仅剩 agent_creation。
+      同职 purpose 净增已 STRICT；factory_digest/agent_creation 均 alias 进
+      clarify/agent，overlay 平行键已删；_PURPOSE_ALIAS 保留调用面兼容。
   - id: reactloop_allowlist
     path: scripts/baselines/reactloop_allowlist.yaml
     priority: P2

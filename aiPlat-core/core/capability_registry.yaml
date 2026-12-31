@@ -8463,7 +8463,7 @@ domains:
       - symbol: "resolve_stage_purpose"
         module: aiPlat-core/core/harness/execution/generation_protocol.py
         type: function
-        signature: "resolve_stage_purpose(stage)→str — factory_* aliased to code_gen/skill_execution"
+        signature: "resolve_stage_purpose(stage)→str — factory_*→code_gen/skill_execution; agent_creation→agent"
       - symbol: "gap_fill_slice"
         module: aiPlat-core/core/harness/execution/generation_protocol.py
         type: function
@@ -14767,7 +14767,7 @@ domains:
         module: scripts/check_purpose_profiles_ratchet.py
         type: function
         signature: "check(*,strict)→int — purpose_profiles 净增 ratchet（B0 WARNING）"
-        notes: "baselines/purpose_profiles_baseline.yaml；NORM-MODEL-002"
+        notes: "baselines/purpose_profiles_baseline.yaml；aliases 含 factory_digest→clarify / agent_creation→agent；NORM-MODEL-002"
       - symbol: "collect_live_keys"
         module: scripts/check_purpose_profiles_ratchet.py
         type: function
