@@ -160,14 +160,14 @@ async def llm_judge_object_equiv(
             f"subject={subject}\npredicate={predicate}\n"
             f"expected={exp}\nactual={act}\n"
         )
-        # 为什么：prompt-type 判定跳过 CLAUDE.md 全量注入，避免噪声污染 YES/NO
+        # 为什么：YES/NO 判定走默认 slim + minimal，禁止 skip_claude_md（NORM-INJECT-001）
         resp = await sys_llm_generate(
             model,
             prompt,
             model_name=model,
             temperature=0.0,
             max_tokens=8,
-            trace_context={"skip_claude_md": True},
+            trace_context={"source": "knowledge_gold_eval", "purpose": "clarify"},
             inject_context=False,
             gate_mode="minimal",  # minimal-ok: envelope ratchet
         )

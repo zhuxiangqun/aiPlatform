@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-31T21:30:30+08:00",
+  "reviewed_at": "2026-12-31T22:14:27+0800",
   "base_ref": "origin/main",
-  "merge_base": "d2cc548005800aba9eb7a53499032638d2321917",
-  "diff_sha256": "cf6417cd74ddc36afeca0faac98f754b816669d07c2521ab5253dc32e5a30977",
-  "head_sha": "c219696f1",
+  "merge_base": "7424a83fcd4e01fba27720a36d5910e92c468ecc",
+  "diff_sha256": "388bd82e20b0a8d21eb70bdfda653d7af0d61ede047b50d263e9f476324d0980",
+  "head_sha": "8451e185d920fbd1d4848ac5811af3d6f4ad5d68",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,18 +16,22 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "solo_self_approved; skip_claude 22→16 after #1213; files=16.",
+  "note": "solo_self_approved. skip→slim on 5 non-clarify sites; allowlist 16→11; residual clarify/prompt_skill intentional. Archive quote-prefix fix included. Local lock only.",
   "scope": "sensitive-full",
-  "scope_reason": "review sensitive harness paths in merge diff",
+  "scope_reason": "reviewed all 3 sensitive harness paths in merge diff (artifact_digest, stage_reflection, approval_reviewer)",
   "norm_checklist_pass": true,
   "norm_ids_checked": [
     "NORM-INJECT-001",
-    "NORM-LAYER-001",
-    "NORM-DOC-001"
+    "NORM-KERNEL-001",
+    "NORM-RUNTIME-004",
+    "NORM-DOC-001",
+    "NORM-GATE-FEAT-001",
+    "NORM-HITL-001"
   ],
   "arch_guard_pass": true,
   "sensitive_paths_reviewed": [
-    "aiPlat-core/core/harness/execution/loop/inference.py",
-    "aiPlat-core/core/harness/memory/manager.py"
+    "aiPlat-core/core/harness/execution/artifact_digest.py",
+    "aiPlat-core/core/harness/execution/stage_reflection.py",
+    "aiPlat-core/core/harness/infrastructure/gates/approval_reviewer.py"
   ]
 }

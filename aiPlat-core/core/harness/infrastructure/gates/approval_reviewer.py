@@ -348,17 +348,21 @@ async def _default_llm_review(
     ]
     t0 = time.monotonic()
     try:
-        # 为什么：审批裁决只要短 JSON verdict，禁全量信封噪音（minimal-ok: approval）
+        # 为什么：审批裁决走 slim + minimal，禁止 skip_claude_md（NORM-INJECT-001）
         resp = await sys_llm_generate(
             None,
             messages,
             model_name=best_model_for_purpose("clarify"),
             temperature=0,
             max_tokens=200,
-            gate_mode="minimal",
+            gate_mode="minimal",  # minimal-ok: approval
             inject_context=False,
             purpose="clarify",
-            trace_context={"skip_claude_md": True, "approval_reviewer": True},
+            trace_context={
+                "source": "approval_reviewer",
+                "purpose": "clarify",
+                "approval_reviewer": True,
+            },
             response_format={"type": "json_object"},
         )
         text = getattr(resp, "content", None) or getattr(resp, "text", None) or str(resp or "")

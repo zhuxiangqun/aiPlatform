@@ -127,13 +127,16 @@ async def enrich_reflection_with_llm(
             error=str(state.get("error") or "")[:300] or "(none)",
         )
         model = best_model_for_purpose("clarify", messages=[{"role": "user", "content": prompt}])
+        # 为什么：阶段反射非澄清对话；走默认 slim，禁止 skip_claude_md（NORM-INJECT-001）
         raw = await sys_llm_generate(
             [{"role": "user", "content": prompt}],
             model_name=model,
             temperature=0.1,
             max_tokens=400,
             inject_agent_config=False,
-            trace_context={"skip_claude_md": True, "purpose": "clarify"},
+            inject_context=False,
+            gate_mode="minimal",  # minimal-ok: stage reflection JSON
+            trace_context={"source": "stage_reflection", "purpose": "clarify"},
         )
         text = raw if isinstance(raw, str) else str(getattr(raw, "content", raw) or "")
         m = re.search(r"\{.*\}", text.replace("\n", " "), re.DOTALL)

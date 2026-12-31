@@ -26,11 +26,12 @@ items:
   - id: skip_claude_md
     path: scripts/baselines/skip_claude_md_allowlist.yaml
     priority: P1
-    approx_entries: 16
+    approx_entries: 11
     status: open
     notes: >-
-      2026-12-31：22→16——删 examples/eval/memory 的 skip（改 slim）；
-      inference 透传去掉字面量 True。残留多为 clarify/prompt_skill + YES/NO eval。
+      2026-12-31：16→11——删 knowledge_gold/artifact_digest/stage_reflection/
+      approval_reviewer/answer_audit 的 skip（改 slim）；残留均为真澄清或
+      prompt_skill SOP。
   - id: purpose_profiles
     path: scripts/baselines/purpose_profiles_baseline.yaml
     priority: P1
