@@ -42,8 +42,10 @@ items:
     path: scripts/baselines/reactloop_allowlist.yaml
     priority: P2
     approx_entries: 4
-    status: open
-    notes: ReActLoop 实例化面；非法新位点拦
+    status: done
+    notes: >-
+      2026-12-31 收敛完毕：残留 4 均为 NORM-RUNTIME-002 合法位点
+      （definition_facade / trainer / optimizer×2），非 grandfather；净增仍 STRICT。
   - id: harness_to_apps_imports
     path: scripts/baselines/harness_to_apps_imports_baseline.txt
     priority: P2

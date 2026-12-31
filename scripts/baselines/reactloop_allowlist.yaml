@@ -2,7 +2,7 @@
 # reason: definition_facade | pipeline | optimizer | trainer | other
 # 新增须论证为何不走 PipelineEngine；LangGraph 仅透明化。
 version: 1
-updated: '2026-12-30'
+updated: '2026-12-31'
 files:
   - path: aiPlat-core/core/apps/finetune/rl_trainer.py
     reason: trainer
