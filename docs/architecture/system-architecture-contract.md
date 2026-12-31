@@ -19,6 +19,12 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2026-12-31：质量保证 P1 policy syscall lazy-import——skill/tool syscall 内懒加载 `get_policy_gate`（破 facade→execution→loop 环；修 `sys_tool_call` ImportError）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
+> 2026-12-31：质量保证 P1 policy single-check 收口——`deps/guard`→`check_http_rbac`；syscall agent/skill/tool→`get_policy_gate`（allowlist 6→2；仅 facade+policy_gate 定义位点）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
+> 2026-12-31：质量保证 P1 policy traces_graphs——graph resume HTTP ACL 改 `get_policy_gate().check_execute`（删 allowlist traces 行；allowlist 7→6）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
+> 2026-12-31：质量保证 P1 policy runs dedupe——`runs` 去掉 `rbac_check_permission`+`rbac_guard` 叠床，统一 `rbac_decide`（allowlist 8→7）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
+> 2026-12-31：质量保证 P1 policy get_policy_gate——operator/k_wave/pipeline_healing/fde 3d 直构改 `get_policy_gate`（allowlist 13→8）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
+> 2026-12-31：质量保证 P1 policy integration——`integration` agent/skill 权限判定改 `get_policy_gate().check_*`（删 allowlist 两行；须 ActiveRequestContext）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 P1 purpose/policy——`agent_creation` alias→`agent`（去 overlay 平行键）；policy allowlist `other`→`grandfather`（integration/healing；真收敛仍待改走 PolicyGate）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 P1 baseline 债——删未挂载 `harness_admin`；`artifact_digest` 语义 digest 直写 purpose=`clarify`（去掉 overlay `factory_digest`；非 local 仍 skip）；skip_claude `other` 重分类；`auto_sync` 不再补登 staged delete。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 clause-sync——计划/G3 表述/`gaps` status/GATE 去伪 `§99*`/norm 挂 docs source；平行入口去同名（playbook/hooks/gold reports/wiki reject/smoke transport）；`quality_guarantee_baseline_debt.yaml` 台账。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
@@ -53,18 +59,6 @@ review_cycle: 90d
 > 2026-12-22：UserWorkbench `submit` 失败文案诚实化——展示后端 `detail`/`HTTP status`，禁「workbench 端点尚未实现」误导。**不改变** `run_id`/`trace_id`/`request_id` 或 submit 契约语义。probes: n/a。`clause-sync`
 > 2026-12-22：Factory incomplete UX——黄条展示真实 `state.error`；默认 CTA「从此阶段续跑」（整管重建次级）。**不改变** `run_id`/`trace_id`/`request_id` 或流水线阶段语义。probes: n/a。`clause-sync`
 > 2026-12-22：Factory resume 进度可见——`stage-operation` 先 HTTP `accepted` 再后台 `_reconstruct_engine`；Platform 超时软 accepted；FE 乐观 executing + 45s rebuild grace（防陈旧 incomplete/Model-error 打回）。**不改变** `run_id`/`trace_id`/`request_id` 或阶段语义。probes: n/a。`clause-sync`
-> 2026-12-22：infra `LLMManager.get_model_stats` / `get_routing_stats` 诚实不可用——禁硬编码请求/延迟/吞吐假数；无测得 latency 时 `least_latency` 回退 round_robin。**不改变** `run_id`/`trace_id`/`request_id` 或生产选模（`best_model_for_purpose` / ModelManager）语义。probes: n/a。`clause-sync`
-> 2026-12-22：platform `api/rest/routes.py` 静默 `except Exception` 卫生——无 log/noqa 处补 `# noqa` + `platform.routes` debug/warning（软 JSON 降级 / 资产隐藏 / 可选依赖）；`list_api_keys`/billing 失败不再无日志空返回。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
-> 2026-12-22：技术债收口（诚实探测）——`AdapterManager.test_connection` 禁固定假绿（有模型→infra chat ping；无模型→HTTP `/models`；401/403 失败）；`search/logs` 与 skill `captures` 无 store → `available:false`；`evidence_chain` database 源显式 `database_source_unavailable`（禁 `[DB]…` 伪 data）；evolution tool→skill 映射禁硬编码假 ID。**不改变** `run_id`/`trace_id`/`request_id` 语义。probes: n/a。`clause-sync`
-> 2026-12-22：技术债收口——`meta_agent` 失败信号改为同步读 pipeline run store（禁事件循环内 `asyncio.run` / 不存在的 `list_recent_failures`）；`harness_recursion` `commit=True` 写入 improvement library（库空仍 unavailable，禁假成功率）；HTTP `ingest_seed` 将 entities 合成 `text` 对齐 process-and-write。**不改变** `run_id`/`trace_id`/`request_id` 语义。probes: n/a。`clause-sync`
-> 2026-12-21：`core_chat` / `resolve_core_chat_loop_binding`——`conversational` 若声明 `required_tools`/`required_skills` 或厚 `architecture_profile`，提升为 `react` 并绑定，禁止薄快路径吞掉厚声明；纯对话仍 direct_syscall。**不改变** `run_id`/`trace_id`/`request_id` 语义（session≠run）。probes: n/a。`clause-sync`
-> 2026-12-21：workbench `POST /submit` 厚路径——`core_chat` + 稳定 `session_id`（显式或 `wb_{capability}[_tenant][_user]` / `run_id`）；`AIPLAT_WORKBENCH_SIMULATE` / 无模型 / Agent 失败时模拟 fallback；未知 capability 可委托 Builder。验收清单 §5。**不改变** `run_id`/`trace_id`/`request_id` 语义（session≠run）。probes: n/a。`clause-sync`
-> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
-> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
-> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
-> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
-> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
-> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 

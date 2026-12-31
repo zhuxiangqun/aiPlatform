@@ -181,9 +181,10 @@ class OperatorAgent(BaseAgent):  # noqa: agent-subclass-approved — §55: genui
             if should_pause:
                 _exec_id = str(vars0.get("_run_id") or "") or f"op-{int(time.time())}-{session_id[:8]}"
                 try:
-                    from core.harness.infrastructure.gates.policy_gate import PolicyGate
-                    gate = PolicyGate()
-                    pr = await gate.check_agent(
+                    # 为什么：权限判定经 CoreFacade get_policy_gate，禁止业务面直构 PolicyGate()
+                    from core.api.core_facade import get_policy_gate
+
+                    pr = await get_policy_gate().check_agent(
                         user_id=user_id,
                         agent_id="operator_agent",
                         agent_args={

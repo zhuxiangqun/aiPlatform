@@ -17,11 +17,12 @@ items:
   - id: policy_single_check
     path: scripts/baselines/policy_single_check_allowlist.yaml
     priority: P1
-    approx_entries: 15
-    status: open
+    approx_entries: 2
+    status: done
     notes: >-
-      权限判定位点登记；2026-12-31 other→grandfather（integration/healing）。
-      真收敛=HTTP/integration 的 rbac/perm_mgr 改走 PolicyGate 后删登记。
+      2026-12-31 收敛完毕：HTTP/router/syscall 均经 get_policy_gate；
+      check_http_rbac + check_execute。残留 2 为定义位点（facade 内
+      PolicyGate() + policy_gate 内 perm/rbac 实现），非 grandfather 调用面。
   - id: skip_claude_md
     path: scripts/baselines/skip_claude_md_allowlist.yaml
     priority: P1

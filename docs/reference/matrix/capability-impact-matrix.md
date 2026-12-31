@@ -8,7 +8,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 # Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 5279 capabilities (caps_count) | 5279 symbols (provides)
+> Version: 1.1.0 | 34 domains | 5281 capabilities (caps_count) | 5281 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 
@@ -44,7 +44,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 |--------|---------|:---:|--------|
 | harness-execution-engine | §一 Harness 执行引擎 | 1147 | evo_compute G0/G1/G2/G3 + production deepen 门面入口 |
 | knowledge-engine-ontology | §三 知识引擎（本体） | 845 | N02 ObjectType publish Facade 入口 |
-| skill-system | §六 Skill 系统 | 343 | CoreFacade 暴露 skill compat |
+| skill-system | §六 Skill 系统 | 345 | CoreFacade 暴露 skill compat |
 | evaluation-system | §十三 评估系统 | 694 | CoreFacade 暴露 m2 deferred estimate |
 | diagnosis-system | §十三-b 诊断系统 | 20 | CoreFacade 暴露 get_diagnosis_store |
 | tool-ecosystem | §十六 工具生态 | 77 | CoreFacade 暴露 tool compat |
@@ -183,7 +183,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| skill-system | §六 Skill 系统 | 343 | compute_skill_compat 合流 ContentGate |
+| skill-system | §六 Skill 系统 | 345 | compute_skill_compat 合流 ContentGate |
 
 ### core/harness/memory/manager.py
 
@@ -268,7 +268,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 
 | Domain | Section | Caps | Reason |
 |--------|---------|:---:|--------|
-| skill-system | §六 Skill 系统 | 343 | skill install 跑 finalize_skill_compat |
+| skill-system | §六 Skill 系统 | 345 | skill install 跑 finalize_skill_compat |
 
 ### core/server.py
 
@@ -458,7 +458,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 - **core/api/routers/adapters.py** — /model-override 端点
 - **core/api/routers/diagnostics.py** — adoption-metrics 附带 Howl 干预次数
 
-### §六 Skill 系统 (343 caps)
+### §六 Skill 系统 (345 caps)
 
 - **core/management/skill_installer.py** — skill install 跑 finalize_skill_compat
 - **core/api/core_facade.py** — CoreFacade 暴露 skill compat

@@ -24,8 +24,6 @@ async def _execute_agent_impl(self, req: ExecutionRequest) -> ExecutionResult:
 
     tool_reg = _resolve_tool_registry()
 
-    from core.apps.tools.permission import Permission  # noqa: allowed — data type (enum) import
-
     from core.harness.interfaces import AgentContext
 
     from core.harness.kernel.types import ExecutionResult
@@ -54,20 +52,42 @@ async def _execute_agent_impl(self, req: ExecutionRequest) -> ExecutionResult:
 
     user_id = req.user_id or (req.payload.get("user_id") if isinstance(req.payload, dict) else None) or "system"
 
-    perm = _resolve_or_import("PermissionManager", "core.apps.tools.permission:get_permission_manager")
+    # 为什么：权限判定唯一走 PolicyGate；先补最小 request context 再判（与 skill integration 对齐）
+    from core.api.core_facade import get_policy_gate
+    from core.harness.infrastructure.gates.policy_gate import PolicyDecision
+    from core.harness.kernel.execution_context import (
+        ActiveRequestContext,
+        get_active_request_context,
+        set_active_request_context,
+    )
 
-    perm_mgr = perm() if callable(perm) else perm
+    if get_active_request_context() is None:
+        set_active_request_context(
+            ActiveRequestContext(
+                user_id=str(user_id or "system"),
+                session_id=str(getattr(req, "session_id", None) or DomainRouter.default_session()),
+                request_id=getattr(req, "request_id", None),
+            )
+        )
 
-    if not perm_mgr.check_permission(user_id, agent_id, Permission.EXECUTE):
-
+    _gate = get_policy_gate()
+    _pr_agent = await _gate.check_agent(
+        user_id=str(user_id or "system"),
+        agent_id=str(agent_id),
+        agent_args={"_entrypoint": "integration.agent"},
+    )
+    if _pr_agent.decision == PolicyDecision.DENY:
         return self._fail(
-
             code="PERMISSION_DENIED",
-
-            message=f"User '{user_id}' lacks EXECUTE permission for agent '{agent_id}'",
-
+            message=_pr_agent.reason
+            or f"User '{user_id}' lacks EXECUTE permission for agent '{agent_id}'",
             http_status=403,
-
+        )
+    if _pr_agent.decision == PolicyDecision.APPROVAL_REQUIRED:
+        return self._fail(
+            code="APPROVAL_REQUIRED",
+            message=_pr_agent.reason or "需要审批",
+            http_status=403,
         )
 
 
@@ -134,16 +154,23 @@ async def _execute_agent_impl(self, req: ExecutionRequest) -> ExecutionResult:
 
         for tool_name in agent_info.tools:
 
-            if not perm_mgr.check_permission(user_id, tool_name, Permission.EXECUTE):
-
+            _pr_tool = await _gate.check_tool(
+                user_id=str(user_id or "system"),
+                tool_name=str(tool_name),
+                tool_args={"_entrypoint": "integration.agent.bind_tool"},
+            )
+            if _pr_tool.decision == PolicyDecision.DENY:
                 return self._fail(
-
                     code="PERMISSION_DENIED",
-
-                    message=f"User '{user_id}' lacks EXECUTE permission for tool '{tool_name}'",
-
+                    message=_pr_tool.reason
+                    or f"User '{user_id}' lacks EXECUTE permission for tool '{tool_name}'",
                     http_status=403,
-
+                )
+            if _pr_tool.decision == PolicyDecision.APPROVAL_REQUIRED:
+                return self._fail(
+                    code="APPROVAL_REQUIRED",
+                    message=_pr_tool.reason or "需要审批",
+                    http_status=403,
                 )
 
             tool = tool_registry.get(tool_name)

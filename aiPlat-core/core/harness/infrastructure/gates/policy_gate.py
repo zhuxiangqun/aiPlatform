@@ -2599,6 +2599,85 @@ class PolicyGate:
 
 
 
+    async def check_execute(self, *, user_id: str, resource_id: str) -> PolicyResult:
+
+        """ACL EXECUTE 判定（HTTP/router 经此单点，禁止直调 perm_mgr）。
+
+        无 ActiveRequestContext 门控——与既有 graph HTTP resume 语义一致
+        （非 system 用户始终判定，不因缺请求上下文 fail-open）。
+
+        Args:
+            user_id: 用户 ID。
+            resource_id: 资源 ID（如 ``graph:name`` / ``graph_run:id``）。
+
+        Returns:
+            ALLOW 或 DENY。
+        """
+
+        if self._disable_approvals:
+
+            return PolicyResult(decision=PolicyDecision.ALLOW)
+
+        from core.harness.integration import get_permission_manager
+
+        perm_mgr = get_permission_manager()
+
+        if not perm_mgr.check_permission(user_id, str(resource_id or ""), Permission.EXECUTE):
+
+            return PolicyResult(
+
+                decision=PolicyDecision.DENY,
+
+                reason=(
+
+                    f"User '{user_id}' lacks EXECUTE permission "
+
+                    f"for '{resource_id}'"
+
+                ),
+
+            )
+
+        return PolicyResult(decision=PolicyDecision.ALLOW)
+
+
+
+    def check_http_rbac(
+        self,
+        *,
+        actor_role: Optional[str],
+        action: str,
+        resource_type: str,
+    ) -> PolicyResult:
+
+        """HTTP 角色 RBAC 判定（经 PolicyGate 单点，禁止 deps/guard 直调 rbac）。
+
+        包装 ``core.security.rbac.check_permission``；不读 ``_disable_approvals``
+        （与既有 HTTP enforce/warn 语义一致）。
+
+        Args:
+            actor_role: 角色（空则 normalize 为 viewer）。
+            action: RBAC action（execute/resume/redo/...）。
+            resource_type: 资源类型（run/agent/...）。
+
+        Returns:
+            ALLOW 或 DENY（``reason`` 透传 RBACDecision.reason）。
+        """
+
+        from core.security.rbac import check_permission as rbac_check_permission
+
+        decision = rbac_check_permission(
+            actor_role=actor_role, action=action, resource_type=resource_type
+        )
+
+        if decision.allowed:
+
+            return PolicyResult(decision=PolicyDecision.ALLOW, reason=decision.reason)
+
+        return PolicyResult(decision=PolicyDecision.DENY, reason=decision.reason)
+
+
+
 
 
 async def check_stage_ontology_guard(

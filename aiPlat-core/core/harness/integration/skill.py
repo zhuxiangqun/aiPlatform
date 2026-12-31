@@ -8,13 +8,10 @@ import os
 
 
 async def _execute_skill_impl(self, req: ExecutionRequest) -> ExecutionResult:
-    from core.apps.tools.permission import Permission  # noqa: data type (enum) — allowed
     from core.harness.kernel.types import ExecutionResult
     from core.harness.integration import _resolve_or_import, _resolve_exec_backend
 
     runtime = self._runtime
-    perm = _resolve_or_import("PermissionManager", "core.apps.tools.permission:get_permission_manager")
-    perm_mgr = perm() if callable(perm) else perm
     if runtime is None or runtime.skill_manager is None:
         return self._fail(code="NOT_INITIALIZED", message="Kernel runtime not initialized", http_status=503)
 
@@ -25,13 +22,6 @@ async def _execute_skill_impl(self, req: ExecutionRequest) -> ExecutionResult:
     skill_id = _SKILL_ID_ALIASES.get(str(req.target_id or "").strip(), str(req.target_id or "").strip())
     req.target_id = skill_id
     user_id = req.user_id or (req.payload.get("context", {}) or {}).get("user_id", "system")
-
-    if not perm_mgr.check_permission(user_id, skill_id, Permission.EXECUTE):
-        return self._fail(
-            code="PERMISSION_DENIED",
-            message=f"User '{user_id}' lacks EXECUTE permission for skill '{skill_id}'",
-            http_status=403,
-        )
 
     trace_id = None
     if runtime.trace_service:
@@ -136,6 +126,42 @@ async def _execute_skill_impl(self, req: ExecutionRequest) -> ExecutionResult:
         workspace_token = None
         request_token = None
         tenant_policy_token = None
+
+    # 为什么：权限判定唯一走 PolicyGate；无 request context 时先补最小上下文再判（避免 fail-open）
+    from core.api.core_facade import get_policy_gate
+    from core.harness.infrastructure.gates.policy_gate import PolicyDecision
+    from core.harness.kernel.execution_context import (
+        ActiveRequestContext,
+        get_active_request_context,
+        set_active_request_context,
+    )
+
+    if get_active_request_context() is None:
+        request_token = set_active_request_context(
+            ActiveRequestContext(
+                user_id=str(user_id or "system"),
+                session_id=str(getattr(req, "session_id", None) or DomainRouter.default_session()),
+                request_id=getattr(req, "request_id", None),
+            )
+        )
+    _pr = await get_policy_gate().check_skill(
+        user_id=str(user_id or "system"),
+        skill_name=str(skill_id),
+        skill_args={"_entrypoint": "integration.skill"},
+    )
+    if _pr.decision == PolicyDecision.DENY:
+        return self._fail(
+            code="PERMISSION_DENIED",
+            message=_pr.reason
+            or f"User '{user_id}' lacks EXECUTE permission for skill '{skill_id}'",
+            http_status=403,
+        )
+    if _pr.decision == PolicyDecision.APPROVAL_REQUIRED:
+        return self._fail(
+            code="APPROVAL_REQUIRED",
+            message=_pr.reason or "需要审批",
+            http_status=403,
+        )
 
     # Phase 6.7: optional LearningApplier (behavior-preserving; metadata-only)
     active_release = None

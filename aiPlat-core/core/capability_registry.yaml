@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5279
+total_capabilities: 5281
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -13940,7 +13940,7 @@ domains:
   skill-system:
     section: "六"
     section_name: "Skill 系统"
-    caps_count: 343
+    caps_count: 345
     provides:
       - symbol: "finalize_skill_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -14907,7 +14907,7 @@ domains:
         module: scripts/check_policy_single_check.py
         type: function
         signature: "check(*,strict,warn_only)→int — 权限判定/PolicyGate() 位点 allowlist"
-        notes: "NORM-POLICY-001 / §99k / Phase 43g"
+        notes: "NORM-POLICY-001 / §99k / Phase 43g；allowlist 15→2（HTTP/syscall 全经 get_policy_gate；仅 facade+policy_gate 定义位点）"
       - symbol: "collect_sites"
         module: scripts/check_policy_single_check.py
         type: function
@@ -15173,7 +15173,17 @@ domains:
       - symbol: "PolicyGate"
         module: core/harness/infrastructure/gates/policy_gate.py
         type: class
-        signature: "check_tool, check_agent, _check_arch_boundary"
+        signature: "check_tool, check_agent, check_execute, check_http_rbac, _check_arch_boundary"
+      - symbol: "check_execute"
+        module: core/harness/infrastructure/gates/policy_gate.py
+        type: doc
+        signature: "PolicyGate.check_execute(user_id, resource_id)→PolicyResult — HTTP/router ACL EXECUTE 单点"
+        notes: "NORM-POLICY-001；traces_graphs resume；禁止 router 直调 perm_mgr"
+      - symbol: "check_http_rbac"
+        module: core/harness/infrastructure/gates/policy_gate.py
+        type: doc
+        signature: "PolicyGate.check_http_rbac(actor_role, action, resource_type)→PolicyResult — HTTP 角色 RBAC 单点"
+        notes: "NORM-POLICY-001；deps/guard rbac_decide；包装 security.rbac.check_permission"
       - symbol: "resolve_policy_fail_mode"
         module: core/harness/infrastructure/gates/policy_gate.py
         type: function

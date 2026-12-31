@@ -17,7 +17,7 @@ import subprocess
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from core.harness.infrastructure.gates import PolicyGate, PolicyDecision, TraceGate, ContextGate, ResilienceGate
+from core.harness.infrastructure.gates import PolicyDecision, TraceGate, ContextGate, ResilienceGate
 from core.harness.kernel.runtime import get_kernel_runtime
 import time
 from core.harness.interfaces import ToolResult
@@ -89,7 +89,11 @@ async def sys_tool_call(
       - 工具不存在 → 返回 ToolResult(error="tool_not_found")
       - 需要只读操作 → 检查工具的 get_risk_level() 或 metadata.risk_level
     """
-    policy_gate = PolicyGate()
+    # 为什么：懒加载 CoreFacade——模块顶 import 会经 facade→execution→loop→syscall 环死
+    from core.api.core_facade import get_policy_gate
+
+    # 为什么：NORM-POLICY-001 — syscall 经 get_policy_gate，禁止直构 PolicyGate()
+    policy_gate = get_policy_gate()
     trace_gate = TraceGate()
     ctx_gate = ContextGate()
     res_gate = ResilienceGate()

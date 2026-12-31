@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2026-12-31T13:33:30+08:00",
+  "reviewed_at": "2026-12-31T21:03:29+08:00",
   "base_ref": "origin/main",
-  "merge_base": "a5b2f06611cb05a030b107d5d11e0d95050476fb",
-  "diff_sha256": "054ef3dadd7caa2d09d5cd2e695c13c35b6d1c998861ab2f91a641ecfea63ac8",
-  "head_sha": "78d43641c0be238f61e380f1ea3006314e7f0497",
+  "merge_base": "6361b60291bb2ef3f8680749990030438c71cd14",
+  "diff_sha256": "295bd22a6686ad11d49f92dad2eaecebaadd0c4277680d4b650bfb3c3aaf8b76",
+  "head_sha": "855145a0f",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,21 +16,25 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "clause-sync + parallel-entry rename. Sensitive routers reviewed in full: playbook/harness_admin/wiki handler renames only (paths/decorators unchanged); playbook adapter test updated. Remaining allowlist debt in quality_guarantee_baseline_debt.yaml. GATE-001 stays checklist. solo_self_approved.",
+  "note": "solo_self_approved; CI fail was obsolete PolicyGate monkeypatch after lazy-import; test now only asserts ensure_exec_handle; local pytest test_exec_adapter_c 5 passed.",
   "scope": "sensitive-full",
-  "scope_reason": "diff touches core/api/routers/* (playbook, harness_admin, wiki) and harness unit test; reviewed all sensitive files fully—rename-only, no PolicyGate/auth/runtime semantic change",
-  "norm_checklist_pass": "true",
+  "scope_reason": "review sensitive paths in merge diff; test-only fix for syscall lazy-import compatibility",
+  "norm_checklist_pass": true,
   "norm_ids_checked": [
-    "NORM-API-001",
-    "NORM-GATE-001",
-    "NORM-RUNTIME-003",
-    "NORM-LAYER-002",
-    "NORM-DOC-001",
-    "NORM-DOC-003",
-    "NORM-DOCSTRING-001",
-    "NORM-LAYER-004",
-    "NORM-API-002",
-    "NORM-CONTENT-001"
+    "NORM-POLICY-001",
+    "NORM-LAYER-001",
+    "NORM-WIRE-001"
   ],
-  "arch_guard_pass": true
+  "arch_guard_pass": true,
+  "sensitive_paths_reviewed": [
+    "aiPlat-core/core/api/routers/runs.py",
+    "aiPlat-core/core/api/routers/traces_graphs.py",
+    "aiPlat-core/core/harness/execution/pipeline_healing.py",
+    "aiPlat-core/core/harness/infrastructure/gates/policy_gate.py",
+    "aiPlat-core/core/harness/integration/agent.py",
+    "aiPlat-core/core/harness/integration/skill.py",
+    "aiPlat-core/core/harness/syscalls/agent.py",
+    "aiPlat-core/core/harness/syscalls/skill.py",
+    "aiPlat-core/core/harness/syscalls/tool.py"
+  ]
 }

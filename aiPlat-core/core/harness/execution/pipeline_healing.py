@@ -282,11 +282,10 @@ class PipelineHealingMixin:
 
         try:
 
-            from core.harness.infrastructure.gates.policy_gate import PolicyGate
+            # 为什么：escalation 经 CoreFacade get_policy_gate，禁止引擎面直构 PolicyGate()
+            from core.api.core_facade import get_policy_gate
 
-            gate = PolicyGate()
-
-            result = await gate.check_agent(
+            result = await get_policy_gate().check_agent(
 
                 user_id=state.get("user_id", "system"),
 

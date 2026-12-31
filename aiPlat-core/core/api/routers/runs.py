@@ -22,7 +22,7 @@ from typing import Any, Annotated, Dict, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from core.api.deps import actor_from_http, rbac_guard
+from core.api.deps import actor_from_http, rbac_decide, rbac_guard
 from core.api.utils.run_contract import normalize_run_error, normalize_run_status_v2, wrap_execution_result_as_run_summary
 from core.api.core_facade import KernelRuntime, get_harness  # P0-A2: 经 CoreFacade
 from core.services.tenant_store_protocol import get_tenant_store  # P0-A3
@@ -1193,22 +1193,18 @@ async def redo_node(run_id: str, node_id: str, request: dict, http_request: Requ
     if not parent:
         raise HTTPException(status_code=404, detail="run_not_found")
 
-    # RBAC (enforced): operator/admin only
-    from core.security.rbac import check_permission as rbac_check_permission, should_enforce as rbac_should_enforce
-
+    # 为什么：单次 RBAC — 禁止先 rbac_check_permission 再 rbac_guard 叠床
+    _allowed, deny = await rbac_decide(
+        http_request=http_request,
+        payload=request if isinstance(request, dict) else None,
+        action="redo",
+        resource_type="run",
+        resource_id=parent_id,
+        run_id=parent_id,
+    )
+    if deny:
+        return deny
     actor = actor_from_http(http_request, request if isinstance(request, dict) else None)
-    dec = rbac_check_permission(actor_role=actor.get("actor_role"), action="redo", resource_type="run")
-    if not dec.allowed and rbac_should_enforce():
-        deny = await rbac_guard(
-            http_request=http_request,
-            payload=request if isinstance(request, dict) else None,
-            action="redo",
-            resource_type="run",
-            resource_id=parent_id,
-            run_id=parent_id,
-        )
-        if deny:
-            return deny
 
     body = dict(request or {}) if isinstance(request, dict) else {}
     patch = body.get("patch") if isinstance(body.get("patch"), dict) else None
@@ -1711,21 +1707,17 @@ async def apply_checkpoint(run_id: str, checkpoint_id: str, request: dict, http_
         if decision == "rejected":
             redo_cfg = requested.get("on_rejected_redo_node") if isinstance(requested.get("on_rejected_redo_node"), dict) else None
             if isinstance(redo_cfg, dict) and str(redo_cfg.get("node_id") or "").strip():
-                # RBAC (enforced): redo requires operator/admin
-                from core.security.rbac import check_permission as rbac_check_permission, should_enforce as rbac_should_enforce
-
-                dec = rbac_check_permission(actor_role=actor.get("actor_role"), action="redo", resource_type="run")
-                if not dec.allowed and rbac_should_enforce():
-                    deny = await rbac_guard(
-                        http_request=http_request,
-                        payload=request if isinstance(request, dict) else None,
-                        action="redo",
-                        resource_type="run",
-                        resource_id=rid,
-                        run_id=rid,
-                    )
-                    if deny:
-                        return deny
+                # 为什么：单次 RBAC — 禁止先 check 再 guard
+                _allowed, deny = await rbac_decide(
+                    http_request=http_request,
+                    payload=request if isinstance(request, dict) else None,
+                    action="redo",
+                    resource_type="run",
+                    resource_id=rid,
+                    run_id=rid,
+                )
+                if deny:
+                    return deny
 
                 body = dict(request or {}) if isinstance(request, dict) else {}
                 patch0 = redo_cfg.get("patch") if isinstance(redo_cfg.get("patch"), dict) else None
@@ -1989,22 +1981,18 @@ async def redo_from_checkpoint(run_id: str, checkpoint_id: str, request: dict, h
     if not run:
         raise HTTPException(status_code=404, detail="run_not_found")
 
-    # RBAC (enforced mode): only operator/admin can redo
-    from core.security.rbac import check_permission as rbac_check_permission, should_enforce as rbac_should_enforce
-
+    # 为什么：单次 RBAC — 禁止先 check 再 guard
+    _allowed, deny = await rbac_decide(
+        http_request=http_request,
+        payload=request if isinstance(request, dict) else None,
+        action="redo",
+        resource_type="run",
+        resource_id=rid,
+        run_id=rid,
+    )
+    if deny:
+        return deny
     actor = actor_from_http(http_request, request if isinstance(request, dict) else None)
-    dec = rbac_check_permission(actor_role=actor.get("actor_role"), action="redo", resource_type="run")
-    if not dec.allowed and rbac_should_enforce():
-        deny = await rbac_guard(
-            http_request=http_request,
-            payload=request if isinstance(request, dict) else None,
-            action="redo",
-            resource_type="run",
-            resource_id=rid,
-            run_id=rid,
-        )
-        if deny:
-            return deny
 
     start = await store.get_run_start_event(run_id=rid)
     if not start:
@@ -2674,25 +2662,19 @@ async def wait_run(run_id: str, request: dict, http_request: Request, rt: Runtim
         if st2 == RunStatus.waiting_approval.value:
             approval_id = await _resolve_approval_request_id(rid=str(run_id), run0=run, evs=events)
             if auto_resume and approval_id and (not replayed):
-                # RBAC: only operator/admin can trigger auto-resume (developer/viewer denied).
+                # 为什么：单次 RBAC — warn 拒绝也 fail-closed 关掉 auto_resume，禁止叠 check+guard
                 try:
-                    from core.security.rbac import check_permission as rbac_check_permission, should_enforce as rbac_should_enforce
-
-                    actor = actor_from_http(http_request, request if isinstance(request, dict) else None)
-                    dec = rbac_check_permission(actor_role=actor.get("actor_role"), action="resume", resource_type="run")
-                    if not dec.allowed:
-                        if rbac_should_enforce():
-                            deny = await rbac_guard(
-                                http_request=http_request,
-                                payload=request if isinstance(request, dict) else None,
-                                action="resume",
-                                resource_type="run",
-                                resource_id=str(run_id),
-                                run_id=str(run_id),
-                            )
-                            if deny:
-                                return deny
-                        # fail-closed: disable auto resume for this call
+                    _allowed, deny = await rbac_decide(
+                        http_request=http_request,
+                        payload=request if isinstance(request, dict) else None,
+                        action="resume",
+                        resource_type="run",
+                        resource_id=str(run_id),
+                        run_id=str(run_id),
+                    )
+                    if deny:
+                        return deny
+                    if not _allowed:
                         auto_resume = False
                 except Exception:
                     # fail-closed

@@ -38,7 +38,7 @@ from core.harness.interfaces.skill import SkillStreamEvent
 from ..interfaces import SkillContext, SkillResult
 
 from core.harness.knowledge.domain_router import DomainRouter
-from core.harness.infrastructure.gates import TraceGate, ContextGate, ResilienceGate, PolicyGate, PolicyDecision
+from core.harness.infrastructure.gates import TraceGate, ContextGate, ResilienceGate, PolicyDecision
 
 from core.harness.kernel.runtime import get_kernel_runtime
 
@@ -99,9 +99,11 @@ async def sys_skill_call(
 
     res_gate = ResilienceGate()
 
-    policy_gate = PolicyGate()
+    # 为什么：懒加载 CoreFacade——模块顶 import 会经 facade→execution→loop→syscall 环死
+    from core.api.core_facade import get_policy_gate
 
-
+    # 为什么：NORM-POLICY-001 — syscall 经 get_policy_gate，禁止直构 PolicyGate()
+    policy_gate = get_policy_gate()
 
     # Start span early so "fast-fail" (missing skill) is still observable.
 
