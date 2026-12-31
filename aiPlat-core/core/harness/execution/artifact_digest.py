@@ -2,7 +2,7 @@
 
 从上游 artifact 抽取 schema/handoff/标题等字段，生成短 digest；
 完整 raw 仅 JIT 引用提示，不默认灌入 prompt。
-语义 digest 仅在确定性覆盖不足时走 ``best_model_for_purpose("factory_digest")``
+语义 digest 仅在确定性覆盖不足时走 ``best_model_for_purpose("clarify")``
 且必须 ``local_only``；无本地模型则保留确定性 digest，禁止外发。
 """
 
@@ -208,7 +208,7 @@ async def maybe_semantic_digest(
         artifact_name: 产物键名。
         artifact: 上游产物。
         det_digest: 已算好的确定性 digest。
-        generate_fn: 测试注入；缺省走 factory_digest + sys_llm_generate。
+        generate_fn: 测试注入；缺省走 clarify + sys_llm_generate。
         coverage_min: 低于此覆盖才调用语义档。
         state: 可选；用于 session_id / token 记账。
 
@@ -253,7 +253,7 @@ async def maybe_semantic_digest(
 async def _semantic_digest_local_only(
     prompt: str, *, state: Optional[Dict[str, Any]] = None
 ) -> str:
-    """选模 factory_digest（local_only）；非 local 则空串。
+    """选模 clarify；非 local 则空串（语义 digest 禁止外发）。
 
     Args:
         prompt: 抽取 prompt。
@@ -265,14 +265,15 @@ async def _semantic_digest_local_only(
         create_selected_adapter,
     )
 
-    model_name = best_model_for_purpose("factory_digest")
+    # 为什么：历史 factory_digest 已 alias→clarify；调用面直接写 canonical purpose
+    model_name = best_model_for_purpose("clarify")
     adapter = create_selected_adapter(model_name=model_name)
     if adapter is None:
         return ""
     route = resolve_route_class(
         trace_context=None, model=adapter, model_name=model_name
     )
-    # 为什么：语义 digest 禁止 external；unknown 同样不外发
+    # 为什么：语义 digest 禁止 external；unknown 同样不外发（不依赖已删的 factory_digest.local_only）
     if str(route or "") != "local":
         _log.debug("semantic digest skipped route_class=%s", route)
         return ""
@@ -283,7 +284,7 @@ async def _semantic_digest_local_only(
         session_id = str(state.get("session_id") or "")
     trace: Dict[str, Any] = {
         "skip_claude_md": True,
-        "purpose": "factory_digest",
+        "purpose": "clarify",
         "route_class": "local",
     }
     # 为什么：语义 digest 是一次性抽取，不要 Memory/ContextBus 全信封（minimal-ok: semantic digest）
@@ -296,6 +297,6 @@ async def _semantic_digest_local_only(
         max_tokens=512,
         gate_mode="minimal",
         inject_context=False,
-        purpose="factory_digest",
+        purpose="clarify",
     )
     return str(getattr(resp, "content", None) or resp or "")

@@ -10,7 +10,11 @@ purpose: SYS_ARCH changelog 超长条目归档（D2；主文件 keep_head=40）
 
 > 由 `scripts/check_sys_arch_changelog_probes.py --apply-archive` 生成；主文件仅保留最近条目。
 
-> 2026-12-15：借口注释基线清零（Lauren P2 weed）——8 处 for-now/workaround 改为诚实意图注释；`excuse_comments_baseline` 8→0；§99b 仍硬拦新增借口。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。probes: n/a。`clause-sync`
+> 2026-12-18：OS Envelope ReAct 会话绑定——`inference._os_envelope_generate_kwargs` 须把 LoopState 对话 `session_id`（及 `tenant_id`）显式传给 `sys_llm_generate`；**禁止**仅用 `trace.run_id` 顶替会话导致 Working/ContextBus 错绑。矩阵审计 `check_os_envelope_audit.py` 扫各族 `verify`。**不改变** `run_id`/`trace_id`/`request_id` 语义（run_id 仍只作执行标识）。probes: n/a。`clause-sync`
+
+---
+
+6-12-15：借口注释基线清零（Lauren P2 weed）——8 处 for-now/workaround 改为诚实意图注释；`excuse_comments_baseline` 8→0；§99b 仍硬拦新增借口。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。probes: n/a。`clause-sync`
 
 ---
 

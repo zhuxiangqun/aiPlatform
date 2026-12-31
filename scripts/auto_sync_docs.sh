@@ -74,13 +74,16 @@ echo "════════════════════════�
 
 _CAND_FILE=$(mktemp)
 {
-    git -C "$WORKSPACE" diff --cached --name-only 2>/dev/null || true
+    # 为什么：--name-only 含 D；删文件再登记会把死路径写回 CAPABILITIES
+    git -C "$WORKSPACE" diff --cached --diff-filter=ACMR --name-only 2>/dev/null || true
     git -C "$WORKSPACE" ls-files --others --exclude-standard 2>/dev/null || true
 } | grep -E '\.(py|tsx|ts)$' | grep -v '\.d\.ts$' | grep -v '^tmp/' | sort -u | while IFS= read -r f; do
     basename="${f##*/}"
     [[ "$basename" == __init__.py ]] && continue
     [[ "$f" == */tests/* || "$f" == tests/* || "$f" == *"/tests/"* ]] && continue
     [[ "$f" == */__pycache__/* ]] && continue
+    # 工作区已删（含 staged delete）不再补登
+    [[ -f "$WORKSPACE/$f" ]] || continue
     case "$f" in
         aiPlat-core/core/*|aiPlat-platform/apps/*|aiPlat-management/frontend/src/*) ;;
         *) continue ;;

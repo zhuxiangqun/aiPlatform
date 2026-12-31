@@ -47,7 +47,7 @@ integration → __init__ → parallel_executor → materials_chat → server →
 integration → __init__ → parallel_executor → materials_chat → server → engine_skills
 integration → __init__ → parallel_executor → materials_chat → server → evaluation_policies
 integration → __init__ → parallel_executor → materials_chat → server → executions_trace
-integration → __init__ → parallel_executor → materials_chat → server → harness_admin
+integration → __init__ → parallel_executor → materials_chat → server → harness
 integration → __init__ → parallel_executor → materials_chat → server → knowledge
 integration → __init__ → parallel_executor → materials_chat → server → learning_misc
 integration → __init__ → parallel_executor → materials_chat → server → memory

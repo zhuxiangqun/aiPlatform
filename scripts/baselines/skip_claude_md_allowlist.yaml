@@ -2,25 +2,25 @@
 # reason: clarify | prompt_skill | propagate | harness_bg | eval | other
 # 新增文件须先论证场景，再登记；禁止按业务 agent_id 推断 skip。
 version: 1
-updated: '2026-12-30'
+updated: '2026-12-31'
 files:
   - path: aiPlat-core/core/apps/agents/service/agent_execution_examples_llm.py
     reason: propagate
     lines: [166]
   - path: aiPlat-core/core/apps/digital_human/service/answer_audit.py
-    reason: other
+    reason: clarify
     lines: [850]
   - path: aiPlat-core/core/apps/digital_human/service/consult_clarify.py
     reason: clarify
     lines: [217]
   - path: aiPlat-core/core/apps/digital_human/service/consult_turn_plan.py
-    reason: other
+    reason: clarify
     lines: [623]
   - path: aiPlat-core/core/apps/digital_human/service/lookup_plan.py
-    reason: other
+    reason: clarify
     lines: [419]
   - path: aiPlat-core/core/apps/digital_human/service/voice_pipeline.py
-    reason: other
+    reason: clarify
     lines: [400, 1461]
   - path: aiPlat-core/core/apps/eval/agent_eval.py
     reason: eval
@@ -35,7 +35,7 @@ files:
     reason: clarify
     lines: [346, 461]
   - path: aiPlat-core/core/apps/fde/service/delivery_plan.py
-    reason: other
+    reason: prompt_skill
     lines: [677]
   - path: aiPlat-core/core/apps/skills/registry.py
     reason: prompt_skill
@@ -53,20 +53,20 @@ files:
     reason: prompt_skill
     lines: [272, 298]
   - path: aiPlat-core/core/harness/execution/artifact_digest.py
-    reason: other
+    reason: clarify
     lines: [284]
   - path: aiPlat-core/core/harness/execution/loop/inference.py
     reason: propagate
     lines: [622]
   - path: aiPlat-core/core/harness/execution/stage_reflection.py
-    reason: other
+    reason: clarify
     lines: [136]
   - path: aiPlat-core/core/harness/infrastructure/gates/approval_reviewer.py
-    reason: other
+    reason: clarify
     lines: [361]
   - path: aiPlat-core/core/harness/memory/manager.py
     reason: harness_bg
     lines: [2631]
   - path: aiPlat-platform/apps/fde/api/fde.py
-    reason: other
+    reason: clarify
     lines: [1343]

@@ -12,8 +12,8 @@ items:
     status: done
     approx_entries: 0
     notes: >-
-      clause-sync：假平行改名后 live=0；真双挂载路由去重（core playbook /
-      harness_admin 重复路径）另开产品 PR，不在本 ratchet 挂账。
+      clause-sync：假平行改名后 live=0；harness_admin 未挂载副本已删。
+      core playbook 与 platform misc/playbook 真双入口另开产品 PR。
   - id: policy_single_check
     path: scripts/baselines/policy_single_check_allowlist.yaml
     priority: P1
@@ -25,12 +25,17 @@ items:
     priority: P1
     approx_entries: 22
     status: open
-    notes: 合法 skip 须 reason；收敛=改 slim/full 或删位点
+    notes: >-
+      合法 skip 须 reason；2026-12-31 other 9→0（clarify/prompt_skill 重分类完毕）。
+      仍 open：位点总数未降，收敛=改 slim/full 或删 skip。
   - id: purpose_profiles
     path: scripts/baselines/purpose_profiles_baseline.yaml
     priority: P1
     status: open
-    notes: 同职 purpose 净增已 STRICT；存量 alias 化逐步清
+    notes: >-
+      同职 purpose 净增已 STRICT；2026-12-31 移除 overlay factory_digest 键，
+      artifact_digest 直写 clarify；_PURPOSE_ALIAS 保留兼容。
+      存量 grandfathered 仅剩 agent_creation。
   - id: reactloop_allowlist
     path: scripts/baselines/reactloop_allowlist.yaml
     priority: P2
