@@ -25,8 +25,8 @@ items:
   title: 平台经 CoreFacade；能力入口唯一
   class: process
   mechanize: P1
-  notes: check_platform_corefacade.py 已接线 §99i/Phase 43e（存量0硬拦）；「是否同一能力」语义仍 checklist+PR
-    证据块；enforce=guard 另开 PR；Phase F 保留 checklist（语义残差）
+  notes: Phase I：enforce=guard（CoreFacade §99i + 同签名平行入口 ratchet §99u /
+    check_capability_entry_uniqueness + baseline）；业务「是否同一能力」PR 证据仍可补；class=process
 - id: NORM-RUNTIME-002
   title: 线性编排走 PipelineEngine/ReActLoop
   class: process

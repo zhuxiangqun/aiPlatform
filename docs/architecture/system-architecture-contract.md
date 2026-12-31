@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2026-12-31：质量保证 Phase I——NORM-API-001 `enforce=guard`（`check_capability_entry_uniqueness` 同签名平行入口 ratchet §99u）+ G3 有第二 human write collaborator 时 `defect_gate_independence` 自动要求非作者 Approve（solo 仍允许自签且不算达标）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-30：工厂 `factory_*` purpose 别名进既有 `code_gen`（`best_model_for_purpose` / `_resolve_llm_purpose`，禁止平行 `purpose_profiles`）；内核去掉中文角色展示表（NORM-KERNEL-001）；learning LLM 模板迁 `apps/learning/prompts`；core `/workbench/fde-dashboard` 经 CoreFacade `dispatch("fde_dashboard")`，禁止 `from apps.fde`。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 > 2026-12-30：质量保证 Phase D/D+——`contract_probes`（§99q）+ SYS_ARCH changelog 强制 `probes:` 与超长归档（§99r / `check_sys_arch_changelog_probes`）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-30：质量保证闭环批准 v1.1（Phase A + B0）——§0 裁决与 G3 分模式 / break-glass / hard_invariant-only guard 占比；`norm_index` touch_globs 补全；purpose_profiles 存量 baseline + ratchet WARNING；dual register 门。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
@@ -58,7 +59,7 @@ review_cycle: 90d
 > 2026-12-18：OS Envelope ReAct 会话绑定——`inference._os_envelope_generate_kwargs` 须把 LoopState 对话 `session_id`（及 `tenant_id`）显式传给 `sys_llm_generate`；**禁止**仅用 `trace.run_id` 顶替会话导致 Working/ContextBus 错绑。矩阵审计 `check_os_envelope_audit.py` 扫各族 `verify`。**不改变** `run_id`/`trace_id`/`request_id` 语义（run_id 仍只作执行标识）。probes: n/a。`clause-sync`
 > 2026-12-15：借口注释基线清零（Lauren P2 weed）——8 处 for-now/workaround 改为诚实意图注释；`excuse_comments_baseline` 8→0；§99b 仍硬拦新增借口。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。probes: n/a。`clause-sync`
 > 2026-12-15：`fde_notifier` 同步入口对齐 MessagingGateway async API；无通道配置早退，禁止丢弃裸协程。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。probes: n/a。`clause-sync`
-> 2026-12-15：`srs_delivery_review/compliance_presets.json` 为评估合规勾选字面量 SSOT；前端 `compliancePresets.json` 镜像；bootstrap 注入 understand-spec；禁前端别名表归一。不改变 run_id/trace_id/request_id、鉴权透传或生产选模语义。probes: n/a。`clause-sync`
+> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
@@ -73,7 +74,7 @@ review_cycle: 90d
 2. **执行细则**：子仓 `CLAUDE.md` > 根 `CLAUDE.md`。  
 3. **新行为**：必须以**已同步**的规范裁决；代码现状只触发 `clause-sync` 义务，**不豁免新违规**（与「审计对比时以代码搜索确认能力有无」互补，不矛盾）。  
 4. **审计「缺不缺能力」**：以代码搜索证据为准，禁止仅凭设计文档推断缺失。  
-5. **G3 合入诚实性（分模式）**：存在第二 write collaborator 时为 `independent_review_mode`（非作者 Approve 必达才算 G3 达标）；否则 `solo_maintainer_mode`（允许自签但须记 `solo_self_approved`，G3 **可见但未独立保证**，不算达标）。  
+5. **G3 合入诚实性（分模式）**：存在第二 write collaborator 时为 `independent_review_mode`（CI 自动要求非作者 Approve 才算 G3 达标；自签合入 = 未保证）；否则 `solo_maintainer_mode`（允许自签但须记 `solo_self_approved`，G3 **可见但未独立保证**，不算达标）。  
 6. **紧急豁免（break-glass）**：须 CI 可机读记录 `reason` / `owner` / `expires_on`；禁止直接注释或删除守卫；过期未复核升 ERROR。  
 7. **`enforce=guard` 占比**：只统计 `class=hard_invariant`；禁止为冲指标把 `process`/`intent` 改成弱 guard。
 

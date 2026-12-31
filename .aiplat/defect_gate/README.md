@@ -33,7 +33,8 @@ python3 scripts/defect_gate_validate.py
 python3 scripts/defect_gate_independence.py
 ```
 
-Needs an `APPROVED` review from someone other than the PR author when the repo
-has another human write collaborator. Solo maintainers (only the author has
-write) pass without that Approve. Workflow: `.github/workflows/defect-gate.yml`
-(also runs on `pull_request_review`).
+With ≥2 human write collaborators, CI **automatically** requires an `APPROVED`
+review from someone other than the PR author (`independent_review_mode`). Solo
+maintainers pass without that Approve (not G3-guaranteed). If the collaborator
+list is unknown, set `AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1` to force.
+Workflow: `.github/workflows/defect-gate.yml` (also runs on `pull_request_review`).

@@ -173,6 +173,16 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 | 收口 | 计划度量：hard_invariant_guard≥85%、checklist≤5、touch_globs=0、legacy=0、replay≥4/5 均已达标；G3 solo 仍「未独立保证」 |
 | 非目标 | 不默认开启 G3 硬独立审查；超预算先优化再 STRICT |
 
+## Phase I（本切片：`chore/quality-guarantee-api001-g3`）
+
+| 项 | 交付 |
+|----|------|
+| NORM-API-001 | `enforce=guard`：`check_capability_entry_uniqueness.py`（同名 def + 参数重叠≥3 平行入口 ratchet + baseline）+ 既有 CoreFacade 门；§99u + Phase 43p |
+| checklist | 5→4（保留 `POLICY-001` / `CONTENT-003` / `HITL-001` / `GATE-001`） |
+| G3 自动 hard | 有第二 human write collaborator → `independent_review_mode` 自动要求非作者 Approve（`defect_gate_independence`）；solo 仍允许自签且不算达标 |
+| posture | `g3_guaranteed=true` 当且仅当 `g3_mode=independent_review_mode` |
+| 非目标 | 不把剩余 4 条 process checklist 强改 hard_invariant；不伪造第二协作者 |
+
 ## 裁决（A1 摘要）
 
 1. 架构边界 / 跨层契约：以 `docs/`（含本契约）为准。  
@@ -194,4 +204,5 @@ P0 内先落地本文件「必须修正」五条；其余按排期：B 先 WARNI
 - [x] Phase F checklist ≤5（`chore/quality-guarantee-phase-f`）  
 - [x] Phase G replay ≥4/5 + 夹具（`chore/quality-guarantee-phase-g`）  
 - [x] Phase H ci_gate_duration + 收口（`chore/quality-guarantee-phase-h`）  
+- [x] Phase I NORM-API-001 升 guard + G3 第二协作者自动 hard（`chore/quality-guarantee-api001-g3`）  
 

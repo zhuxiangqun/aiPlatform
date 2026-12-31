@@ -1191,6 +1191,27 @@ else
     head -20 /tmp/aiplat_ci_gate_dur.txt 2>/dev/null | sed 's/^/   /'
 fi
 
+# ── §99u: 同一能力入口唯一 ratchet（NORM-API-001；默认 STRICT）──
+# 同名 def + 参数重叠≥3 的平行入口净增；AIPLAT_CAP_ENTRY_STRICT=0 降 WARNING。
+echo -n "§99u: capability-entry uniqueness: "
+if [ "${AIPLAT_CAP_ENTRY_STRICT:-1}" = "0" ]; then
+    _CE_CMD=(python3 scripts/check_capability_entry_uniqueness.py --warn-only)
+else
+    _CE_CMD=(python3 scripts/check_capability_entry_uniqueness.py --strict)
+fi
+if "${_CE_CMD[@]}" >/tmp/aiplat_cap_entry.txt 2>&1; then
+    if grep -q '^WARNING:' /tmp/aiplat_cap_entry.txt 2>/dev/null; then
+        echo "⚠️ (set AIPLAT_CAP_ENTRY_STRICT=1 to hard-fail)"
+        head -10 /tmp/aiplat_cap_entry.txt 2>/dev/null | sed 's/^/   /'
+    else
+        echo "✅"
+    fi
+else
+    echo "❌"
+    FAIL=1
+    head -20 /tmp/aiplat_cap_entry.txt 2>/dev/null | sed 's/^/   /'
+fi
+
 # ── §73: Capability consumer verification (replaces deprecated caller_verify.sh) ──
 # Phase 2.5 method-level wiring runs in phase_check.sh (method_verify.sh + wiring tests).
 echo -n "§73: capability consumers wired: "

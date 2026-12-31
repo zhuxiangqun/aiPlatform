@@ -1,11 +1,12 @@
 name: Defect Gate
 
-# PR check "Zero-findings receipt".
-# Early-stage default: non-author GitHub Approve is NOT required
-# (scripts/defect_gate_independence.py). Local push/PR still uses
-# receipt.json via defect_gate_validate.py.
-# To restore hard unlock: set repo/Actions env
-# AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1
+# PR check "Zero-findings receipt" (G3 / Phase I).
+# - ≥2 human write collaborators → independent_review_mode: non-author
+#   APPROVED required automatically (scripts/defect_gate_independence.py).
+# - solo maintainer → soft; self-approve allowed (not G3-guaranteed).
+# - Optional force when collaborator list unknown:
+#   AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1
+# Local push/PR still uses receipt.json via defect_gate_validate.py.
 on:
   pull_request:
     branches: [main]
@@ -25,7 +26,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-      - name: Defect gate independence (early-stage soft by default)
+      - name: Defect gate independence (auto-hard when second write collaborator)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE: ${{ vars.AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE || '0' }}
@@ -36,7 +37,7 @@ jobs:
         if: always()
         run: |
           if [[ -f .aiplat/defect_gate/receipt.json ]]; then
-            python3 -c "import json; d=json.load(open('.aiplat/defect_gate/receipt.json')); print('author_receipt status=', d.get('status'), 'findings=', d.get('findings_count'), 'diff=', str(d.get('diff_sha256',''))[:12], '(local discipline; CI non-author Approve soft by default)')"
+            python3 -c "import json; d=json.load(open('.aiplat/defect_gate/receipt.json')); print('author_receipt status=', d.get('status'), 'findings=', d.get('findings_count'), 'diff=', str(d.get('diff_sha256',''))[:12], '(local discipline; CI auto-hard with second write collaborator)')"
           else
             echo "author receipt absent (ok for CI; required only for local push/PR hook)"
           fi

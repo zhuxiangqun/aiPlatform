@@ -1,0 +1,20 @@
+# NORM-API-001：同名 def + 参数重叠≥3 的平行入口存量（ratchet）
+# 净增 pair 默认 STRICT；收敛后从此文件删除对应 key
+version: 1
+updated: '2026-12-31'
+pairs:
+  - key: default_http_transport|aiPlat-core/core/apps/eval/service/security_dynamic_p13.py|aiPlat-platform/builder/artifact_authz_smoke.py
+    name: default_http_transport
+    overlap: ['body', 'headers', 'method', 'url']
+  - key: export_playbook|aiPlat-core/core/api/routers/playbook.py|aiPlat-platform/apps/misc/api/playbook.py
+    name: export_playbook
+    overlap: ['cleanup_rules', 'id', 'industry', 'name', 'ontology', 'pipelines', 'policies', 'skills', 'tags', 'version']
+  - key: get_reports|aiPlat-platform/apps/eval/api/code_review_gold.py|aiPlat-platform/apps/eval/api/xiaozhu_answer_gold.py
+    name: get_reports
+    overlap: ['_auth', 'limit', 'tenant_id']
+  - key: reject_suggestion|aiPlat-core/core/api/routers/wiki.py|aiPlat-core/core/harness/knowledge/knowledge_ontology.py
+    name: reject_suggestion
+    overlap: ['reason', 'reviewer', 'suggestion_id']
+  - key: update_hook|aiPlat-core/core/api/routers/harness.py|aiPlat-core/core/api/routers/harness_admin.py
+    name: update_hook
+    overlap: ['hook_id', 'request', 'rt']

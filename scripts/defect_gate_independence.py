@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """CI check for required job "Zero-findings receipt".
 
-默认（初期试错）：**不**强制非作者 GitHub Approve，检查直接 PASS。
+G3 分模式（质量保证 v1.1 / Phase I）：
+- **有第二 human write collaborator** → ``independent_review_mode``：自动要求
+  非作者 APPROVED（无需再设 env）。
+- **solo** → ``solo_maintainer_mode``：允许自签；即使
+  ``AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1`` 仍 PASS。
+- collaborator 列表未知时：仅当显式 ``AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1``
+  才硬拦（兼容旧 CI / 离线）。
+
 本地仍靠 `defect_gate_validate.py` + receipt.json 约束 push/PR。
-
-恢复硬门禁（有第二写协作者时须非作者 APPROVED）：
-
-    AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1
-
-Solo-maintainer：即使开启硬门禁，无其他 write collaborator 时仍 PASS。
 """
 
 from __future__ import annotations
@@ -113,12 +114,8 @@ def check_independence(
     approvers = non_author_approvers(reviews, author)
     if approvers:
         return True, f"non-author APPROVED by: {', '.join(approvers)}"
-    if not require_non_author_approve():
-        return (
-            True,
-            "early-stage: non-author Approve not required "
-            "(set AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1 to enforce)",
-        )
+
+    others: Optional[List[str]] = None
     if write_collaborators is not None:
         others = [
             u
@@ -131,10 +128,26 @@ def check_independence(
                 f"solo maintainer ({author}): non-author Approve N/A "
                 "(no other human write collaborator)",
             )
+
+    # 第二写协作者存在 → 自动 hard（independent_review_mode）；
+    # collaborator 未知时仅 env=1 硬拦。
+    auto_hard = bool(others)
+    if not (auto_hard or require_non_author_approve()):
+        return (
+            True,
+            "early-stage: non-author Approve not required "
+            "(second write collaborator auto-enforces; or set "
+            "AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1)",
+        )
+    reason = (
+        "independent_review_mode (second write collaborator)"
+        if auto_hard
+        else "AIPLAT_DEFECT_GATE_REQUIRE_NON_AUTHOR_APPROVE=1"
+    )
     return (
         False,
         f"needs APPROVED review from someone other than {author} "
-        "(author-signed receipt.json does not unlock CI)",
+        f"[{reason}; author-signed receipt.json does not unlock CI]",
     )
 
 
