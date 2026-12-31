@@ -1,0 +1,18 @@
+# NORM-RUNTIME-002：允许实例化 ReActLoop( 的生产文件
+# reason: definition_facade | pipeline | optimizer | trainer | other
+# 新增须论证为何不走 PipelineEngine；LangGraph 仅透明化。
+version: 1
+updated: '2026-12-30'
+files:
+  - path: aiPlat-core/core/apps/finetune/rl_trainer.py
+    reason: trainer
+    lines: [985]
+  - path: aiPlat-core/core/harness/execution/loop/_facade.py
+    reason: definition_facade
+    lines: [278]
+  - path: aiPlat-core/core/harness/memory/profile_builder.py
+    reason: optimizer
+    lines: [469, 609]
+  - path: aiPlat-core/core/harness/optimization/prompt_optimizer.py
+    reason: optimizer
+    lines: [183]

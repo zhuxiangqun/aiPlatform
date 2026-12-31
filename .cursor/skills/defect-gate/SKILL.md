@@ -104,7 +104,9 @@ Schema (must match exactly):
   "note": "brief residual risk if any",
   "norm_checklist_pass": "not_applicable",
   "arch_guard_pass": false,
-  "norm_ids_checked": []
+  "norm_ids_checked": [],
+  "scope": "non-sensitive",
+  "scope_reason": "why this PR is docs-only, non-sensitive, or fully reviewed"
 }
 ```
 
@@ -123,6 +125,7 @@ Rules for the file:
   - `arch_guard_pass`: `true` | `false` (true only after arch_guard green)
   - `norm_ids_checked`: matched `NORM-*` ids (may be `[]` when not_applicable)
   - STRICT by default; `AIPLAT_NORM_CHECKLIST_STRICT=0` makes missing fields WARNING only.
+  - **Sensitive scope (Phase C / 修正 #4):** if the merge diff touches `harness/**`, `policy_gate*`, `model_injection.py`, or `api/routers/**`, set `scope=sensitive-full` and `scope_reason` (≥8 chars). Optional `sensitive_paths_reviewed` must list every sensitive path. Do not use `docs-only` / `non-sensitive` to skip those files. `AIPLAT_SENSITIVE_SCOPE_STRICT=0` is warn-only.
 
 ## Hard stops
 

@@ -1,0 +1,6 @@
+# NORM-CONTENT-003：workflow config.prompt 正文指纹 grandfather
+# 新增多行 config.prompt 应迁 prompt_extra / AGENT.md / prompt_loader；
+# 与 AGENT/SKILL 撞指纹禁止。
+version: 1
+updated: '2026-12-30'
+fingerprints: []

@@ -33,7 +33,9 @@ norms:
   - CLAUDE.md#12-模型解析中心化
   - docs/architecture/plans/quality-guarantee-closed-loop.md
   class: process
-  enforce: agent_checklist
+  enforce: guard
+  guards:
+  - script:scripts/check_purpose_profiles_ratchet.py
   agent_checks:
   - 改 llm_profile / purpose_profiles 前：优先调权重与 weakness_areas，勿新开同职 purpose
   - 选模只走 best_model_for_purpose → unified_pipeline；不另写一套路由
@@ -44,9 +46,8 @@ norms:
   - '**/model_injection.py'
   - '**/generation_protocol.py'
   notes: >-
-    B0 script:scripts/check_purpose_profiles_ratchet.py（WARNING）；
-    baseline scripts/baselines/purpose_profiles_baseline.yaml。
-    class=process 不得为冲 hard_invariant guard 占比改 enforce=guard。
+    Phase F：机械门已 STRICT（§99e）；baseline purpose_profiles_baseline.yaml；
+    失败用例 test_purpose_profiles_ratchet。class 仍为 process（不计入 hard_invariant 占比）。
 - id: NORM-MODEL-003
   title: Core 不直连厂商 LLM SDK
   source:
@@ -77,12 +78,18 @@ norms:
   source:
   - CLAUDE.md#核心约束每次注入保持短
   class: process
-  enforce: agent_checklist
+  # Phase F：机械门 STRICT（§99j）；平行框架依赖见 NORM-RUNTIME-001
+  enforce: guard
+  guards:
+  - script:scripts/check_reactloop_allowlist.py
   agent_checks:
   - 无分支/无断点需求勿硬套 Agent 循环
   - 编排唯一走 PipelineEngine/ReActLoop；LangGraph 仅透明化
+  - 新 ReActLoop( 实例化须登记 reactloop_allowlist.yaml 或改走 PipelineEngine
   touch_globs:
   - '**/harness/execution/**'
+  - '**/check_reactloop_allowlist.py'
+  - '**/reactloop_allowlist.yaml'
 - id: NORM-RUNTIME-003
   title: Platform 禁直构引擎
   source:
@@ -256,13 +263,20 @@ norms:
   source:
   - CLAUDE.md#10-API入口唯一性
   class: process
+  # 机械投影：check_platform_corefacade（禁 harness 直导 / PipelineEngine()）；「同一能力」语义仍 checklist
   enforce: agent_checklist
+  guards:
+  - script:scripts/check_platform_corefacade.py
+  - arch_guard:§99i
+  - arch_guard:platform_harness_direct_import
+  - arch_guard:platform_no_direct_engine
   agent_checks:
   - 新增能力前 grep 已有实现，禁止平行入口
   - platform 只经 CoreFacade；不直 new PipelineEngine
   touch_globs:
   - '**/core/api/core_facade.py'
   - '**/aiPlat-platform/**'
+  - '**/check_platform_corefacade.py'
 - id: NORM-API-002
   title: execute 路径唯一性
   source:
@@ -299,13 +313,20 @@ norms:
   source:
   - CLAUDE.md#11-审批单次检查
   class: process
+  # 机械投影：check_policy_single_check（位点 allowlist）；运行时「只判一次」仍 checklist
   enforce: agent_checklist
+  guards:
+  - script:scripts/check_policy_single_check.py
+  - arch_guard:§99k
   agent_checks:
   - 同一请求同一资源权限检查整链只一次，委托 PolicyGate
   - 上游只做身份注入，不做权限判断
+  - 新权限判定位点须登记 policy_single_check_allowlist 或收敛到 PolicyGate
   touch_globs:
   - '**/policy_gate*'
   - '**/auth/**'
+  - '**/check_policy_single_check.py'
+  - '**/policy_single_check_allowlist.yaml'
 - id: NORM-CONTENT-001
   title: 禁 router/apps 硬编码多行 Prompt
   source:
@@ -346,43 +367,62 @@ norms:
   source:
   - CLAUDE.md#内容归属规范
   class: process
+  # 机械投影：workflow config.prompt 指纹；SOP/格式归属仍 checklist
   enforce: agent_checklist
+  guards:
+  - script:scripts/check_workflow_prompt_fingerprint.py
+  - arch_guard:§99l
   agent_checks:
   - SOP 只在 AGENT.md；输出格式/反模式只在 SKILL.md
   - 域数据走 ontology/registry；prompt 正文走 prompt_loader；权限配置在 platform
   - 禁止把同一份 SOP/格式同时写进 workflow JSON 与 Agent/Skill
+  - 新增多行 config.prompt 须迁 prompt_extra/AGENT/prompt_loader 或登记 baseline
   touch_globs:
   - '**/AGENT.md'
   - '**/SKILL.md'
   - '**/prompt_loader.py'
   - '**/boundary_rules.yaml'
+  - '**/check_workflow_prompt_fingerprint.py'
+  - '**/workflow_prompt_fingerprint_baseline.yaml'
+  - '**/workflow*.yaml'
+  - '**/workflow*.json'
 - id: NORM-MGMT-001
   title: 管理端菜单/角色可见性归属管理平面
   source:
   - CLAUDE.md#业务应用模块目录规范
   - docs/architecture/system-architecture-contract.md
   class: process
-  enforce: agent_checklist
+  # Phase F：机械门 STRICT（§99m）
+  enforce: guard
+  guards:
+  - script:scripts/check_mgmt_menu_plane.py
   agent_checks:
   - ROLE_MENUS / 侧边栏可见性定义在 management 平面，不沉到 core/infra
   - 改菜单分组先对管理端布局与权限权威，勿在 harness 硬编码菜单
+  - 新 core/infra 菜单可见性标识须登记 mgmt_menu_plane_allowlist 或迁回 management
   touch_globs:
   - '**/AppLayout.tsx'
   - '**/ROLE_MENUS*'
   - '**/boundary_rules.yaml'
   - '**/management/**'
+  - '**/check_mgmt_menu_plane.py'
+  - '**/mgmt_menu_plane_allowlist.yaml'
 - id: NORM-DOC-001
   title: 新公共符号同步 CAPABILITIES + registry
   source:
   - CLAUDE.md#强制规则代码变更必须同步文档
   class: process
-  enforce: agent_checklist
+  enforce: guard
+  guards:
+  - script:scripts/check_dual_capability_register.py
   agent_checks:
   - 新增 public 符号：AIPLAT_CAPABILITIES.md 与 capability_registry.yaml 同批更新
   - 宣称完成前跑缺陷门禁与相关验证矩阵
   touch_globs:
   - '**/AIPLAT_CAPABILITIES.md'
   - '**/capability_registry.yaml'
+  notes: >-
+    Phase F：G5 双写门 + auto_register --check-only；失败用例 test_check_dual_capability_register。
 - id: NORM-DOC-002
   title: CLAUDE 证据声明可验证
   source:
@@ -558,13 +598,18 @@ norms:
   source:
   - CLAUDE.md#20-新能力成本阶梯
   class: process
-  enforce: agent_checklist
+  # Phase F：机械门 STRICT（§99g；>3 硬拦，默认任一无 caller 硬拦）
+  enforce: guard
+  guards:
+  - script:scripts/check_footprint_ladder.py
   agent_checks:
   - 新增能力按阶梯 1→6；跳级须在 PR 论证
   - 一次提交勿批量新建 3+ 无 caller 文件
   touch_globs:
   - '**/core/harness/**'
   - '**/core/engine/**'
+  - '**/check_footprint_ladder.py'
+  - '**/footprint_ladder_allowlist.txt'
 - id: NORM-COST-002
   title: 成本阶梯脚本投影
   source:
@@ -584,36 +629,83 @@ norms:
   - CLAUDE.md#核心约束每次注入保持短
   - .cursor/skills/defect-gate/SKILL.md
   class: process
+  # 机械投影：敏感 scope + break_glass 过期 + C4 fallback；独立审查过程仍 checklist
   enforce: agent_checklist
+  guards:
+  - script:scripts/defect_gate_validate.py
+  - script:scripts/check_break_glass.py
+  - script:scripts/check_security_review_fallback.py
+  - script:scripts/contract_probes/run_all.py
+  - script:scripts/check_sys_arch_changelog_probes.py
+  - script:scripts/check_quality_guarantee_replay.py
+  - script:scripts/report_quality_guarantee_posture.py
+  - arch_guard:§99o
+  - arch_guard:§99p
+  - arch_guard:§99q
+  - arch_guard:§99r
+  - arch_guard:§99s
+  - arch_guard:§99t
   agent_checks:
   - 宣称完成/开 PR/push 前：独立缺陷审查 + defect_gate_validate.py
   - 架构守卫绿 ≠ 规范门 / 缺陷门通过；回执区分 arch_guard_pass 与 norm_checklist_pass
+  - 敏感路径须 scope=sensitive-full 全覆盖或缩小 diff；禁止 30% 抽样
+  - 紧急豁免只走 .aiplat/break_glass YAML（reason/owner/expires_on/gates）；禁止注释/删守卫
+  - 改敏感面须跑 contract_probes（G2）；勿只靠 changelog 过门
+  - SYS_ARCH 敏感 changelog 须 probes: 字段；超长迁 archive（D2）
+  - replay 集须 ≥4/5 填满且夹具绿（Phase G）
+  - ci_gate_duration 超预算先优化；STRICT 仅 AIPLAT_CI_GATE_DURATION_STRICT=1（Phase H）
   touch_globs:
   - '**/*'
+  - '**/defect_gate_validate.py'
+  - '**/check_break_glass.py'
+  - '**/check_security_review_fallback.py'
+  - '**/break_glass.schema.md'
+  - '**/contract_probes/**'
+  - '**/contract_probes_golden.yaml'
+  - '**/check_sys_arch_changelog_probes.py'
+  - '**/check_quality_guarantee_replay.py'
+  - '**/quality_guarantee_replay_prs.yaml'
+  - '**/report_quality_guarantee_posture.py'
+  - '**/system-architecture-contract.md'
+  - '**/archive/sys-arch-changelog.md'
 - id: NORM-INJECT-001
   title: skip_claude_md 使用边界
   source:
   - CLAUDE.md#skip_claude_md-使用规范
   class: process
-  enforce: agent_checklist
+  # Phase F：机械门 STRICT（§99h）
+  enforce: guard
+  guards:
+  - script:scripts/check_skip_claude_md_allowlist.py
   agent_checks:
   - 写代码/改仓库强制 full 注入；禁止按业务 Agent 名推断 skip
   - 仅澄清对话与 prompt-type Skill 允许 skip_claude_md
+  - 新生产位点须登记 skip_claude_md_allowlist.yaml（reason）或改用 slim
   touch_globs:
   - '**/harness/syscalls/llm.py'
   - '**/trace_context*'
+  - '**/check_skip_claude_md_allowlist.py'
+  - '**/skip_claude_md_allowlist.yaml'
 - id: NORM-HITL-001
   title: Factory/HITL 执行面诚实性
   source:
   - CLAUDE.md
   class: process
+  # 机械投影：check_hitl_l1_reason_codes（L1 金标 + HITL wait 测试锚点）；constraint retry 语义仍 checklist
   enforce: agent_checklist
+  guards:
+  - script:scripts/check_hitl_l1_reason_codes.py
+  - arch_guard:§99n
   agent_checks:
   - 改 pipeline orchestrate / stage 时核对 constraint retry 与 HITL wait 不被覆盖
   - 前端 L1 标签与后端 reason_code 对齐，禁止误标未配置
+  - 新 drop_reason / L1 文案须更新 hitl_l1_reason_codes_golden 或对齐 FE 映射
   touch_globs:
   - '**/harness/execution/**'
   - '**/pages/App/Factory/**'
+  - '**/decision_shadow/**'
+  - '**/check_hitl_l1_reason_codes.py'
+  - '**/hitl_l1_reason_codes_golden.yaml'
 - id: NORM-KB-001
   title: Platform KB 不自建解析/嵌入缓存平行路径
   source:
@@ -662,7 +754,7 @@ norms:
   - arch_guard:synthesis_version_lock
   touch_globs:
   - '**/harness/execution/**'
-  notes: 与 NORM-RUNTIME-002（agent_checklist）互补；本条挂机械 arch_guard
+  notes: 与 NORM-RUNTIME-002（enforce=guard / ReActLoop allowlist）互补；本条挂机械 arch_guard
 - id: NORM-OBS-001
   title: 可观测性与诊断接线
   source:

@@ -1,0 +1,38 @@
+# NORM-HITL-001：L1 reason / drop_reason 金标
+# unconfigured_codes → FE 必须标「未配置」；must_not_unconfigured → 禁止误标
+# hitl_wait_tests → HITL wait 回归测试路径（存在性锚点）
+version: 1
+updated: '2026-12-30'
+backend_drop_reasons:
+  - api_error:*
+  - bad_response
+  - decision_shadow_unavailable
+  - disabled
+  - empty_choice
+  - endpoint_empty
+  - http_*
+  - invalid_choice
+  - invalid_payload
+  - kind_empty
+  - no_answers
+  - no_choice_answer
+  - ollaya_drop
+  - ollaya_endpoint_unconfigured
+  - state_empty
+frontend_exact_codes:
+  - endpoint_down
+  - endpoint_empty
+  - error
+  - judge_off
+  - ollaya_endpoint_unconfigured
+  - skip_l1
+  - unconfigured
+unconfigured_codes:
+  - endpoint_empty
+  - ollaya_endpoint_unconfigured
+  - unconfigured
+must_not_unconfigured:
+  - endpoint_down
+hitl_wait_tests:
+  - aiPlat-core/core/tests/unit/test_harness/test_run_stages_hitl_wait.py
+  - aiPlat-core/core/tests/unit/test_harness/test_hitl_run_stages_wait.py

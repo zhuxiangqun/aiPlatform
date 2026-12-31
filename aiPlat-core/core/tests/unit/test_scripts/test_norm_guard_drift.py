@@ -33,14 +33,17 @@ def test_map_full_cover_and_clean_drift():
 
 
 def test_model_sample_no_purpose_fork_guard():
-    """NORM-MODEL-002 仅 checklist；不引入 purpose 分叉 arch_guard。"""
+    """NORM-MODEL-002 机械门走 purpose ratchet 脚本；不引入 purpose 分叉 arch_guard。"""
     report = _load("report_norm_guard_p0")
     data = report._load_yaml(report.INDEX_PATH)
     norms = {n["id"]: n for n in data.get("norms") or []}
     m2 = norms["NORM-MODEL-002"]
-    assert m2["enforce"] == "agent_checklist"
+    assert m2["class"] == "process"
+    assert m2["enforce"] == "guard"
     assert m2.get("agent_checks")
-    assert not m2.get("guards")
+    guards = m2.get("guards") or []
+    assert any("check_purpose_profiles_ratchet.py" in str(g) for g in guards)
+    assert not any(str(g).startswith("arch_guard:") for g in guards)
     m1 = norms["NORM-MODEL-001"]
     assert m1["enforce"] == "guard"
     for g in m1["guards"]:

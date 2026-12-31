@@ -1,0 +1,18 @@
+# Phase D / G2：契约语义探针 golden（首期 WARNING；STRICT 后再 FAIL）
+version: 1
+updated: '2026-12-30'
+run_id_semantics:
+  anchor_files:
+    - aiPlat-core/core/harness/execution/loop/inference.py
+auth_passthrough:
+  required_headers:
+    - X-AIPLAT-REQUEST-ID
+    - X-AIPLAT-TENANT-ID
+    - X-AIPLAT-ACTOR-ID
+  doc: docs/standards/规范-platform-鉴权与身份透传.md
+  code_paths:
+    - aiPlat-platform/api/rest/routes.py
+    - aiPlat-platform/api/routers/gateway.py
+notes: |
+  probe_core_facade_only 复用 check_platform_corefacade（无平行扫描）。
+  probe_session_vs_run 钉信封 kwargs；全仓 OS envelope 仍走 check_os_envelope_bypass。
