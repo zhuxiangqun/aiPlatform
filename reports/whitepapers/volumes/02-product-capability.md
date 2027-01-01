@@ -4,19 +4,19 @@ volume_id: product-capability
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2027-01-01T01:19:36Z"
+generated_at: "2027-01-01T01:48:35Z"
 audience: "产品负责人、技术评估者、客户技术链"
 core_question: "能解决什么问题？能力边界在哪？"
 priority: P1
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "f0c466705bf0a7a1a5260da76f9bfea8201650090d534e7db42b15422cb5e599"
+caps_sha256: "6afd4959b0302199fd21e6fd8f937be8dbe063f2d9afc367f70f2c343649c1cf"
 scores_sha256: "bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=f0c466705bf0a7a1a5260da76f9bfea8201650090d534e7db42b15422cb5e599 scores_sha256=bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2 -->
+<!-- volume_stamp id=product-capability suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=6afd4959b0302199fd21e6fd8f937be8dbe063f2d9afc367f70f2c343649c1cf scores_sha256=bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2 -->
 
 # aiPlat 产品能力白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 能解决什么问题？能力边界在哪？ |
 | 优先级 | P1 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2027-01-01T01:19:36Z` |
-| CAPABILITIES sha256 | `f0c466705bf0…` |
+| 生成时间 (UTC) | `2027-01-01T01:48:35Z` |
+| CAPABILITIES sha256 | `6afd4959b030…` |
 | assessment-scores sha256 | `bd7da6b9e880…` |
 
 ## 1. 本卷论证目标
@@ -1329,7 +1329,7 @@ _(节选；全文见权威源)_
 | 记忆子系统 | 40 | 55 | 1 | 96 |
 | 知识引擎（本体） | 291 | 641 | 25 | 957 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
-| 知识基础设施 | 32 | 0 | 60 | 92 |
+| 知识基础设施 | 32 | 0 | 62 | 94 |
 | Agent 系统 | 252 | 913 | 2 | 1167 |
 | Skill 系统 | 202 | 114 | 47 | 363 |
 | 安全与治理 | 156 | 75 | 36 | 267 |
@@ -1370,7 +1370,7 @@ _(节选；全文见权威源)_
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2926** | **3009** | **286** | **6221** |
+| **总计** | **2926** | **3009** | **288** | **6223** |
 
 ### 3.2 上手路径（节选）
 

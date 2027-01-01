@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6221
+total_capabilities: 6223
 last_updated: 2027-01-01
 version: "30.22"
 auto_sync: true
@@ -1886,6 +1886,8 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | ------ | ------ | :---: | ------ | ------ |
+| knowledge_action | `harness/knowledge/knowledge_action.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| _bg_tasks | `harness/knowledge/_bg_tasks.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | context_bus | `harness/knowledge/context_bus.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | query_guard | `harness/knowledge/query_guard.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | orchestrated_retrieval | `harness/knowledge/orchestrated_retrieval.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -1962,7 +1964,7 @@ scan_hash: 8f9548ec24f4
 | Knowledge Markings | harness/knowledge/knowledge_markings.py | ✅ | 知识标记与权限 | 已合入 |
 | Knowledge Ontology | harness/knowledge/knowledge_ontology.py | ✅ | 知识本体管理 | 已合入 |
 | Knowledge Action | harness/knowledge/knowledge_action.py | ✅ | 知识操作 | 已合入 |
-| Knowledge Validator | apps/evaluation/knowledge_validator.py | ✅ | 知识条目校验 | 已合入 |
+| Knowledge Validator | apps/evaluation/knowledge_validator.py | ✅ | 知识条目校验 ；harness 经 CoreFacade | 已合入 |
 | Knowledge ABox Builder | harness/knowledge/knowledge_abox_builder.py | ✅ | A-Box (实例) 构建 | 已合入 |
 | Knowledge Evolution LLM | apps/evaluation/knowledge_evolution_llm.py | ✅ | 知识进化 LLM 驱动 | 已合入 |
 | SceneModel | apps/evaluation/scene_model.py | ✅ | 场景模型 | 已合入 |
@@ -4244,7 +4246,7 @@ scan_hash: 8f9548ec24f4
 | 记忆子系统 | 40 | 55 | 1 | 96 |
 | 知识引擎（本体） | 291 | 641 | 25 | 957 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
-| 知识基础设施 | 32 | 0 | 60 | 92 |
+| 知识基础设施 | 32 | 0 | 62 | 94 |
 | Agent 系统 | 252 | 913 | 2 | 1167 |
 | Skill 系统 | 202 | 114 | 47 | 363 |
 | 安全与治理 | 156 | 75 | 36 | 267 |
@@ -4285,9 +4287,9 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2926** | **3009** | **286** | **6221** |
+| **总计** | **2926** | **3009** | **288** | **6223** |
 
-> 人工确认占比：**2926/6221 = 47.0%**（回执 3009 + 待确认 286 不计认证）。
+> 人工确认占比：**2926/6223 = 47.0%**（回执 3009 + 待确认 288 不计认证）。
 > 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2926** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 

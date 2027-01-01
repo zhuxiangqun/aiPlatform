@@ -47,7 +47,8 @@ def sys_ontology_context(
         result["contradicted_entities"] = _get_contradicted(onto)
 
     try:
-        from core.apps.evaluation.knowledge_validator import validate_all
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import validate_all
         report = validate_all(collection_id=collection_id)
         result["health_score"] = report.score
         result["axiom_violations"] = [

@@ -1,5 +1,5 @@
 # F2 residual harness→apps imports (non-shim). Ratchet: only NEW edges fail.
-# regenerated 2027-01-01 after provenance→CoreFacade; count=146
+# regenerated 2027-01-01 after knowledge_validator→CoreFacade; count=141
 harness/evo_compute/__init__.py	apps/evaluation
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_baseline
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_coverage
@@ -73,14 +73,11 @@ harness/integration/agent.py	apps/agents/action_bridge
 harness/integration/graph.py	apps/ops/smoke/e2e
 harness/knowledge/__init__.py	apps/evaluation/model_audit
 harness/knowledge/__init__.py	apps/evaluation/model_fingerprint
-harness/knowledge/_bg_tasks.py	apps/evaluation/knowledge_validator
 harness/knowledge/cross_domain_bridge.py	apps/evaluation/triple_scanner
 harness/knowledge/domain_router.py	apps/evaluation/domain_maturity
 harness/knowledge/domain_router.py	apps/evaluation/scenario_selector
-harness/knowledge/knowledge_action.py	apps/evaluation/knowledge_validator
 harness/knowledge/knowledge_action.py	apps/evaluation/knowledge_writeback
 harness/knowledge/knowledge_ontology.py	apps/evaluation/knowledge_evolution_llm
-harness/knowledge/knowledge_ontology.py	apps/evaluation/knowledge_validator
 harness/knowledge/retriever.py	apps/evaluation/retrieval_quality_gate
 harness/knowledge/sqlite_retriever.py	apps/document/converters/_mineru
 harness/knowledge/wiki_engine.py	apps/evaluation/active_synthesis
@@ -90,7 +87,6 @@ harness/knowledge/wiki_engine.py	apps/evaluation/knowledge_growth
 harness/knowledge/wiki_engine.py	apps/evaluation/wiki_health_rules
 harness/knowledge/wiki_engine.py	apps/evaluation/wiki_quality_monitor
 harness/knowledge/wiki_engine.py	apps/evaluation/wiki_structured_query
-harness/knowledge/wiki_retriever.py	apps/evaluation/knowledge_validator
 harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/confidence_calibration
 harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/constraint_layers
 harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/extractor
@@ -132,7 +128,6 @@ harness/syscalls/graph_validate.py	apps/evaluation/ontology_validator
 harness/syscalls/multimodal.py	apps/multimodal
 harness/syscalls/ontology.py	apps/evaluation/fact_query_audit
 harness/syscalls/ontology_context.py	apps/evaluation/fact_query_audit
-harness/syscalls/ontology_context.py	apps/evaluation/knowledge_validator
 harness/syscalls/ontology_reason.py	apps/evaluation/path_planner
 harness/syscalls/ontology_reason.py	apps/evaluation/scoring_engine
 harness/syscalls/retrieval.py	apps/evaluation/constraint_layers

@@ -13377,7 +13377,7 @@ domains:
         module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
       - symbol: TripleStore
         type: class
-        signature: 'Simple in-memory triple store with basic pattern matching.'
+        signature: 'TripleStore；wiki_retriever 经 CoreFacade。'
         module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
       - symbol: RuleTrigger
         type: enum
@@ -13405,7 +13405,7 @@ domains:
         module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
       - symbol: run_full_inference
         type: function
-        signature: 'Run all inference rules and return structured results.'
+        signature: 'run_full_inference(...)；wiki_retriever 经 CoreFacade。'
         module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
       - symbol: OntologyPatterns
         type: dataclass
@@ -13413,7 +13413,7 @@ domains:
         module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
       - symbol: detect_ontology_patterns
         type: function
-        signature: 'Scan current Wiki data and detect patterns not covered by T-Box.'
+        signature: 'detect_ontology_patterns(...)；knowledge_ontology 经 CoreFacade。'
         module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
       - symbol: load_metrics_cache
         type: function
@@ -13433,7 +13433,7 @@ domains:
         module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
       - symbol: compute_ontology_metrics
         type: function
-        signature: 'Compute four-dimension ontology health metrics.'
+        signature: 'compute_ontology_metrics(...)；_bg_tasks 经 CoreFacade。'
         module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
       - symbol: validate_a1
         type: function
@@ -13461,7 +13461,7 @@ domains:
         module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
       - symbol: validate
         type: function
-        signature: 'Run all axiom validators against the current A-Box.'
+        signature: 'validate(...)；sys_ontology_context/action 经 CoreFacade。'
         module: aiPlat-core/core/apps/evaluation/knowledge_validator.py
       - symbol: query_transitive_network
         type: function

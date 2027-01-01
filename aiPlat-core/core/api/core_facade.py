@@ -10267,6 +10267,66 @@ from core.apps.evaluation.provenance import (  # noqa: boundary
     ProvenanceTracker,
     get_provenance_tracker,
 )
+# F2: knowledge_validator → apps/evaluation — harness wiki/ontology 经 CoreFacade（禁直导）
+from core.apps.evaluation.knowledge_validator import (  # noqa: boundary
+    TripleStore,
+    ValidationIssue,
+    ValidationReport,
+    _short,
+    compute_ontology_metrics,
+    detect_ontology_patterns,
+    run_full_inference,
+    validate as _knowledge_validate,
+)
+
+
+def validate_all(*, collection_id: str = "") -> ValidationReport:
+    """全库公理校验（兼容旧 validate_all 调用面；collection_id 预留）。
+
+    Args:
+        collection_id: 集合 id（当前走全局 ontology 单例；保留形参防断调用方）。
+
+    Returns:
+        ValidationReport。
+    """
+    _ = collection_id  # 形参保留：历史 API 带 collection_id
+    return _knowledge_validate()
+
+
+def validate_entity(entity_uri: str, onto: Any = None) -> Dict[str, Any]:
+    """单实体公理校验包装（旧 validate_entity 符号不存在）。
+
+    Args:
+        entity_uri: 实体 URI。
+        onto: 可选 KnowledgeOntology；默认全局单例。
+
+    Returns:
+        is_valid / issues / axiom_violations 字典。
+    """
+    report = _knowledge_validate(onto)
+    uri = str(entity_uri or "")
+    matched = [
+        v
+        for v in (report.violations or [])
+        if uri and uri in [str(e) for e in (getattr(v, "entities", None) or [])]
+    ]
+    issues = [
+        {
+            "axiom_id": getattr(v, "axiom_id", ""),
+            "severity": getattr(v, "severity", ""),
+            "description": getattr(v, "description", ""),
+        }
+        for v in matched
+    ]
+    return {
+        "is_valid": not any(str(getattr(v, "severity", "")) == "error" for v in matched),
+        "issues": issues,
+        "axiom_violations": issues,
+    }
+
+
+# 对外别名：harness/路由可 from core.api.core_facade import validate
+validate = _knowledge_validate
 
 # F2-28..37: evaluation app-surface anchors for method_verify on relocate
 from core.apps.evaluation.self_heal_gate import HealLogEntry, SelfHealGate  # noqa: boundary
