@@ -294,7 +294,8 @@ class EvolutionEngine:
 
         try:
 
-            from core.apps.learning import get_auto_learner
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import get_auto_learner
 
             learner = get_auto_learner()
 
@@ -310,7 +311,8 @@ class EvolutionEngine:
 
             # Curator: skill lifecycle maintenance (P1-A2)
             try:
-                from core.apps.learning.skill_curator import SkillCurator
+                # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                from core.api.core_facade import SkillCurator
                 curator_report = await SkillCurator().run_if_idle()
                 if curator_report:
                     result["curator"] = {
@@ -336,7 +338,8 @@ class EvolutionEngine:
 
         try:
 
-            from core.apps.learning.skill_simulator import SkillSimulator
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import SkillSimulator
 
             sim = SkillSimulator()
 
@@ -734,7 +737,8 @@ class EvolutionEngine:
 
         try:
 
-            from core.apps.learning.feedback_radar import get_feedback_radar
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import get_feedback_radar
 
             radar = get_feedback_radar()
 
@@ -817,7 +821,8 @@ class EvolutionEngine:
     async def _do_agent_refinement(self) -> Dict[str, Any]:
         """第14步: 扫描所有 Agent → 生成 AGENTS.md 优化建议."""
         try:
-            from core.apps.learning.agent_refiner import AgentRefiner
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import AgentRefiner
             refiner = AgentRefiner()
             result = refiner.run(lookback_days=7)
             refined = result.get("refined", 0)

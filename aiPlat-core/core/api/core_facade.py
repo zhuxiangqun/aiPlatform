@@ -10495,6 +10495,8 @@ from core.apps.learning.success_generalizer import (  # noqa: boundary
     SuccessGeneralizer,
     get_success_generalizer,
 )
+# F2: pipeline_engine 历史符号 get_generalizer → 与 get_success_generalizer 同入口
+get_generalizer = get_success_generalizer
 from core.apps.learning.learn_nudge_hook import create_learn_nudge_hook  # noqa: boundary
 from core.apps.learning.agent_refiner import (  # noqa: boundary
     AgentDiagnostic,
@@ -10502,6 +10504,11 @@ from core.apps.learning.agent_refiner import (  # noqa: boundary
     submit_refinement_suggestion,
 )
 from core.apps.learning.apply_mature_refinements import apply_mature_refinements  # noqa: boundary
+# F2: learning_ontology → apps/learning — harness react_learning 经 CoreFacade（禁直导）
+from core.apps.learning.learning_ontology import (  # noqa: boundary
+    load_learner_profile,
+    save_learner_profile,
+)
 
 from core.apps.learning.feedback_radar import (  # noqa: boundary
     FeedbackRadar,

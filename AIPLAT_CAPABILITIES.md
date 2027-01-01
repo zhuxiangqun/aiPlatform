@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6223
+total_capabilities: 6224
 last_updated: 2027-01-01
 version: "30.22"
 auto_sync: true
@@ -787,7 +787,7 @@ scan_hash: 8f9548ec24f4
 | ReActRoutingMixin | `harness/execution/loop/react_routing.py` | ✅ | routing_id / 候选快照 / strict_eval / explain emit；ReActLoop 多重继承；生成物适用：**已接线** | 本批 |
 | ReActDispatchMixin | `harness/execution/loop/react_dispatch.py` | ✅ | skill/tool dispatch、eager finalize、`_commit_react_finish`；ReActLoop 多重继承；生成物适用：**已接线** | 本批 |
 | ReActAcceptanceMixin | `harness/execution/loop/react_acceptance.py` | ✅ | acceptance gate / coding veto / done_verify seal abort；ReActLoop 多重继承；生成物适用：**已接线** | 本批 |
-| ReActLearningMixin | `harness/execution/loop/react_learning.py` | ✅ | 交互落库 / AutoLearner / CMM feed / 用户事实抽取；ReActLoop 多重继承；生成物适用：**已接线** | 本批 |
+| ReActLearningMixin | `harness/execution/loop/react_learning.py` | ✅ | 交互落库 / AutoLearner / CMM feed / 用户事实抽取；ReActLoop 多重继承；harness→learning 经 CoreFacade（F2 121→108）；生成物适用：**已接线** | 本批 |
 | ReActStepMixin | `harness/execution/loop/react_step.py` | ✅ | reason→act→observe 单步编排 / streak·drift / self-correct；ReActLoop 多重继承；生成物适用：**已接线** | 本批 |
 | ReActCatalogMixin | `harness/execution/loop/react_catalog.py` | ✅ | tools/skills 预算化清单（`_build_tools_desc` / `_build_skills_desc`）；ReActLoop 多重继承；生成物适用：**已接线** | 本批 |
 | pipeline_crystallize | `harness/execution/pipeline_crystallize.py` | ✅ | `crystallize_skill` / `append_agent_learning` 自 pipeline_engine 迁出；引擎薄委托；生成物适用：**已接线** | 本批 |
@@ -2461,7 +2461,7 @@ scan_hash: 8f9548ec24f4
 | Skill Corpus syscalls（agentic skill router） | `harness/syscalls/skill_corpus.py`（`sys_skill_corpus_search` / `inspect` / `select`） | ✅ | 可搜索含 disabled 的 skill 语料 → 检视元数据 → 显式 select 取正文并审计；生成物不适用（引擎横切 syscall） | 已合入 |
 | unrealized_side_effect | management/lint_rules/side_effects.py | ✅ | prompt 声明 write/network 且无 handler → lint error（不一键编造 handler） | 已合入 |
 | 滑动窗口衰减追踪 | apps/skills/registry.py | ✅ | recent_pass_rate + decayed_at | 已合入 |
-| AutoLearner | `apps/learning/auto_learner.py` | ✅ | 失败分析→SkillDraft→审批→注册 | 已合入 |
+| AutoLearner | `apps/learning/auto_learner.py` | ✅ | 失败分析→SkillDraft→审批→注册；harness 经 CoreFacade（F2 121→108） | 已合入 |
 | AutoLearner.simulate confidence uplift | `apps/learning/auto_learner.py` | ✅ | 神经层：模拟 pass_rate≥0.8 抬升 confidence，使 `process_pending(0.9)` 可达；simulate 不直接 approve；生成物适用：不适用 | 本批 |
 | SkillRouting | harness/routing/skill_routing.py | ✅ | Canary/A-B/Shadow/Auto-Rollback | 已合入 |
 | SkillRouting weight persist | `harness/routing/skill_routing.py`（`~/.aiplat/routing/skill_weights.json`；`AIPLAT_SKILL_WEIGHT_PERSIST`） | ✅ | `/routing/learn` 调权落盘，重启后 hydrate 保 ReAct skill 排序；生成物适用：不适用（引擎横切） | 本批 |
@@ -2749,6 +2749,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| hook_manager | `harness/infrastructure/hooks/hook_manager.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | action_store | `harness/infrastructure/action_store.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | action_execution | `harness/infrastructure/action_execution.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | os_sandbox | `aiPlat-infra/infra/exec/os_sandbox.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -2853,8 +2854,8 @@ scan_hash: 8f9548ec24f4
 | tool_evolution_min_samples | `core/harness/optimization/tool_evolution.py` | ✅ | 同模块 helper（`core/harness/optimization/tool_evolution.py`）；对外入口见同目录已认证符号；生成物适用：已接线 | 本批 |
 | ChannelAdapters | `aiPlat-app/channels/adapters/` | ✅ | 多渠道扩展: Discord/WeCom/Email/DingTalk/WhatsApp/Lark/Teams/Signal/Matrix/Mattermost/Line/QQ/Reddit/GitHub/SMS/GoogleChat/HomeAssistant/IRC/Ntfy (P1-A4 + 2026-08-23/24/25 广度延伸 7→22，对齐 Hermes 22 收官) | 已合入 |
 | ChannelDispatcher | `aiPlat-app/channels/adapter.py` | ✅ | 统一调度 22 渠道 (3 内置 + 19 扩展) | 已合入 |
-| LearnNudgeHook | `core/apps/learning/learn_nudge_hook.py` | ✅ | 会话内实时学习触发 (POST_OBSERVE, P1-A1) | 已合入 |
-| SkillCurator | `core/apps/learning/skill_curator.py` | ✅ | 技能生命周期维护 active→stale→archived (P1-A2) | 已合入 |
+| LearnNudgeHook | `core/apps/learning/learn_nudge_hook.py` | ✅ | 会话内实时学习触发 (POST_OBSERVE, P1-A1)；harness 经 CoreFacade（F2） | 已合入 |
+| SkillCurator | `core/apps/learning/skill_curator.py` | ✅ | 技能生命周期维护 active→stale→archived (P1-A2)；harness 经 CoreFacade（F2） | 已合入 |
 | model_feedback / record_model_quality | `harness/routing/model_feedback.py` | ✅ | 审计→盘上台账 + **QualityTracker.update(normalized)**（选模已读）；非 production_write；生成物适用：不适用 | 本批 |
 | trajectory_collector | `apps/digital_human/service/trajectory_collector.py` | ✅ | P1-2 闭环：轨迹→ShareGPT 数据集（export_sharegpt_dataset → ~/.aiplat/training） | 已合入 |
 | research 文档新鲜度守卫 | `scripts/check_research_docs_freshness.py` | ✅ | Rule 6：状态标记矛盾检测 + 符号引用验证 + 最后验证时间戳对账（--ci 阻断） | 已合入 |
@@ -2888,7 +2889,7 @@ scan_hash: 8f9548ec24f4
 | SkillSimulator | apps/learning/skill_simulator.py | ✅ | Docker沙盒预检，pass≥80% | 已合入 |
 | SFT AutoTrigger | apps/finetune/auto_trigger.py | ✅ | ≥100条+quality≥0.8→自动生成SFT数据集 | 已合入 |
 | HITL 反馈记忆回路 | `harness/infrastructure/approval/manager.py:878` + `apps/learning/auto_learner.py:278` | ✅ | 拒绝原因→ExperienceVectorCache→enrich_skill_draft 错题本检索 | 已合入 |
-| SuccessGeneralizer | apps/learning/success_generalizer.py | ✅ | ≥85% hot skill → 参数抽象 → 跨运行验证 → GeneralizedRule | 已合入 |
+| SuccessGeneralizer | apps/learning/success_generalizer.py | ✅ | ≥85% hot skill → 参数抽象 → 跨运行验证 → GeneralizedRule；`get_generalizer` Facade 别名；harness 经 CoreFacade（F2 121→108） | 已合入 |
 | Feedback Loops | harness/feedback_loops/ | ✅ | local + prod + push 三通道 | 已合入 |
 | ImplicitFeedback | services/implicit_feedback.py | ✅ | 复制/选中/追问/重复 行为信号 | 已合入 |
 | inject_priority_hint_overlay / build_priority_overlay | `services/implicit_feedback.py` + `harness/syscalls/llm.py` | ✅ | 神经层：隐式反馈 EMA → ephemeral LLM overlay（样本门控；非 certified / 非 production_write）；生成物适用：不适用（横切提示） | 本批 |
@@ -4251,7 +4252,7 @@ scan_hash: 8f9548ec24f4
 | Skill 系统 | 202 | 114 | 47 | 363 |
 | 安全与治理 | 156 | 75 | 36 | 267 |
 | 可观测性 | 30 | 14 | 1 | 45 |
-| 模型基础设施 | 46 | 7 | 8 | 61 |
+| 模型基础设施 | 46 | 7 | 9 | 62 |
 | 部署与运维 | 22 | 1 | 3 | 26 |
 | 扩展与学习 | 143 | 57 | 1 | 201 |
 | Gate 系统 | 115 | 90 | 1 | 206 |
@@ -4287,9 +4288,9 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2926** | **3009** | **288** | **6223** |
+| **总计** | **2926** | **3009** | **289** | **6224** |
 
-> 人工确认占比：**2926/6223 = 47.0%**（回执 3009 + 待确认 288 不计认证）。
+> 人工确认占比：**2926/6224 = 47.0%**（回执 3009 + 待确认 289 不计认证）。
 > 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2926** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 

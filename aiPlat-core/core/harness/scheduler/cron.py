@@ -408,7 +408,8 @@ async def register_builtin_jobs() -> None:
         if not await _acquire_lock("apply_refinements", ttl=600):
             return
         try:
-            from core.apps.learning.apply_mature_refinements import apply_mature_refinements
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import apply_mature_refinements
             result = await apply_mature_refinements()
             if result["applied"] > 0:
                 logger.info("Applied %d mature refinements (backups: %d, errors: %d)",
@@ -426,7 +427,8 @@ async def register_builtin_jobs() -> None:
         if not await _acquire_lock("kpi_aggregation", ttl=300):
             return
         try:
-            from core.apps.learning.kpi_tracker import get_kpi_tracker
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import get_kpi_tracker
             tracker = get_kpi_tracker()
             scores = await tracker.aggregate_daily_metrics()
             if scores:

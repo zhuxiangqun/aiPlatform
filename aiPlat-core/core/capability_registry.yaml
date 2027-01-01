@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5282
+total_capabilities: 5283
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -8334,7 +8334,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1398
+    caps_count: 1399
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -12165,7 +12165,7 @@ domains:
         module: aiPlat-core/core/apps/learning/experience_vector.py
       - symbol: create_learn_nudge_hook
         type: function
-        signature: 'Create the learn-nudge hook (POST_OBSERVE phase, low priority).'
+        signature: 'Create the learn-nudge hook (POST_OBSERVE phase, low priority)；harness 经 CoreFacade（F2 121→108）'
         module: aiPlat-core/core/apps/learning/learn_nudge_hook.py
       - symbol: GeneralizedRule
         type: dataclass
@@ -12177,8 +12177,12 @@ domains:
         module: aiPlat-core/core/apps/learning/success_generalizer.py
       - symbol: get_success_generalizer
         type: function
-        signature: '获取 success_generalizer。'
+        signature: '获取 success_generalizer；Facade 另暴露 get_generalizer 别名；harness 经 CoreFacade（F2 121→108）'
         module: aiPlat-core/core/apps/learning/success_generalizer.py
+      - symbol: get_generalizer
+        type: function
+        signature: 'get_success_generalizer 历史别名（CoreFacade）；pipeline_engine 经 Facade（F2 121→108）'
+        module: aiPlat-core/core/api/core_facade.py
       - symbol: SuggestionType
         type: enum
         signature: 'SuggestionType。'
@@ -13565,11 +13569,11 @@ domains:
         module: aiPlat-core/core/apps/learning/learning_ontology.py
       - symbol: save_learner_profile
         type: function
-        signature: 'save_learner_profile。'
+        signature: 'save_learner_profile；harness 经 CoreFacade（F2 121→108）'
         module: aiPlat-core/core/apps/learning/learning_ontology.py
       - symbol: load_learner_profile
         type: function
-        signature: 'load_learner_profile。'
+        signature: 'load_learner_profile；harness 经 CoreFacade（F2 121→108）'
         module: aiPlat-core/core/apps/learning/learning_ontology.py
       - symbol: save_chapter_content
         type: function

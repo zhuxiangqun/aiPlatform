@@ -1,5 +1,5 @@
 # F2 residual harness→apps imports (non-shim). Ratchet: only NEW edges fail.
-# regenerated 2027-01-01 after media_pack_*→CoreFacade; count=121
+# regenerated 2027-01-01 after learning→CoreFacade; count=108
 harness/evo_compute/__init__.py	apps/evaluation
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_baseline
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_coverage
@@ -8,11 +8,6 @@ harness/evo_compute/canary_bridge.py	apps/ops/deployment/canary
 harness/evo_compute/evolution_engine.py	apps/agents/kpi_agent
 harness/evo_compute/evolution_engine.py	apps/finetune/auto_trigger
 harness/evo_compute/evolution_engine.py	apps/finetune/rl_trainer
-harness/evo_compute/evolution_engine.py	apps/learning
-harness/evo_compute/evolution_engine.py	apps/learning/agent_refiner
-harness/evo_compute/evolution_engine.py	apps/learning/feedback_radar
-harness/evo_compute/evolution_engine.py	apps/learning/skill_curator
-harness/evo_compute/evolution_engine.py	apps/learning/skill_simulator
 harness/evo_compute/evolution_engine.py	apps/ops/deployment/canary
 harness/evo_compute/evolution_engine.py	apps/value/value_calculator
 harness/evo_compute/evolution_engine.py	apps/workbench/spec_lifecycle
@@ -28,15 +23,11 @@ harness/execution/loop/base.py	apps/evaluation/eval_runner
 harness/execution/loop/base.py	apps/evaluation/eval_types
 harness/execution/loop/react_acceptance.py	apps/evaluation/workbench
 harness/execution/loop/react_dispatch.py	apps/evaluation/online_sample
-harness/execution/loop/react_learning.py	apps/learning
-harness/execution/loop/react_learning.py	apps/learning/learning_ontology
 harness/execution/loop/react_step.py	apps/evaluation/drift_detector
 harness/execution/pipeline_engine.py	apps/evaluation/eval_runner
 harness/execution/pipeline_engine.py	apps/evaluation/postprocess
 harness/execution/pipeline_engine.py	apps/evaluation/repo_map
 harness/execution/pipeline_engine.py	apps/evaluation/wiki_indexer
-harness/execution/pipeline_engine.py	apps/learning
-harness/execution/pipeline_engine.py	apps/learning/success_generalizer
 harness/execution/pipeline_engine.py	apps/workbench/spec_lifecycle
 harness/execution/pipeline_eval.py	apps/evaluation/ab_optimizer
 harness/execution/pipeline_eval.py	apps/evaluation/compare
@@ -48,8 +39,6 @@ harness/execution/pipeline_quality.py	apps/evaluation/knowledge_quality
 harness/execution/true_test_runtime.py	apps/multimodal/media_ops
 harness/infrastructure/gates/audit_trail_gate.py	apps/evaluation/audit_rules
 harness/infrastructure/hooks/hook_manager.py	apps/evaluation/eval_types
-harness/infrastructure/hooks/hook_manager.py	apps/learning/learn_nudge_hook
-harness/infrastructure/hooks/on_error_reflector.py	apps/learning
 harness/infrastructure/semantic_gateway.py	apps/evaluation/term_resolver
 harness/integration/__init__.py	apps/evaluation/auto
 harness/integration/__init__.py	apps/evaluation/coverage_gate
@@ -103,8 +92,6 @@ harness/optimization/tool_bootstrap.py	apps/ops/deployment/deploy_engine
 harness/scheduler/cron.py	apps/evaluation/auto_garden
 harness/scheduler/cron.py	apps/evaluation/conversation_ingestor
 harness/scheduler/cron.py	apps/evaluation/rag_diagnostics_collector
-harness/scheduler/cron.py	apps/learning/apply_mature_refinements
-harness/scheduler/cron.py	apps/learning/kpi_tracker
 harness/syscalls/code_intel_syscall.py	apps/evaluation/security_view
 harness/syscalls/graph_extract.py	apps/evaluation/class_mapper
 harness/syscalls/graph_extract.py	apps/evaluation/property_extractor

@@ -170,7 +170,8 @@ async def _save_pipeline_knowledge_to_wiki(state: dict, config: Any) -> None:
 async def _safe_generalize_skill(engine: Any, skill_id: str, state: dict) -> None:
     """Fire-and-forget generalization — never blocks pipeline, never crashes."""
     try:
-        from core.apps.learning.success_generalizer import get_generalizer
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import get_generalizer
         generalizer = get_generalizer()
         if hasattr(generalizer, 'generalize_async'):
             await generalizer.generalize_async(skill_id, str(state.get("description", "")))
@@ -1830,7 +1831,8 @@ async def _trigger_pipeline_auto_learner(
 ) -> None:
     """Trigger AutoLearner + PatternAccumulator + ExperienceVector on pipeline failure."""
     try:
-        from core.apps.learning import get_auto_learner
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import get_auto_learner
         learner = get_auto_learner()
         draft = learner.analyze_failure(
             error=error[:500],
@@ -1882,7 +1884,8 @@ async def _notify_pipeline_failure(state: PipelineState) -> None:
 async def _generalize_pipeline_success(state: PipelineState) -> None:
     """Generalize successful pipeline execution into reusable rules (fire-and-forget)."""
     try:
-        from core.apps.learning.success_generalizer import get_success_generalizer
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import get_success_generalizer
         sg = get_success_generalizer()
         agent_id = str(state.get("agent_id", ""))
         stages = state.get("stages", [])
