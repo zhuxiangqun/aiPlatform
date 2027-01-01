@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2027-01-02T02:15:09+08:00",
+  "reviewed_at": "2027-01-02T07:43:10+08:00",
   "base_ref": "origin/main",
-  "merge_base": "f3a1fa0528c19085cd6fcf1feb5c07ce8dcda634",
-  "diff_sha256": "0ee8a330b91d91eb3d64c1b42d773fde98435e3c2859bed0c5082448c3a175b5",
-  "head_sha": "cca49f7b145bf9e1a4257e04309adf2738736295",
+  "merge_base": "6fd1f80746b6f540cd0b2e9abd172db1e57fd2c3",
+  "diff_sha256": "c5fb52695d4774fdc39ecabfc5a680a6a0a4b7a47a7223fcf79d33a614b74c63",
+  "head_sha": "21e744b7ca4777bf37c038e32353b5d1f3c757c8",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,15 +16,13 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "solo_self_approved. A1 P0 + fingerprint v3 (mtime roundtrip/_hash backfill/no _size) + SYS_ARCH Resource EventBus clause-sync. Residual: TTL/coverage/workflow/LW.",
+  "note": "solo_self_approved. CG-6/DEF-08: graph_memory_ttl_seconds (AIPLAT_GRAPH_TTL default 60); cap/code early-hit; clear/GraphSync still invalidate. Residual: coverage/workflow/LW.",
   "scope": "sensitive-full",
-  "scope_reason": "reviewed all harness sensitive paths in merge diff (cap/code graph persist, graph_sync, Resource EventBus)",
+  "scope_reason": "review all 3 sensitive path(s) in merge diff",
   "norm_checklist_pass": true,
   "norm_ids_checked": [
     "NORM-LAYER-002",
     "NORM-KERNEL-001",
-    "NORM-KERNEL-002",
-    "NORM-MGMT-001",
     "NORM-DOC-001",
     "NORM-DOC-003",
     "NORM-DOC-004",
@@ -38,11 +36,8 @@
   ],
   "arch_guard_pass": true,
   "sensitive_paths_reviewed": [
-    "aiPlat-core/core/harness/knowledge/cap_graph_persist.py",
     "aiPlat-core/core/harness/knowledge/capability_graph.py",
     "aiPlat-core/core/harness/knowledge/code_graph.py",
-    "aiPlat-core/core/harness/knowledge/code_graph_persist.py",
-    "aiPlat-core/core/harness/knowledge/graph_sync.py",
-    "aiPlat-core/core/harness/observability/events/__init__.py"
+    "aiPlat-core/core/harness/knowledge/graph_sync.py"
   ]
 }
