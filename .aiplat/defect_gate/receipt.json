@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2027-01-01T14:25:00+08:00",
+  "reviewed_at": "2027-01-01T15:00:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "a49acf19b569d7f5bd30669bde4a62e20feca8a2",
-  "diff_sha256": "839503e13abf9375347a4b3bb37ae5792f9d40f82ae3aee75478b87acf3cbff8",
-  "head_sha": "012f85d6e72fa4813140a54ea4ad2eb7241188d8",
+  "merge_base": "acbeabbcb79867b60f800e1fefc353b10dfa5756",
+  "diff_sha256": "854d75da634cba8a8ab5ad1728199a22c92f54fa5b1c4420963572cac516287b",
+  "head_sha": "15c1b3342cb6c1ebd7b74c58838dd18f6660d1d8",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,11 +16,12 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Import-only rewire of media_pack_api/contracts (+ lazy URL_DOWNLOAD_FAIL_MARKERS) via CoreFacade; pack semantics unchanged. solo_self_approved.",
+  "note": "Import-only learning→CoreFacade rewire + get_generalizer alias; learning semantics unchanged. solo_self_approved.",
   "scope": "sensitive-full",
-  "scope_reason": "review all 10 sensitive path(s) in merge diff",
+  "scope_reason": "review all 6 sensitive path(s) in merge diff",
   "norm_checklist_pass": true,
   "norm_ids_checked": [
+    "NORM-MODEL-003",
     "NORM-RUNTIME-002",
     "NORM-RUNTIME-003",
     "NORM-LAYER-002",
@@ -42,15 +43,11 @@
   ],
   "arch_guard_pass": true,
   "sensitive_paths_reviewed": [
-    "aiPlat-core/core/harness/execution/app_page_skill_inject.py",
-    "aiPlat-core/core/harness/execution/factory_artifact_sanitize.py",
-    "aiPlat-core/core/harness/execution/factory_fix_plan.py",
-    "aiPlat-core/core/harness/execution/pipeline_skill_runner.py",
-    "aiPlat-core/core/harness/execution/prd_gate_loader.py",
-    "aiPlat-core/core/harness/execution/prd_quality_gate.py",
-    "aiPlat-core/core/harness/execution/true_test_runtime.py",
-    "aiPlat-core/core/harness/maintenance/asset_admit.py",
-    "aiPlat-core/core/harness/maintenance/asset_boundary.py",
-    "aiPlat-core/core/harness/maintenance/asset_compat.py"
+    "aiPlat-core/core/harness/evo_compute/evolution_engine.py",
+    "aiPlat-core/core/harness/execution/loop/react_learning.py",
+    "aiPlat-core/core/harness/execution/pipeline_engine.py",
+    "aiPlat-core/core/harness/infrastructure/hooks/hook_manager.py",
+    "aiPlat-core/core/harness/infrastructure/hooks/on_error_reflector.py",
+    "aiPlat-core/core/harness/scheduler/cron.py"
   ]
 }
