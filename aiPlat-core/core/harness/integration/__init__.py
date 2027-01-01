@@ -51,6 +51,7 @@ def _ensure_di():
             return _discovery_get()
 
         def _skill_registry_factory():
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
             from core.api.core_facade import get_skill_registry  # noqa
             return get_skill_registry()
 
@@ -72,6 +73,7 @@ def _ensure_di():
 
         def _subagent_coordinator_factory():
             from core.apps.agents.subagent.coordinator import get_subagent_coordinator  # noqa
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
             from core.api.core_facade import create_agent, get_tool_registry
             return get_subagent_coordinator(
                 create_agent_fn=create_agent,
@@ -1648,7 +1650,8 @@ class HarnessIntegration:
                 except Exception:
                     recent_payloads = []
 
-                from core.apps.ops.canary.escalation import (
+                # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                from core.api.core_facade import (
                     change_id_for_canary,
                     consecutive_failures_from_reports,
                     should_escalate,
@@ -1664,7 +1667,8 @@ class HarnessIntegration:
                     new_consecutive_failures=streak,
                 ):
                     change_id = change_id_for_canary(str(req.target_id))
-                    from core.apps.ops.canary.recommendation import recommend_action
+                    # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                    from core.api.core_facade import recommend_action
 
                     action, action_reason = recommend_action(gated_report if isinstance(gated_report, dict) else {})
                     approval_rc_id = None
@@ -1787,7 +1791,8 @@ class HarnessIntegration:
                     # Link into release-candidate change-control stream (if provided)
                     if approval_rc_id and candidate_id:
                         try:
-                            from core.apps.ops.canary.escalation import change_id_for_release_candidate
+                            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                            from core.api.core_facade import change_id_for_release_candidate
 
                             rc_change_id = change_id_for_release_candidate(candidate_id)
                             await store.add_syscall_event(

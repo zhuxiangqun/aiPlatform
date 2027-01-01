@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from core.apps.ops.deployment.canary import SkillRouter, get_skill_router
 from core.harness.evo_compute.status import advance_candidate_status
 
 
@@ -25,7 +24,7 @@ def _honesty(*, production_write: bool = False) -> Dict[str, Any]:
 
 def _resolve_router(
     *,
-    router: Optional[SkillRouter] = None,
+    router: Optional[Any] = None,
     use_global_router: bool = False,
 ) -> tuple:
     """解析路由器与是否生产写。
@@ -33,6 +32,10 @@ def _resolve_router(
     Returns:
         (router, production_write, source)
     """
+    # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）。
+    # 延迟导入避免 facade→evo_compute_suite→canary_bridge 环。
+    from core.api.core_facade import SkillRouter, get_skill_router
+
     if router is not None:
         return router, False, "injected"
     if use_global_router:
@@ -49,7 +52,7 @@ def request_evo_canary_cutover(
     actor: str = "evo-canary",
     evidence_ref: str = "d3-canary",
     from_status: str = "approved",
-    router: Optional[SkillRouter] = None,
+    router: Optional[Any] = None,
     use_global_router: bool = False,
     canary_tenants: Optional[List[str]] = None,
     approval_expires_at: int = 0,
@@ -198,7 +201,7 @@ def request_evo_canary_cutover(
 def observe_evo_canary(
     *,
     skill_name: str = "",
-    router: Optional[SkillRouter] = None,
+    router: Optional[Any] = None,
     use_global_router: bool = False,
 ) -> Dict[str, Any]:
     """观察 Canary rollout 状态（只读摘要）。
@@ -238,7 +241,7 @@ def rollback_evo_canary(
     actor: str = "evo-canary",
     evidence_ref: str = "d3-canary",
     from_status: str = "canary",
-    router: Optional[SkillRouter] = None,
+    router: Optional[Any] = None,
     use_global_router: bool = False,
     force_remove: bool = True,
 ) -> Dict[str, Any]:
@@ -304,7 +307,7 @@ def run_evo_canary_cutover_rollback_cycle(
     rollout_percentage: int = 5,
     actor: str = "evo-canary",
     evidence_ref: str = "d3-canary",
-    router: Optional[SkillRouter] = None,
+    router: Optional[Any] = None,
     use_global_router: bool = False,
 ) -> Dict[str, Any]:
     """一次完整切流→观察→回滚循环（默认沙箱路由器）。

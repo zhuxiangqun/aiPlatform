@@ -2911,7 +2911,7 @@ scan_hash: 8f9548ec24f4
 | GraphNode aliases | aiPlat-core/core/harness/ontology_engine/graph_index.py | ✅ | GraphNode新增aliases字段 + find_by_name三级匹配(精确→别名→子串) + _class_synonyms自动填充 | 已合入 |
 | ContextBus 层数截断 | aiPlat-core/core/harness/knowledge/context_bus.py | ✅ | assemble_field_assessment按profile.context_layers动态截断(1-10层)，_layer_count超限return | 已合入 |
 | Arena 评估竞技场 | core/apps/eval/arena/ | ✅ | N-Agent竞选择优→Arena评分→胜出合并 + DarwinArena 进化选择 | 已合入 |
-| Canary 灰度部署 | apps/ops/canary/ + apps/ops/deployment/canary.py | ✅ | Canary/A-B/Shadow/Auto-Rollback 四种灰度模式 + 自动回滚；原 harness shim 已退役 | 已合入 |
+| Canary 灰度部署 | apps/ops/canary/ + apps/ops/deployment/canary.py | ✅ | Canary/A-B/Shadow/Auto-Rollback 四种灰度模式 + 自动回滚；原 harness shim 已退役；harness 经 CoreFacade（F2 108→101） | 已合入 |
 | FeedbackLoops 反馈闭环 | harness/feedback_loops/ | ✅ | local + prod + push 三通道反馈收集 + drain wired | 已合入 |
 | Health 健康检查 | harness/health/ | ✅ | 子系统健康状态聚合 + Capability Health + Symbol Health | 已合入 |
 | aiPlat Control Plane v0 | `harness/meta/control_plane.py` + `GET /api/core/healthz`（`CoreFacade.aiplat_healthz_payload`）；契约 `docs/products/five-products/modules/aiplat/contracts/` | ✅ | 宿主 `aiplat.control.v0` + A1 healthz（`product_id=aiplat`）；`/health` 仍为仪表盘 legacy；生成物适用：不适用（平台横切宿主探针） | 已合入 |
@@ -3600,9 +3600,9 @@ scan_hash: 8f9548ec24f4
 | :--- | :--- | :--- | :--- | :--- |
 
 | ------ | ------ | :---: | ------ | ------ |
-| Skill Canary 部署 | apps/ops/deployment/canary.py | ✅ | Canary/A-B/Shadow/Auto-Rollback 四种模式 | 已合入 |
-| Canary Escalation | apps/ops/canary/escalation.py | ✅ | 确定性灰度升级 + 变更控制集成 | 已合入 |
-| Canary Recommendation | apps/ops/canary/recommendation.py | ✅ | 灰度比例推荐引擎 | 已合入 |
+| Skill Canary 部署 | apps/ops/deployment/canary.py | ✅ | Canary/A-B/Shadow/Auto-Rollback 四种模式；harness 经 CoreFacade（F2） | 已合入 |
+| Canary Escalation | apps/ops/canary/escalation.py | ✅ | 确定性灰度升级 + 变更控制集成；harness 经 CoreFacade（F2） | 已合入 |
+| Canary Recommendation | apps/ops/canary/recommendation.py | ✅ | 灰度比例推荐引擎；harness 经 CoreFacade（F2） | 已合入 |
 | Config Hot Reload | harness/infrastructure/hot_reload.py | ✅ | 文件监听回调 + 缓存失效 | 已合入 |
 
 ---

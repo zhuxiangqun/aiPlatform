@@ -116,7 +116,8 @@ async def _execute_smoke_e2e_impl(self, req: ExecutionRequest) -> ExecutionResul
         logging.debug(str(e), exc_info=True)
 
     try:
-        from core.apps.ops.smoke.e2e import run_smoke_e2e
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import run_smoke_e2e
 
         res = await run_smoke_e2e(payload=payload, execution_store=runtime.execution_store)
         status = "completed" if res.get("ok") else "failed"

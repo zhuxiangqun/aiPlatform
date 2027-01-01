@@ -10,6 +10,10 @@ purpose: SYS_ARCH changelog 超长条目归档（D2；主文件 keep_head=40）
 
 > 由 `scripts/check_sys_arch_changelog_probes.py --apply-archive` 生成；主文件仅保留最近条目。
 
+> 2026-12-24：P0-G Phase 0 工程收口——`p0g_prod_switch_probe.py --markdown` 输出可贴回 §2.4「生产实值」；运维待办 RBAC enforced / harness hard / 实值回填（变更窗）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
+
+---
+
 > 2026-12-24：P0-G §2.4 `AIPLAT_HARNESS_CHANGE_HARD` 姿态——`collect_p0g_switch_posture` 暴露 `harness_change_hard`；prodish 未开→watch（不硬翻默认；生产开硬拒仍变更窗）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 
 ---
