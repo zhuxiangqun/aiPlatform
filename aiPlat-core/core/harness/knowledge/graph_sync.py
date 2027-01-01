@@ -10,9 +10,30 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 from typing import Optional
 
 _log = logging.getLogger(__name__)
+
+_DEFAULT_GRAPH_TTL = 60.0
+
+
+def graph_memory_ttl_seconds() -> float:
+    """读路径内存 TTL（秒）：``AIPLAT_GRAPH_TTL``，默认 60。
+
+    为什么：SQLite 命中后仍会 mtime/walk；TTL 内直接返回内存图，失效靠
+    ``clear_*`` / GraphSync / TTL 到期。``<=0`` 关闭 early-hit（仍走 SQLite）。
+
+    Returns:
+        TTL 秒数；``<=0`` 表示禁用内存 early-hit。
+    """
+    raw = (os.getenv("AIPLAT_GRAPH_TTL") or "").strip()
+    if not raw:
+        return _DEFAULT_GRAPH_TTL
+    try:
+        return float(raw)
+    except ValueError:
+        return _DEFAULT_GRAPH_TTL
 
 
 class GraphSyncHandler:
