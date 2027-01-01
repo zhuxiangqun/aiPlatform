@@ -10,6 +10,10 @@ purpose: SYS_ARCH changelog 超长条目归档（D2；主文件 keep_head=40）
 
 > 由 `scripts/check_sys_arch_changelog_probes.py --apply-archive` 生成；主文件仅保留最近条目。
 
+> 2026-12-29：工厂 HITL 上游键 Agent 契约回退——`resolve_stage_input_artifact_keys` 在 stage 空声明时回退 AGENT.md（种子 fill-empty，如 PM→`prd_data`）；hydrate 对存量空上游强制重算；生成与 L1 同 resolve。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
+
+---
+
 > 2026-12-29：任意团队阶段自动接线 + 小朱菜单导航答审——`auto_wire_team_stages`（Agent `input_artifacts`∪`depends_on` ∪ 前序产出）为 create/update/对话组装/TeamAssembly SSOT（platform 仅经 CoreFacade）；`asks_menu_navigation` 强制全站简报（`/workspace/teams`≠工厂「团队配置」）；answer_audit / factory_blame 对齐 Ollaya 多轴 typed decide。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 
 ---

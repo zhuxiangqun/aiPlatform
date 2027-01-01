@@ -8,7 +8,7 @@ scope_in: management/app/platform/core/infra 跨层边界与 MUST 契约
 scope_out: 层内实现细节、业务 SOP、生成白皮书
 owner: 朱向群
 version: 2.5
-last_reviewed: 2026-12-31
+last_reviewed: 2027-01-02
 review_cycle: 90d
 ---
 
@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2027-01-02：质量保证 A1 P0 graph sync——`server` lifespan 独立 `await` Resource EventBus（`observability.events`，≠ `observation.event_bus`）；`emit` 线程安全；`GraphSyncHandler` 订 `RESOURCE_MUTATED`；cap 图 mtime 持久化且 `clear_capability_cache` 只清内存；code_graph 增量走 `is_code_file` + 全文件 hash；FileWatcher 前缀/轮询/后注册。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-01：质量保证 P2 harness→apps 真收敛——knowledge/domain_router/ontology_engine/scheduler/syscalls/integration residual 改走 CoreFacade（baseline 19→0；F2 非 shim residual 清零）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-01：质量保证 P2 harness→apps 真收敛——execution/pipeline_eval/loop + integration eval helpers + audit_rules/term_resolver 改走 CoreFacade（baseline 45→19）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-01：质量保证 P2 harness→apps 真收敛——fact_ledger Gateway/评测门 + wiki_engine quality/synthesis/gap/growth + path_planner/scoring/ontology_validator/security/web_result 改走 CoreFacade（baseline 66→45）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
@@ -58,7 +59,7 @@ review_cycle: 90d
 > 2026-12-30：质量保证闭环批准 v1.1（Phase A + B0）——§0 裁决与 G3 分模式 / break-glass / hard_invariant-only guard 占比；`norm_index` touch_globs 补全；purpose_profiles 存量 baseline + ratchet WARNING；dual register 门。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-30：工厂同阶段上游覆盖闸 + Agent 种子物化——`quality_gate.fail_on_upstream_id_coverage` → `collect_upstream_id_coverage_gaps` / `UPSTREAM_COVERAGE` 同阶段打回（非 L0/L1；缺基线不执法）；telemetry `_upstream_coverage_defect` / `_generation_contract_defect`；HITL soft_advisory 匹配串英文化（§78b）；`agent_seed_sync.materialize_workspace_agent_seeds` 启动物化 workspace_seeds→运行时 agents。规范↔守卫：`norm_index`/`arch_guard_norm_map`/§99d STRICT（工程横切，非第二运行时）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 > 2026-12-30：规范↔守卫存量清债——`arch_guard` 201 条全部挂 `NORM-*`（`legacy_unmapped` 基线清零）；`NORM-CACHE-001` 由 `enforce=none` 毕业为 `guard`；新增 `NORM-OBS-001` / `NORM-GATE-FEAT-001` / `NORM-RUNTIME-004` / `NORM-HITL-002`。**不改变** 运行时语义。`clause-sync`
-> 2026-12-29：工厂 HITL 上游键 Agent 契约回退——`resolve_stage_input_artifact_keys` 在 stage 空声明时回退 AGENT.md（种子 fill-empty，如 PM→`prd_data`）；hydrate 对存量空上游强制重算；生成与 L1 同 resolve。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
+> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 
 ---
@@ -157,6 +158,13 @@ platform 在调用下游服务时 **MUST** 注入/透传：
 - management/UI 展示与排障时应以 `run_id/trace_id` 作为核心定位信息。
 
 详见：[`规范-core-run_id-trace_id-request_id.md`](../standards/规范-core-run_id-trace_id-request_id.md)
+
+### 4.3 Resource EventBus 与 observation EventBus（MUST 分离）
+
+- `core.harness.observation.event_bus.EventBus`：run/trace 可观测总线；**不**承载资源变更。
+- `core.harness.observability.events.EventBus`（Resource bus）：`RESOURCE_MUTATED` 等资源事件；`GraphSyncHandler` 订此总线做 cap/code 图缓存失效。
+- `core/server.py` lifespan **MUST** 对 Resource bus 单独 `await start()` / `stop()`（与 observation EventBus 同名不同类，禁止只启其中一个）。
+- `emit` **MUST** 线程安全。本条 **不改变** `run_id` / `trace_id` / `request_id` 生成与透传。
 
 ---
 
