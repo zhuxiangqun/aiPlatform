@@ -152,7 +152,8 @@ class PipelinePromptMixin:
 
             try:
 
-                from core.apps.evaluation.scene_model import get_scene
+                # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                from core.api.core_facade import get_scene
 
                 scene = get_scene(scene_id)
 

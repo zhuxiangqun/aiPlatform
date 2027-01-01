@@ -1269,7 +1269,8 @@ class PipelineEngine(
         if not spec_id or not trace:
             return
         try:
-            from core.apps.workbench.spec_lifecycle import get_spec_lifecycle
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import get_spec_lifecycle
             sl = get_spec_lifecycle()
             latest = sl.get_latest(spec_id)
             if latest and latest.status.value == "executing":

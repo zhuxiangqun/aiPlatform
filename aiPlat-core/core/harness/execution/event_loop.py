@@ -194,7 +194,8 @@ def _should_trigger_cron(trigger: Trigger) -> bool:
 async def _start_pipeline_from_scene(scene_id: str, params: Dict[str, Any]) -> None:
     u"""Instantiate a scene and start a pipeline run."""
     try:
-        from core.apps.evaluation.scene_model import instantiate_scene, get_scene
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import instantiate_scene, get_scene
         scene = get_scene(scene_id)
         if not scene:
             logger.warning("Trigger for unknown scene: %s", scene_id)
@@ -302,7 +303,8 @@ async def _run_script_trigger(trigger: "Trigger") -> None:
     if result_channel == "session":
         # Deliver to the scene's session if resolvable (best-effort), else file.
         try:
-            from core.apps.evaluation.scene_model import get_scene
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import get_scene
             scene = get_scene(trigger.scene_id)
             if scene is not None and getattr(scene, "session_id", None):
                 from core.harness.knowledge.wiki_engine import write_page  # noqa: F401  # delivery channel

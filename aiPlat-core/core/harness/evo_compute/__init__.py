@@ -25,29 +25,12 @@ from core.harness.evo_compute.ais import (
     default_antibody_signatures,
     detect_anomalies,
 )
-from core.apps.evaluation.evo_compute_baseline import (
-    evaluate_closed_loop_baseline_gate,
-    measure_closed_loop_baseline,
-    run_closed_loop_baseline_suite,
-)
 from core.harness.evo_compute.budget import (
     approve_budget,
     check_budget,
     default_budget_policy,
     get_budget_policy,
     set_budget_policy,
-)
-from core.apps.evaluation.evo_compute_coverage import (
-    coverage_from_baseline_kpi,
-    coverage_ratio_from_capability_report,
-    coverage_ratio_from_inventory,
-    default_g2_eval_inventory_fixture,
-    default_g2_fde_inventory_fixture,
-    measure_eval_coverage,
-    measure_eval_coverage_from_capability_report,
-    measure_eval_coverage_from_inventory,
-    measure_fde_evidence_coverage,
-    measure_fde_evidence_coverage_from_inventory,
 )
 from core.harness.evo_compute.fitness import fitness_vector_fields, rank_candidates
 from core.harness.evo_compute.ga import run_ga_offline
@@ -76,10 +59,6 @@ from core.harness.evo_compute.canary_bridge import (
     request_evo_canary_cutover,
     rollback_evo_canary,
     run_evo_canary_cutover_rollback_cycle,
-)
-from core.apps.evaluation.evo_compute_deepen_closeout import (
-    collect_production_deepen_track_closeout,
-    evaluate_production_deepen_track_closeout,
 )
 from core.harness.evo_compute.live_sources import (
     levels_from_baseline_loops,
@@ -205,48 +184,75 @@ _NEGATIVES_EXPORTS = frozenset({
     "evaluate_evo_system_negatives_gate",
 })
 _DRILL_EXPORTS = frozenset({"run_human_gate_canary_rollback_drill"})
+# baseline/coverage/deepen_closeout：原顶层直导 apps；改惰性经 CoreFacade（F2）
+_BASELINE_EXPORTS = frozenset({
+    "evaluate_closed_loop_baseline_gate",
+    "measure_closed_loop_baseline",
+    "run_closed_loop_baseline_suite",
+})
+_COVERAGE_EXPORTS = frozenset({
+    "coverage_from_baseline_kpi",
+    "coverage_ratio_from_capability_report",
+    "coverage_ratio_from_inventory",
+    "default_g2_eval_inventory_fixture",
+    "default_g2_fde_inventory_fixture",
+    "measure_eval_coverage",
+    "measure_eval_coverage_from_capability_report",
+    "measure_eval_coverage_from_inventory",
+    "measure_fde_evidence_coverage",
+    "measure_fde_evidence_coverage_from_inventory",
+})
+_DEEPEN_CLOSEOUT_EXPORTS = frozenset({
+    "collect_production_deepen_track_closeout",
+    "evaluate_production_deepen_track_closeout",
+})
 
 
 def __getattr__(name: str):
-    """惰性导出已迁 apps 的 evo 评测面子模块。
+    """惰性导出已迁 apps 的 evo 评测面（经 CoreFacade，禁 AST 直导 apps）。
 
     Args:
         name: 属性名。
     """
+    # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）。包 init 勿顶层拉 facade。
+    if name in _BASELINE_EXPORTS or name in _COVERAGE_EXPORTS or name in _DEEPEN_CLOSEOUT_EXPORTS:
+        from core.api import core_facade as _facade
+
+        return getattr(_facade, name)
     if name in _SUITE_EXPORTS:
-        from core.apps.evaluation import evo_compute_suite as _suite
+        from core.api.core_facade import evo_compute_suite as _suite
 
         return getattr(_suite, name)
     if name in _EXIT_READINESS_EXPORTS:
-        from core.apps.evaluation import evo_compute_exit_readiness as _exit
+        from core.api.core_facade import evo_compute_exit_readiness as _exit
 
         return getattr(_exit, name)
     if name in _DEEPEN_SIGNOFF_EXPORTS:
-        from core.apps.evaluation import evo_compute_deepen_signoff as _d4
+        from core.api.core_facade import evo_compute_deepen_signoff as _d4
 
         return getattr(_d4, name)
     if name in _REGRESSION_EXPORTS:
-        from core.apps.evaluation import evo_compute_regression as _reg
+        from core.api.core_facade import evo_compute_regression as _reg
 
         return getattr(_reg, name)
     if name in _HOLDOUT_DATASET_EXPORTS:
-        from core.apps.evaluation import evo_compute_holdout_dataset as _hd
+        from core.api.core_facade import evo_compute_holdout_dataset as _hd
 
         return getattr(_hd, name)
     if name in _HOLDOUT_EXPORTS:
-        from core.apps.evaluation import evo_compute_holdout as _ho
+        from core.api.core_facade import evo_compute_holdout as _ho
 
         return getattr(_ho, name)
     if name in _BATTERY_EXPORTS:
-        from core.apps.evaluation import evo_compute_battery as _bat
+        from core.api.core_facade import evo_compute_battery as _bat
 
         return getattr(_bat, name)
     if name in _NEGATIVES_EXPORTS:
-        from core.apps.evaluation import evo_compute_negatives_suite as _neg
+        from core.api.core_facade import evo_compute_negatives_suite as _neg
 
         return getattr(_neg, name)
     if name in _DRILL_EXPORTS:
-        from core.apps.evaluation import evo_compute_drill as _dr
+        from core.api.core_facade import evo_compute_drill as _dr
 
         return getattr(_dr, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

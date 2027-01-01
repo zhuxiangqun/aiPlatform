@@ -1,19 +1,10 @@
 # F2 residual harness→apps imports (non-shim). Ratchet: only NEW edges fail.
-# regenerated 2027-01-01 after ops canary/deploy/smoke→CoreFacade; count=101
-harness/evo_compute/__init__.py	apps/evaluation
-harness/evo_compute/__init__.py	apps/evaluation/evo_compute_baseline
-harness/evo_compute/__init__.py	apps/evaluation/evo_compute_coverage
-harness/evo_compute/__init__.py	apps/evaluation/evo_compute_deepen_closeout
+# regenerated 2027-01-01 after evo-eval/workbench/scene→CoreFacade; count=88
 harness/evo_compute/evolution_engine.py	apps/agents/kpi_agent
 harness/evo_compute/evolution_engine.py	apps/finetune/auto_trigger
 harness/evo_compute/evolution_engine.py	apps/finetune/rl_trainer
 harness/evo_compute/evolution_engine.py	apps/value/value_calculator
-harness/evo_compute/evolution_engine.py	apps/workbench/spec_lifecycle
-harness/evo_compute/live_sources.py	apps/evaluation/evo_compute_coverage
 harness/execution/e2e_verifier.py	apps/evaluation/adversarial_test_suite
-harness/execution/e2e_verifier.py	apps/evaluation/conversation_ingestor
-harness/execution/e2e_verifier.py	apps/evaluation/knowledge_roi
-harness/execution/event_loop.py	apps/evaluation/scene_model
 harness/execution/evox_executor.py	apps/document/template_engine
 harness/execution/factory_fix_plan.py	apps/multimodal/media_ops
 harness/execution/loop/base.py	apps/evaluation/eval_metrics
@@ -26,13 +17,11 @@ harness/execution/pipeline_engine.py	apps/evaluation/eval_runner
 harness/execution/pipeline_engine.py	apps/evaluation/postprocess
 harness/execution/pipeline_engine.py	apps/evaluation/repo_map
 harness/execution/pipeline_engine.py	apps/evaluation/wiki_indexer
-harness/execution/pipeline_engine.py	apps/workbench/spec_lifecycle
 harness/execution/pipeline_eval.py	apps/evaluation/ab_optimizer
 harness/execution/pipeline_eval.py	apps/evaluation/compare
 harness/execution/pipeline_eval.py	apps/evaluation/graph_diff
 harness/execution/pipeline_eval.py	apps/evaluation/rag_evaluator
 harness/execution/pipeline_eval.py	apps/evaluation/standards_validator
-harness/execution/pipeline_prompt.py	apps/evaluation/scene_model
 harness/execution/pipeline_quality.py	apps/evaluation/knowledge_quality
 harness/execution/true_test_runtime.py	apps/multimodal/media_ops
 harness/infrastructure/gates/audit_trail_gate.py	apps/evaluation/audit_rules
@@ -83,7 +72,6 @@ harness/ontology_engine/engine.py	apps/evaluation/property_extractor
 harness/ontology_engine/engine.py	apps/evaluation/relation_mapper
 harness/optimization/prompt_optimizer.py	apps/evaluation/evolution_runner
 harness/scheduler/cron.py	apps/evaluation/auto_garden
-harness/scheduler/cron.py	apps/evaluation/conversation_ingestor
 harness/scheduler/cron.py	apps/evaluation/rag_diagnostics_collector
 harness/syscalls/code_intel_syscall.py	apps/evaluation/security_view
 harness/syscalls/graph_extract.py	apps/evaluation/class_mapper
@@ -95,7 +83,6 @@ harness/syscalls/ontology_reason.py	apps/evaluation/path_planner
 harness/syscalls/ontology_reason.py	apps/evaluation/scoring_engine
 harness/syscalls/retrieval.py	apps/evaluation/constraint_layers
 harness/syscalls/retrieval.py	apps/evaluation/cost_estimator
-harness/syscalls/retrieval.py	apps/evaluation/knowledge_roi
 harness/syscalls/retrieval.py	apps/evaluation/web_result_quality
 harness/syscalls/retrieval_crag.py	apps/document/converters/_mineru
 harness/syscalls/retrieval_crag.py	apps/evaluation/cost_estimator

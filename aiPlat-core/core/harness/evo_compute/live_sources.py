@@ -7,13 +7,24 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional, Sequence
 
-from core.apps.evaluation.evo_compute_coverage import (
-    EVAL_THRESHOLD,
-    FDE_THRESHOLD,
-    coverage_ratio_from_inventory,
-    measure_eval_coverage_from_capability_report,
-    measure_fde_evidence_coverage_from_inventory,
-)
+def _coverage_api():
+    """惰性取覆盖探针（经 CoreFacade；避免包初始化拉 facade 环）。"""
+    # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+    from core.api.core_facade import (
+        EVAL_THRESHOLD,
+        FDE_THRESHOLD,
+        coverage_ratio_from_inventory,
+        measure_eval_coverage_from_capability_report,
+        measure_fde_evidence_coverage_from_inventory,
+    )
+
+    return {
+        "EVAL_THRESHOLD": EVAL_THRESHOLD,
+        "FDE_THRESHOLD": FDE_THRESHOLD,
+        "coverage_ratio_from_inventory": coverage_ratio_from_inventory,
+        "measure_eval_coverage_from_capability_report": measure_eval_coverage_from_capability_report,
+        "measure_fde_evidence_coverage_from_inventory": measure_fde_evidence_coverage_from_inventory,
+    }
 
 # 闭环 L4 关注的四键（与 loops_l4 对齐；governance/knowledge/eval/fde）
 _LOOP_KEYS = ("governance", "knowledge", "eval", "fde")
@@ -46,7 +57,7 @@ def summarize_live_eval_coverage(
             "baseline_missing": True,
             "coverage": 0.0,
             "meets_threshold": False,
-            "threshold": EVAL_THRESHOLD,
+            "threshold": _coverage_api()["EVAL_THRESHOLD"],
             **_honesty(),
             "note": "eval coverage source unavailable; not measured",
         }
@@ -60,15 +71,15 @@ def summarize_live_eval_coverage(
             "source": "live" if not miss else "unavailable",
             "baseline_missing": miss,
             "coverage": cov,
-            "meets_threshold": (not miss) and cov >= EVAL_THRESHOLD,
-            "threshold": EVAL_THRESHOLD,
+            "meets_threshold": (not miss) and cov >= _coverage_api()["EVAL_THRESHOLD"],
+            "threshold": _coverage_api()["EVAL_THRESHOLD"],
             "detail": report,
             **_honesty(),
             "note": "live eval coverage summary"
             if not miss
             else "eval report present but baseline_missing",
         }
-    measured = measure_eval_coverage_from_capability_report(report)
+    measured = _coverage_api()["measure_eval_coverage_from_capability_report"](report)
     miss = bool(measured.get("baseline_missing"))
     cov = float(measured.get("coverage") or 0.0)
     return {
@@ -77,8 +88,8 @@ def summarize_live_eval_coverage(
         "source": "live" if not miss else "unavailable",
         "baseline_missing": miss,
         "coverage": cov,
-        "meets_threshold": (not miss) and cov >= EVAL_THRESHOLD,
-        "threshold": EVAL_THRESHOLD,
+        "meets_threshold": (not miss) and cov >= _coverage_api()["EVAL_THRESHOLD"],
+        "threshold": _coverage_api()["EVAL_THRESHOLD"],
         "detail": measured,
         **_honesty(),
         "note": "live eval coverage from capability report"
@@ -103,11 +114,11 @@ def summarize_live_fde_coverage(
             "baseline_missing": True,
             "coverage": 0.0,
             "meets_threshold": False,
-            "threshold": FDE_THRESHOLD,
+            "threshold": _coverage_api()["FDE_THRESHOLD"],
             **_honesty(),
             "note": "fde inventory unavailable; not measured",
         }
-    measured = measure_fde_evidence_coverage_from_inventory(
+    measured = _coverage_api()["measure_fde_evidence_coverage_from_inventory"](
         covered_ids=inventory.get("covered_ids"),
         required_ids=inventory.get("required_ids"),
     )
@@ -119,10 +130,10 @@ def summarize_live_fde_coverage(
         "source": "live" if not miss else "unavailable",
         "baseline_missing": miss,
         "coverage": cov,
-        "meets_threshold": (not miss) and cov >= FDE_THRESHOLD,
-        "threshold": FDE_THRESHOLD,
+        "meets_threshold": (not miss) and cov >= _coverage_api()["FDE_THRESHOLD"],
+        "threshold": _coverage_api()["FDE_THRESHOLD"],
         "detail": measured,
-        "ratio_probe": coverage_ratio_from_inventory(
+        "ratio_probe": _coverage_api()["coverage_ratio_from_inventory"](
             covered_ids=inventory.get("covered_ids"),
             required_ids=inventory.get("required_ids"),
         ),
