@@ -1634,7 +1634,7 @@ scan_hash: 8f9548ec24f4
 
 | ------ | ------ | :---: | ------ | ------ |
 | 13步本体管线 | harness/ontology_engine/engine.py:94 | ✅ | 3Phase: Classify→Extract并行→Validate串行 | 已合入 |
-| ClassMapper（零LLM） | apps/evaluation/class_mapper.py:18 | ✅ | 关键词倒排索引 → T-Box 类映射；harness 经 CoreFacade（F2 88→66） | 已合入 |
+| ClassMapper（零LLM） | apps/evaluation/class_mapper.py:18 | ✅ | 关键词倒排索引 → T-Box 类映射；harness 经 CoreFacade（F2 88→66）；OntologyEngine 模块级惰性绑定便于单测 patch | 已合入 |
 | PropertyExtractor | apps/evaluation/property_extractor.py:19 | ✅ | LLM属性提取 + table_context注入（并行） | harness 经 CoreFacade（F2 88→66）；已合入 |
 | StateMachine | harness/ontology_engine/state_machine.py:113 | ✅ | YAML驱动，3触发器×7联动 | 已合入 |
 | StateHistory | harness/ontology_engine/state_history.py | ✅ | SQLite 状态变更审计表 | 已合入 |

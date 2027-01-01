@@ -10244,9 +10244,6 @@ from core.apps.multimodal.media_ops import (  # noqa: boundary
     remap_fixture_path,
 )
 from core.apps.agents.kpi_agent import get_kpi_agent  # noqa: boundary
-from core.apps.tools.base import _global_registry as tools_global_registry  # noqa: boundary
-# 兼容历史符号名（langgraph nodes registry）
-_global_registry = tools_global_registry
 from core.apps.evaluation.eval_types import RecoveryAction  # noqa: boundary
 from core.apps.evaluation.eval_metrics import EvalMetricsEngine  # noqa: boundary
 
