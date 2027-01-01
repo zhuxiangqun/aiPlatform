@@ -74,12 +74,14 @@ def _inc_change_counter() -> None:
     _wiki_change_counter += 1
     if _wiki_change_counter >= _WIKI_CHANGE_THRESHOLD:
         try:
-            from core.apps.evaluation.wiki_quality_monitor import trigger_quality_check
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import trigger_quality_check
             trigger_quality_check()
         except Exception:
             logging.getLogger(__name__).debug('_inc_change_counter failed', exc_info=True)
         try:
-            from core.apps.evaluation.active_synthesis import trigger_active_synthesis
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import trigger_active_synthesis
             trigger_active_synthesis()
         except Exception:
             logging.getLogger(__name__).debug('_inc_change_counter failed', exc_info=True)
@@ -642,7 +644,8 @@ def write_page(title: str, body: str, *, category: str = "entities", tags: List[
         enqueue("rebuild_metrics", collection_id=collection_id)
         from core.harness.knowledge.knowledge_abox_builder import invalidate_abox_cache
         invalidate_abox_cache(collection_id)
-        from core.apps.evaluation.knowledge_growth import take_growth_snapshot
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import take_growth_snapshot
         take_growth_snapshot(collection_id)
         invalidate_graph_cache(collection_id)
         # v2.4: trigger DomainRouter index rebuild on content change
@@ -953,7 +956,8 @@ def _check_regression(title: str, collection_id: str) -> None:
         return
 
     # Run affected queries via structured query test
-    from core.apps.evaluation.wiki_structured_query import structured_query
+    # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+    from core.api.core_facade import structured_query
     failed = []
     for q in affected:
         query_text = q.get("query", "")
@@ -1251,7 +1255,8 @@ def delete_page(title: str, collection_id: str = DomainRouter.default_collection
         enqueue("rebuild_metrics", collection_id=collection_id)
         from core.harness.knowledge.knowledge_abox_builder import invalidate_abox_cache
         invalidate_abox_cache(collection_id)
-        from core.apps.evaluation.knowledge_growth import take_growth_snapshot
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import take_growth_snapshot
         take_growth_snapshot(collection_id)
         invalidate_graph_cache(collection_id)
         from core.harness.knowledge.semantic_cache import get_semantic_cache
@@ -1842,7 +1847,8 @@ def wiki_health_report() -> Dict[str, Any]:
     
     To add a new health check: add a WikiRule subclass in wiki_health_rules.py.
     """
-    from core.apps.evaluation.wiki_health_rules import get_wiki_registry
+    # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+    from core.api.core_facade import get_wiki_registry
     return get_wiki_registry().run().to_dict()
 
 
@@ -3130,7 +3136,8 @@ def recommend_knowledge(
     # c) Knowledge gaps
     if recent_queries:
         try:
-            from core.apps.evaluation.knowledge_gap_detector import detect_knowledge_gaps
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import detect_knowledge_gaps
             gaps = detect_knowledge_gaps(recent_queries, domain_id=domain_id, min_frequency=1, max_gaps=3)
             for g in gaps.get("gaps", [])[:3]:
                 recommendations.append({
