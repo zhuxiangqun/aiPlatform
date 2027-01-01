@@ -104,11 +104,25 @@ def _get_conn():
     return sqlite3.connect(_db_path(), timeout=5.0)
 
 
-_FP_SCHEMA = "code_graph_fp_v2"
+_FP_SCHEMA = "code_graph_fp_v3"
+
+
+def _fp_mtime(value: Any) -> str:
+    """mtime 规范成固定小数，避免 int/float 与 SQLite REAL 往返致 fingerprint 假 stale。
+
+    Args:
+        value: 节点 ``_mtime``（int/float/None）。
+    """
+    try:
+        return f"{float(value or 0):.6f}"
+    except (TypeError, ValueError):
+        return "0.000000"
 
 
 def compute_source_fingerprint(nodes: Dict[str, Dict[str, Any]], repo_root: Optional[str] = None) -> str:
     """Stable fingerprint：文件 id + mtime + content_hash（改内容必变 stale）。
+
+    只用会经 SQLite 往返的字段（``_mtime``/``_hash``）；不含未落库的 ``_size``。
 
     Args:
         nodes: 图谱节点。
@@ -119,7 +133,7 @@ def compute_source_fingerprint(nodes: Dict[str, Dict[str, Any]], repo_root: Opti
     for nid in sorted(nodes.keys()):
         n = nodes.get(nid) or {}
         parts.append(
-            f"{nid}|{n.get('_mtime', 0)}|{n.get('_hash', '')}|{n.get('_size', 0)}"
+            f"{nid}|{_fp_mtime(n.get('_mtime'))}|{n.get('_hash', '')}"
         )
     digest = hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()[:32]
     return f"{_FP_SCHEMA}|n={len(nodes)}|{digest}"
@@ -303,8 +317,11 @@ def save_graph(nodes: Dict[str, Dict[str, Any]], edges: List[Dict[str, str]], re
         now = time.time()
         for filepath, node in nodes.items():
             full = repo_root / filepath if repo_root else Path(filepath)
-            mtime = full.stat().st_mtime if full.exists() else 0
+            mtime = float(full.stat().st_mtime) if full.exists() else 0.0
             content_hash = _content_hash(full) if full.exists() else ""
+            # 为什么：fingerprint 必须与 load_nodes 读回字段一致；构建期节点常无 _hash。
+            node["_mtime"] = mtime
+            node["_hash"] = content_hash
             conn.execute(
                 "INSERT OR REPLACE INTO files (path, mtime, content_hash, layer, ext, issue_count) VALUES (?,?,?,?,?,?)",
                 (filepath, mtime, content_hash, _detect_layer(filepath), node.get("ext", ""), node.get("issue_count", 0))

@@ -70,6 +70,58 @@ class TestCapabilityGraphAgentDelete(unittest.TestCase):
         self.assertTrue(v["stale"])
         self.assertEqual(v["reason"], "missing_fingerprint_meta")
 
+    def test_cap_fingerprint_roundtrip_int_zero_mtime(self):
+        """save 用 int 0、load 得 float 0.0 时 fingerprint 仍须一致（假 stale 回归）。"""
+        import tempfile
+        from core.harness.knowledge import cap_graph_persist as cgp
+
+        home = tempfile.mkdtemp(prefix="cap_fp_rt_")
+        with mock.patch.dict(os.environ, {"AIPLAT_HOME": home}):
+            cgp._DB_PATH = None  # noqa: SLF001 — 强制按新 HOME 解析
+            cgp.init_db()
+            nodes = {
+                "tool:a": {"type": "tool", "label": "a", "path": "", "_mtime": 0},
+                "agent:b": {
+                    "type": "agent",
+                    "label": "b",
+                    "path": "/tmp/x",
+                    "_mtime": 1735689600.1234567,
+                },
+            }
+            cgp.save_graph(nodes, [{"from": "agent:b", "to": "tool:a", "relation": "uses"}])
+            v = cgp.evaluate_freshness()
+        self.assertFalse(v["stale"], v)
+        self.assertEqual(v["reason"], "ok")
+
+    def test_code_fingerprint_roundtrip_fills_hash(self):
+        """save 前节点无 _hash 时须回填后再算 fingerprint，与 load 一致。"""
+        import tempfile
+        from core.harness.knowledge import code_graph_persist as cdp
+
+        home = tempfile.mkdtemp(prefix="code_fp_rt_")
+        repo = Path(home) / "repo"
+        (repo / "pkg").mkdir(parents=True)
+        src = repo / "pkg" / "a.py"
+        src.write_text("x=1\n", encoding="utf-8")
+        with mock.patch.dict(os.environ, {"AIPLAT_HOME": home}):
+            cdp._DB_PATH = None  # noqa: SLF001
+            cdp.init_db()
+            nodes = {
+                "pkg/a.py": {
+                    "id": "pkg/a.py",
+                    "path": "pkg/a.py",
+                    "ext": ".py",
+                    "symbols": [],
+                    "issue_count": 0,
+                    "_mtime": src.stat().st_mtime,
+                },
+            }
+            cdp.save_graph(nodes, [], repo_root=repo)
+            self.assertTrue(nodes["pkg/a.py"].get("_hash"))
+            v = cdp.evaluate_freshness(repo_root=str(repo.resolve()))
+        self.assertFalse(v["stale"], v)
+        self.assertEqual(v["reason"], "ok")
+
 
 if __name__ == "__main__":
     unittest.main()
