@@ -497,7 +497,8 @@ def speech_pipeline_context_block(prd_source: Any) -> str:
         prd_source: prd_source 参数。
     """
     try:
-        from core.apps.multimodal.media_pack_api import (
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import (
             media_pack_enabled,
             parse_prd_obj,
             resolve_speech_pipeline_from_obj,

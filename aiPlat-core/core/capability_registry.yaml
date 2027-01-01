@@ -938,15 +938,15 @@ domains:
       - symbol: "media_pack_contract_ok"
         module: aiPlat-core/core/apps/multimodal/media_pack_contracts.py
         type: function
-        signature: "media_pack_contract_ok(role, body)→bool|None — Path0 SKILL.md 合同启发式（非 harness）"
+        signature: "media_pack_contract_ok(role, body)→bool|None — Path0 合同启发式；harness 经 CoreFacade（F2）"
       - symbol: "media_pack_contract_roles"
         module: aiPlat-core/core/apps/multimodal/media_pack_contracts.py
         type: function
-        signature: "media_pack_contract_roles()→tuple — 已注册合同 role 名"
+        signature: "media_pack_contract_roles()→tuple — 已注册合同 role；harness 经 CoreFacade（F2）"
       - symbol: "media_pack_api"
         module: aiPlat-core/core/apps/multimodal/media_pack_api.py
         type: module
-        signature: "narrow re-exports: resolve/list/execute + PRD infer + contract helpers"
+        signature: "narrow re-exports: resolve/list/execute + PRD infer + contract helpers；harness 经 CoreFacade（F2 133→121）"
       - symbol: "apply_media_prd_infer"
         module: aiPlat-core/core/apps/multimodal/media_pack_prd.py
         type: function
@@ -970,7 +970,7 @@ domains:
       - symbol: "media_pack_enabled"
         module: aiPlat-core/core/apps/multimodal/media_pack_api.py
         type: function
-        signature: "media_pack_enabled()→bool — AIPLAT_MEDIA_PACK 开关（默认开）"
+        signature: "media_pack_enabled()→bool — AIPLAT_MEDIA_PACK 开关（默认开）；harness 经 CoreFacade（F2）"
       - symbol: "media_contains_synonyms"
         module: aiPlat-core/core/apps/multimodal/media_pack_true_test.py
         type: function

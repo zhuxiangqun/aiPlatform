@@ -1755,7 +1755,8 @@ def _resolve_factory_item_src(app_root: Path, kind: str, name: str) -> Optional[
 
 def _is_path0_skill(name: str) -> bool:
     try:
-        from core.apps.multimodal.media_pack_api import list_platform_media_skill_names
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import list_platform_media_skill_names
 
         cat = list_platform_media_skill_names() or {}
         names = set(cat.get("all") or []) | set(cat.get("canonical") or [])
@@ -2375,7 +2376,7 @@ def list_bindable_capabilities(kinds: Optional[Sequence[str]] = None) -> Dict[st
         "engine_skills": [],
     }
     try:
-        from core.apps.multimodal.media_pack_api import list_platform_media_skill_names
+        from core.api.core_facade import list_platform_media_skill_names
 
         catalog = list_platform_media_skill_names()
         out["media"] = list(catalog.get("all") or catalog.get("canonical") or [])

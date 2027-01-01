@@ -1972,7 +1972,8 @@ class PipelineSkillRunnerMixin:
         # 为什么：历史 invent 目录（如 video_vision）不会被「只写 FILE」覆盖删除；
         # 当 Path0 规范名 sibling 已存在时，按目录别名表安全剪枝（不删未知自定义 Skill）。
         try:
-            from core.apps.multimodal.media_pack_api import (
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import (
                 prune_invent_alias_skill_dirs,
             )
 

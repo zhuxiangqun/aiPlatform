@@ -116,7 +116,8 @@ def get_true_test_role_signals() -> Dict[str, Dict[str, List[str]]]:
         packed.get("true_test_role_signals") if isinstance(packed, dict) else None
     )
     try:
-        from core.apps.multimodal.media_pack_api import media_pack_enabled
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import media_pack_enabled
 
         if media_pack_enabled():
             mtt = packed.get("media_pack_true_test") if isinstance(packed, dict) else None
@@ -172,7 +173,7 @@ def get_true_test_enrich_gates() -> Dict[str, Any]:
         }
     # 媒体垂直表：仅 pack 开启时并入（role ac_ref / skip / 口语针 / fixture / interval）
     try:
-        from core.apps.multimodal.media_pack_api import media_pack_enabled
+        from core.api.core_facade import media_pack_enabled
 
         if media_pack_enabled():
             mtt = packed.get("media_pack_true_test") if isinstance(packed, dict) else None
@@ -257,7 +258,7 @@ def get_media_pack_field_policy() -> Dict[str, Any]:
         "field_owner_roles": {},
     }
     try:
-        from core.apps.multimodal.media_pack_api import media_pack_enabled
+        from core.api.core_facade import media_pack_enabled
 
         if not media_pack_enabled():
             return empty
@@ -340,7 +341,7 @@ def _media_pack_on() -> bool:
         ``media_pack_enabled()``；导入失败则 False。
     """
     try:
-        from core.apps.multimodal.media_pack_api import media_pack_enabled
+        from core.api.core_facade import media_pack_enabled
 
         return bool(media_pack_enabled())
     except Exception:
@@ -377,7 +378,7 @@ def platform_media_skills_for_role(role: str) -> set:
     if not r:
         return set()
     try:
-        from core.apps.multimodal.media_pack_api import (
+        from core.api.core_facade import (
             list_platform_media_skill_names,
         )
 
@@ -418,7 +419,7 @@ def default_platform_skill_for_role(role: str) -> Optional[str]:
     if not r:
         return None
     try:
-        from core.apps.multimodal.media_pack_api import (
+        from core.api.core_facade import (
             list_platform_media_skill_names,
         )
 
