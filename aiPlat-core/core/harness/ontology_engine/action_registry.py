@@ -616,7 +616,8 @@ class AsyncActionRegistry:
             if str(r.get("result_status", "")).lower() in fp_markers
         )
         # 为什么：N08 Lv4 误报门重设计 — 委托 v2（禁 0 样本假绿 + 要求 rollback）
-        from core.apps.evaluation.lv4_false_positive_gate import (
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import (
             evaluate_lv4_fp_gate,
         )
 

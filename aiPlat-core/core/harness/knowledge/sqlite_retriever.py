@@ -479,9 +479,11 @@ class SqliteEmbeddingRetriever(IRetriever):
 
                     if not content:
 
-                        from core.apps.document.converters._mineru import _cells_to_markdown
+                        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                        # 原 `_cells_to_markdown` 为死名；公开符号为 cells_to_markdown
+                        from core.api.core_facade import cells_to_markdown
 
-                        content = _cells_to_markdown(cells)
+                        content = cells_to_markdown(cells)
 
             except Exception:
 

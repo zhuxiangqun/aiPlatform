@@ -10,6 +10,10 @@ purpose: SYS_ARCH changelog 超长条目归档（D2；主文件 keep_head=40）
 
 > 由 `scripts/check_sys_arch_changelog_probes.py --apply-archive` 生成；主文件仅保留最近条目。
 
+> 2026-12-29：任意团队阶段自动接线 + 小朱菜单导航答审——`auto_wire_team_stages`（Agent `input_artifacts`∪`depends_on` ∪ 前序产出）为 create/update/对话组装/TeamAssembly SSOT（platform 仅经 CoreFacade）；`asks_menu_navigation` 强制全站简报（`/workspace/teams`≠工厂「团队配置」）；answer_audit / factory_blame 对齐 Ollaya 多轴 typed decide。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
+
+---
+
 > 2026-12-28：应用工厂 HITL L1 证据与生成对齐——L1 Ollaya typed decide 与阶段生成共用 `input_artifacts`/`depends_on→output_artifact` 上游正文（`resolve_stage_input_artifact_keys` + `assemble_l1_upstream_excerpts`）；经 `independent_decide`；sidecar/hydrate 复用落盘键；主因含 upstream_gap/mismatch；「同意预审并驳回」=反馈重生成≠就地改稿；小朱答审默认 Ollaya。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 
 ---

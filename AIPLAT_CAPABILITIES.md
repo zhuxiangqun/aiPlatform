@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6228
+total_capabilities: 6229
 last_updated: 2027-01-01
 version: "30.22"
 auto_sync: true
@@ -724,7 +724,7 @@ scan_hash: 8f9548ec24f4
 | prd_quality_gate | `harness/execution/prd_quality_gate.py` | ✅ | PRD 质量门；factory_artifact_sanitize / execution_quality_review / prd_markdown 接线；生成物适用：已接线 | 本批 |
 | tool_evolution_dirty_ack | `core/harness/optimization/tool_evolution_dirty.py` | ✅ | 脏库 ACK 门闩；assert_tool_evolution_write_clean 同模块路径；生成物适用：已接线 | 本批 |
 | pipeline_state | `harness/execution/pipeline_state.py` | ✅ | Pipeline 状态模型；platform builder/FDE 与 engine 共用；生成物适用：已接线 | 本批 |
-| pipeline_eval | `harness/execution/pipeline_eval.py` | ✅ | 阶段评测钩子；pipeline_engine / skill_runner 接线；apps 评测面经 CoreFacade（F2 45→19）；生成物适用：已接线 | 本批 |
+| pipeline_eval | `harness/execution/pipeline_eval.py` | ✅ | 阶段评测钩子；pipeline_engine / skill_runner 接线；apps 评测面经 CoreFacade（F2 45→19→0）；生成物适用：已接线 | 本批 |
 | unregister_pipeline | `core/harness/execution/pipeline_registry.py` | ✅ | 注销运行中 pipeline；CoreFacade + pipeline_execution + orchestrate；生成物适用：已接线 | 本批 |
 | bind_engine_symbols | `core/harness/execution/pipeline_orchestrate.py` | ✅ | 引擎符号绑定；pipeline_engine 启动接线；生成物适用：已接线 | 本批 |
 | write_deploy_file | `core/harness/execution/pipeline_deploy_paths.py` | ✅ | 部署写文件；pipeline_eval/skill_runner 接线；生成物适用：**已接线** | 本批 |
@@ -1889,6 +1889,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | ------ | ------ | :---: | ------ | ------ |
+| cross_domain_bridge | `harness/knowledge/cross_domain_bridge.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | knowledge_action | `harness/knowledge/knowledge_action.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | _bg_tasks | `harness/knowledge/_bg_tasks.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | context_bus | `harness/knowledge/context_bus.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -4251,7 +4252,7 @@ scan_hash: 8f9548ec24f4
 | 记忆子系统 | 40 | 55 | 1 | 96 |
 | 知识引擎（本体） | 291 | 641 | 25 | 957 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
-| 知识基础设施 | 32 | 0 | 62 | 94 |
+| 知识基础设施 | 32 | 0 | 63 | 95 |
 | Agent 系统 | 252 | 913 | 2 | 1167 |
 | Skill 系统 | 202 | 114 | 47 | 363 |
 | 安全与治理 | 156 | 75 | 36 | 267 |
@@ -4292,9 +4293,9 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2926** | **3009** | **293** | **6228** |
+| **总计** | **2926** | **3009** | **294** | **6229** |
 
-> 人工确认占比：**2926/6228 = 47.0%**（回执 3009 + 待确认 293 不计认证）。
+> 人工确认占比：**2926/6229 = 47.0%**（回执 3009 + 待确认 294 不计认证）。
 > 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2926** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 

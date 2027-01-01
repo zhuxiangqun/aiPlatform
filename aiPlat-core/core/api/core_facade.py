@@ -10281,6 +10281,24 @@ try:
     from core.apps.evaluation.wiki_indexer import GraphFeedbackBridge  # noqa: boundary
 except Exception:  # 为什么：3.9 上 wiki_indexer 可能因 PEP604 注解 TypeError；调用方须判空
     GraphFeedbackBridge = None  # type: ignore[misc, assignment]
+# F2: knowledge/ontology/scheduler/syscalls residual — harness 经 CoreFacade（禁直导）
+from core.apps.evaluation.knowledge_writeback import trigger_writebacks  # noqa: boundary
+from core.apps.evaluation.knowledge_evolution_llm import generate_semantic_suggestions  # noqa: boundary
+from core.apps.evaluation.retrieval_quality_gate import check_quality  # noqa: boundary
+from core.apps.evaluation.triple_scanner import (  # noqa: boundary
+    _get_agent_dirs,
+    _parse_frontmatter,
+)
+from core.apps.evaluation.knowledge_synthesis import KnowledgeSynthesizer  # noqa: boundary
+from core.apps.evaluation.process_orchestrator import check_step_completion  # noqa: boundary
+from core.apps.evaluation.evolution_runner import (  # noqa: boundary
+    accept_or_reject,
+    get_champion_score,
+)
+from core.apps.agents.action_bridge import execute_decision_actions  # noqa: boundary
+from core.apps.tools.discovery import ToolDiscovery  # noqa: boundary
+from core.apps.multimodal import get_multimodal_integrator  # noqa: boundary
+# cells_to_markdown 已在下方 _mineru 再导出块；harness 调用方用该公开名（原 _cells_to_markdown 为死名）
 from core.apps.evaluation.eval_types import (  # noqa: boundary
     RecoveryAction,
     SingleTaskResult,

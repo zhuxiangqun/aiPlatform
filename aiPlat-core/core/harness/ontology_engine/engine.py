@@ -375,7 +375,8 @@ class OntologyEngine:
 
                 try:
 
-                    from core.apps.evaluation.knowledge_synthesis import KnowledgeSynthesizer
+                    # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                    from core.api.core_facade import KnowledgeSynthesizer
 
                     synthesizer = KnowledgeSynthesizer(graph)
 
@@ -1144,7 +1145,8 @@ class OntologyEngine:
 
             try:
 
-                from core.apps.evaluation.process_orchestrator import check_step_completion
+                # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                from core.api.core_facade import check_step_completion
 
                 for inst in result.instances:
 
@@ -1361,7 +1363,8 @@ class OntologyEngine:
 
                 try:
 
-                    from core.apps.evaluation.knowledge_synthesis import KnowledgeSynthesizer
+                    # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                    from core.api.core_facade import KnowledgeSynthesizer
 
                     synthesizer = KnowledgeSynthesizer(graph)
 
