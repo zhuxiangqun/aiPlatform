@@ -10,6 +10,10 @@ purpose: SYS_ARCH changelog 超长条目归档（D2；主文件 keep_head=40）
 
 > 由 `scripts/check_sys_arch_changelog_probes.py --apply-archive` 生成；主文件仅保留最近条目。
 
+> 2026-12-24：P0-G §2.4 值班板开关姿态——`collect_p0g_switch_posture` → `build_duty_board.p0g_switches`（`drift_fail_open_in_prodish`/prodish `approvals_disabled`→block + `envelope_for_p0g_switch_block`）；探活 `scripts/p0g_prod_switch_probe.py`；**不发明**生产 HA 实值；fail-mode 审计不可用 demote→watch。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
+
+---
+
 > 2026-12-23：Harness V2 契约/分支健壮性——`contract_gates_v2.run_contract_robustness_v2`（routing→SKILL.md / harness_intent / 占位与空 catalog）→`release_input.contract_gates`；占位/空 catalog 失败折进 `skill_routing_has_files=false` 供 E5 release 否决；**不**第二发布执行器、**不** live LLM。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 
 ---

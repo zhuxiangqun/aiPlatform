@@ -50,7 +50,8 @@ async def sys_ontology_context(
     if tid:
         # 为什么：syscall 包导出的是 URN 版，须与 ontology_context 域版一并落盘
         try:
-            from core.apps.evaluation.fact_query_audit import (
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import (
                 maybe_record_wiki_kb_hotpath,
             )
 

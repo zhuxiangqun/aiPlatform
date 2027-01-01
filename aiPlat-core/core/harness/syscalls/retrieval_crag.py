@@ -159,7 +159,8 @@ async def sys_crag_retrieve(
         # 为什么：N19 — KB Q&A/CRAG 旁路落 Query 快照；上层 MaterialsChat 关开关防双写
         if record_hotpath_audit:
             try:
-                from core.apps.evaluation.fact_query_audit import (
+                # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                from core.api.core_facade import (
                     maybe_record_kb_qa_hotpath,
                 )
 

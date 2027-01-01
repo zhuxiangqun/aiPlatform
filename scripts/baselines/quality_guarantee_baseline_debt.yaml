@@ -49,11 +49,11 @@ items:
   - id: harness_to_apps_imports
     path: scripts/baselines/harness_to_apps_imports_baseline.txt
     priority: P2
-    approx_lines: 141
+    approx_lines: 133
     status: open
     notes: >-
-      2026-12-31→2027-01-01：225→…→149→146→141——ALLOWED 重叠删边后，真收敛
-      近期含 provenance + knowledge_validator 改走 CoreFacade；其余仍分批。
+      2026-12-31→2027-01-01：225→…→149→146→141→133——ALLOWED 重叠删边后，真收敛
+      近期含 provenance + knowledge_validator + fact_query_audit 改走 CoreFacade；其余仍分批。
   - id: agent_conformance
     path: scripts/baselines/agent_conformance_baseline.json
     priority: P2

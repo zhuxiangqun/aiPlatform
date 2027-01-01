@@ -5887,19 +5887,19 @@ domains:
       - symbol: "maybe_record_put_fact_hotpath"
         module: core/apps/evaluation/fact_query_audit.py
         type: function
-        signature: "N19: put_fact hotpath Fact snapshot"
+        signature: "maybe_record_put_fact_hotpath(...)；FactLedger 经 CoreFacade"
       - symbol: "maybe_record_query_gateway_hotpath"
         module: core/apps/evaluation/fact_query_audit.py
         type: function
-        signature: "N19: unified_query_gateway hotpath Query snapshot"
+        signature: "maybe_record_query_gateway_hotpath(...)；FactLedger 经 CoreFacade"
       - symbol: "maybe_record_query_facts_gateway_hotpath"
         module: core/apps/evaluation/fact_query_audit.py
         type: function
-        signature: "N19: query_facts_gateway bypass hotpath Query snapshot"
+        signature: "maybe_record_query_facts_gateway_hotpath(...)；FactLedger 经 CoreFacade"
       - symbol: "maybe_record_query_facts_list_hotpath"
         module: core/apps/evaluation/fact_query_audit.py
         type: function
-        signature: "N19: query_facts list bypass hotpath Query snapshot"
+        signature: "maybe_record_query_facts_list_hotpath(...)；FactLedger 经 CoreFacade"
       - symbol: "maybe_record_materials_chat_hotpath"
         module: core/apps/evaluation/fact_query_audit.py
         type: function
@@ -5911,15 +5911,15 @@ domains:
       - symbol: "maybe_record_wiki_kb_hotpath"
         module: core/apps/evaluation/fact_query_audit.py
         type: function
-        signature: "N19: Wiki/KB hotpath Query snapshot (certified=false)"
+        signature: "maybe_record_wiki_kb_hotpath(...)；harness 经 CoreFacade"
       - symbol: "maybe_record_bare_list_hotpath"
         module: core/apps/evaluation/fact_query_audit.py
         type: function
-        signature: "N19: bare wiki/kb list hotpath Query snapshot (certified=false)"
+        signature: "maybe_record_bare_list_hotpath(...)；harness 经 CoreFacade"
       - symbol: "maybe_record_kb_qa_hotpath"
         module: core/apps/evaluation/fact_query_audit.py
         type: function
-        signature: "N19: KB Q&A/CRAG hotpath Query snapshot (certified=false)"
+        signature: "maybe_record_kb_qa_hotpath(...)；retrieval_crag 经 CoreFacade"
       - symbol: "bus_hotpath_enabled"
         module: core/apps/evaluation/fact_query_audit.py
         type: function
@@ -5931,7 +5931,7 @@ domains:
       - symbol: "maybe_record_knowledge_retrieve_hotpath"
         module: core/apps/evaluation/fact_query_audit.py
         type: function
-        signature: "N19: sys_knowledge_retrieve hotpath Query snapshot (certified=false)"
+        signature: "maybe_record_knowledge_retrieve_hotpath(...)；retrieval 经 CoreFacade"
       - symbol: "run_fact_query_audit_suite"
         module: core/apps/evaluation/fact_query_audit.py
         type: function

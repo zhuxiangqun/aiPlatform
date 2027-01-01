@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2027-01-01：质量保证 P2 harness→apps 真收敛——fact_query_audit hotpath（maybe_record_*）改走 CoreFacade（baseline 141→133）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-01：质量保证 P2 harness→apps 真收敛——knowledge_validator（TripleStore/validate/detect/compute）改走 CoreFacade（baseline 146→141）；补 validate_all/validate_entity 薄封装。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-01：质量保证 P2 harness→apps 真收敛——provenance（get_provenance_tracker/ProvenanceScanner）改走 CoreFacade（baseline 149→146）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-01：质量保证 P2 harness→apps 真收敛——experience_vector/tool_drift/cmm_graduation/source_policy 改走 CoreFacade（baseline 159→149）；react_catalog `get_detector`→`get_drift_detector`。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
@@ -58,7 +59,7 @@ review_cycle: 90d
 > 2026-12-24：P0-G Phase 0 工程收口——`p0g_prod_switch_probe.py --markdown` 输出可贴回 §2.4「生产实值」；运维待办 RBAC enforced / harness hard / 实值回填（变更窗）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 > 2026-12-24：P0-G §2.4 `AIPLAT_HARNESS_CHANGE_HARD` 姿态——`collect_p0g_switch_posture` 暴露 `harness_change_hard`；prodish 未开→watch（不硬翻默认；生产开硬拒仍变更窗）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 > 2026-12-24：P0-G §2.4 发布习惯门——`ops_harness_ready_check.sh` 调 `p0g_prod_switch_probe.py --strict`（severity=block→exit 1）；与 contracts-guard「Ops harness ready」同门；**不发明**生产实值；RBAC enforced 仍变更窗。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
-> 2026-12-24：P0-G §2.4 值班板开关姿态——`collect_p0g_switch_posture` → `build_duty_board.p0g_switches`（`drift_fail_open_in_prodish`/prodish `approvals_disabled`→block + `envelope_for_p0g_switch_block`）；探活 `scripts/p0g_prod_switch_probe.py`；**不发明**生产 HA 实值；fail-mode 审计不可用 demote→watch。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
+> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。

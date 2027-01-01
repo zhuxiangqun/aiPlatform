@@ -1,5 +1,5 @@
 # F2 residual harness→apps imports (non-shim). Ratchet: only NEW edges fail.
-# regenerated 2027-01-01 after knowledge_validator→CoreFacade; count=141
+# regenerated 2027-01-01 after fact_query_audit→CoreFacade; count=133
 harness/evo_compute/__init__.py	apps/evaluation
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_baseline
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_coverage
@@ -81,7 +81,6 @@ harness/knowledge/knowledge_ontology.py	apps/evaluation/knowledge_evolution_llm
 harness/knowledge/retriever.py	apps/evaluation/retrieval_quality_gate
 harness/knowledge/sqlite_retriever.py	apps/document/converters/_mineru
 harness/knowledge/wiki_engine.py	apps/evaluation/active_synthesis
-harness/knowledge/wiki_engine.py	apps/evaluation/fact_query_audit
 harness/knowledge/wiki_engine.py	apps/evaluation/knowledge_gap_detector
 harness/knowledge/wiki_engine.py	apps/evaluation/knowledge_growth
 harness/knowledge/wiki_engine.py	apps/evaluation/wiki_health_rules
@@ -93,7 +92,6 @@ harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/extractor
 harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/fact_ledger_eval_gates
 harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/fact_ledger_eval_suites
 harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/fact_ledger_gateway_gates
-harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/fact_query_audit
 harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/fact_state_machine
 harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/object_set
 harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/query_abstain_citations
@@ -120,24 +118,18 @@ harness/scheduler/cron.py	apps/evaluation/rag_diagnostics_collector
 harness/scheduler/cron.py	apps/learning/apply_mature_refinements
 harness/scheduler/cron.py	apps/learning/kpi_tracker
 harness/syscalls/code_intel_syscall.py	apps/evaluation/security_view
-harness/syscalls/graph.py	apps/evaluation/fact_query_audit
 harness/syscalls/graph_extract.py	apps/evaluation/class_mapper
 harness/syscalls/graph_extract.py	apps/evaluation/property_extractor
 harness/syscalls/graph_extract.py	apps/evaluation/relation_mapper
 harness/syscalls/graph_validate.py	apps/evaluation/ontology_validator
 harness/syscalls/multimodal.py	apps/multimodal
-harness/syscalls/ontology.py	apps/evaluation/fact_query_audit
-harness/syscalls/ontology_context.py	apps/evaluation/fact_query_audit
 harness/syscalls/ontology_reason.py	apps/evaluation/path_planner
 harness/syscalls/ontology_reason.py	apps/evaluation/scoring_engine
 harness/syscalls/retrieval.py	apps/evaluation/constraint_layers
 harness/syscalls/retrieval.py	apps/evaluation/cost_estimator
-harness/syscalls/retrieval.py	apps/evaluation/fact_query_audit
 harness/syscalls/retrieval.py	apps/evaluation/knowledge_roi
 harness/syscalls/retrieval.py	apps/evaluation/web_result_quality
 harness/syscalls/retrieval_crag.py	apps/document/converters/_mineru
 harness/syscalls/retrieval_crag.py	apps/evaluation/cost_estimator
-harness/syscalls/retrieval_crag.py	apps/evaluation/fact_query_audit
 harness/syscalls/retrieval_crag.py	apps/evaluation/retriever
-harness/syscalls/wiki_context.py	apps/evaluation/fact_query_audit
 harness/syscalls/wiki_context.py	apps/evaluation/query_abstain_citations
