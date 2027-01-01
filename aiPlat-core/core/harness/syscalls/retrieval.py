@@ -364,7 +364,8 @@ def sys_kb_retrieve(
     # 为什么：N19 — 裸 kb list 旁路落 Query 快照；上层信封路径关开关防双写
     if record_hotpath_audit:
         try:
-            from core.apps.evaluation.fact_query_audit import (
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import (
                 maybe_record_bare_list_hotpath,
             )
 
@@ -1038,7 +1039,8 @@ def _sync_wiki_retrieve(query: str, wiki_titles: List[str] = None,
     # 为什么：N19 — 裸 wiki list 旁路落 Query 快照；上层信封路径关开关防双写
     if record_hotpath_audit:
         try:
-            from core.apps.evaluation.fact_query_audit import (
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import (
                 maybe_record_bare_list_hotpath,
             )
 
@@ -1264,7 +1266,8 @@ def sys_knowledge_retrieve(
         out = hits if isinstance(hits, list) else []
         if record_hotpath_audit:
             try:
-                from core.apps.evaluation.fact_query_audit import (
+                # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                from core.api.core_facade import (
                     maybe_record_knowledge_retrieve_hotpath,
                 )
 

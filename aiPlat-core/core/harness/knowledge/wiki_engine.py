@@ -1783,7 +1783,8 @@ def search_pages(
     if tid and record_hotpath_audit:
         # 为什么：引擎直连旁路 opt-in 审计；默认关，避免内部全量扫描刷库/与 Facade 双写
         try:
-            from core.apps.evaluation.fact_query_audit import (
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import (
                 maybe_record_bare_list_hotpath,
             )
 
