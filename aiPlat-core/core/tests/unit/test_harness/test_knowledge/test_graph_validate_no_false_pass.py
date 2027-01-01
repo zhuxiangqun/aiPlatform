@@ -35,8 +35,9 @@ async def test_validator_failure_is_unchecked_not_green(monkeypatch):
         "load",
         classmethod(lambda cls, d, tenant_id="default": _FakeGraph()),
     )
+    # 为什么：sys_graph_validate 经 CoreFacade 取 validate_domain，须 patch facade 路径。
     monkeypatch.setattr(
-        "core.apps.evaluation.ontology_validator.validate_domain",
+        "core.api.core_facade.validate_domain",
         lambda domain_id, **kw: (_ for _ in ()).throw(RuntimeError("yaml missing")),
     )
 
@@ -66,7 +67,7 @@ async def test_successful_domain_check_sets_checks_run(monkeypatch):
     report.add(ValidationItem("orphan_node", "warning", "bad class", entity_name="e1", class_name="X"))
 
     monkeypatch.setattr(
-        "core.apps.evaluation.ontology_validator.validate_domain",
+        "core.api.core_facade.validate_domain",
         lambda domain_id, **kw: report,
     )
 

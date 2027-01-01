@@ -182,12 +182,15 @@ def test_docs_and_wiring_state():
     text = fl.read_text(encoding="utf-8")
     assert "async def unified_query_gateway(" in text
     assert "run_unified_query_gateway_suite" in text
-    assert "fact_ledger_gateway_gates" in text
+    # F2：gateway 符号经 CoreFacade 再导出；源文件注释/导入须可追溯。
+    assert "fact_ledger_gateway_gates" in text or "core.api.core_facade" in text
+    assert "_n21_to_f1_envelope" in text or "materials_chat_to_f1_envelope" in text
     facade = ROOT / "aiPlat-core" / "core" / "api" / "core_facade.py"
     fct = facade.read_text(encoding="utf-8")
     assert "fact_ledger_unified_query_gateway" in fct
     assert "materials_chat_to_f1_envelope" in fct
     assert "graphrag_to_f1_envelope" in fct
+    assert "fact_ledger_gateway_gates" in fct
     mc = (
         ROOT
         / "aiPlat-core"

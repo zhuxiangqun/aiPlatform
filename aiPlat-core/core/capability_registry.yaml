@@ -7705,7 +7705,7 @@ domains:
       - symbol: "compact_security_digest"
         module: core/apps/evaluation/security_view.py
         type: function
-        signature: "token-budgeted digest for Agent plan stage"
+        signature: 'token-budgeted digest for Agent plan stage；harness 经 CoreFacade（F2 66→45）'
       - symbol: "sys_code_intel_security_view"
         module: core/harness/syscalls/code_intel_syscall.py
         type: function
@@ -12489,7 +12489,7 @@ domains:
         module: aiPlat-core/core/apps/evaluation/knowledge_gap_detector.py
       - symbol: detect_knowledge_gaps
         type: function
-        signature: 'Detect knowledge gaps from a list of query strings.'
+        signature: 'Detect knowledge gaps from a list of query strings.；harness 经 CoreFacade（F2 66→45）'
         module: aiPlat-core/core/apps/evaluation/knowledge_gap_detector.py
       - symbol: load_audit_rules
         type: function
@@ -12733,7 +12733,7 @@ domains:
         module: aiPlat-core/core/apps/evaluation/wiki_health_rules.py
       - symbol: get_wiki_registry
         type: function
-        signature: '获取 wiki_registry。'
+        signature: '获取 wiki_registry。；harness 经 CoreFacade（F2 66→45）'
         module: aiPlat-core/core/apps/evaluation/wiki_health_rules.py
       - symbol: WikiQualityScore
         type: dataclass
@@ -12797,7 +12797,7 @@ domains:
         module: aiPlat-core/core/apps/evaluation/active_synthesis.py
       - symbol: trigger_active_synthesis
         type: function
-        signature: 'Trigger active synthesis in background (non-blocking).'
+        signature: 'Trigger active synthesis in background (non-blocking).；harness 经 CoreFacade（F2 66→45）'
         module: aiPlat-core/core/apps/evaluation/active_synthesis.py
       - symbol: CandidateEntry
         type: dataclass
@@ -13281,7 +13281,7 @@ domains:
         module: aiPlat-core/core/apps/evaluation/path_planner.py
       - symbol: find_candidate_paths
         type: function
-        signature: 'Find candidate reasoning paths for a task context.'
+        signature: 'Find candidate reasoning paths for a task context.；harness 经 CoreFacade（F2 66→45）'
         module: aiPlat-core/core/apps/evaluation/path_planner.py
       - symbol: execute_path
         type: function
@@ -13357,7 +13357,7 @@ domains:
         module: aiPlat-core/core/apps/evaluation/scoring_engine.py
       - symbol: assess_web_results
         type: function
-        signature: '评估结构化 web 结果可信度。'
+        signature: '评估结构化 web 结果可信度。；harness 经 CoreFacade（F2 66→45）'
         module: aiPlat-core/core/apps/evaluation/web_result_quality.py
       - symbol: annotate_results
         type: function
@@ -13525,7 +13525,7 @@ domains:
         module: aiPlat-core/core/apps/evaluation/ontology_validator.py
       - symbol: validate_domain
         type: function
-        signature: 'Run full cross-check of existing data vs current ontology.'
+        signature: 'Run full cross-check of existing data vs current ontology.；harness 经 CoreFacade（F2 66→45）'
         module: aiPlat-core/core/apps/evaluation/ontology_validator.py
       - symbol: validate_report_to_dict
         type: function
@@ -13537,7 +13537,7 @@ domains:
         module: aiPlat-core/core/apps/evaluation/system_evolver.py
       - symbol: structured_query
         type: function
-        signature: 'Route a natural language query to the best-matching deterministic template.'
+        signature: 'Route a natural language query to the best-matching deterministic template.；harness 经 CoreFacade（F2 66→45）'
         module: aiPlat-core/core/apps/evaluation/wiki_structured_query.py
       - symbol: run_golden_tests
         type: function

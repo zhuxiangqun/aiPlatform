@@ -3428,6 +3428,7 @@ class FactLedger:
         Returns:
             查询响应（含 abstained / citations）。
         """
+        _ensure_facade_reexports()
         facts = await self.query_facts(
             tenant_id=tenant_id,
             collection_id=collection_id,
@@ -3474,7 +3475,8 @@ class FactLedger:
         cal_capped = False
         # 为什么：有 domain 时走 N13 校准天花板，未达标诚实封顶 medium
         if (domain_id or "").strip() and confidence != "low":
-            from core.apps.evaluation.confidence_calibration import (
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import (
                 apply_calibration_ceiling,
             )
 
@@ -3546,38 +3548,51 @@ class FactLedger:
 
 
 
-# F2-173: Gateway 契约/F.1 信封 → apps/evaluation（兼容再导出）
-from core.apps.evaluation.fact_ledger_gateway_gates import (  # noqa: E402
-    UNIFIED_QUERY_GATEWAY_ROUTES,
-    evaluate_gateway_contract_gate,
-    evaluate_unified_query_gateway_gate,
-    graphrag_to_f1_envelope,
-    materials_chat_to_f1_envelope,
-    require_unified_query_route,
-    unified_query_gateway_routes,
-    validate_gateway_response,
-)
-from core.apps.evaluation.fact_ledger_gateway_gates import (  # noqa: E402
-    _empty_f1_envelope,
-    _n21_to_f1_envelope,
-)
+# F2-173/175: Gateway 契约 / 评测门槛 → apps/evaluation（兼容再导出）
+# 为什么：经 CoreFacade 惰性绑定，避免 facade↔fact_ledger 模块级环（NORM-LAYER / F2）。
+_FACT_LEDGER_FACADE_REEXPORTS = frozenset({
+    "UNIFIED_QUERY_GATEWAY_ROUTES",
+    "_empty_f1_envelope",
+    "_n21_to_f1_envelope",
+    "evaluate_gateway_contract_gate",
+    "evaluate_unified_query_gateway_gate",
+    "graphrag_to_f1_envelope",
+    "materials_chat_to_f1_envelope",
+    "require_unified_query_route",
+    "unified_query_gateway_routes",
+    "validate_gateway_response",
+    "evaluate_raw_integrity_gate",
+    "evaluate_datasource_raw_gate",
+    "evaluate_datasource_connector_matrix_gate",
+    "evaluate_datasource_vendor_matrix_gate",
+    "evaluate_cross_tenant_gate",
+    "evaluate_claim_evidence_gate",
+    "evaluate_fact_revision_gate",
+    "evaluate_claim_revision_gate",
+    "evaluate_source_revision_gate",
+    "evaluate_revision_restore_gate",
+    "evaluate_revision_audit_gate",
+    "evaluate_restore_approval_gate",
+    "evaluate_revision_action_bridge_gate",
+    "_N01_VENDOR_MATRIX_CASES",
+    "run_datasource_vendor_matrix_suite",
+})
 
-# F2-175: 评测门槛门 → apps/evaluation（兼容再导出）
-from core.apps.evaluation.fact_ledger_eval_gates import (  # noqa: E402
-    evaluate_raw_integrity_gate,
-    evaluate_datasource_raw_gate,
-    evaluate_datasource_connector_matrix_gate,
-    evaluate_datasource_vendor_matrix_gate,
-    evaluate_cross_tenant_gate,
-    evaluate_claim_evidence_gate,
-    evaluate_fact_revision_gate,
-    evaluate_claim_revision_gate,
-    evaluate_source_revision_gate,
-    evaluate_revision_restore_gate,
-    evaluate_revision_audit_gate,
-    evaluate_restore_approval_gate,
-    evaluate_revision_action_bridge_gate,
-)
+
+def _ensure_facade_reexports() -> None:
+    """把 Gateway/评测门符号绑进本模块 globals（供内部裸名；避免 facade 环）。
+
+    为什么：``__getattr__`` 只服务外部 ``fact_ledger.X`` 访问，模块内裸名不会触发。
+    """
+    missing = [n for n in _FACT_LEDGER_FACADE_REEXPORTS if n not in globals()]
+    if not missing:
+        return
+    from core.api import core_facade as _facade
+
+    g = globals()
+    for n in missing:
+        g[n] = getattr(_facade, n)
+
 
 async def unified_query_gateway(
     *,
@@ -3619,6 +3634,7 @@ async def unified_query_gateway(
     Raises:
         FactLedgerError: 路由不在矩阵内。
     """
+    _ensure_facade_reexports()
     r = require_unified_query_route(route)
     tid = (tenant_id or "").strip()
     if not tid:
@@ -3746,8 +3762,9 @@ async def unified_query_gateway(
         )
 
     # object_set → F.1 信封（无命中则 abstain）
-    from core.apps.evaluation.object_set import (
-        query_object_set as _query_os,
+    # 为什么：harness→apps 禁止直导；经 CoreFacade._query_object_set_impl（带 ledger=，非 API 包装）。
+    from core.api.core_facade import (
+        _query_object_set_impl as _query_os,
     )
 
     req = dict(object_set_request or {})
@@ -3832,6 +3849,7 @@ async def run_unified_query_gateway_suite(
     Returns:
         套件汇总；``certified`` / ``n06_full_conformance`` 恒 false。
     """
+    _ensure_facade_reexports()
     import tempfile
 
     own = ledger is None
@@ -4624,11 +4642,7 @@ async def run_datasource_connector_matrix_suite(
 
 
 
-# F2-176: 纯评测套件 → apps/evaluation（兼容再导出）
-from core.apps.evaluation.fact_ledger_eval_suites import (  # noqa: E402
-    _N01_VENDOR_MATRIX_CASES,
-    run_datasource_vendor_matrix_suite,
-)
+# F2-176: 纯评测套件 → apps/evaluation（兼容再导出；见 _FACT_LEDGER_FACADE_REEXPORTS / __getattr__）
 
 _N09_CASES = (
     "query_facts_no_leak",
@@ -4857,7 +4871,8 @@ async def run_cross_tenant_isolation_suite(
         )
 
         # K1：ObjectSet 入口跨租户（经 FactLedger 租户前置；临时 ObjectType）
-        from core.apps.evaluation.object_set import query_object_set
+        # 为什么：harness→apps 禁止直导；经 CoreFacade._query_object_set_impl（带 ledger=）。
+        from core.api.core_facade import _query_object_set_impl as query_object_set
 
         os_kwargs: Dict[str, Any] = {"ledger": lg}
         if bindings_path is not None:
@@ -5048,7 +5063,8 @@ async def run_cross_tenant_isolation_suite(
         )
 
         # K3：GraphRAG 向量层跨租户（显式 tenant_id 不回退 default/wiki）
-        from core.apps.evaluation.retriever import GraphRAGRetriever
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import GraphRAGRetriever
 
         gr = GraphRAGRetriever()
         probe_domain = (domain_id or "n09-probe").strip() or "n09-probe"
@@ -5196,7 +5212,8 @@ async def run_cross_tenant_isolation_suite(
         )
 
         # K6：图写入路径强制 tenant（缺省拒绝；写入落到对应租户库）
-        from core.apps.evaluation.extractor import (
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import (
             write_extraction_to_graph_index,
         )
 
@@ -5238,7 +5255,8 @@ async def run_cross_tenant_isolation_suite(
         )
 
         # K7：跨域写边 + publish snapshot 按租户分库
-        from core.apps.evaluation.resolver import CrossDomainResolver
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import CrossDomainResolver
 
         left_dom = f"{probe_domain}-left"
         right_dom = f"{probe_domain}-right"
@@ -6997,7 +7015,8 @@ async def record_extraction_as_claim(
             "fetched_at": src["fetched_at"],
         }
     ]
-    from core.apps.evaluation.fact_state_machine import (
+    # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+    from core.api.core_facade import (
         transition_fact_review,
     )
     # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
@@ -7065,3 +7084,18 @@ async def record_extraction_as_claim(
         role="reviewer",
     )
     return {"source": src, "claim": claim, "fact": published["fact"]}
+
+
+def __getattr__(name: str):
+    """惰性再导出 Gateway/评测门符号，避免 facade↔fact_ledger 环。
+
+    Args:
+        name: 模块属性名。
+    """
+    if name in _FACT_LEDGER_FACADE_REEXPORTS:
+        from core.api import core_facade as _facade
+
+        val = getattr(_facade, name)
+        globals()[name] = val
+        return val
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

@@ -139,7 +139,8 @@ async def sys_graph_validate(
                         })
         else:
             try:
-                from core.apps.evaluation.ontology_validator import validate_domain
+                # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                from core.api.core_facade import validate_domain
                 report = validate_domain(domain_id)
                 checks_run.append("domain_graph_vs_yaml")
                 for item in report.items:

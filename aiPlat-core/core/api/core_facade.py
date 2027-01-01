@@ -10244,6 +10244,29 @@ from core.apps.multimodal.media_ops import (  # noqa: boundary
     remap_fixture_path,
 )
 from core.apps.agents.kpi_agent import get_kpi_agent  # noqa: boundary
+# F2: fact_ledger / wiki_engine / reason-syscalls — harness 经 CoreFacade（禁直导）
+from core.apps.evaluation.active_synthesis import trigger_active_synthesis  # noqa: boundary
+from core.apps.evaluation.knowledge_gap_detector import detect_knowledge_gaps  # noqa: boundary
+from core.apps.evaluation.knowledge_growth import take_growth_snapshot  # noqa: boundary
+from core.apps.evaluation.wiki_health_rules import get_wiki_registry  # noqa: boundary
+from core.apps.evaluation.wiki_quality_monitor import trigger_quality_check  # noqa: boundary
+from core.apps.evaluation.wiki_structured_query import structured_query  # noqa: boundary
+from core.apps.evaluation.web_result_quality import assess_web_results  # noqa: boundary
+from core.apps.evaluation.path_planner import (  # noqa: boundary
+    execute_path,
+    find_candidate_paths,
+)
+from core.apps.evaluation.ontology_validator import validate_domain  # noqa: boundary
+from core.apps.evaluation.security_view import compact_security_digest  # noqa: boundary
+# F2: fact_ledger 兼容再导出所需私有/常量（禁经 harness 直导 apps）
+from core.apps.evaluation.fact_ledger_gateway_gates import (  # noqa: boundary
+    UNIFIED_QUERY_GATEWAY_ROUTES,
+    _empty_f1_envelope,
+    _n21_to_f1_envelope,
+)
+from core.apps.evaluation.fact_ledger_eval_suites import (  # noqa: boundary
+    _N01_VENDOR_MATRIX_CASES,
+)
 from core.apps.evaluation.eval_types import RecoveryAction  # noqa: boundary
 from core.apps.evaluation.eval_metrics import EvalMetricsEngine  # noqa: boundary
 
@@ -20128,6 +20151,9 @@ from core.apps.value.value_calculator import BusinessGoal, get_value_calculator 
 from core.harness.execution.simulation import ScenarioDefinition, ScenarioType  # noqa: boundary
 from core.apps.evaluation.extractor import ExtractionPipeline, ExtractionResult, PendingExtractionStore, write_extraction_to_graph_index, file_bytes_to_text  # noqa: boundary
 from core.apps.evaluation.fact_ledger_gateway_gates import (  # noqa: boundary
+    UNIFIED_QUERY_GATEWAY_ROUTES,
+    _empty_f1_envelope,
+    _n21_to_f1_envelope,
     evaluate_gateway_contract_gate,
     evaluate_unified_query_gateway_gate,
     graphrag_to_f1_envelope,
@@ -20137,6 +20163,7 @@ from core.apps.evaluation.fact_ledger_gateway_gates import (  # noqa: boundary
     validate_gateway_response,
 )
 from core.apps.evaluation.fact_ledger_eval_suites import (  # noqa: boundary
+    _N01_VENDOR_MATRIX_CASES,
     run_datasource_vendor_matrix_suite,
 )
 from core.apps.evaluation.fact_ledger_eval_gates import (  # noqa: boundary
