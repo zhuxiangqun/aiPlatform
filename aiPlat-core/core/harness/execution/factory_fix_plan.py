@@ -50,6 +50,7 @@ def _skill_has_path0_role(skill: str, role: str) -> bool:
         names = {str(x) for x in platform_media_skills_for_role(r) if str(x).strip()}
         if sn in names:
             return True
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
         from core.api.core_facade import resolve_media_handler_name
 
         canon = resolve_media_handler_name(sn) or sn
@@ -199,6 +200,7 @@ def is_agent_as_skill_target(
     if name in keys:
         return False
     try:
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
         from core.api.core_facade import resolve_media_handler_name
 
         if resolve_media_handler_name(name):
@@ -638,6 +640,7 @@ def _contract_roles_for_bug(
         "skill_alias_not_canonical",
     ]
     try:
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
         from core.api.core_facade import media_fix_plan_frontend_needles
 
         _fe_needles.extend(media_fix_plan_frontend_needles())
@@ -890,6 +893,7 @@ def extract_media_skill_remaps_from_report(test_report: Any) -> Dict[str, str]:
     Args:
         test_report: 测真报告 JSON / raw。
     """
+    # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
     from core.api.core_facade import (
         extract_media_skill_remaps_from_report as _extract,
     )
@@ -1215,6 +1219,7 @@ def _assert_needle_aliases() -> Dict[str, str]:
     """
     out = dict(_ASSERT_NEEDLE_ALIASES)
     try:
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
         from core.api.core_facade import media_assert_needle_aliases
 
         out.update(media_assert_needle_aliases())
@@ -1380,6 +1385,7 @@ def apply_no_platform_handler_fixes(
     if test_cases is not None:
         # Enrich remaps for any remaining invented media names in cases
         try:
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
             from core.api.core_facade import (
                 resolve_media_handler_name,
                 suggest_platform_media_skill,
@@ -1403,6 +1409,7 @@ def apply_no_platform_handler_fixes(
                         resolved = resolve_media_handler_name(skill) or suggest_platform_media_skill(skill)
                         # Only remap when resolved to a *different* catalog name
                         if resolved and resolved != skill:
+                            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
                             from core.api.core_facade import resolve_platform_media_skill
 
                             canon = resolve_platform_media_skill(resolved) or resolved
@@ -1519,6 +1526,7 @@ def bugs_are_media_handler_fixable(test_report: Any) -> bool:
     if not bugs:
         return False
     try:
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
         from core.api.core_facade import media_handler_fix_signals
 
         media_signals = list(media_handler_fix_signals())
@@ -1566,7 +1574,8 @@ def normalize_true_test_media_params(test_cases: Any) -> Tuple[Any, int]:
     Args:
         test_cases: test_cases 参数。
     """
-    from core.apps.multimodal.media_ops import coerce_media_invoke_params, remap_fixture_path
+    # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+    from core.api.core_facade import coerce_media_invoke_params, remap_fixture_path
     from core.harness.execution.true_test_runtime import enrich_media_invoke_from_asserts
 
     obj = test_cases
@@ -2060,6 +2069,7 @@ def plan_fix_from_report(
         # Also remap any invoke skills found via suggest when remaps empty
         if not remaps:
             try:
+                # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
                 from core.api.core_facade import (
                     resolve_media_handler_name,
                     suggest_platform_media_skill,

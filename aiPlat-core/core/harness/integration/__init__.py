@@ -56,7 +56,8 @@ def _ensure_di():
             return get_skill_registry()
 
         def _tool_registry_factory():
-            from core.apps.tools.base import get_tool_registry  # noqa
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import get_tool_registry  # noqa
             return get_tool_registry()
 
         def _trace_service_factory():
@@ -152,7 +153,8 @@ def _resolve_tool_registry():
             return di.resolve("ToolRegistry")
         except Exception as e:
             logging.debug(str(e), exc_info=True)
-    from core.apps.tools.base import get_tool_registry  # noqa
+    # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+    from core.api.core_facade import get_tool_registry  # noqa
     return get_tool_registry()
 
 

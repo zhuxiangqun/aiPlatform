@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2027-01-01：质量保证 P2 harness→apps 真收敛——ClassMapper/PropertyExtractor/RelationMapper + eval_runner/constraint_layers/query_abstain + cost_estimator + media_ops + finetune/value/kpi + tools.base 改走 CoreFacade（baseline 88→66）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-01：质量保证 P2 harness→apps 真收敛——evo_compute baseline/coverage/deepen_closeout + spec_lifecycle + conversation_ingestor/KnowledgeROI/scene_model 改走 CoreFacade（baseline 101→88）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-01：质量保证 P2 harness→apps 真收敛——ops canary/deploy/smoke（SkillRouter/get_skill_router/escalation/recommendation/run_smoke_e2e/get_deploy_engine）改走 CoreFacade（baseline 108→101）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-01：质量保证 P2 harness→apps 真收敛——learning（get_auto_learner/SkillCurator/Simulator/AgentRefiner/FeedbackRadar/kpi/nudge/ontology/get_generalizer→get_success_generalizer）改走 CoreFacade（baseline 121→108）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
@@ -58,7 +59,7 @@ review_cycle: 90d
 > 2026-12-29：任意团队阶段自动接线 + 小朱菜单导航答审——`auto_wire_team_stages`（Agent `input_artifacts`∪`depends_on` ∪ 前序产出）为 create/update/对话组装/TeamAssembly SSOT（platform 仅经 CoreFacade）；`asks_menu_navigation` 强制全站简报（`/workspace/teams`≠工厂「团队配置」）；answer_audit / factory_blame 对齐 Ollaya 多轴 typed decide。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 > 2026-12-28：应用工厂 HITL L1 证据与生成对齐——L1 Ollaya typed decide 与阶段生成共用 `input_artifacts`/`depends_on→output_artifact` 上游正文（`resolve_stage_input_artifact_keys` + `assemble_l1_upstream_excerpts`）；经 `independent_decide`；sidecar/hydrate 复用落盘键；主因含 upstream_gap/mismatch；「同意预审并驳回」=反馈重生成≠就地改稿；小朱答审默认 Ollaya。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 > 2026-12-28：应用工厂上游 SSOT——团队 `input_artifacts` 可多键（阶段产物 + 项目基线 `prd_data`）；生成与 L1 按键从 state 取同一证据；PM 种子声明 `input_artifacts:[prd_data]`。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
-> 2026-12-28：应用工厂 HITL L1 证据与生成对齐——`factory_hitl_prereview` L1 与生成共用 `input_artifacts`/`depends_on→output_artifact` 上游正文；裁决经 `independent_decide`（typed Ollaya）；sidecar/`_hitl_prereviews` hydrate；默认参谋非法官；小朱答审默认可走同一入口。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
+> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。

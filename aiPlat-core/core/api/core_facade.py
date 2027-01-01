@@ -10226,8 +10226,27 @@ from core.apps.value.value_calculator import get_value_calculator  # noqa: bound
 from core.apps.evaluation.eval_runner import (  # noqa: boundary
     EvalRunner,
     delete_eval_set,
+    persist_runtime_eval,
     save_eval_set,
+    serialize_eval_result,
 )
+# F2: graph extract / ontology_engine mappers — harness 经 CoreFacade（禁直导）
+from core.apps.evaluation.class_mapper import ClassMapper  # noqa: boundary
+from core.apps.evaluation.property_extractor import PropertyExtractor  # noqa: boundary
+from core.apps.evaluation.relation_mapper import RelationMapper  # noqa: boundary
+# F2: cost_estimator / media_ops / kpi — harness 经 CoreFacade
+from core.apps.evaluation.cost_estimator import (  # noqa: boundary
+    estimate_query_cost,
+    record_latency,
+)
+from core.apps.multimodal.media_ops import (  # noqa: boundary
+    coerce_media_invoke_params,
+    remap_fixture_path,
+)
+from core.apps.agents.kpi_agent import get_kpi_agent  # noqa: boundary
+from core.apps.tools.base import _global_registry as tools_global_registry  # noqa: boundary
+# 兼容历史符号名（langgraph nodes registry）
+_global_registry = tools_global_registry
 from core.apps.evaluation.eval_types import RecoveryAction  # noqa: boundary
 from core.apps.evaluation.eval_metrics import EvalMetricsEngine  # noqa: boundary
 

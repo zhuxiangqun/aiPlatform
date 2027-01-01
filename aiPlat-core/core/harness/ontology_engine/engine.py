@@ -43,10 +43,6 @@ from typing import Any, Dict, List, Optional
 
 from core.harness.knowledge.ontology_loader import OntologyDomain, load_ontology_from_yaml
 
-from core.apps.evaluation.class_mapper import ClassMapper
-
-from core.apps.evaluation.property_extractor import PropertyExtractor
-
 from core.harness.ontology_engine.state_machine import StateMachine, EvalContext, StateTransitionResult, compute_indicators
 
 from core.harness.ontology_engine.state_history import record_transition
@@ -205,6 +201,9 @@ class OntologyEngine:
         self._domain = domain
 
         self._tenant_id = (tenant_id or "").strip() or DomainRouter.default_tenant()
+
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）。延迟导入避免 facade↔engine 环。
+        from core.api.core_facade import ClassMapper, PropertyExtractor
 
         self._mapper = ClassMapper(domain)
 
@@ -1200,7 +1199,8 @@ class OntologyEngine:
 
             try:
 
-                from core.apps.evaluation.relation_mapper import RelationMapper
+                # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                from core.api.core_facade import RelationMapper
 
                 rm = RelationMapper(self._domain)
 

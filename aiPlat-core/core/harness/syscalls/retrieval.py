@@ -382,7 +382,8 @@ def sys_kb_retrieve(
 
     # 为什么：N20 — 裸 list 主返回保持 list；观测挂 list.n20_constraint
     try:
-        from core.apps.evaluation.constraint_layers import (
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import (
             maybe_stamp_bare_list_constraint_hotpath,
         )
 
@@ -1057,7 +1058,8 @@ def _sync_wiki_retrieve(query: str, wiki_titles: List[str] = None,
 
     # 为什么：N20 — 裸 wiki list 主返回保持 list；观测挂 list.n20_constraint
     try:
-        from core.apps.evaluation.constraint_layers import (
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import (
             maybe_stamp_bare_list_constraint_hotpath,
         )
 
@@ -1764,7 +1766,8 @@ def sys_knowledge_retrieve(
 
     try:
 
-        from core.apps.evaluation.cost_estimator import record_latency as _rec_lat
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import record_latency as _rec_lat
 
         _rec_lat("rag", (_time.time() - _t0) * 1000)
 

@@ -1634,8 +1634,8 @@ scan_hash: 8f9548ec24f4
 
 | ------ | ------ | :---: | ------ | ------ |
 | 13步本体管线 | harness/ontology_engine/engine.py:94 | ✅ | 3Phase: Classify→Extract并行→Validate串行 | 已合入 |
-| ClassMapper（零LLM） | apps/evaluation/class_mapper.py:18 | ✅ | 关键词倒排索引 → T-Box 类映射 | 已合入 |
-| PropertyExtractor | apps/evaluation/property_extractor.py:19 | ✅ | LLM属性提取 + table_context注入（并行） | 已合入 |
+| ClassMapper（零LLM） | apps/evaluation/class_mapper.py:18 | ✅ | 关键词倒排索引 → T-Box 类映射；harness 经 CoreFacade（F2 88→66） | 已合入 |
+| PropertyExtractor | apps/evaluation/property_extractor.py:19 | ✅ | LLM属性提取 + table_context注入（并行） | harness 经 CoreFacade（F2 88→66）；已合入 |
 | StateMachine | harness/ontology_engine/state_machine.py:113 | ✅ | YAML驱动，3触发器×7联动 | 已合入 |
 | StateHistory | harness/ontology_engine/state_history.py | ✅ | SQLite 状态变更审计表 | 已合入 |
 | GraphIndex | harness/ontology_engine/graph_index.py:68 | ✅ | 有向图 + HyperEdge (SAG风格) | 已合入 |
@@ -2236,7 +2236,7 @@ scan_hash: 8f9548ec24f4
 | test_report_orchestrator | aiPlat-platform/apps/factory OR workspace agent | ✅ | 测试报告修复编排器 — 接收project_id→读取测试报告→Bug归属阶段→逐阶段调regenerate触发修复→下游级联重建 | 已合入 |
 | 共享检索管道 | harness/knowledge/orchestrated_retrieval.py | ✅ | traverse_ontology_graph + ontology_first_retrieve + build_reasoning_path | 已合入 |
 | HyDE 检索统一 | harness/knowledge/hyde_expander.py | ✅ | hyde_retrieve() 封装全管道(生成→检索→格式化) | 已合入 |
-| 成本路由决策 | apps/evaluation/cost_estimator.py | ✅ | resolve_routing_mode() 统一成本→路由映射 | 已合入 |
+| 成本路由决策 | apps/evaluation/cost_estimator.py | ✅ | resolve_routing_mode() 统一成本→路由映射；harness 经 CoreFacade（F2 88→66） | 已合入 |
 | 查询守卫 | harness/knowledge/query_guard.py | ✅ | sanitize_query + enforce_scope | 已合入 |
 | 语义缓存钩子 | harness/knowledge/semantic_cache_hook.py | ✅ | try_cache_hit + write_cache_result (任意Agent复用) | 已合入 |
 | PipelineTracer | harness/utils/pipeline_tracer.py | ✅ | 时序轨道上下文管理器 | 已合入 |

@@ -49,11 +49,11 @@ items:
   - id: harness_to_apps_imports
     path: scripts/baselines/harness_to_apps_imports_baseline.txt
     priority: P2
-    approx_lines: 88
+    approx_lines: 66
     status: open
     notes: >-
-      2026-12-31→2027-01-01：225→…→108→101→88——ALLOWED 重叠删边后，真收敛
-      近期含 ops canary/deploy + evo-eval/workbench/scene/ROI/ingestor 改走 CoreFacade；其余仍分批。
+      2026-12-31→2027-01-01：225→…→101→88→66——ALLOWED 重叠删边后，真收敛
+      近期含 evo-eval/workbench + mappers/eval_runner/constraint/abstain/cost/media/finetune/tools 改走 CoreFacade；其余仍分批。
   - id: agent_conformance
     path: scripts/baselines/agent_conformance_baseline.json
     priority: P2

@@ -421,7 +421,8 @@ class EvolutionEngine:
 
         try:
 
-            from core.apps.finetune.auto_trigger import get_lora_auto_trigger
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import get_lora_auto_trigger
 
             trigger = get_lora_auto_trigger()
 
@@ -567,7 +568,8 @@ class EvolutionEngine:
 
         try:
 
-            from core.apps.finetune.rl_trainer import get_rl_trainer
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import get_rl_trainer
 
             from core.harness.utils.model_injection import get_default_model
 
@@ -603,7 +605,8 @@ class EvolutionEngine:
 
         try:
 
-            from core.apps.value.value_calculator import get_value_calculator
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import get_value_calculator
 
             calc = get_value_calculator()
 
@@ -636,7 +639,8 @@ class EvolutionEngine:
 
             try:
 
-                from core.apps.agents.kpi_agent import get_kpi_agent
+                # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                from core.api.core_facade import get_kpi_agent
 
                 kpi = get_kpi_agent()
 

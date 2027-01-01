@@ -193,7 +193,8 @@ def sys_wiki_context(question: str, *, wiki_titles: List[str] = None,
         # 为什么：list 主结构保留；Q&A 消费方可读 n21_query 防假绿
         n21_ok = False
         try:
-            from core.apps.evaluation.query_abstain_citations import (
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import (
                 attach_list_retrieve_n21_envelope,
             )
 

@@ -2277,7 +2277,8 @@ def _list_bindable_tools() -> List[str]:
     """ToolRegistry 为主；冷启动空时回退 ToolDiscovery 扫描（仍非 capability_registry）。"""
     names: List[str] = []
     try:
-        from core.apps.tools.base import get_tool_registry
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import get_tool_registry
 
         names = list(get_tool_registry().list_tools() or [])
     except Exception:
@@ -2376,6 +2377,7 @@ def list_bindable_capabilities(kinds: Optional[Sequence[str]] = None) -> Dict[st
         "engine_skills": [],
     }
     try:
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
         from core.api.core_facade import list_platform_media_skill_names
 
         catalog = list_platform_media_skill_names()
