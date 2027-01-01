@@ -831,16 +831,31 @@ def _incremental_index_file(
 
 
 def build_graph(_repo_root: Path, roots: List[Path]) -> Tuple[Dict[str, Dict[str, Any]], List[Dict[str, str]], List[Dict[str, Any]]]:
-    """build_graph。
+    """构建代码图谱（SQLite 增量 + 全量回退）。
+
+    CG-6：``AIPLAT_GRAPH_TTL``（默认 60s）内直接返回内存缓存，跳过 mtime/os.walk。
 
     Args:
-        _repo_root: _repo_root 参数。
-        roots: roots 参数。
+        _repo_root: 仓库根。
+        roots: 扫描根目录列表。
     """
     global _CACHE, _CACHE_ROOTS, _CACHE_LOCK
     if _CACHE_LOCK is None:
         import threading as _th
         _CACHE_LOCK = _th.Lock()
+
+    import time as _t
+    roots_key = ";".join(str(r) for r in roots)
+    try:
+        from core.harness.knowledge.graph_sync import graph_memory_ttl_seconds
+        ttl = graph_memory_ttl_seconds()
+    except Exception:
+        ttl = 60.0
+    # CG-6 / DEF-08：主路径 early-hit（此前 TTL 仅 SQLite 失败后的 300s 兜底）
+    if ttl > 0:
+        with _CACHE_LOCK:
+            if _CACHE and _CACHE_ROOTS == roots_key and _t.time() - _CACHE["_ts"] < ttl:
+                return _CACHE["nodes"], _CACHE["edges"], _CACHE["issues"]
 
     # Try SQLite persistence first — with incremental sync on stale files
     try:
@@ -981,12 +996,9 @@ def build_graph(_repo_root: Path, roots: List[Path]) -> Tuple[Dict[str, Dict[str
     except Exception as e:
         logging.debug(str(e), exc_info=True)
 
-    # Fallback: in-memory cache (300s TTL — lasts across guard process lifetime)
-    roots_key = ";".join(str(r) for r in roots)
-    import time as _t
+    # Fallback：SQLite 路径失败后仍可用内存 TTL（与 AIPLAT_GRAPH_TTL 同一旋钮）
     with _CACHE_LOCK:
-        if _CACHE and _CACHE_ROOTS == roots_key and _t.time() - _CACHE["_ts"] < 300:
-            import sys; sys.stderr.write("code_graph: mem-cache hit — " + str(len(_CACHE["nodes"])) + " nodes\n")
+        if _CACHE and _CACHE_ROOTS == roots_key and ttl > 0 and _t.time() - _CACHE["_ts"] < ttl:
             return _CACHE["nodes"], _CACHE["edges"], _CACHE["issues"]
 
     nodes: Dict[str, Dict[str, Any]] = {}

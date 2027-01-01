@@ -134,6 +134,7 @@ def build_capability_graph() -> CapabilityGraphResult:
 
     Persisted to SQLite for restart survival. Incremental sync via mtime on
     AGENT.md / SKILL.md files (≤10 changes → rebuild only changed directories).
+    CG-6：``AIPLAT_GRAPH_TTL``（默认 60s）内直接返回内存缓存，跳过 SQLite/walk。
 
     Returns:
         CapabilityGraphResult with nodes + edges.
@@ -143,6 +144,17 @@ def build_capability_graph() -> CapabilityGraphResult:
     if _CAP_CACHE_LOCK is None:
         import threading as _th
         _CAP_CACHE_LOCK = _th.Lock()
+
+    # CG-6 / DEF-08：读路径内存 TTL early-hit（失效靠 clear / GraphSync / 到期）
+    try:
+        from core.harness.knowledge.graph_sync import graph_memory_ttl_seconds
+        ttl = graph_memory_ttl_seconds()
+    except Exception:
+        ttl = 60.0
+    if ttl > 0:
+        with _CAP_CACHE_LOCK:
+            if _CAP_CACHE is not None and (time.time() - _CAP_CACHE_TS) < ttl:
+                return _CAP_CACHE
 
     # Try SQLite persistence first
     try:

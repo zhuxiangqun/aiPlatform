@@ -10,6 +10,10 @@ purpose: SYS_ARCH changelog 超长条目归档（D2；主文件 keep_head=40）
 
 > 由 `scripts/check_sys_arch_changelog_probes.py --apply-archive` 生成；主文件仅保留最近条目。
 
+> 2026-12-30：规范↔守卫存量清债——`arch_guard` 201 条全部挂 `NORM-*`（`legacy_unmapped` 基线清零）；`NORM-CACHE-001` 由 `enforce=none` 毕业为 `guard`；新增 `NORM-OBS-001` / `NORM-GATE-FEAT-001` / `NORM-RUNTIME-004` / `NORM-HITL-002`。**不改变** 运行时语义。`clause-sync`
+
+---
+
 > 2026-12-29：工厂 HITL 上游键 Agent 契约回退——`resolve_stage_input_artifact_keys` 在 stage 空声明时回退 AGENT.md（种子 fill-empty，如 PM→`prd_data`）；hydrate 对存量空上游强制重算；生成与 L1 同 resolve。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 
 ---
