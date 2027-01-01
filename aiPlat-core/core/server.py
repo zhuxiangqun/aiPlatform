@@ -1947,6 +1947,17 @@ async def lifespan(app: FastAPI):
     from core.harness.observation.event_bus import EventBus
     EventBus.start()
 
+    # 为什么：GraphSync 订的是 observability.events.EventBus（RESOURCE bus），
+    # 与上方 observation.event_bus 同名不同类；必须单独 await start 才有派发循环。
+    _resource_bus = None
+    try:
+        from core.harness.observability.events import EventBus as ResourceEventBus
+        _resource_bus = ResourceEventBus.get_instance()
+        await _resource_bus.start()
+        logger.info("Resource EventBus started (observability.events for graph sync)")
+    except Exception as e:
+        logging.warning("Resource EventBus startup skipped: %s", e)
+
     # Phase 36: GossipProtocol — cross-instance knowledge sync (D-axis L5)
     try:
         from core.harness.memory.gossip_protocol import get_gossip_protocol
@@ -1968,7 +1979,7 @@ async def lifespan(app: FastAPI):
         from core.harness.knowledge.graph_sync import GraphSyncHandler
         await GraphSyncHandler.wire()
     except Exception as e:
-        logging.debug(str(e), exc_info=True)
+        logging.warning("GraphSyncHandler wire failed: %s", e, exc_info=True)
 
     # Start Loop Scheduler (cron + webhook triggers)
     try:
@@ -2087,6 +2098,11 @@ async def lifespan(app: FastAPI):
     _server_ready = False
     # Shutdown background services
     EventBus.stop()
+    try:
+        from core.harness.observability.events import EventBus as ResourceEventBus
+        await ResourceEventBus.get_instance().stop()
+    except Exception as e:
+        logging.debug("ResourceEventBus stop skipped: %s", e, exc_info=True)
     try:
         from core.apps.document.doc_quality_monitor import get_doc_quality_monitor
         dqm = get_doc_quality_monitor()

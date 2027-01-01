@@ -104,20 +104,23 @@ def _get_conn():
     return sqlite3.connect(_db_path(), timeout=5.0)
 
 
-_FP_SCHEMA = "code_graph_fp_v1"
+_FP_SCHEMA = "code_graph_fp_v2"
 
 
 def compute_source_fingerprint(nodes: Dict[str, Dict[str, Any]], repo_root: Optional[str] = None) -> str:
-    """Stable fingerprint from sorted file ids (+ optional repo root). Not mtime alone.
+    """Stable fingerprint：文件 id + mtime + content_hash（改内容必变 stale）。
 
     Args:
-        nodes: nodes 参数。
-        repo_root: repo_root 参数。
+        nodes: 图谱节点。
+        repo_root: 可选仓库根（写入摘要）。
     """
     import hashlib
     parts = [f"root={repo_root or ''}"]
     for nid in sorted(nodes.keys()):
-        parts.append(nid)
+        n = nodes.get(nid) or {}
+        parts.append(
+            f"{nid}|{n.get('_mtime', 0)}|{n.get('_hash', '')}|{n.get('_size', 0)}"
+        )
     digest = hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()[:32]
     return f"{_FP_SCHEMA}|n={len(nodes)}|{digest}"
 
@@ -480,10 +483,22 @@ def _detect_layer(path: str) -> str:
     return "unknown"
 
 
-def _content_hash(filepath: Path) -> str:
-    """MD5 hash of the first 64KB of a file for precise change detection."""
+def _content_hash(filepath: Path, *, chunk_size: int = 1024 * 1024) -> str:
+    """全文件流式 MD5（诊断 DEF-04：禁止只取前 64KB）。
+
+    Args:
+        filepath: 文件路径。
+        chunk_size: 分块大小（默认 1MB）。
+    """
     try:
-        return hashlib.md5(filepath.read_bytes()[:65536]).hexdigest()
+        h = hashlib.md5()
+        with filepath.open("rb") as fh:
+            while True:
+                chunk = fh.read(chunk_size)
+                if not chunk:
+                    break
+                h.update(chunk)
+        return h.hexdigest()
     except Exception:
         return ""
 

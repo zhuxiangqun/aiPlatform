@@ -109,6 +109,22 @@ class EventBus:
         self._queue: asyncio.Queue[Event] = asyncio.Queue(maxsize=max_queue_size)
         self._running = False
         self._processing_task: Optional[asyncio.Task] = None
+        self._loop: Optional[asyncio.AbstractEventLoop] = None
+
+    def _enqueue_nowait(self, event: Event) -> None:
+        """同步入队（同 loop 线程或 call_soon_threadsafe 回调内调用）。
+
+        Args:
+            event: 待入队事件。
+        """
+        try:
+            self._queue.put_nowait(event)
+        except asyncio.QueueFull:
+            try:
+                self._queue.get_nowait()
+                self._queue.put_nowait(event)
+            except asyncio.QueueEmpty:
+                pass  # noqa: cleanup-best-effort
 
     @classmethod
     def get_instance(cls) -> "EventBus":
@@ -168,14 +184,14 @@ class EventBus:
         priority: EventPriority = EventPriority.NORMAL,
         **metadata,
     ):
-        """emit。
+        """同步可调用的事件入队（资源变更等 manager 路径无 running loop）。
 
         Args:
-            event_type: event_type 参数。
-            source: source 参数。
-            data: data 参数。
-            priority: priority 参数。
-            metadata: metadata 参数。
+            event_type: 事件类型。
+            source: 来源标识。
+            data: 事件载荷。
+            priority: 优先级。
+            metadata: 附加元数据。
         """
         event = Event(
             type=event_type,
@@ -184,22 +200,37 @@ class EventBus:
             metadata=metadata,
             priority=priority,
         )
-        asyncio.create_task(self.publish(event))
+        # 为什么：FastAPI 线程池里 create_task 会 RuntimeError；须 threadsafe 入队
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            loop = None
+        if loop is not None:
+            loop.create_task(self.publish(event))
+            return
+        started = self._loop
+        if started is not None and started.is_running():
+            started.call_soon_threadsafe(self._enqueue_nowait, event)
+            return
+        # 总线尚未 start：同线程尽力入队，待后续 start 消费
+        self._enqueue_nowait(event)
 
     async def start(self):
-        """start。
+        """启动 RESOURCE EventBus 派发循环（与 observation.event_bus 不同类）。
         """
         if self._running:
             return
         self._running = True
+        self._loop = asyncio.get_running_loop()
         self._processing_task = asyncio.create_task(self._process_events())
 
     async def stop(self):
-        """stop。
+        """停止 RESOURCE EventBus 派发循环。
         """
         self._running = False
         if self._processing_task:
             await self._processing_task
+        self._loop = None
 
     async def _process_events(self):
         while self._running:
