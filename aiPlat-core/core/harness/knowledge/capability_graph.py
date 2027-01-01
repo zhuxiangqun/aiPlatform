@@ -417,7 +417,11 @@ def _cache_and_return(nodes, edges, *, freshly_built: bool = False):
 
 
 def clear_capability_cache():
-    """Invalidate both in-memory cache and SQLite persistence (called by hot-reload)."""
+    """Invalidate in-memory cache only（hot-reload / resource mutate）。
+
+    为什么：旧实现直接 ``os.remove(cap_graph.db)``，链路修通后每次变更会删库
+    并触发全量重建 + 并发读失败（诊断 DEF-07）。SQLite 由 mtime 增量路径维护。
+    """
     global _CAP_CACHE, _CAP_CACHE_TS
     lock = _CAP_CACHE_LOCK
     if lock:
@@ -427,15 +431,6 @@ def clear_capability_cache():
     else:
         _CAP_CACHE = None
         _CAP_CACHE_TS = 0.0
-    # Clear SQLite so next build re-indexes
-    try:
-        import os as _os
-        from core.harness.knowledge.cap_graph_persist import _db_path
-        path = _db_path()
-        if _os.path.exists(path):
-            _os.remove(path)
-    except Exception as e:
-        logging.debug(str(e), exc_info=True)
 
 
 # ---------------------------------------------------------------------------

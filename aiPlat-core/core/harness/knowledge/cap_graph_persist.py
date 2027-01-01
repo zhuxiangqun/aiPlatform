@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-_FP_SCHEMA = "cap_graph_fp_v1"
+_FP_SCHEMA = "cap_graph_fp_v3"
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS cap_nodes (
@@ -120,16 +120,30 @@ def load_edges() -> List[Dict[str, str]]:
         conn.close()
 
 
-def compute_source_fingerprint(nodes: Dict[str, Dict[str, Any]]) -> str:
-    """Stable fingerprint from node ids + paths (not mtime alone). Fail → raise.
+def _fp_mtime(value: Any) -> str:
+    """mtime 规范成固定小数，避免 int ``0`` vs SQLite REAL ``0.0`` 致 fingerprint 假 stale。
 
     Args:
-        nodes: nodes 参数。
+        value: 节点 ``_mtime``（int/float/None）。
+    """
+    try:
+        return f"{float(value or 0):.6f}"
+    except (TypeError, ValueError):
+        return "0.000000"
+
+
+def compute_source_fingerprint(nodes: Dict[str, Dict[str, Any]]) -> str:
+    """Stable fingerprint：id + type + path + mtime（改文件内容/mtime 判 stale）。
+
+    Args:
+        nodes: 能力图节点（可含 ``_mtime``）。
     """
     parts = []
     for nid in sorted(nodes.keys()):
         n = nodes[nid]
-        parts.append(f"{nid}|{n.get('type','')}|{n.get('path','')}")
+        parts.append(
+            f"{nid}|{n.get('type', '')}|{n.get('path', '')}|{_fp_mtime(n.get('_mtime'))}"
+        )
     digest = hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()[:32]
     return f"{_FP_SCHEMA}|n={len(nodes)}|{digest}"
 
@@ -200,7 +214,8 @@ def save_graph(nodes: Dict[str, Dict[str, Any]], edges: List[Dict[str, str]]):
                 "INSERT OR REPLACE INTO cap_nodes (id, type, label, agent_type, status, category, path, mtime) VALUES (?,?,?,?,?,?,?,?)",
                 (nid, n.get("type", ""), n.get("label", nid),
                  n.get("agent_type", ""), n.get("status", ""),
-                 n.get("category", ""), n.get("path", ""), 0)
+                 n.get("category", ""), n.get("path", ""),
+                 float(n.get("_mtime", 0) or 0))
             )
         for e in edges:
             conn.execute(

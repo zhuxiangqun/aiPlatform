@@ -1,6 +1,6 @@
 ---
-total_capabilities: 6229
-last_updated: 2027-01-01
+total_capabilities: 6233
+last_updated: 2027-01-02
 version: "30.22"
 auto_sync: true
 core_guarantees:
@@ -1828,13 +1828,13 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| capability_graph | harness/knowledge/capability_graph.py | ✅ | 能力图谱（agent/skill/tool/mcp/workflow 节点 + requires/uses/provides 边）；工作区扫描经 get_aiplat_home()；缓存带 `stale`/`fingerprint`（缺元数据→stale，诊断不宣称已同步） | 已合入 |
-| code_graph | harness/knowledge/code_graph.py | ✅ | 代码图谱（AST imports/calls/symbols/routes，5 仓库全量 + mtime 增量 + 新文件发现）；经 get_aiplat_home() 解析（2026-08-28 修复） | 已合入 |
+| capability_graph | harness/knowledge/capability_graph.py | ✅ | 能力图谱（agent/skill/tool/mcp/workflow 节点 + requires/uses/provides 边）；工作区扫描经 get_aiplat_home()；缓存带 `stale`/`fingerprint`；A1 P0：`mtime` 落库增量 + `clear_capability_cache` 只清内存不删库（DEF-01/07）；生成物适用：已接线 | 已合入 |
+| code_graph | harness/knowledge/code_graph.py | ✅ | 代码图谱（AST imports/calls/symbols/routes，5 仓库全量 + mtime 增量 + 新文件发现）；A1 P0：增量/`is_code_file` 全扩展名 + 全文件 content hash（DEF-02/04）；生成物适用：已接线 | 已合入 |
 | **security_view** | apps/evaluation/security_view.py | ✅ | 基于 code_graph 的确定性安全视图编译器（secview.v1：entries/sinks/gates/scored hot_paths）；无 LLM；reachability≠taint（heuristic）；CoreFacade + sys_code_intel_security_*+ diagnostics/code-intel/security-view | 已合入 |
 | **security_review team (Phase B)** | workspace_seeds/teams/security_review.yaml + engine/skills/security_{plan,trace,critique,report} | ✅ | 全 handler 无 LLM 干跑：plan→trace→critique→report；`run_security_review_dry` + `POST .../security-review-dry`；severity≤candidate | 已合入 |
 | Security coworker persona | workspace_seeds/agents/security_coworker + security_* seeds + aiPlat-core/core/workspace_seeds/personas/security_coworker/PERSONA.md | ✅ | OpenWorker 对位专科同事出厂包：outcome-first SOP + 推荐 `security_review` 团队 + attendance=inbox；startup 同步 `~/.aiplat/agents` + `personas`（不覆盖）；**不**新建并行扫描引擎；生成物适用：已接线（工厂/工作区种子） | 已合入 |
-| code_graph_persist | harness/knowledge/code_graph_persist.py | ✅ | SQLite 持久化 + `source_fingerprint` / `evaluate_freshness`（缺元数据或计算失败→stale） | 已合入 |
-| cap_graph_persist | harness/knowledge/cap_graph_persist.py | ✅ | 能力图谱 SQLite + `source_fingerprint` / `evaluate_freshness`（与 code_graph 分路径） | 已合入 |
+| code_graph_persist | harness/knowledge/code_graph_persist.py | ✅ | SQLite 持久化 + `source_fingerprint` v3（mtime 定宽小数 + 落库前回填 `_hash`；不含未落库 `_size`）/ `evaluate_freshness`；全文件流式 MD5（DEF-03/04）；生成物适用：已接线 | 已合入 |
+| cap_graph_persist | harness/knowledge/cap_graph_persist.py | ✅ | 能力图谱 SQLite：落库真实 `_mtime` + fingerprint v3（mtime 定宽小数，防 int0 vs REAL0.0 假 stale）（DEF-01/03）；与 code_graph 分路径；生成物适用：已接线 | 已合入 |
 | verify_capability_truth | `scripts/verify_capability_truth.py` | ✅ | 能力声明↔源码统一入口：path/一致性/registry/矩阵全文/gap/`provides` AST ratchet；有缓存时 fingerprint mismatch 软警告；CI 默认 `AIPLAT_GRAPH_FRESH_REQUIRED=1`（预热 cap_graph + code_graph）升硬；默认 exit0 不写盘；仅 `--ci` 硬失败；软警告不单独非零 | 已合入 |
 | verify_registry_provides_ast | `scripts/verify_registry_provides_ast.py` + `scripts/baselines/registry_provides_ast_baseline.json` | ✅ | registry `provides.module` 解析 + AST 顶层符号（含 Import 再导出）；baseline 存量已清零；仅**新增**债务 `--ci` 硬失败；接线 `verify_capability_truth` | 已合入 |
 | repair_registry_provides_ast_debt | `scripts/repair_registry_provides_ast_debt.py` | ✅ | 存量 provides 债务修复（填 module / 重定位 / 删幽灵 / prose→doc）；保留 registry 分区注释；修完后 `--write-baseline` | 已合入 |
@@ -1889,6 +1889,10 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | ------ | ------ | :---: | ------ | ------ |
+| build_capability_graph | `core/harness/knowledge/capability_graph.py` | ✅ | 能力图谱构建入口；mtime 增量；`clear_capability_cache` 只清内存不删库（A1 P0 DEF-01/07）；生成物适用：已接线 | 已合入 |
+| FileWatcher | `aiPlat-infra/infra/management/file_watcher.py` | ✅ | 目录前缀匹配 + created/deleted/moved + 递归轮询；start 后仍可 watch（A1 P0 DEF-06）；生成物适用：已接线 | 已合入 |
+| GraphSyncHandler | `core/harness/knowledge/graph_sync.py` | ✅ | RESOURCE_MUTATED 防抖清两图缓存；订 Resource EventBus；server lifespan start/stop（A1 P0）；生成物适用：已接线 | 已合入 |
+| is_code_file | `core/harness/knowledge/code_graph.py` | ✅ | 代码图谱增量扩展名闸门；全类型（非仅 py）（A1 P0 DEF-02）；生成物适用：已接线 | 已合入 |
 | cross_domain_bridge | `harness/knowledge/cross_domain_bridge.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | knowledge_action | `harness/knowledge/knowledge_action.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | _bg_tasks | `harness/knowledge/_bg_tasks.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -1955,7 +1959,7 @@ scan_hash: 8f9548ec24f4
 | auto_garden | `apps/evaluation/auto_garden.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | SemanticEmbedder | harness/knowledge/embedder.py | ✅ | 文本→向量，via InfraEmbeddingAdapter | 已合入 |
 | DB Abstraction | harness/knowledge/db.py | ✅ | 知识库数据库抽象层 | 已合入 |
-| Graph Sync | harness/knowledge/graph_sync.py | ✅ | 图数据同步 | 已合入 |
+| graph_sync | harness/knowledge/graph_sync.py | ✅ | RESOURCE_MUTATED → 防抖清两图缓存；A1 P0 订 Resource EventBus（observability.events）并 warning 接线失败；server lifespan await start/stop；生成物适用：已接线 | 已合入 |
 | Graph Module | harness/knowledge/graph.py | ✅ | 知识图基础结构 | 已合入 |
 | RepoMap | apps/evaluation/repo_map.py | ✅ | 仓库结构映射；harness 经 CoreFacade（F2 45→19） | 已合入 |
 | Wiki FTS5 | harness/knowledge/wiki_fts.py | ✅ | FTS5 全文检索 | 已合入 |
@@ -3799,7 +3803,7 @@ scan_hash: 8f9548ec24f4
 | Multi-Backend Messaging | infra/messaging/ | ✅ | Kafka/RabbitMQ/Redis 消息队列 | 已合入 |
 | Multi-Database | infra/database/ | ✅ | SQLite/MySQL/PostgreSQL/MongoDB + 连接池 | 已合入 |
 | Multi-Backend Storage | infra/storage/clients.py | ✅ | S3/MinIO/Local 文件对象存储 | 已合入 |
-| File Watcher | infra/management/file_watcher.py | ✅ | 跨进程文件监听 + 回调注册，支持热重载 | 已合入 |
+| File Watcher | infra/management/file_watcher.py | ✅ | 文件/目录监听（watchdog 或轮询）；A1 P0：目录前缀匹配、created/deleted/moved、递归快照轮询、start 后仍可 watch（DEF-06）；生成物适用：已接线 | 已合入 |
 | PlatformDB 持久化 | storage/platform_db.py | ✅ | 统一 SQLite 持久化：tenants/api_keys/quotas/billing 4表 | 已合入 |
 
 ---
@@ -4252,7 +4256,7 @@ scan_hash: 8f9548ec24f4
 | 记忆子系统 | 40 | 55 | 1 | 96 |
 | 知识引擎（本体） | 291 | 641 | 25 | 957 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
-| 知识基础设施 | 32 | 0 | 63 | 95 |
+| 知识基础设施 | 36 | 0 | 63 | 99 |
 | Agent 系统 | 252 | 913 | 2 | 1167 |
 | Skill 系统 | 202 | 114 | 47 | 363 |
 | 安全与治理 | 156 | 75 | 36 | 267 |
@@ -4293,10 +4297,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2926** | **3009** | **294** | **6229** |
+| **总计** | **2930** | **3009** | **294** | **6233** |
 
-> 人工确认占比：**2926/6229 = 47.0%**（回执 3009 + 待确认 294 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2926** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2930/6233 = 47.0%**（回执 3009 + 待确认 294 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2930** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

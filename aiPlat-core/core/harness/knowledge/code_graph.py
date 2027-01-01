@@ -748,6 +748,88 @@ def detect_issues(text: str) -> List[Dict[str, Any]]:
     return out
 
 
+def _incremental_index_file(
+    _repo_root: Path,
+    f: Path,
+    rel: str,
+    nodes: Dict[str, Dict[str, Any]],
+    edges: List[Dict[str, str]],
+) -> None:
+    """增量索引单文件（py / ts / tsx / js / jsx）。
+
+    Args:
+        _repo_root: 仓库根。
+        f: 绝对路径。
+        rel: 相对仓库路径（节点 id）。
+        nodes: 节点表（就地更新）。
+        edges: 边表（就地追加）。
+    """
+    ext = f.suffix.lower()
+    nodes[rel] = {
+        "id": rel,
+        "path": rel,
+        "ext": ext,
+        "out": [],
+        "in": 0,
+        "issue_count": 0,
+        "symbols": [],
+        "_mtime": f.stat().st_mtime if f.exists() else 0,
+    }
+    deps: Set[str] = set()
+    if ext == ".py":
+        for mod, _is_top in _extract_py_imports_ast(f):
+            tgt = resolve_py_module(_repo_root, f, mod)
+            if tgt and tgt.exists():
+                rel_to = str(tgt.relative_to(_repo_root))
+                nodes.setdefault(
+                    rel_to,
+                    {
+                        "id": rel_to,
+                        "path": rel_to,
+                        "ext": tgt.suffix.lower(),
+                        "out": [],
+                        "in": 0,
+                        "issue_count": 0,
+                        "symbols": [],
+                    },
+                )
+                deps.add(rel_to)
+        try:
+            nodes[rel]["symbols"] = _extract_symbols_ast(f)
+        except Exception:
+            logging.getLogger("code_graph").debug("Symbol extraction failed", exc_info=True)
+    else:
+        text = read_text(f)
+        for m in JS_IMPORT_RE.finditer(text):
+            spec = m.group(1) or m.group(2) or m.group(3)
+            if not spec or not spec.startswith("."):
+                continue
+            tgt = resolve_js_relative(f, spec)
+            if tgt and tgt.exists():
+                rel_to = str(tgt.relative_to(_repo_root))
+                nodes.setdefault(
+                    rel_to,
+                    {
+                        "id": rel_to,
+                        "path": rel_to,
+                        "ext": tgt.suffix.lower(),
+                        "out": [],
+                        "in": 0,
+                        "issue_count": 0,
+                        "symbols": [],
+                    },
+                )
+                deps.add(rel_to)
+        if ext in (".ts", ".tsx", ".js", ".jsx"):
+            try:
+                nodes[rel]["symbols"] = _extract_js_symbols(f)
+            except Exception:
+                logging.getLogger("code_graph").debug("JS symbol extraction failed", exc_info=True)
+    for d in sorted(deps):
+        edges.append({"from": rel, "to": d})
+        nodes[rel].setdefault("out", []).append(d)
+
+
 def build_graph(_repo_root: Path, roots: List[Path]) -> Tuple[Dict[str, Dict[str, Any]], List[Dict[str, str]], List[Dict[str, Any]]]:
     """build_graph。
 
@@ -784,9 +866,10 @@ def build_graph(_repo_root: Path, roots: List[Path]) -> Tuple[Dict[str, Dict[str
                 current_mtime = fpath.stat().st_mtime
                 stored_mtime = n.get("_mtime", 0)
                 if abs(current_mtime - stored_mtime) > 0.001:
-                    # mtime changed → verify with content hash
+                    # mtime changed → verify with full-file content hash（DEF-04）
                     try:
-                        current_hash = hashlib.md5(fpath.read_bytes()[:65536]).hexdigest()
+                        from core.harness.knowledge.code_graph_persist import _content_hash
+                        current_hash = _content_hash(fpath)
                     except Exception:
                         current_hash = ""
                     stored_hash = n.get("_hash", "")
@@ -810,31 +893,10 @@ def build_graph(_repo_root: Path, roots: List[Path]) -> Tuple[Dict[str, Dict[str
                     if rel and rel in nodes:
                         del nodes[rel]
                     edges = [e for e in edges if e.get("from") != rel and e.get("to") != rel]
-                    # Re-scan this file only if it still exists
-                    if not (rel and f.exists() and f.suffix.lower() == ".py"):
+                    # 为什么：增量须覆盖 is_code_file 全扩展名（DEF-02：旧逻辑只认 .py）
+                    if not (rel and f.exists() and is_code_file(f)):
                         continue
-                    if rel not in nodes:
-                        nodes[rel] = {"id": rel, "path": rel, "ext": f.suffix.lower(),
-                                      "out": [], "in": 0, "issue_count": 0, "symbols": []}
-                    for mod, is_top in _extract_py_imports_ast(f):
-                        tgt = resolve_py_module(_repo_root, f, mod)
-                        if tgt and tgt.exists():
-                            rel_to = str(tgt.relative_to(_repo_root))
-                            nodes.setdefault(rel_to, {"id": rel_to, "path": rel_to, "ext": tgt.suffix.lower(),
-                                            "out": [], "in": 0, "issue_count": 0, "symbols": []})
-                    try:
-                        nodes[rel]["symbols"] = _extract_symbols_ast(f)
-                    except Exception:
-                        logging.getLogger("code_graph").debug("Symbol extraction failed", exc_info=True)
-                    deps = set()
-                    for mod, is_top in _extract_py_imports_ast(f):
-                        tgt = resolve_py_module(_repo_root, f, mod)
-                        if tgt and tgt.exists():
-                            rel_to = str(tgt.relative_to(_repo_root))
-                            deps.add(rel_to)
-                    for d in sorted(deps):
-                        edges.append({"from": rel, "to": d})
-                        nodes[rel].setdefault("out", []).append(d)
+                    _incremental_index_file(_repo_root, f, rel, nodes, edges)
 
             # P3 治理闭环：新文件发现 — 在「无 stale」时也要跑，否则仅新增文件永远进不了索引。
             # 只做浅层发现（存在性 + import 依赖 + 符号）；新增过多则退回全量。
@@ -845,9 +907,9 @@ def build_graph(_repo_root: Path, roots: List[Path]) -> Tuple[Dict[str, Dict[str
                         if any(x in dp for x in (".git", "__pycache__", ".venv", "node_modules")):
                             continue
                         for name in fn:
-                            if not name.endswith(".py"):
-                                continue
                             f = Path(dp) / name
+                            if not is_code_file(f):
+                                continue
                             rel = str(f.relative_to(_repo_root))
                             if rel not in nodes:
                                 new_files.append(f)
@@ -857,21 +919,7 @@ def build_graph(_repo_root: Path, roots: List[Path]) -> Tuple[Dict[str, Dict[str
                     if new_files:
                         for f in new_files:
                             rel = str(f.relative_to(_repo_root))
-                            nodes[rel] = {"id": rel, "path": rel, "ext": ".py",
-                                          "out": [], "in": 0, "issue_count": 0,
-                                          "symbols": [], "_mtime": f.stat().st_mtime}
-                            try:
-                                nodes[rel]["symbols"] = _extract_symbols_ast(f)
-                            except Exception:
-                                logging.getLogger("code_graph").debug("Symbol extraction failed", exc_info=True)
-                            for mod, _is_top in _extract_py_imports_ast(f):
-                                tgt = resolve_py_module(_repo_root, f, mod)
-                                if tgt and tgt.exists():
-                                    rel_to = str(tgt.relative_to(_repo_root))
-                                    nodes.setdefault(rel_to, {"id": rel_to, "path": rel_to, "ext": tgt.suffix.lower(),
-                                                              "out": [], "in": 0, "issue_count": 0, "symbols": []})
-                                    edges.append({"from": rel, "to": rel_to})
-                                    nodes[rel].setdefault("out", []).append(rel_to)
+                            _incremental_index_file(_repo_root, f, rel, nodes, edges)
                         logging.getLogger("code_graph").info(
                             "Incremental sync: discovered %d new file(s)", len(new_files))
                 except RuntimeError as _too_many:

@@ -57,12 +57,17 @@ class GraphSyncHandler:
 
     @classmethod
     async def wire(cls):
-        """Register handler on the Observability EventBus. Safe to call multiple times."""
+        """Register handler on the Resource EventBus（observability.events）。
+
+        与 observation.event_bus（per-run syscall 总线）同名不同物；须先
+        ``await EventBus.get_instance().start()`` 才有 dispatch。
+        """
         try:
             from core.harness.observability.events import EventBus, EventType
             bus = EventBus.get_instance()
             handler = cls()
             bus.subscribe(EventType.RESOURCE_MUTATED, handler.on_resource_mutated)
-            _log.info("GraphSyncHandler wired to EventBus")
+            _log.info("GraphSyncHandler wired to Resource EventBus (observability.events)")
         except Exception:
-            _log.debug("EventBus unavailable; skipping GraphSyncHandler wire", exc_info=True)
+            # 为什么：接线失败会导致图谱永不同步；须 warning 可见，勿降为 debug
+            _log.warning("Resource EventBus unavailable; skipping GraphSyncHandler wire", exc_info=True)

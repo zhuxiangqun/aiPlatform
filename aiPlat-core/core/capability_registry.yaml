@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5283
+total_capabilities: 5287
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -8296,7 +8296,7 @@ domains:
   knowledge-infrastructure:
     section: "四附"
     section_name: "知识基础设施"
-    caps_count: 6
+    caps_count: 10
     provides:
       - symbol: "ContextBus"
         module: core/harness/knowledge/context_bus.py
@@ -8314,7 +8314,7 @@ domains:
       - symbol: "evaluate_freshness"
         module: core/harness/knowledge/code_graph_persist.py
         type: function
-        signature: "nodes/repo_root → {stale, reason, stored, computed}; missing meta ⇒ stale"
+        signature: "nodes/repo_root → {stale, reason, stored, computed}; fingerprint v2 (mtime/hash/size); missing meta ⇒ stale"
       - symbol: "search_symbols"
         module: aiPlat-core/core/harness/knowledge/code_graph_persist.py
         type: function
@@ -8322,7 +8322,23 @@ domains:
       - symbol: "evaluate_freshness"
         module: core/harness/knowledge/cap_graph_persist.py
         type: function
-        signature: "nodes → {stale, reason}; capability graph cache fingerprint"
+        signature: "nodes → {stale, reason}; fingerprint v2 + real mtime persist (A1 P0 DEF-01/03)"
+      - symbol: "GraphSyncHandler"
+        module: core/harness/knowledge/graph_sync.py
+        type: class
+        signature: "RESOURCE_MUTATED debounce clear code/cap graph caches; Resource EventBus wire"
+      - symbol: "FileWatcher"
+        module: aiPlat-infra/infra/management/file_watcher.py
+        type: class
+        signature: "prefix match + created/deleted/moved + recursive poll; watch after start (A1 P0 DEF-06)"
+      - symbol: "build_capability_graph"
+        module: core/harness/knowledge/capability_graph.py
+        type: function
+        signature: "scan agents/skills/tools/mcp/workflows → nodes/edges; mtime incremental; clear_capability_cache memory-only"
+      - symbol: "is_code_file"
+        module: core/harness/knowledge/code_graph.py
+        type: function
+        signature: "extension gate for incremental index (A1 P0: all code types, not py-only)"
     breaks: []
     consumers_expected:
       - module: "core/harness/memory/manager.py"
