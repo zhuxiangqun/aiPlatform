@@ -13645,7 +13645,7 @@ domains:
         module: aiPlat-core/core/apps/evaluation/scene_model.py
       - symbol: get_scene
         type: function
-        signature: '获取 scene。'
+        signature: '获取 scene；harness 经 CoreFacade（F2 101→88）'
         module: aiPlat-core/core/apps/evaluation/scene_model.py
       - symbol: save_scene
         type: function
