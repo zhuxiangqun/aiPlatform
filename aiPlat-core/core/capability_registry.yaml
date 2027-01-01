@@ -4975,7 +4975,7 @@ domains:
       - symbol: "list_kb_tenant_ids"
         module: core/apps/evaluation/staleness_monitor.py
         type: function
-        signature: "Enumerate tenant ids with kb.sqlite3 under AIPLAT_HOME (N09 K15)"
+        signature: 'list_kb_tenant_ids(...)；sys_file_write 经 CoreFacade。'
       - symbol: "aggregate_stale_summary"
         module: core/apps/evaluation/staleness_monitor.py
         type: function
@@ -5647,7 +5647,7 @@ domains:
       - symbol: "append_unified_audit_event"
         module: core/apps/evaluation/unified_audit_bus.py
         type: function
-        signature: "append_unified_audit_event(...)→idempotent bus row (certified=false)"
+        signature: "append_unified_audit_event(...)→idempotent bus row (certified=false)；Action/Fact hotpath 经 CoreFacade"
       - symbol: "list_unified_audit_bus_events"
         module: core/apps/evaluation/unified_audit_bus.py
         type: function
@@ -7589,7 +7589,7 @@ domains:
       - symbol: "record_case_from_action"
         module: core/apps/evaluation/ontology_case_learning.py
         type: function
-        signature: "ActionRegistry hook: write ontology learning case (best-effort)"
+        signature: "record_case_from_action(...)；AsyncActionRegistry 经 CoreFacade"
       - symbol: "record_feedback_and_maybe_evolve"
         module: core/apps/evaluation/ontology_case_learning.py
         type: function
@@ -7637,7 +7637,7 @@ domains:
       - symbol: "format_cases_for_context"
         module: core/apps/evaluation/ontology_case_learning.py
         type: function
-        signature: "Context overlay; demotes repeated low-yield failures; does not delete"
+        signature: "Context overlay; demotes repeated low-yield failures; does not delete；context_bus 经 CoreFacade"
       - symbol: "select_cases_for_context"
         module: core/apps/evaluation/ontology_case_learning.py
         type: function
@@ -11797,7 +11797,7 @@ domains:
         module: aiPlat-core/core/apps/evaluation/self_heal_gate.py
       - symbol: SelfHealGate
         type: class
-        signature: 'Automated system health response with safety gating.'
+        signature: '自愈门控；sys_file_write 经 CoreFacade。'
         module: aiPlat-core/core/apps/evaluation/self_heal_gate.py
       - symbol: self_review
         type: function
@@ -11821,7 +11821,7 @@ domains:
         module: aiPlat-core/core/apps/evaluation/gold_profile_gate.py
       - symbol: diagnose_rag_quality
         type: function
-        signature: 'Analyze RAG generation output and suggest root cause.'
+        signature: 'Analyze RAG generation output and suggest root cause；sys_eval 经 CoreFacade。'
         module: aiPlat-core/core/apps/evaluation/rag_diagnosis.py
       - symbol: log_rag_diagnosis
         type: function
@@ -12661,7 +12661,7 @@ domains:
         module: aiPlat-core/core/apps/evaluation/staleness_monitor.py
       - symbol: StalenessMonitor
         type: class
-        signature: 'Periodic monitor for knowledge drift detection.'
+        signature: 'StalenessMonitor；sys_file_write/garden 经 CoreFacade。'
         module: aiPlat-core/core/apps/evaluation/staleness_monitor.py
       - symbol: WikiIssue
         type: dataclass

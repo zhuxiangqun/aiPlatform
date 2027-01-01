@@ -494,7 +494,8 @@ async def _check_hallucination_on_write(
 
             # Immediately invalidate source — don't wait for cron
             # 为什么：N09 K16 — 禁止 StalenessMonitor() 只打 default；无 tenant 则枚举分库
-            from core.apps.evaluation.staleness_monitor import (
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import (
                 StalenessMonitor,
                 list_kb_tenant_ids,
             )
@@ -513,7 +514,8 @@ async def _check_hallucination_on_write(
 
 
 
-        from core.apps.evaluation.self_heal_gate import SelfHealGate
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import SelfHealGate
 
         gate = SelfHealGate()
 

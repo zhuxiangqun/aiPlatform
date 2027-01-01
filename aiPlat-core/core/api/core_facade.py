@@ -21,7 +21,15 @@ import logging
 from core.harness.utils.llm_env import get_llm_api_key, get_llm_base_url
 from core.harness.utils.model_injection import best_model_for_purpose
 from core.harness.knowledge.ontology_yaml_gate import LiveYamlDirectWriteDenied, assert_live_yaml_write
-from core.apps.evaluation.ontology_case_learning import OntologyCase  # noqa: F401 — facade re-export / wiring
+from core.apps.evaluation.ontology_case_learning import (  # noqa: F401 — facade re-export / wiring
+    OntologyCase,
+    format_cases_for_context,
+    record_case_from_action,
+)
+from core.apps.evaluation.staleness_monitor import (  # noqa: F401 — facade re-export / wiring
+    StalenessMonitor,
+    list_kb_tenant_ids,
+)
 from core.apps.evaluation.code_review_gold import GoldCase, GoldFinding  # noqa: F401 — facade re-export / wiring
 from core.harness.knowledge.domain_router import DomainRouter  # noqa: F401 — facade re-export / signature SSOT
 

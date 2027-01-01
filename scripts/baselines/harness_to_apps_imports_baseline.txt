@@ -1,5 +1,5 @@
 # F2 residual harness→apps imports (non-shim). Ratchet: only NEW edges fail.
-# regenerated 2027-01-01 after hallucination/self_review/learning→CoreFacade; count=168
+# regenerated 2027-01-01 after rag/heal/audit/ontology_case→CoreFacade; count=159
 harness/evo_compute/__init__.py	apps/evaluation
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_baseline
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_coverage
@@ -61,8 +61,6 @@ harness/execution/prd_quality_gate.py	apps/multimodal/media_pack_api
 harness/execution/true_test_runtime.py	apps/multimodal/media_ops
 harness/execution/true_test_runtime.py	apps/multimodal/media_pack_api
 harness/execution/true_test_runtime.py	apps/multimodal/media_pack_true_test
-harness/infrastructure/action_execution.py	apps/evaluation/unified_audit_bus
-harness/infrastructure/action_store.py	apps/evaluation/unified_audit_bus
 harness/infrastructure/approval/manager.py	apps/learning/experience_vector
 harness/infrastructure/gates/audit_trail_gate.py	apps/evaluation/audit_rules
 harness/infrastructure/hooks/hook_manager.py	apps/evaluation/eval_types
@@ -83,7 +81,6 @@ harness/integration/graph.py	apps/ops/smoke/e2e
 harness/knowledge/__init__.py	apps/evaluation/model_audit
 harness/knowledge/__init__.py	apps/evaluation/model_fingerprint
 harness/knowledge/_bg_tasks.py	apps/evaluation/knowledge_validator
-harness/knowledge/context_bus.py	apps/evaluation/ontology_case_learning
 harness/knowledge/cross_domain_bridge.py	apps/evaluation/triple_scanner
 harness/knowledge/domain_router.py	apps/evaluation/domain_maturity
 harness/knowledge/domain_router.py	apps/evaluation/scenario_selector
@@ -116,8 +113,6 @@ harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/query_abstain_citation
 harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/resolver
 harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/retriever
 harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/source_policy
-harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/unified_audit_bus
-harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/unified_audit_view
 harness/maintenance/asset_admit.py	apps/multimodal/media_pack_api
 harness/maintenance/asset_admit.py	apps/tools/base
 harness/maintenance/asset_admit.py	apps/tools/discovery
@@ -126,7 +121,6 @@ harness/maintenance/asset_compat.py	apps/multimodal/media_pack_api
 harness/maintenance/asset_compat.py	apps/tools/base
 harness/memory/pattern_accumulator.py	apps/learning/cmm_graduation
 harness/ontology_engine/action_registry.py	apps/evaluation/lv4_false_positive_gate
-harness/ontology_engine/action_registry.py	apps/evaluation/ontology_case_learning
 harness/ontology_engine/engine.py	apps/evaluation/class_mapper
 harness/ontology_engine/engine.py	apps/evaluation/knowledge_synthesis
 harness/ontology_engine/engine.py	apps/evaluation/process_orchestrator
@@ -141,9 +135,6 @@ harness/scheduler/cron.py	apps/evaluation/rag_diagnostics_collector
 harness/scheduler/cron.py	apps/learning/apply_mature_refinements
 harness/scheduler/cron.py	apps/learning/kpi_tracker
 harness/syscalls/code_intel_syscall.py	apps/evaluation/security_view
-harness/syscalls/evaluation.py	apps/evaluation/rag_diagnosis
-harness/syscalls/file.py	apps/evaluation/self_heal_gate
-harness/syscalls/file.py	apps/evaluation/staleness_monitor
 harness/syscalls/graph.py	apps/evaluation/fact_query_audit
 harness/syscalls/graph_extract.py	apps/evaluation/class_mapper
 harness/syscalls/graph_extract.py	apps/evaluation/property_extractor

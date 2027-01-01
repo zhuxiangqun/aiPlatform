@@ -76,7 +76,8 @@ async def _self_review_answer(answer: str, question: str, docs: str) -> Dict[str
 async def _rag_diagnosis(question: str, docs: str, domain_id: str) -> Dict[str, Any]:
     """RAG quality diagnosis: check retrieval coverage."""
     try:
-        from core.apps.evaluation.rag_diagnosis import diagnose_rag_quality
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import diagnose_rag_quality
         return await diagnose_rag_quality(question, docs, domain_id)
     except Exception:
         return {"coverage": 0.5, "message": "diagnosis unavailable"}

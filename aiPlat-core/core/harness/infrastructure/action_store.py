@@ -250,7 +250,8 @@ class ActionStore:
         # 为什么：N24 J7 — ActionStore.action_audit 热路径 best-effort 写入统一审计总线
         if tid:
             try:
-                from core.apps.evaluation.unified_audit_bus import (
+                # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                from core.api.core_facade import (
                     append_unified_audit_event,
                 )
 

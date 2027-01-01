@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6216
+total_capabilities: 6220
 last_updated: 2027-01-01
 version: "30.22"
 auto_sync: true
@@ -1280,7 +1280,7 @@ scan_hash: 8f9548ec24f4
 | **Ops Console 产品面第一刀（N24）** | `build_ops_console_product_snapshot` + schema get/save + `export_ops_console_product` + `/ops-console/product*` + `OpsConsolePanel` | ✅ | 默认可用（无 residual env）；`full_ops_console=true`；ObjectType schema JSON 编辑（draft）；浏览器下载导出；certified/`export_complete` 恒 false；freeze 仍 true。证据 `phase2-n24-ops-console-product-evidence.md`。**产品面第二刀**：四面板 + 通用 bundle（证据 `phase2-n24-ops-console-product-slice2-evidence.md`）。**未宣称** certified。生成物适用：已接线（管理端） | 本批 |
 | **Ops Console Schema 表单编辑器（N24）** | `normalize_ops_console_schema_form` / `definition_from_ops_console_schema_form` + save `form=` + `OpsConsolePanel` 字段表 | ✅ | 产品面字段表单（name/type/required/description）+ JSON 高级模式；`schema_form_editor=true`；suite `ops_console_product_schema_form`；certified 恒 false；freeze 仍 true。证据 `phase2-n24-ops-console-schema-form-evidence.md`。**未宣称** 自由布局可视化设计器 / certified。生成物适用：已接线（管理端） | 本批 |
 | **Ops Console 产品面第二刀（N24）** | `panel_summaries` 四面板 + `export_ops_console_product` 通用 bundle（snapshot/schema/audit_sample≤20/slo_miss）+ `/ops-console/product*` + `OpsConsolePanel` 四 Tab | ✅ | 默认可用；`ops_console_general_export=true`；suite `ops_console_product_multi_panel`/`ops_console_product_general_export`；certified/`export_complete` 恒 false；freeze 仍 true。证据 `phase2-n24-ops-console-product-slice2-evidence.md`。**未宣称** export_complete / 自由布局设计器 / certified。生成物适用：已接线（管理端） | 本批 |
-| **Unified Audit Bus（v4.3.1 N24 J5）** | `append_unified_audit_event` / materialize / suite / gate + Facade + FDE `/unified-audit/append｜bus｜materialize` | ✅ | append-only 写总线；revision_audit 热路径；门槛门 certified 恒 false。证据 `phase2-unified-audit-bus-evidence.md`。**未宣称** ActionStore 合并 / N24 certified。生成物适用：已接线（经 Facade） | 本批 |
+| **Unified Audit Bus（v4.3.1 N24 J5）** | `append_unified_audit_event` / materialize / suite / gate + Facade + FDE `/unified-audit/append｜bus｜materialize` | ✅ | append-only 写总线；revision_audit / ActionStore / ActionExecution 热路径经 CoreFacade；门槛门 certified 恒 false。证据 `phase2-unified-audit-bus-evidence.md`。**未宣称** ActionStore 合并 / N24 certified。生成物适用：已接线（经 Facade） | 本批 |
 | **Unified Audit Hotpath（v4.3.1 N24 J6）** | `publish_package` / `persist_execution` best-effort → bus；suite 增 package/action hotpath | ✅ | Package/Action 热路径写总线；与 materialize 幂等共存；门槛门 certified 恒 false。证据 `phase2-unified-audit-hotpath-evidence.md`。**未宣称** ActionStore 合并 / N24 certified。生成物适用：已接线（生产写路径） | 本批 |
 | **Unified Audit FactQuery Bus Hotpath（v4.3.1 N24 J11）** | `_maybe_append_fact_query_to_bus` / `record_audit_snapshot` → bus | ✅ | Fact/Query 快照写入后 best-effort 入统一总线；与 J10 materialize 幂等；门槛门 certified 恒 false。证据 `phase2-unified-audit-fact-query-bus-hotpath-evidence.md`。**未宣称** N24 certified。生成物适用：已接线 | 本批 |
 | **Unified Audit FactQuery Stream（v4.3.1 N24 J10）** | `_fact_query_audit_events` + view/materialize 默认流 | ✅ | N19 Fact/Query 快照 fan-in 统一视图并可 materialize；门槛门 certified 恒 false。证据 `phase2-unified-audit-fact-query-stream-evidence.md`。**未宣称** N24 certified。生成物适用：已接线（经 Facade） | 本批 |
@@ -1498,6 +1498,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| action_registry | `harness/ontology_engine/action_registry.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | graph_index | `harness/ontology_engine/graph_index.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | engine | `harness/ontology_engine/engine.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | triple_scanner | `apps/evaluation/triple_scanner.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -1884,6 +1885,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | ------ | ------ | :---: | ------ | ------ |
+| context_bus | `harness/knowledge/context_bus.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | query_guard | `harness/knowledge/query_guard.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | orchestrated_retrieval | `harness/knowledge/orchestrated_retrieval.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | ontology_constraint_compiler | `harness/knowledge/ontology_constraint_compiler.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -2475,7 +2477,7 @@ scan_hash: 8f9548ec24f4
 | **wiki_retriever authority** | aiPlat-core/core/harness/knowledge/wiki_retriever.py:589-634 | ✅ | v2.9: 检索评分增加authority维度(15%)，source_priority≥8强制置顶 | 已合入 |
 | **GrillingGate 运行时注入** | loop/base.py:247-340 | ✅ | v2.9: ReActLoop推理前自动检测输入歧义，无需Agent声明required_skills | 已合入 |
 | **SystemHealth Index** | `apps/evaluation/system_health.py` + `api/routers/diagnostics.py` | ✅ | v2.9: EWMA加权聚合4子系统(OntologyAudit+Staleness+ConfigDrift+EvalMetrics)→0-100指数 | 已合入 |
-| **SelfHealGate** | apps/evaluation/self_heal_gate.py | ✅ | v2.9: 3级自愈门控(AUTO/SUGGEST/REJECT)+业务重要性加权(production降级) | 已合入 |
+| **SelfHealGate** | apps/evaluation/self_heal_gate.py | ✅ | v2.9: 3级自愈门控(AUTO/SUGGEST/REJECT)+业务重要性加权(production降级)；sys_file_write 经 CoreFacade | 已合入 |
 | **ConstraintValidator** | apps/evaluation/constraint_validator.py | ✅ | v2.9: 4种过期检测(file/model/phase/skill)→CRITICAL/HIGH/WARNING | 已合入 |
 | **BusinessValueTranslator** | aiPlat-core/core/apps/evaluation/business_value.py(planned)` + `frontend/src/pages/Diagnostics/BusinessValueReport.tsx | ✅ | v2.9: 技术评分→业务KPI翻译(5维度+per-agent明细+续费报告) | 已合入 |
 | **EvalMetrics P0-P2** | apps/evaluation/eval_metrics.py`+`eval_types.py | ✅ | v2.9: TrajectoryMatch(3模式)+Correctness(expectedResponse)+TextQuality(3维1call)+ContentSafety+Refusal；原 harness shim 已退役 | 已合入 |
@@ -2744,6 +2746,8 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| action_store | `harness/infrastructure/action_store.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| action_execution | `harness/infrastructure/action_execution.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | os_sandbox | `aiPlat-infra/infra/exec/os_sandbox.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | on_error_reflector | `harness/infrastructure/hooks/on_error_reflector.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | action_audit_validate | `harness/infrastructure/action_audit_validate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -4237,14 +4241,14 @@ scan_hash: 8f9548ec24f4
 |------|:---:|:---:|:---:|:---:|
 | Harness 执行引擎 | 738 | 462 | 62 | 1262 |
 | 记忆子系统 | 40 | 55 | 0 | 95 |
-| 知识引擎（本体） | 291 | 641 | 24 | 956 |
+| 知识引擎（本体） | 291 | 641 | 25 | 957 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
-| 知识基础设施 | 32 | 0 | 59 | 91 |
+| 知识基础设施 | 32 | 0 | 60 | 92 |
 | Agent 系统 | 252 | 913 | 2 | 1167 |
 | Skill 系统 | 202 | 114 | 47 | 363 |
 | 安全与治理 | 156 | 75 | 36 | 267 |
 | 可观测性 | 30 | 14 | 1 | 45 |
-| 模型基础设施 | 46 | 7 | 6 | 59 |
+| 模型基础设施 | 46 | 7 | 8 | 61 |
 | 部署与运维 | 22 | 1 | 3 | 26 |
 | 扩展与学习 | 143 | 57 | 1 | 201 |
 | Gate 系统 | 115 | 90 | 1 | 206 |
@@ -4280,9 +4284,9 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2926** | **3009** | **281** | **6216** |
+| **总计** | **2926** | **3009** | **285** | **6220** |
 
-> 人工确认占比：**2926/6216 = 47.1%**（回执 3009 + 待确认 281 不计认证）。
+> 人工确认占比：**2926/6220 = 47.0%**（回执 3009 + 待确认 285 不计认证）。
 > 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2926** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
