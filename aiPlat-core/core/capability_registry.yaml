@@ -11765,11 +11765,11 @@ domains:
         module: aiPlat-core/core/apps/evaluation/hallucination_tracker.py
       - symbol: HallucinationTracker
         type: class
-        signature: '幻觉检测跟踪器。'
+        signature: '幻觉检测跟踪器；harness/syscall 经 CoreFacade。'
         module: aiPlat-core/core/apps/evaluation/hallucination_tracker.py
       - symbol: get_hallucination_tracker
         type: function
-        signature: '获取 hallucination_tracker。'
+        signature: '获取 hallucination_tracker；harness/syscall 经 CoreFacade。'
         module: aiPlat-core/core/apps/evaluation/hallucination_tracker.py
       - symbol: EvalSample
         type: dataclass
@@ -11801,7 +11801,7 @@ domains:
         module: aiPlat-core/core/apps/evaluation/self_heal_gate.py
       - symbol: self_review
         type: function
-        signature: 'Post-generation quality check.'
+        signature: 'Post-generation quality check；harness/syscall 经 CoreFacade。'
         module: aiPlat-core/core/apps/evaluation/self_review.py
       - symbol: BadCase
         type: dataclass
@@ -12133,7 +12133,7 @@ domains:
         module: aiPlat-core/core/apps/learning/skill_generator.py
       - symbol: SkillSimulator
         type: class
-        signature: 'Docker 沙盒 Skill 验证器。'
+        signature: 'Docker 沙盒 Skill 验证器；tool_bootstrap 经 CoreFacade。'
         module: aiPlat-core/core/apps/learning/skill_simulator.py
       - symbol: AgentDiagnostic
         type: dataclass
@@ -12193,7 +12193,7 @@ domains:
         module: aiPlat-core/core/apps/learning/feedback_radar.py
       - symbol: FeedbackRadar
         type: class
-        signature: '信号模式检测器 → Spec 调整建议生成器。'
+        signature: '信号模式检测器 → Spec 调整建议生成器；cron 经 CoreFacade。'
         module: aiPlat-core/core/apps/learning/feedback_radar.py
       - symbol: get_feedback_radar
         type: function
@@ -12225,7 +12225,7 @@ domains:
         module: aiPlat-core/core/apps/learning/operation_recorder.py
       - symbol: OperationRecorder
         type: class
-        signature: '操作录制器.'
+        signature: '操作录制器；skill/tool syscall 经 CoreFacade。'
         module: aiPlat-core/core/apps/learning/operation_recorder.py
       - symbol: PartnerSelector
         type: class

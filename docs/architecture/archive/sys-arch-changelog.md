@@ -10,6 +10,10 @@ purpose: SYS_ARCH changelog 超长条目归档（D2；主文件 keep_head=40）
 
 > 由 `scripts/check_sys_arch_changelog_probes.py --apply-archive` 生成；主文件仅保留最近条目。
 
+> 2026-12-23：P0-G 豁免台账——`approval_exemption` YAML（具名 `approved_by`+`expires_at`）；PolicyGate 对非 hard-floor ASK/EXTERNAL 默认可放行（`approval_source=exemption`）；到期自动失效；HTTP `GET/POST /platform/approvals/exemptions` + `POST …/revoke`（可信签批人）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
+
+---
+
 > 2026-12-23：P0-R `release_input`——评测 E5 `run_e5_gate(mode=release, release_input=)` 消费 Harness 验证/选型输入；`pack_pass`/契约门一票否决；`accuracy_claim` 钳制 false。**不**新增第二发布执行器。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 
 ---

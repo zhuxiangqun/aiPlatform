@@ -58,10 +58,17 @@ async def sys_evaluate_answer(
 
 
 async def _self_review_answer(answer: str, question: str, docs: str) -> Dict[str, Any]:
-    """Self-review: score answer quality with LLM."""
+    """Self-review: rule-based quality flag via CoreFacade.self_review."""
     try:
-        from core.apps.evaluation.self_review import self_review
-        return await self_review(answer, question, docs)
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        # self_review 为同步规则函数 (answer, citations, reasoning_path)→str
+        from core.api.core_facade import self_review
+
+        citations = [docs] if (docs or "").strip() else []
+        reasoning = [question] if (question or "").strip() else []
+        flag = self_review(answer or "", citations, reasoning)
+        score = {"ok": 0.9, "needs_review": 0.55, "low_evidence": 0.35}.get(str(flag), 0.5)
+        return {"score": score, "feedback": str(flag)}
     except Exception:
         return {"score": 0.7, "feedback": "self-review unavailable"}
 
@@ -78,7 +85,9 @@ async def _rag_diagnosis(question: str, docs: str, domain_id: str) -> Dict[str, 
 async def _hallucination_check(answer: str, docs: str) -> Dict[str, Any]:
     """Check if answer contains unsupported claims."""
     try:
-        from core.apps.evaluation.hallucination_tracker import check_hallucination
-        return check_hallucination(answer, docs)
+        # 为什么：check_hallucination 符号不存在；经 CoreFacade 走 evaluate_text
+        from core.api.core_facade import get_hallucination_tracker
+        tracker = get_hallucination_tracker()
+        return await tracker.evaluate_text(answer or "", source="sys_eval_hallucination")
     except Exception:
         return {"risk": "low", "message": "check unavailable"}

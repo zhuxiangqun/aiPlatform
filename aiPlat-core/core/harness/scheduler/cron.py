@@ -280,7 +280,8 @@ async def register_builtin_jobs() -> None:
 
         # 2. HallucinationTracker bad cases
         try:
-            from core.apps.evaluation.hallucination_tracker import get_hallucination_tracker
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import get_hallucination_tracker
             tracker = get_hallucination_tracker()
             recent = tracker.get_recent_reports(limit=50)
             bad_cases = [r for r in recent if r.get("faithfulness", 1) < 0.7]
@@ -294,7 +295,8 @@ async def register_builtin_jobs() -> None:
 
         # 3. FeedbackRadar user signal patterns
         try:
-            from core.apps.learning.feedback_radar import FeedbackRadar
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import FeedbackRadar
             radar = FeedbackRadar()
             patterns = await radar.analyze_all_active()
             report["user_signals"] = {

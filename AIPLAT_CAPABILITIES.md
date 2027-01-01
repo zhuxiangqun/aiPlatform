@@ -1874,7 +1874,7 @@ scan_hash: 8f9548ec24f4
 | Reranker | harness/knowledge/reranker.py | ✅ | CrossEncoder 重排序 | 已合入 |
 | ProvenanceTracker | apps/evaluation/provenance.py | ✅ | 声明级溯源 + 过期扫描 | 已合入 |
 | PostRetrievalGovernor | harness/knowledge/post_retrieval_governor.py | ✅ | 检索后去重/归一化/截断 | 已合入 |
-| HallucinationTracker | apps/evaluation/hallucination_tracker.py | ✅ | NLI 事实核查 + GraphIndex 图边验证 | 已合入 |
+| HallucinationTracker | apps/evaluation/hallucination_tracker.py | ✅ | NLI 事实核查 + GraphIndex 图边验证；harness/syscall 经 CoreFacade | 已合入 |
 | 答案生成管道 | apps/document_intelligence/answer_generator.py | ✅ | generate_answer + generate_stream_answer + build_rag_user_message；原 harness/generation shim 已退役 | 已合入 |
 | Action 闭环桥接 | core/apps/agents/action_bridge.py | ✅ | OperatorAgent决策→webhook通知 + execute_decision_actions | 已合入 |
 
@@ -2726,7 +2726,7 @@ scan_hash: 8f9548ec24f4
 | Prometheus 10 指标 | harness/memory/metrics.py | ✅ | tool_truncated/semantic_renewed/rrf_latency/early_exit/cache_version 等 | 已合入 |
 | 语义记忆后台清理 | harness/memory/manager.py:111 | ✅ | 每日定时软删除过期低频记忆，AIPLAT_MEMORY_CLEANUP_INTERVAL 可配 | 已合入 |
 | TraceVisualizer | harness/execution/trace_visualizer.py | ✅ | 决策痕迹可视化: 犹豫检测/重复检测/异常预警→Spec调整建议 | 已合入 |
-| Evaluation Summary Cron | harness/scheduler/cron.py | ✅ | 每周自动生成 FDE 运营周报（聚合 RAGDiagnosticsCollector + HallucinationTracker + FeedbackRadar）→ LLM NL 草稿 → 写入 _DIAG_CACHE["weekly_report"] | 已合入 |
+| Evaluation Summary Cron | harness/scheduler/cron.py | ✅ | 每周自动生成 FDE 运营周报（聚合 RAGDiagnosticsCollector + HallucinationTracker + FeedbackRadar，均经 CoreFacade）→ LLM NL 草稿 → 写入 _DIAG_CACHE["weekly_report"] | 已合入 |
 | FDE 周报前端 | aiPlat-management/frontend/src/pages/Diagnostics/WeeklyReport.tsx | ✅ | 诊断中心新增"周报"卡片：NL 渲染 + 一键复制为客户简报 + FDE 批注修订 | 已合入 |
 | FDE Dashboard | apps/workbench/api/workbench.py:fde-dashboard` + `UserWorkbench.tsx | ✅ | 4卡聚合(待决策/信号预警/执行异常/训练)+时间轴+Spec筛选联动 | 已合入 |
 | TrendDetector (熵增预警) | harness/infrastructure/trend_detector.py | ✅ | 6桶滑动窗口+双缓冲+状态机(NORMAL/ALERTING/HIGH_ALERT/RESOLVED)+7天基线 | 已合入 |
@@ -4130,7 +4130,7 @@ scan_hash: 8f9548ec24f4
 | ------ | ------ | :---: | ------ | ------ |
 | TemplateRegistry | apps/document/template_engine.py | ✅ | 模板注册：白名单(.docx/.xlsx/.md)，拒绝含宏(.docm/.xlsm) | 已合入 |
 | TemplateRenderer | apps/document/template_engine.py | ✅ | 模板渲染：python-docx/openpyxl/MD，沙盒限制 | 已合入 |
-| OperationRecorder | apps/learning/operation_recorder.py | ✅ | 操作录制：监听syscall→记录序列→零开销(仅recording_id存在时) | 已合入 |
+| OperationRecorder | apps/learning/operation_recorder.py | ✅ | 操作录制：监听syscall→记录序列→零开销(仅recording_id存在时)；skill/tool syscall 经 CoreFacade | 已合入 |
 | SkillGenerator | apps/learning/skill_generator.py | ✅ | 操作→SKILL.md：sanitize(5类脱敏)+validate(3重检查)+refine(保留修正) | 已合入 |
 | MCP WPS/飞书/钉钉/微信 | ~/.aiplat/mcp/*.yaml | ✅ | 4个生态连接器：restart_policy:always+健康检查 | 已合入 |
 | TemplatePanel (UI) | aiPlat-management/frontend/src/pages/Diagnostics/TemplatePanel.tsx | ✅ | 模板注册+渲染面板 | 已合入 |

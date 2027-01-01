@@ -466,13 +466,17 @@ async def _check_hallucination_on_write(
 
     try:
 
-        from core.apps.evaluation.hallucination_tracker import HallucinationTracker
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import HallucinationTracker
 
         tracker = HallucinationTracker()
 
-        result = tracker.evaluate_text(content[:3000], source="sys_file_write",
-
-                                        doc_id=os.path.basename(file_path))
+        # 为什么：evaluate_text 为 async；漏 await 会得到 coroutine，.get 恒失败被吞掉
+        result = await tracker.evaluate_text(
+            content[:3000],
+            source="sys_file_write",
+            doc_id=os.path.basename(file_path),
+        )
 
 
 

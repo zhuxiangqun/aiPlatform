@@ -3293,7 +3293,8 @@ async def sys_llm_generate(
 
                 if content and question:
 
-                    from core.apps.evaluation.hallucination_tracker import get_hallucination_tracker
+                    # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                    from core.api.core_facade import get_hallucination_tracker
 
                     tracker = get_hallucination_tracker()
 

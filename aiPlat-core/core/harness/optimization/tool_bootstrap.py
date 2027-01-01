@@ -288,7 +288,8 @@ effects:
     ) -> float:
         """Validate generated skill in sandbox. Returns score [0, 1]."""
         try:
-            from core.apps.learning.skill_simulator import SkillSimulator
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import SkillSimulator
             simulator = SkillSimulator()
             class DraftProxy:
                 pass
