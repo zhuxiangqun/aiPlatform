@@ -7944,11 +7944,11 @@ domains:
         module: "aiPlat-platform/apps/fde/api/implementer_semantics_routes.py"
       - symbol: "register_source_policy"
         type: "function"
-        signature: "W3 N04: register source policy (appendix K)"
+        signature: "register_source_policy(...)；FactLedger 经 CoreFacade"
         module: "core/apps/evaluation/source_policy.py"
       - symbol: "get_source_policy"
         type: "function"
-        signature: "W3 N04: get source policy by tenant+id"
+        signature: "get_source_policy(...)；FactLedger 经 CoreFacade"
         module: "core/apps/evaluation/source_policy.py"
       - symbol: "detect_object_conflicts"
         type: "function"
@@ -12161,7 +12161,7 @@ domains:
         module: aiPlat-core/core/apps/learning/experience_vector.py
       - symbol: get_experience_cache
         type: function
-        signature: '获取 experience_cache。'
+        signature: "get_experience_cache()；pipeline/approval/evo 经 CoreFacade"
         module: aiPlat-core/core/apps/learning/experience_vector.py
       - symbol: create_learn_nudge_hook
         type: function
@@ -12277,7 +12277,7 @@ domains:
         module: aiPlat-core/core/apps/learning/tool_drift_detector.py
       - symbol: get_drift_detector
         type: function
-        signature: '获取 drift_detector。'
+        signature: "get_drift_detector()；syscall/react/evo 经 CoreFacade"
         module: aiPlat-core/core/apps/learning/tool_drift_detector.py
       - symbol: NetworkNode
         type: dataclass
@@ -12309,7 +12309,7 @@ domains:
         module: aiPlat-core/core/apps/learning/cmm_graduation.py
       - symbol: get_cmm_graduation
         type: function
-        signature: '获取 cmm_graduation。'
+        signature: "get_cmm_graduation()；pattern_accumulator 经 CoreFacade"
         module: aiPlat-core/core/apps/learning/cmm_graduation.py
       - symbol: SFTDatasetConfig
         type: dataclass

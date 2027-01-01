@@ -155,7 +155,8 @@ class PatternAccumulator:
         
         # Phase 6: CMM graduation — promote high-frequency patterns to AutoLearner pipeline
         try:
-            from core.apps.learning.cmm_graduation import get_cmm_graduation
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import get_cmm_graduation
             cmm = get_cmm_graduation()
             import asyncio
             asyncio.create_task(cmm.graduate(pattern.hash, error_context))
@@ -180,7 +181,8 @@ class PatternAccumulator:
         if pattern.meets_frequency(self._freq_threshold):
             _log.info("Anomaly pattern %s freq=%d → triggering CMM", pattern_hash[:8], pattern.frequency)
             try:
-                from core.apps.learning.cmm_graduation import get_cmm_graduation
+                # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                from core.api.core_facade import get_cmm_graduation
                 cmm = get_cmm_graduation()
                 cmm.graduate(pattern_hash, {"anomaly": anomaly})
             except Exception:

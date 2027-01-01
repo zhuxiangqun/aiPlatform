@@ -221,7 +221,8 @@ class ReActLearningMixin:
 
         # ExperienceVector: store this failure for future semantic retrieval
         try:
-            from core.apps.learning.experience_vector import get_experience_cache
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import get_experience_cache
             cache = get_experience_cache()
             summary = f"[{agent_id}] {assistant_msg[:300]}"
             await cache.store(run_id=run_id, summary=summary, label="failure")
@@ -262,7 +263,8 @@ class ReActLearningMixin:
         # CMM + ExperienceVector: feed exception to learning pipeline
         try:
             from core.harness.memory.pattern_accumulator import get_pattern_accumulator
-            from core.apps.learning.experience_vector import get_experience_cache
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import get_experience_cache
             run_id = str(state.context.get("_run_id") or state.context.get("run_id") or "")
             agent_id = str(state.context.get("_agent_id") or state.context.get("agent_id") or "")
             tenant_id = str(state.context.get("tenant_id", ""))
@@ -306,7 +308,8 @@ class ReActLearningMixin:
 
         # ── ExperienceVector: store this interaction ──
         try:
-            from core.apps.learning.experience_vector import get_experience_cache
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import get_experience_cache
             cache = get_experience_cache()
             label = "failure" if stability == "low" else "success"
             summary = f"[{agent_id}] User: {user_msg[:150]} | Agent: {assistant_msg[:150]}"

@@ -892,7 +892,8 @@ class ApprovalManager:
 
         try:
 
-            from core.apps.learning.experience_vector import get_experience_cache
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import get_experience_cache
 
             cache = get_experience_cache()
 

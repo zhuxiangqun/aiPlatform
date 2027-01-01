@@ -1132,7 +1132,8 @@ class FactLedger:
             existing: 已有 Fact；None 表示新建。
             source_policy_db_path: 策略库路径。
         """
-        from core.apps.evaluation.source_policy import (
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import (
             SourcePolicyError,
             assert_publish_allowed,
             get_source_policy,
@@ -1244,7 +1245,8 @@ class FactLedger:
                 )
 
         if enforce_write_gates:
-            from core.apps.evaluation.source_policy import get_source_policy
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import get_source_policy
 
             pol_id = (source_policy or "").strip()
             if not pol_id:
@@ -6987,7 +6989,8 @@ async def record_extraction_as_claim(
     from core.apps.evaluation.fact_state_machine import (
         transition_fact_review,
     )
-    from core.apps.evaluation.source_policy import register_source_policy
+    # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+    from core.api.core_facade import register_source_policy
 
     # 确保确认抽取策略已登记（幂等）
     try:
