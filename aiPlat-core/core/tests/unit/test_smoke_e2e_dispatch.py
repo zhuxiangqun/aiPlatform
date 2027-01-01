@@ -20,9 +20,11 @@ async def test_smoke_e2e_dispatch(monkeypatch):
     async def fake_run_smoke_e2e(*, payload, execution_store=None):
         return {"ok": True, "evidence": {"steps": []}}
 
-    # patch runner (F2-6 canonical)
+    # patch runner where harness resolves it (F2: CoreFacade; apps module patch alone misses)
+    import core.api.core_facade as facade_mod
     import core.apps.ops.smoke.e2e as smoke_mod
 
+    monkeypatch.setattr(facade_mod, "run_smoke_e2e", fake_run_smoke_e2e)
     monkeypatch.setattr(smoke_mod, "run_smoke_e2e", fake_run_smoke_e2e)
 
     req = ExecutionRequest(kind="smoke_e2e", target_id="smoke_e2e", payload={"tenant_id": "t1"}, user_id="admin", session_id="s1")

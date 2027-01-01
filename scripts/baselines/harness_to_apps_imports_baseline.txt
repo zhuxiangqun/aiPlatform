@@ -1,14 +1,12 @@
 # F2 residual harness→apps imports (non-shim). Ratchet: only NEW edges fail.
-# regenerated 2027-01-01 after learning→CoreFacade; count=108
+# regenerated 2027-01-01 after ops canary/deploy/smoke→CoreFacade; count=101
 harness/evo_compute/__init__.py	apps/evaluation
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_baseline
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_coverage
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_deepen_closeout
-harness/evo_compute/canary_bridge.py	apps/ops/deployment/canary
 harness/evo_compute/evolution_engine.py	apps/agents/kpi_agent
 harness/evo_compute/evolution_engine.py	apps/finetune/auto_trigger
 harness/evo_compute/evolution_engine.py	apps/finetune/rl_trainer
-harness/evo_compute/evolution_engine.py	apps/ops/deployment/canary
 harness/evo_compute/evolution_engine.py	apps/value/value_calculator
 harness/evo_compute/evolution_engine.py	apps/workbench/spec_lifecycle
 harness/evo_compute/live_sources.py	apps/evaluation/evo_compute_coverage
@@ -47,10 +45,7 @@ harness/integration/__init__.py	apps/evaluation/evidence_diff
 harness/integration/__init__.py	apps/evaluation/policy
 harness/integration/__init__.py	apps/evaluation/tag_assertions
 harness/integration/__init__.py	apps/evaluation/workbench
-harness/integration/__init__.py	apps/ops/canary/escalation
-harness/integration/__init__.py	apps/ops/canary/recommendation
 harness/integration/agent.py	apps/agents/action_bridge
-harness/integration/graph.py	apps/ops/smoke/e2e
 harness/knowledge/__init__.py	apps/evaluation/model_audit
 harness/knowledge/__init__.py	apps/evaluation/model_fingerprint
 harness/knowledge/cross_domain_bridge.py	apps/evaluation/triple_scanner
@@ -86,9 +81,7 @@ harness/ontology_engine/engine.py	apps/evaluation/knowledge_synthesis
 harness/ontology_engine/engine.py	apps/evaluation/process_orchestrator
 harness/ontology_engine/engine.py	apps/evaluation/property_extractor
 harness/ontology_engine/engine.py	apps/evaluation/relation_mapper
-harness/optimization/goal_executor.py	apps/ops/deployment/deploy_engine
 harness/optimization/prompt_optimizer.py	apps/evaluation/evolution_runner
-harness/optimization/tool_bootstrap.py	apps/ops/deployment/deploy_engine
 harness/scheduler/cron.py	apps/evaluation/auto_garden
 harness/scheduler/cron.py	apps/evaluation/conversation_ingestor
 harness/scheduler/cron.py	apps/evaluation/rag_diagnostics_collector

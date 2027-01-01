@@ -11511,7 +11511,19 @@ from core.apps.evaluation.rag_evaluator import _ensure_eval_schema  # noqa: boun
 
 # v2.9: Additional platform→core boundary re-exports
 from core.harness.coordination.kanban_engine import KanbanEngine  # noqa: boundary
-from core.apps.ops.deployment.canary import get_skill_router  # noqa: boundary — F2-8
+# F2: ops canary/deploy/smoke → apps/ops — harness 经 CoreFacade（禁直导）
+from core.apps.ops.deployment.canary import (  # noqa: boundary — F2-8
+    SkillRouter,
+    get_skill_router,
+)
+from core.apps.ops.canary.escalation import (  # noqa: boundary
+    change_id_for_canary,
+    change_id_for_release_candidate,
+    consecutive_failures_from_reports,
+    should_escalate,
+)
+from core.apps.ops.canary.recommendation import recommend_action  # noqa: boundary
+from core.apps.ops.smoke.e2e import run_smoke_e2e  # noqa: boundary
 
 from core.harness.utils.prompt_loader import _sync_resolve
 from core.harness.utils.model_injection import best_model_for_purpose, create_selected_adapter  # v2.10

@@ -377,7 +377,8 @@ class EvolutionEngine:
 
         try:
 
-            from core.apps.ops.deployment.canary import get_skill_router
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import get_skill_router
 
             router = get_skill_router()
 

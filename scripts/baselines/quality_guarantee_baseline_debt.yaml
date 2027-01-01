@@ -49,11 +49,11 @@ items:
   - id: harness_to_apps_imports
     path: scripts/baselines/harness_to_apps_imports_baseline.txt
     priority: P2
-    approx_lines: 108
+    approx_lines: 101
     status: open
     notes: >-
-      2026-12-31→2027-01-01：225→…→133→121→108——ALLOWED 重叠删边后，真收敛
-      近期含 media_pack_* + learning（AutoLearner/ontology/generalizer 等）改走 CoreFacade；其余仍分批。
+      2026-12-31→2027-01-01：225→…→121→108→101——ALLOWED 重叠删边后，真收敛
+      近期含 learning + ops canary/deploy/smoke 改走 CoreFacade；其余仍分批。
   - id: agent_conformance
     path: scripts/baselines/agent_conformance_baseline.json
     priority: P2

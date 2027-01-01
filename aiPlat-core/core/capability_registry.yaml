@@ -11237,7 +11237,7 @@ domains:
         module: aiPlat-core/core/apps/ops/canary/escalation.py
       - symbol: recommend_action
         type: function
-        signature: 'Return (action, reason).'
+        signature: 'Return (action, reason)；harness 经 CoreFacade（F2 108→101）'
         module: aiPlat-core/core/apps/ops/canary/recommendation.py
       - symbol: RolloutConfig
         type: dataclass
@@ -11249,7 +11249,7 @@ domains:
         module: aiPlat-core/core/apps/ops/deployment/canary.py
       - symbol: get_skill_router
         type: function
-        signature: '获取 skill_router。'
+        signature: '获取 skill_router；SkillRouter 同批 Facade 导出；harness 经 CoreFacade（F2 108→101）'
         module: aiPlat-core/core/apps/ops/deployment/canary.py
       - symbol: DeployResult
         type: dataclass
@@ -11257,7 +11257,7 @@ domains:
         module: aiPlat-core/core/apps/ops/deployment/deploy_engine.py
       - symbol: get_deploy_engine
         type: function
-        signature: '获取 deploy_engine。'
+        signature: '获取 deploy_engine；harness 经 CoreFacade（F2 108→101）'
         module: aiPlat-core/core/apps/ops/deployment/deploy_engine.py
       - symbol: PushResult
         type: dataclass
@@ -11277,7 +11277,7 @@ domains:
         module: aiPlat-core/core/apps/ops/smoke/e2e.py
       - symbol: run_smoke_e2e
         type: function
-        signature: 'Execute a full-chain smoke and cleanup immediately.'
+        signature: 'Execute a full-chain smoke and cleanup immediately；harness 经 CoreFacade（F2 108→101）'
         module: aiPlat-core/core/apps/ops/smoke/e2e.py
       - symbol: Alert
         type: dataclass

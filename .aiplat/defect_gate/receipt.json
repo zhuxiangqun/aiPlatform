@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2027-01-01T15:00:00+08:00",
+  "reviewed_at": "2027-01-01T15:50:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "acbeabbcb79867b60f800e1fefc353b10dfa5756",
-  "diff_sha256": "854d75da634cba8a8ab5ad1728199a22c92f54fa5b1c4420963572cac516287b",
-  "head_sha": "15c1b3342cb6c1ebd7b74c58838dd18f6660d1d8",
+  "merge_base": "5930f765506674edf956b28e2d4266764dec9e22",
+  "diff_sha256": "40328c386179a0e1f0fbbc55cfc4a426783d278311413284c5f09b6a18e814e1",
+  "head_sha": "d8aa8d414d5da0c44267f9248a3895b03a637fa8",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,17 +16,14 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "Import-only learning→CoreFacade rewire + get_generalizer alias; learning semantics unchanged. solo_self_approved.",
+  "note": "Ops canary/deploy/smoke via CoreFacade; smoke unit test patches facade. solo_self_approved.",
   "scope": "sensitive-full",
   "scope_reason": "review all 6 sensitive path(s) in merge diff",
   "norm_checklist_pass": true,
   "norm_ids_checked": [
-    "NORM-MODEL-003",
-    "NORM-RUNTIME-002",
     "NORM-RUNTIME-003",
     "NORM-LAYER-002",
     "NORM-KERNEL-001",
-    "NORM-KERNEL-003",
     "NORM-API-001",
     "NORM-DOC-001",
     "NORM-DOC-003",
@@ -37,17 +34,15 @@
     "NORM-WIRE-001",
     "NORM-COST-001",
     "NORM-GATE-001",
-    "NORM-HITL-001",
-    "NORM-RUNTIME-004",
     "NORM-GATE-FEAT-001"
   ],
   "arch_guard_pass": true,
   "sensitive_paths_reviewed": [
+    "aiPlat-core/core/harness/evo_compute/canary_bridge.py",
     "aiPlat-core/core/harness/evo_compute/evolution_engine.py",
-    "aiPlat-core/core/harness/execution/loop/react_learning.py",
-    "aiPlat-core/core/harness/execution/pipeline_engine.py",
-    "aiPlat-core/core/harness/infrastructure/hooks/hook_manager.py",
-    "aiPlat-core/core/harness/infrastructure/hooks/on_error_reflector.py",
-    "aiPlat-core/core/harness/scheduler/cron.py"
+    "aiPlat-core/core/harness/integration/__init__.py",
+    "aiPlat-core/core/harness/integration/graph.py",
+    "aiPlat-core/core/harness/optimization/goal_executor.py",
+    "aiPlat-core/core/harness/optimization/tool_bootstrap.py"
   ]
 }
