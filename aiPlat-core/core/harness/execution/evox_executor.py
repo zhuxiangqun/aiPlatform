@@ -145,7 +145,8 @@ class EvoXExecutor:
         output_template = state.get("_output_template", "")
         if output_template:
             try:
-                from core.apps.document.template_engine import TemplateRenderer
+                # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                from core.api.core_facade import TemplateRenderer
                 renderer = TemplateRenderer()
                 template_output = renderer.render(
                     output_template,

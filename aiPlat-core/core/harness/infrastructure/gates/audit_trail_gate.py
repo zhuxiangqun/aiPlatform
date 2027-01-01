@@ -123,7 +123,8 @@ class AuditTrailGate:
 
         # Load domain audit rules
 
-        from core.apps.evaluation.audit_rules import load_audit_rules, match_rule_triggers
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import load_audit_rules, match_rule_triggers
 
 
 

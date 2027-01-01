@@ -136,7 +136,8 @@ async def route(request: GatewayRequest) -> GatewayResponse:
 
         try:
 
-            from core.apps.evaluation.term_resolver import resolve_term
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import resolve_term
 
             for word in task.split():
 

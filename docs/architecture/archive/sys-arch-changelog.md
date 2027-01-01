@@ -10,6 +10,10 @@ purpose: SYS_ARCH changelog 超长条目归档（D2；主文件 keep_head=40）
 
 > 由 `scripts/check_sys_arch_changelog_probes.py --apply-archive` 生成；主文件仅保留最近条目。
 
+> 2026-12-28：应用工厂 HITL L1 证据与生成对齐——L1 Ollaya typed decide 与阶段生成共用 `input_artifacts`/`depends_on→output_artifact` 上游正文（`resolve_stage_input_artifact_keys` + `assemble_l1_upstream_excerpts`）；经 `independent_decide`；sidecar/hydrate 复用落盘键；主因含 upstream_gap/mismatch；「同意预审并驳回」=反馈重生成≠就地改稿；小朱答审默认 Ollaya。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
+
+---
+
 > 2026-12-28：应用工厂上游 SSOT——团队 `input_artifacts` 可多键（阶段产物 + 项目基线 `prd_data`）；生成与 L1 按键从 state 取同一证据；PM 种子声明 `input_artifacts:[prd_data]`。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 
 ---

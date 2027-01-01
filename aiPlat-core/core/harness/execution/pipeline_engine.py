@@ -118,10 +118,8 @@ from core.schemas_builder import (
 )
 
 from core.harness.kernel.types import DAG
-from core.apps.evaluation.repo_map import RepositoryMap
 
 from .langgraph.stage_runner import StageRunner
-from core.apps.evaluation.postprocess import PostprocessCorrector
 from core.harness.execution.failure_classifier import FailureClassifier
 from core.harness.utils.model_injection import best_model_for_purpose
 
@@ -1713,7 +1711,8 @@ class PipelineEngine(
             agent_seq = [s.agent_id or s.id for s in self._config.stages if s.agent_id or s.id]
             if not run_id or not agent_seq:
                 return
-            from core.apps.evaluation.wiki_indexer import GraphFeedbackBridge
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import GraphFeedbackBridge
             try:
                 Bridge = GraphFeedbackBridge
             except (ImportError, AttributeError):

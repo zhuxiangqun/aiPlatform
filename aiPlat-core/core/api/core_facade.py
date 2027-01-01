@@ -10267,7 +10267,25 @@ from core.apps.evaluation.fact_ledger_gateway_gates import (  # noqa: boundary
 from core.apps.evaluation.fact_ledger_eval_suites import (  # noqa: boundary
     _N01_VENDOR_MATRIX_CASES,
 )
-from core.apps.evaluation.eval_types import RecoveryAction  # noqa: boundary
+# F2: audit_rules / term_resolver — harness 经 CoreFacade（禁直导）
+from core.apps.evaluation.audit_rules import (  # noqa: boundary
+    load_audit_rules,
+    match_rule_triggers,
+)
+from core.apps.evaluation.term_resolver import resolve_term  # noqa: boundary
+# F2: execution/pipeline eval surface — harness 经 CoreFacade（禁直导）
+from core.apps.evaluation.compare import pairwise_judge  # noqa: boundary
+from core.apps.evaluation.knowledge_quality import record_quality_signal  # noqa: boundary
+from core.apps.evaluation.repo_map import RepositoryMap  # noqa: boundary
+try:
+    from core.apps.evaluation.wiki_indexer import GraphFeedbackBridge  # noqa: boundary
+except Exception:  # 为什么：3.9 上 wiki_indexer 可能因 PEP604 注解 TypeError；调用方须判空
+    GraphFeedbackBridge = None  # type: ignore[misc, assignment]
+from core.apps.evaluation.eval_types import (  # noqa: boundary
+    RecoveryAction,
+    SingleTaskResult,
+    TaskResultLevel,
+)
 from core.apps.evaluation.eval_metrics import EvalMetricsEngine  # noqa: boundary
 
 _ = (  # noqa: F841 — keep method names visible to method_verify facade grep

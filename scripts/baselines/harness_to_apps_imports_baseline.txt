@@ -1,31 +1,5 @@
 # F2 residual harness→apps imports (non-shim). Ratchet: only NEW edges fail.
-# regenerated 2027-01-01 after fact_ledger/wiki/reason-syscalls→CoreFacade; count=45
-harness/execution/e2e_verifier.py	apps/evaluation/adversarial_test_suite
-harness/execution/evox_executor.py	apps/document/template_engine
-harness/execution/loop/base.py	apps/evaluation/eval_metrics
-harness/execution/loop/base.py	apps/evaluation/eval_types
-harness/execution/loop/react_acceptance.py	apps/evaluation/workbench
-harness/execution/loop/react_dispatch.py	apps/evaluation/online_sample
-harness/execution/loop/react_step.py	apps/evaluation/drift_detector
-harness/execution/pipeline_engine.py	apps/evaluation/postprocess
-harness/execution/pipeline_engine.py	apps/evaluation/repo_map
-harness/execution/pipeline_engine.py	apps/evaluation/wiki_indexer
-harness/execution/pipeline_eval.py	apps/evaluation/ab_optimizer
-harness/execution/pipeline_eval.py	apps/evaluation/compare
-harness/execution/pipeline_eval.py	apps/evaluation/graph_diff
-harness/execution/pipeline_eval.py	apps/evaluation/rag_evaluator
-harness/execution/pipeline_eval.py	apps/evaluation/standards_validator
-harness/execution/pipeline_quality.py	apps/evaluation/knowledge_quality
-harness/infrastructure/gates/audit_trail_gate.py	apps/evaluation/audit_rules
-harness/infrastructure/hooks/hook_manager.py	apps/evaluation/eval_types
-harness/infrastructure/semantic_gateway.py	apps/evaluation/term_resolver
-harness/integration/__init__.py	apps/evaluation/auto
-harness/integration/__init__.py	apps/evaluation/coverage_gate
-harness/integration/__init__.py	apps/evaluation/dimensions
-harness/integration/__init__.py	apps/evaluation/evidence_diff
-harness/integration/__init__.py	apps/evaluation/policy
-harness/integration/__init__.py	apps/evaluation/tag_assertions
-harness/integration/__init__.py	apps/evaluation/workbench
+# regenerated 2027-01-01 after execution/integration/audit/term→CoreFacade; count=19
 harness/integration/agent.py	apps/agents/action_bridge
 harness/knowledge/__init__.py	apps/evaluation/model_audit
 harness/knowledge/__init__.py	apps/evaluation/model_fingerprint

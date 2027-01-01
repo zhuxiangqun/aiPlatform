@@ -33,7 +33,8 @@ class ReActStepMixin:
         if not isinstance(reasoning, str) or not reasoning.strip():
             return False, ""
         try:
-            from core.apps.evaluation.drift_detector import DriftDetector
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import DriftDetector
             snapshot = DriftDetector.capture_snapshot(reasoning, state.step_count)
             self._quality_history.append(snapshot)
             if len(self._quality_history) > DriftDetector.WINDOW_SIZE * 2:
@@ -51,7 +52,8 @@ class ReActStepMixin:
         state.context.setdefault("messages", []).append({"role": "user", "content": correction})
         # Auto-record entropy for production readiness tracking
         try:
-            from core.apps.evaluation.drift_detector import DriftDetector
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import DriftDetector
             agent_id = state.context.get("_agent_id", "")
             DriftDetector.record_entropy(
                 agent_id=str(agent_id),

@@ -242,7 +242,8 @@ class ReActDispatchMixin:
                 "eager finalize pre_llm_prep close skipped", exc_info=True
             )
         try:
-            from core.apps.evaluation.online_sample import maybe_record_online_sample
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import maybe_record_online_sample
             maybe_record_online_sample(state.context)
         except Exception:
             logging.getLogger(__name__).debug("online eval sample skipped", exc_info=True)
