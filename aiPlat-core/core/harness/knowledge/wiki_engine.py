@@ -733,7 +733,8 @@ def write_page(title: str, body: str, *, category: str = "entities", tags: List[
     # ── Programmatic update hooks: provenance + cache ──
     if existing:
         try:
-            from core.apps.evaluation.provenance import get_provenance_tracker, ProvenanceScanner
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import ProvenanceScanner, get_provenance_tracker
             tracker = get_provenance_tracker()
             scanner = ProvenanceScanner(tracker)
             _run_coro_blocking(scanner.on_source_updated(title, version))

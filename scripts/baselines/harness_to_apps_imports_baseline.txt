@@ -1,5 +1,5 @@
 # F2 residual harness→apps imports (non-shim). Ratchet: only NEW edges fail.
-# regenerated 2027-01-01 after experience/drift/cmm/source_policy→CoreFacade; count=149
+# regenerated 2027-01-01 after provenance→CoreFacade; count=146
 harness/evo_compute/__init__.py	apps/evaluation
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_baseline
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_coverage
@@ -81,14 +81,12 @@ harness/knowledge/knowledge_action.py	apps/evaluation/knowledge_validator
 harness/knowledge/knowledge_action.py	apps/evaluation/knowledge_writeback
 harness/knowledge/knowledge_ontology.py	apps/evaluation/knowledge_evolution_llm
 harness/knowledge/knowledge_ontology.py	apps/evaluation/knowledge_validator
-harness/knowledge/retriever.py	apps/evaluation/provenance
 harness/knowledge/retriever.py	apps/evaluation/retrieval_quality_gate
 harness/knowledge/sqlite_retriever.py	apps/document/converters/_mineru
 harness/knowledge/wiki_engine.py	apps/evaluation/active_synthesis
 harness/knowledge/wiki_engine.py	apps/evaluation/fact_query_audit
 harness/knowledge/wiki_engine.py	apps/evaluation/knowledge_gap_detector
 harness/knowledge/wiki_engine.py	apps/evaluation/knowledge_growth
-harness/knowledge/wiki_engine.py	apps/evaluation/provenance
 harness/knowledge/wiki_engine.py	apps/evaluation/wiki_health_rules
 harness/knowledge/wiki_engine.py	apps/evaluation/wiki_quality_monitor
 harness/knowledge/wiki_engine.py	apps/evaluation/wiki_structured_query
@@ -141,7 +139,6 @@ harness/syscalls/retrieval.py	apps/evaluation/constraint_layers
 harness/syscalls/retrieval.py	apps/evaluation/cost_estimator
 harness/syscalls/retrieval.py	apps/evaluation/fact_query_audit
 harness/syscalls/retrieval.py	apps/evaluation/knowledge_roi
-harness/syscalls/retrieval.py	apps/evaluation/provenance
 harness/syscalls/retrieval.py	apps/evaluation/web_result_quality
 harness/syscalls/retrieval_crag.py	apps/document/converters/_mineru
 harness/syscalls/retrieval_crag.py	apps/evaluation/cost_estimator

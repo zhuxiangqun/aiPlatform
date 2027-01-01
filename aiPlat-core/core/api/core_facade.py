@@ -10261,6 +10261,12 @@ from core.apps.evaluation.hallucination_tracker import (  # noqa: boundary
     HallucinationTracker,
     get_hallucination_tracker as _get_hallucination_tracker_impl,
 )
+# F2: provenance → apps/evaluation — harness retrieval/wiki 经 CoreFacade（禁直导）
+from core.apps.evaluation.provenance import (  # noqa: boundary
+    ProvenanceScanner,
+    ProvenanceTracker,
+    get_provenance_tracker,
+)
 
 # F2-28..37: evaluation app-surface anchors for method_verify on relocate
 from core.apps.evaluation.self_heal_gate import HealLogEntry, SelfHealGate  # noqa: boundary

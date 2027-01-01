@@ -314,7 +314,8 @@ def sys_kb_retrieve(
 
         try:
 
-            from core.apps.evaluation.provenance import get_provenance_tracker
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import get_provenance_tracker
 
             tracker = get_provenance_tracker()
 
