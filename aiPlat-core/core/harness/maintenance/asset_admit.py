@@ -2285,7 +2285,8 @@ def _list_bindable_tools() -> List[str]:
         logger.debug("list_bindable tools registry failed", exc_info=True)
     if not names:
         try:
-            from core.apps.tools.discovery import ToolDiscovery
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import ToolDiscovery
 
             for d in ToolDiscovery().scan() or []:
                 if isinstance(d, Mapping):

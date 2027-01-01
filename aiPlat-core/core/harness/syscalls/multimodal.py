@@ -17,7 +17,8 @@ async def sys_multimodal_process(file_path: str = "", file_type: str = "", url: 
     Returns:
         dict with success/error and processed result
     """
-    from core.apps.multimodal import get_multimodal_integrator
+    # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+    from core.api.core_facade import get_multimodal_integrator
     integrator = await get_multimodal_integrator()
 
     # Browser action

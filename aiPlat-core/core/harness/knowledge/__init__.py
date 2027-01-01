@@ -51,20 +51,8 @@ from .callbacks import (
     KBLoadDocKindsCallback,
 )
 
-from core.apps.evaluation.model_fingerprint import (
-    FingerprintCollector,
-    ModelFingerprint,
-    ProbeResult,
-    get_fingerprint_collector,
-)
-
-from core.apps.evaluation.model_audit import (
-    AuditReport,
-    ComparisonResult,
-    ModelIdentity,
-    compare_fingerprints,
-    generate_audit_report,
-)
+# 为什么：F2 禁 harness→apps 直导；model_fingerprint/audit 请经 CoreFacade /
+# core.apps.evaluation.*（本包不再做 apps 再导出，避免 residual 边）。
 
 __all__ = [
     "KnowledgeType",
@@ -96,13 +84,4 @@ __all__ = [
     "KBQueryCallback",
     "KBEnqueueIngestCallback",
     "KBLoadDocKindsCallback",
-    "FingerprintCollector",
-    "ModelFingerprint",
-    "ProbeResult",
-    "get_fingerprint_collector",
-    "AuditReport",
-    "ComparisonResult",
-    "ModelIdentity",
-    "compare_fingerprints",
-    "generate_audit_report",
 ]

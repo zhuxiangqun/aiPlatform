@@ -624,14 +624,16 @@ class DomainRouter:
             limit: 返回条数上限。
         """
         try:
-            from core.apps.evaluation.scenario_selector import recommend_order
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import recommend_order
             return recommend_order(industry=industry, pain_points=pain_points, limit=limit)
         except Exception:
             logging.getLogger(__name__).debug('rank_domains_by_scenario_fit failed', exc_info=True)
 
         # Fallback: pure maturity ranking
         try:
-            from core.apps.evaluation.domain_maturity import compare_domains
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import compare_domains
             domains = compare_domains()
             result = []
             for d in domains[:limit]:
@@ -648,7 +650,8 @@ class DomainRouter:
     def list_domains_with_metadata(self) -> List[Dict[str, Any]]:
         u"""List all domains with maturity metadata for comparison UI."""
         try:
-            from core.apps.evaluation.domain_maturity import compare_domains
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import compare_domains
             return compare_domains()
         except Exception:
             return [
@@ -669,8 +672,9 @@ class DomainRouter:
         registry = self._load_registry()
         tid = (tenant_id or "").strip() or DomainRouter.default_tenant()
 
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import compute_domain_maturity
         if domain_id:
-            from core.apps.evaluation.domain_maturity import compute_domain_maturity
             # 为什么：N09 K19 — registry 成熟度刷新须按租户 GraphIndex
             maturity = compute_domain_maturity(domain_id, tenant_id=tid)
             if domain_id in registry.get("domains", {}):
@@ -679,7 +683,6 @@ class DomainRouter:
                 registry["domains"][domain_id]["last_assessed_at"] = \
                     __import__('time').strftime("%Y-%m-%dT%H:%M:%SZ", __import__('time').gmtime())
         else:
-            from core.apps.evaluation.domain_maturity import compute_domain_maturity
             for did in list(registry.get("domains", {}).keys()):
                 maturity = compute_domain_maturity(did, tenant_id=tid)
                 registry["domains"].setdefault(did, {})

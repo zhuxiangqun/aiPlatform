@@ -49,11 +49,11 @@ items:
   - id: harness_to_apps_imports
     path: scripts/baselines/harness_to_apps_imports_baseline.txt
     priority: P2
-    approx_lines: 19
-    status: open
+    approx_lines: 0
+    status: done
     notes: >-
-      2026-12-31→2027-01-01：225→…→66→45→19——ALLOWED 重叠删边后，真收敛
-      近期含 fact_ledger/wiki + execution/pipeline_eval/integration/audit/term 改走 CoreFacade；其余仍分批。
+      2026-12-31→2027-01-01：225→…→19→0——ALLOWED 重叠删边后真收敛完成；
+      knowledge/ontology/scheduler/syscalls/integration residual 亦经 CoreFacade；基线文件仅留 header。
   - id: agent_conformance
     path: scripts/baselines/agent_conformance_baseline.json
     priority: P2

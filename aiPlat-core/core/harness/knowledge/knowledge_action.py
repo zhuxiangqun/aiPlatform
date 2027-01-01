@@ -564,7 +564,8 @@ def _trigger_writebacks(action: OntologyAction, collection_id: str = DomainRoute
         try:
             loop = asyncio.new_event_loop()
             asyncio.set_event_loop(loop)
-            from core.apps.evaluation.knowledge_writeback import trigger_writebacks
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import trigger_writebacks
             results = loop.run_until_complete(trigger_writebacks(action, collection_id=collection_id))
             for r in results:
                 if not r.get("success"):

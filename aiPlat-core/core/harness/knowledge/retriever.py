@@ -347,7 +347,8 @@ class KnowledgeRetriever:
         # （DuckDuckGo 零依赖）并把结果并入返回集；否则仅打标记（向后兼容，metadata 消费方不受影响）。
         if effective_qgate and results:
             try:
-                from core.apps.evaluation.retrieval_quality_gate import check_quality
+                # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                from core.api.core_facade import check_quality
                 chunks = [r.entry.content for r in results]
                 gate = check_quality(chunks, query, threshold=self._quality_threshold)
                 for r in results:
