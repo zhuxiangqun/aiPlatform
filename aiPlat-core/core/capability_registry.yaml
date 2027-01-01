@@ -223,7 +223,7 @@ domains:
       - symbol: "PipelineEvalMixin"
         module: core/harness/execution/pipeline_eval.py
         type: class
-        signature: "test eval: _tri_evaluate, _exec_test_runner, _retry_loop (P2-A4)"
+        signature: "test eval: _tri_evaluate, _exec_test_runner, _retry_loop (P2-A4); apps 评测面经 CoreFacade（F2 45→19）"
       - symbol: "PipelineStageMixin"
         module: core/harness/execution/pipeline_stage.py
         type: class

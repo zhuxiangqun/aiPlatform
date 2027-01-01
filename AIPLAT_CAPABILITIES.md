@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6226
+total_capabilities: 6228
 last_updated: 2027-01-01
 version: "30.22"
 auto_sync: true
@@ -640,6 +640,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| evox_executor | `harness/execution/evox_executor.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | pipeline_prompt | `harness/execution/pipeline_prompt.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | e2e_verifier | `harness/execution/e2e_verifier.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | contrast_signals | `harness/execution/contrast_signals.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -723,7 +724,7 @@ scan_hash: 8f9548ec24f4
 | prd_quality_gate | `harness/execution/prd_quality_gate.py` | ✅ | PRD 质量门；factory_artifact_sanitize / execution_quality_review / prd_markdown 接线；生成物适用：已接线 | 本批 |
 | tool_evolution_dirty_ack | `core/harness/optimization/tool_evolution_dirty.py` | ✅ | 脏库 ACK 门闩；assert_tool_evolution_write_clean 同模块路径；生成物适用：已接线 | 本批 |
 | pipeline_state | `harness/execution/pipeline_state.py` | ✅ | Pipeline 状态模型；platform builder/FDE 与 engine 共用；生成物适用：已接线 | 本批 |
-| pipeline_eval | `harness/execution/pipeline_eval.py` | ✅ | 阶段评测钩子；pipeline_engine / skill_runner 接线；生成物适用：已接线 | 本批 |
+| pipeline_eval | `harness/execution/pipeline_eval.py` | ✅ | 阶段评测钩子；pipeline_engine / skill_runner 接线；apps 评测面经 CoreFacade（F2 45→19）；生成物适用：已接线 | 本批 |
 | unregister_pipeline | `core/harness/execution/pipeline_registry.py` | ✅ | 注销运行中 pipeline；CoreFacade + pipeline_execution + orchestrate；生成物适用：已接线 | 本批 |
 | bind_engine_symbols | `core/harness/execution/pipeline_orchestrate.py` | ✅ | 引擎符号绑定；pipeline_engine 启动接线；生成物适用：已接线 | 本批 |
 | write_deploy_file | `core/harness/execution/pipeline_deploy_paths.py` | ✅ | 部署写文件；pipeline_eval/skill_runner 接线；生成物适用：**已接线** | 本批 |
@@ -814,7 +815,7 @@ scan_hash: 8f9548ec24f4
 | rollup_ledger_to_stage_tokens | `core/harness/assembly/budget_ledger.py` | ✅ | BudgetLedger → `record_stage_tokens` 上卷；`sys_llm_generate` 热路径接线；生成物适用：**已接线** | 本批 |
 | estimate_message_buckets | `core/harness/assembly/budget_ledger.py` | ✅ | 消息桶估算供 cost_fuse/账单；`sys_llm_generate` 接线；生成物适用：**已接线** | 本批 |
 | pipeline_stage | `harness/execution/pipeline_stage.py` | ✅ | 阶段执行：`record_stage_tokens` / generation_protocol / digest 装配；生成物适用：**已接线** | 本批 |
-| pipeline_engine | `harness/execution/pipeline_engine.py` | ✅ | Pipeline 主编排：HITL pause/resume、force rebuild、agent_app deploy 白名单、OS 协议接线；**`_coerce_model`（仅 str/None）+ StageRunner 将 `best_model_for_purpose()` 字符串提升为 adapter**（防 Agent 续跑 `NO_MODEL`；stub 透传）；Model error / STAGE_ERROR 产物不可复用；生成物适用：**已接线** | 本批 |
+| pipeline_engine | `harness/execution/pipeline_engine.py` | ✅ | Pipeline 主编排：HITL pause/resume、force rebuild、agent_app deploy 白名单、OS 协议接线；**`_coerce_model`（仅 str/None）+ StageRunner 将 `best_model_for_purpose()` 字符串提升为 adapter**（防 Agent 续跑 `NO_MODEL`；stub 透传）；Model error / STAGE_ERROR 产物不可复用；GraphFeedbackBridge 经 CoreFacade soft-import，py3.9 为 None 时跳过图回写（F2 45→19）；生成物适用：**已接线** | 本批 |
 | artifact_digest | `harness/execution/artifact_digest.py` | ✅ | 确定性 digest + maybe_semantic_digest；pipeline_engine 装配；生成物适用：**已接线** | 本批 |
 | get_envelope_counters | `core/harness/assembly/envelope.py` | ✅ | 信封计数；envelope_status_summary 诊断路径；生成物适用：已接线 | 本批 |
 | get_envelope_diagnostics_samples | `core/harness/assembly/envelope.py` | ✅ | 信封诊断样本；status_summary 折叠；生成物适用：已接线 | 本批 |
@@ -1955,7 +1956,7 @@ scan_hash: 8f9548ec24f4
 | DB Abstraction | harness/knowledge/db.py | ✅ | 知识库数据库抽象层 | 已合入 |
 | Graph Sync | harness/knowledge/graph_sync.py | ✅ | 图数据同步 | 已合入 |
 | Graph Module | harness/knowledge/graph.py | ✅ | 知识图基础结构 | 已合入 |
-| RepoMap | apps/evaluation/repo_map.py | ✅ | 仓库结构映射 | 已合入 |
+| RepoMap | apps/evaluation/repo_map.py | ✅ | 仓库结构映射；harness 经 CoreFacade（F2 45→19） | 已合入 |
 | Wiki FTS5 | harness/knowledge/wiki_fts.py | ✅ | FTS5 全文检索 | 已合入 |
 | Wiki Structured Query | apps/evaluation/wiki_structured_query.py | ✅ | Wiki 结构化查询 | 已合入 |
 | Wiki Health Rules | apps/evaluation/wiki_health_rules.py | ✅ | Wiki 健康规则检查 | 已合入 |
@@ -2491,7 +2492,7 @@ scan_hash: 8f9548ec24f4
 | **SkillExporter** | aiPlat-core/core/apps/evaluation/skill_exporter.py | ✅ | v2.9: SKILL.md→OpenAI/LangChain/Anthropic三格式导出 | 已合入 |
 | **AdoptionMetrics** | apps/evaluation/adoption_metrics.py | ✅ | v2.9: 员工采纳度(agent调用+GrillRate+HITL行为+抵触热点)+培训效果对比 | 已合入 |
 | **OntologyAudit** | aiPlat-core/core/apps/evaluation/ontology_audit.py | ✅ | v2.9: 类覆盖率/关系密度/状态机活跃度/孤儿检测→治理建议 | 已合入 |
-| PostprocessCorrector | `core/apps/evaluation/postprocess.py` | ✅ | 输出小修：JSON 垃圾字符/围栏/尾逗号，避免整段重问模型 | 已合入 |
+| PostprocessCorrector | `core/apps/evaluation/postprocess.py` | ✅ | 输出小修：JSON 垃圾字符/围栏/尾逗号，避免整段重问模型；harness 经 CoreFacade（F2 45→19） | 已合入 |
 | evaluate_tag_assertions | `core/apps/evaluation/tag_assertions.py` | ✅ | 浏览器证据按 tag 断言（快照/控制台/网络/耗时） | 已合入 |
 | Leading Words 术语表 | [概念] | ✅ | 8个工程先验词汇（tight loop/tracer bullet/deep module/seam等） | 已合入 |
 | Action Type 操作契约 | harness/interfaces/skill.py` + `apps/skills/executor.py | ✅ | submission_criteria前置校验 + permissions角色控制 + side_effects声明 + _evaluate_criterion()执行前拦截 | 已合入 |
@@ -2751,6 +2752,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| semantic_gateway | `harness/infrastructure/semantic_gateway.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | hook_manager | `harness/infrastructure/hooks/hook_manager.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | action_store | `harness/infrastructure/action_store.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | action_execution | `harness/infrastructure/action_execution.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -4245,7 +4247,7 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 738 | 462 | 64 | 1264 |
+| Harness 执行引擎 | 738 | 462 | 65 | 1265 |
 | 记忆子系统 | 40 | 55 | 1 | 96 |
 | 知识引擎（本体） | 291 | 641 | 25 | 957 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
@@ -4254,7 +4256,7 @@ scan_hash: 8f9548ec24f4
 | Skill 系统 | 202 | 114 | 47 | 363 |
 | 安全与治理 | 156 | 75 | 36 | 267 |
 | 可观测性 | 30 | 14 | 1 | 45 |
-| 模型基础设施 | 46 | 7 | 9 | 62 |
+| 模型基础设施 | 46 | 7 | 10 | 63 |
 | 部署与运维 | 22 | 1 | 3 | 26 |
 | 扩展与学习 | 143 | 57 | 1 | 201 |
 | Gate 系统 | 115 | 90 | 1 | 206 |
@@ -4290,9 +4292,9 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2926** | **3009** | **291** | **6226** |
+| **总计** | **2926** | **3009** | **293** | **6228** |
 
-> 人工确认占比：**2926/6226 = 47.0%**（回执 3009 + 待确认 291 不计认证）。
+> 人工确认占比：**2926/6228 = 47.0%**（回执 3009 + 待确认 293 不计认证）。
 > 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2926** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 

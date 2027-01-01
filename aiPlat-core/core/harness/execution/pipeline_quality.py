@@ -9,6 +9,8 @@ import json
 import logging
 import os
 from typing import Any, Dict, List, Optional
+# 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+from core.api.core_facade import RepositoryMap
 
 from core.harness.execution.phase import PipelinePhase
 from core.schemas_builder import PipelineStageConfig
@@ -139,7 +141,8 @@ class PipelineQualityMixin:
         try:
             from core.harness.knowledge.knowledge_action import AI as _AI
             from core.harness.knowledge.knowledge_ontology import _safe_uri
-            from core.apps.evaluation.knowledge_quality import record_quality_signal
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import record_quality_signal
 
             # Determine entity URI from stage config + session
             title = f"[{stage.agent_id}] {stage.id}"

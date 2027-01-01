@@ -18,6 +18,8 @@ import shutil
 import subprocess
 import time
 from typing import Any, Dict, List, Optional
+# 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+from core.api.core_facade import PostprocessCorrector
 
 from core.harness.execution.phase import PipelinePhase
 from core.harness.execution.pipeline_deploy_paths import (
@@ -374,7 +376,8 @@ class PipelineEvalMixin:
 
         try:
 
-            from core.apps.evaluation.compare import pairwise_judge
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import pairwise_judge
 
             baseline = state.get("_baseline_test_report")
 
@@ -388,7 +391,8 @@ class PipelineEvalMixin:
 
                     try:
 
-                        from core.apps.evaluation.compare import verify_prediction
+                        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                        from core.api.core_facade import verify_prediction
 
                         state["_prediction_verification"] = await verify_prediction(predictions, test_report)
 
@@ -664,7 +668,8 @@ Evaluate pass/fail based on pass_rate and configured dimension thresholds.""")
 
         try:
 
-            from core.apps.evaluation.standards_validator import StandardsValidator
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import StandardsValidator
 
             stage_output_text = str(state.get(stage.output_artifact, ""))
 
@@ -767,7 +772,8 @@ Evaluate pass/fail based on pass_rate and configured dimension thresholds.""")
 
         try:
 
-            from core.apps.evaluation.ab_optimizer import EvalABOptimizer
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import EvalABOptimizer
 
             ctx_asm = state.get("_context_assembly") or {}
 
@@ -837,7 +843,8 @@ Evaluate pass/fail based on pass_rate and configured dimension thresholds.""")
 
             if rag_dims:
 
-                from core.apps.evaluation.rag_evaluator import EvalSample
+                # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                from core.api.core_facade import EvalSample
 
                 answer_text = str(report.get("output", report.get("artifact", ""))) if isinstance(report, dict) else ""
 
@@ -857,7 +864,8 @@ Evaluate pass/fail based on pass_rate and configured dimension thresholds.""")
 
                 try:
 
-                    from core.apps.evaluation.rag_evaluator import RagEvaluator
+                    # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                    from core.api.core_facade import RagEvaluator
 
                     evaluator = RagEvaluator()
 
@@ -877,7 +885,8 @@ Evaluate pass/fail based on pass_rate and configured dimension thresholds.""")
 
         try:
 
-            from core.apps.evaluation.graph_diff import parse_code_to_graph, diff_graphs
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import parse_code_to_graph, diff_graphs
 
             prev_report = state.get(f"_prev_{stage.test_result_key}", {})
 

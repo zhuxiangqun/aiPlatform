@@ -680,7 +680,8 @@ def get_default_hooks() -> Dict[str, Hook]:
             messages = getattr(loop_state, "messages", None) or []
             steps = len(messages) if messages else 0
             
-            from core.apps.evaluation.eval_types import TaskResultLevel
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import TaskResultLevel
             if error:
                 level = TaskResultLevel.ERROR_FAILURE
             elif str(stop_reason).lower() in ("finished", "max_steps", "stop", "done") and output:

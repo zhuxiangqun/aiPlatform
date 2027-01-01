@@ -118,10 +118,8 @@ from core.schemas_builder import (
 )
 
 from core.harness.kernel.types import DAG
-from core.apps.evaluation.repo_map import RepositoryMap
 
 from .langgraph.stage_runner import StageRunner
-from core.apps.evaluation.postprocess import PostprocessCorrector
 from core.harness.execution.failure_classifier import FailureClassifier
 from core.harness.utils.model_injection import best_model_for_purpose
 
@@ -1713,21 +1711,16 @@ class PipelineEngine(
             agent_seq = [s.agent_id or s.id for s in self._config.stages if s.agent_id or s.id]
             if not run_id or not agent_seq:
                 return
-            from core.apps.evaluation.wiki_indexer import GraphFeedbackBridge
-            try:
-                Bridge = GraphFeedbackBridge
-            except (ImportError, AttributeError):
-                import os as _os1
-                repo = _os1.path.dirname(_os1.path.dirname(
-                    _os1.path.dirname(_os1.path.dirname(_os1.path.abspath(__file__)))))
-                wiki_path = _os1.path.join(repo, "wiki", "collections", "default")
-                bridge = GraphFeedbackBridge(wiki_path=wiki_path) if GraphFeedbackBridge else None
-            else:
-                import os as _os2
-                repo = _os2.path.dirname(_os2.path.dirname(
-                    _os2.path.dirname(_os2.path.dirname(_os2.path.abspath(__file__)))))
-                wiki_path = _os2.path.join(repo, "wiki", "collections", "default")
-                bridge = GraphFeedbackBridge(wiki_path=wiki_path)
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            # GraphFeedbackBridge 在 py3.9 可能为 None（facade soft-import）
+            from core.api.core_facade import GraphFeedbackBridge
+            if not GraphFeedbackBridge:
+                return
+            import os as _os
+            repo = _os.path.dirname(_os.path.dirname(
+                _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))))
+            wiki_path = _os.path.join(repo, "wiki", "collections", "default")
+            bridge = GraphFeedbackBridge(wiki_path=wiki_path)
             if bridge:
                 for agent in agent_seq[:3]:  # top-3 agents only
                     await bridge.feed_execution_to_graph(

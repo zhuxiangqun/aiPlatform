@@ -296,7 +296,8 @@ class ReActAcceptanceMixin:
         if len(output) < 20:
             return None  # too short — let normal DONE detection handle
         try:
-            from core.apps.evaluation.workbench import apply_threshold_gate, EvaluatorThresholds
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import apply_threshold_gate, EvaluatorThresholds
             report = {"pass": True, "score": {"overall": 50}, "issues": []}
             gated = apply_threshold_gate(report, EvaluatorThresholds.from_dict({}))
             if not gated.get("pass", True):

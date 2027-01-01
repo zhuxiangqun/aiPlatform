@@ -802,9 +802,11 @@ class BaseLoop(ILoop):
 
 
 
-            from core.apps.evaluation.eval_types import SingleTaskResult, TaskResultLevel
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import SingleTaskResult, TaskResultLevel
 
-            from core.apps.evaluation.eval_metrics import EvalMetricsEngine
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import EvalMetricsEngine
 
             # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
             from core.api.core_facade import serialize_eval_result, persist_runtime_eval

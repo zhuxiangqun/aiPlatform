@@ -1098,7 +1098,8 @@ class HarnessIntegration:
         # Load evaluation policy: system/default ⊕ project ⊕ request override (best-effort)
         evaluation_policy: Dict[str, Any] = {}
         try:
-            from core.apps.evaluation.policy import DEFAULT_POLICY, merge_policy
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import DEFAULT_POLICY, merge_policy
 
             sys_obj = DEFAULT_POLICY
             try:
@@ -1159,8 +1160,10 @@ class HarnessIntegration:
         except Exception as e:
             return self._fail(code="LLM_NOT_AVAILABLE", message=f"auto_eval_llm_not_available:{e}", http_status=503, trace_id=trace_id, run_id=run_id)
 
-        from core.apps.evaluation.auto import build_auto_eval_prompt, parse_json_report, try_parse_json
-        from core.apps.evaluation.workbench import EvaluatorThresholds, apply_threshold_gate
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import build_auto_eval_prompt, parse_json_report, try_parse_json
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import EvaluatorThresholds, apply_threshold_gate
 
         # -------------------------
         # Browser evidence capture (best-effort)
@@ -1335,7 +1338,8 @@ class HarnessIntegration:
         # Normalize coverage for deterministic gates
         try:
             if isinstance(browser_evidence, dict):
-                from core.apps.evaluation.coverage_gate import unique_preserve_order, evaluate_coverage
+                # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                from core.api.core_facade import unique_preserve_order, evaluate_coverage
 
                 cov = browser_evidence.get("coverage")
                 if not isinstance(cov, dict):
@@ -1431,7 +1435,8 @@ class HarnessIntegration:
                 if isinstance(base_payload, dict) and base_artifact_id:
                     base_payload.setdefault("evidence_pack_id", base_artifact_id)
                     browser_evidence.setdefault("evidence_pack_id", evidence_pack_id)
-                    from core.apps.evaluation.evidence_diff import compute_evidence_diff
+                    # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                    from core.api.core_facade import compute_evidence_diff
 
                     evidence_diff = compute_evidence_diff(base_payload, browser_evidence)
                     art2 = await mgr.create_artifact(
@@ -1473,7 +1478,8 @@ class HarnessIntegration:
 
         report, why = parse_json_report(text)
         if report is None:
-            from core.apps.evaluation.dimensions import build_default_score_schema
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import build_default_score_schema
             report = {
                 "pass": False,
                 "score": build_default_score_schema(),
@@ -1509,7 +1515,8 @@ class HarnessIntegration:
         # Coverage gate + tag assertions + regression gate (reuse server helpers)
         try:
             if isinstance(browser_evidence, dict):
-                from core.apps.evaluation.coverage_gate import evaluate_coverage
+                # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                from core.api.core_facade import evaluate_coverage
 
                 exp = (browser_evidence.get("coverage") or {}).get("expected_tags") if isinstance(browser_evidence.get("coverage"), dict) else None
                 if not exp:
@@ -1542,7 +1549,8 @@ class HarnessIntegration:
 
         try:
             if isinstance(browser_evidence, dict) and isinstance(tag_expectations, dict) and tag_expectations:
-                from core.apps.evaluation.tag_assertions import evaluate_tag_assertions_with_stats
+                # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                from core.api.core_facade import evaluate_tag_assertions_with_stats
 
                 ok, failures, stats = evaluate_tag_assertions_with_stats(browser_evidence, tag_expectations)
                 gated_report.setdefault("assertions", {})
@@ -1557,7 +1565,8 @@ class HarnessIntegration:
         try:
             gate = evaluation_policy.get("regression_gate") if isinstance(evaluation_policy.get("regression_gate"), dict) else None
             if gate and isinstance(evidence_diff, dict):
-                from core.apps.evaluation.evidence_diff import evaluate_regression
+                # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                from core.api.core_facade import evaluate_regression
 
                 executed_tags = None
                 cov = browser_evidence.get("coverage") if isinstance(browser_evidence, dict) else None
