@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2027-01-01：质量保证 P2 harness→apps 真收敛——rag_diagnosis/SelfHealGate/staleness/unified_audit/ontology_case_learning 改走 CoreFacade（baseline 168→159）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-01：质量保证 P2 harness→apps 真收敛——hallucination/self_review/OperationRecorder/FeedbackRadar/SkillSimulator 改走 CoreFacade（baseline 179→168）；`sys_eval` 幻觉检查改 `evaluate_text`（原 `check_hallucination` 不存在）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-01：质量保证 P2 harness→apps 真收敛——`contrast_signals`/`stage_reflection` 的 harness_recursion 改走 CoreFacade（baseline 181→179）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-01：质量保证 P2 harness→apps 真收敛——`MemoryManager`/`team_brain` 的 harness_recursion 与 `production_depth` 的 `CodeExecutionTool` 改走 CoreFacade（baseline 184→181）；org duty_board 单测改 patch facade。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
@@ -58,7 +59,7 @@ review_cycle: 90d
 > 2026-12-23：Harness V2 契约/分支健壮性——`contract_gates_v2.run_contract_robustness_v2`（routing→SKILL.md / harness_intent / 占位与空 catalog）→`release_input.contract_gates`；占位/空 catalog 失败折进 `skill_routing_has_files=false` 供 E5 release 否决；**不**第二发布执行器、**不** live LLM。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 > 2026-12-23：Harness S1 同模架构对照——`architecture_experiment_s1.run_architecture_experiment_s1`（噪声带内选更简单架构）→`release_input.selection`；**不**第二发布执行器、**不** live LLM。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 > 2026-12-23：Harness V1 Skill 验证包——`skill_pack_v1.run_skill_verification_pack`（点名/隐式/负例，离线）产出 `pack_pass`→`release_input`；**不**第二发布执行器、**不** live LLM。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
-> 2026-12-23：Agent Harness `harness_change` hard——`AIPLAT_HARNESS_CHANGE_HARD=1` 时非法/缺层或单提案不同 layer ≥3 硬拒（`attach_harness_change` → 经验登记/进化提案）；默认仍 warn-only。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
+> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 

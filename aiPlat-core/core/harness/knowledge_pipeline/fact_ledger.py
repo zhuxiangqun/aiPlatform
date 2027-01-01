@@ -2515,7 +2515,8 @@ class FactLedger:
             await db.commit()
         # 为什么：N24 J5 — revision_audit 热路径 best-effort 写入统一审计总线（非 ActionStore 合并）
         try:
-            from core.apps.evaluation.unified_audit_bus import (
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import (
                 append_unified_audit_event,
             )
 
@@ -4887,7 +4888,8 @@ async def run_cross_tenant_isolation_suite(
 
         # K1：Unified Audit / ActionStore 跨租户（物理 tenant_id 召回前过滤）
         from core.harness.infrastructure.action_store import ActionStore
-        from core.apps.evaluation.unified_audit_view import (
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import (
             list_unified_audit_events,
         )
 
