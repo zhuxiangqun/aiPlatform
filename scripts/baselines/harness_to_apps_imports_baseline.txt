@@ -1,5 +1,5 @@
 # F2 residual harness→apps imports (non-shim). Ratchet: only NEW edges fail.
-# regenerated 2027-01-01 after rag/heal/audit/ontology_case→CoreFacade; count=159
+# regenerated 2027-01-01 after experience/drift/cmm/source_policy→CoreFacade; count=149
 harness/evo_compute/__init__.py	apps/evaluation
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_baseline
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_coverage
@@ -10,11 +10,9 @@ harness/evo_compute/evolution_engine.py	apps/finetune/auto_trigger
 harness/evo_compute/evolution_engine.py	apps/finetune/rl_trainer
 harness/evo_compute/evolution_engine.py	apps/learning
 harness/evo_compute/evolution_engine.py	apps/learning/agent_refiner
-harness/evo_compute/evolution_engine.py	apps/learning/experience_vector
 harness/evo_compute/evolution_engine.py	apps/learning/feedback_radar
 harness/evo_compute/evolution_engine.py	apps/learning/skill_curator
 harness/evo_compute/evolution_engine.py	apps/learning/skill_simulator
-harness/evo_compute/evolution_engine.py	apps/learning/tool_drift_detector
 harness/evo_compute/evolution_engine.py	apps/ops/deployment/canary
 harness/evo_compute/evolution_engine.py	apps/value/value_calculator
 harness/evo_compute/evolution_engine.py	apps/workbench/spec_lifecycle
@@ -33,10 +31,8 @@ harness/execution/loop/base.py	apps/evaluation/eval_metrics
 harness/execution/loop/base.py	apps/evaluation/eval_runner
 harness/execution/loop/base.py	apps/evaluation/eval_types
 harness/execution/loop/react_acceptance.py	apps/evaluation/workbench
-harness/execution/loop/react_catalog.py	apps/learning/tool_drift_detector
 harness/execution/loop/react_dispatch.py	apps/evaluation/online_sample
 harness/execution/loop/react_learning.py	apps/learning
-harness/execution/loop/react_learning.py	apps/learning/experience_vector
 harness/execution/loop/react_learning.py	apps/learning/learning_ontology
 harness/execution/loop/react_step.py	apps/evaluation/drift_detector
 harness/execution/pipeline_engine.py	apps/evaluation/eval_runner
@@ -44,7 +40,6 @@ harness/execution/pipeline_engine.py	apps/evaluation/postprocess
 harness/execution/pipeline_engine.py	apps/evaluation/repo_map
 harness/execution/pipeline_engine.py	apps/evaluation/wiki_indexer
 harness/execution/pipeline_engine.py	apps/learning
-harness/execution/pipeline_engine.py	apps/learning/experience_vector
 harness/execution/pipeline_engine.py	apps/learning/success_generalizer
 harness/execution/pipeline_engine.py	apps/workbench/spec_lifecycle
 harness/execution/pipeline_eval.py	apps/evaluation/ab_optimizer
@@ -52,7 +47,6 @@ harness/execution/pipeline_eval.py	apps/evaluation/compare
 harness/execution/pipeline_eval.py	apps/evaluation/graph_diff
 harness/execution/pipeline_eval.py	apps/evaluation/rag_evaluator
 harness/execution/pipeline_eval.py	apps/evaluation/standards_validator
-harness/execution/pipeline_orchestrate.py	apps/learning/experience_vector
 harness/execution/pipeline_prompt.py	apps/evaluation/scene_model
 harness/execution/pipeline_quality.py	apps/evaluation/knowledge_quality
 harness/execution/pipeline_skill_runner.py	apps/multimodal/media_pack_api
@@ -61,7 +55,6 @@ harness/execution/prd_quality_gate.py	apps/multimodal/media_pack_api
 harness/execution/true_test_runtime.py	apps/multimodal/media_ops
 harness/execution/true_test_runtime.py	apps/multimodal/media_pack_api
 harness/execution/true_test_runtime.py	apps/multimodal/media_pack_true_test
-harness/infrastructure/approval/manager.py	apps/learning/experience_vector
 harness/infrastructure/gates/audit_trail_gate.py	apps/evaluation/audit_rules
 harness/infrastructure/hooks/hook_manager.py	apps/evaluation/eval_types
 harness/infrastructure/hooks/hook_manager.py	apps/learning/learn_nudge_hook
@@ -112,14 +105,12 @@ harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/object_set
 harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/query_abstain_citations
 harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/resolver
 harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/retriever
-harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/source_policy
 harness/maintenance/asset_admit.py	apps/multimodal/media_pack_api
 harness/maintenance/asset_admit.py	apps/tools/base
 harness/maintenance/asset_admit.py	apps/tools/discovery
 harness/maintenance/asset_boundary.py	apps/multimodal/media_pack_api
 harness/maintenance/asset_compat.py	apps/multimodal/media_pack_api
 harness/maintenance/asset_compat.py	apps/tools/base
-harness/memory/pattern_accumulator.py	apps/learning/cmm_graduation
 harness/ontology_engine/action_registry.py	apps/evaluation/lv4_false_positive_gate
 harness/ontology_engine/engine.py	apps/evaluation/class_mapper
 harness/ontology_engine/engine.py	apps/evaluation/knowledge_synthesis
@@ -156,6 +147,5 @@ harness/syscalls/retrieval_crag.py	apps/document/converters/_mineru
 harness/syscalls/retrieval_crag.py	apps/evaluation/cost_estimator
 harness/syscalls/retrieval_crag.py	apps/evaluation/fact_query_audit
 harness/syscalls/retrieval_crag.py	apps/evaluation/retriever
-harness/syscalls/tool.py	apps/learning/tool_drift_detector
 harness/syscalls/wiki_context.py	apps/evaluation/fact_query_audit
 harness/syscalls/wiki_context.py	apps/evaluation/query_abstain_citations

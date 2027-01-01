@@ -751,7 +751,8 @@ class PipelineOrchestrateMixin:
                 pa = get_pattern_accumulator()
                 await pa.extract_from_run(run_id=run_id, tenant_id=str(state.get("tenant_id", "")))
 
-                from core.apps.learning.experience_vector import get_experience_cache
+                # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                from core.api.core_facade import get_experience_cache
                 cache = get_experience_cache()
                 agent_id = str(state.get("agent_id", ""))
                 stage_count = len(state.get("stages", []))

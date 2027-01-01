@@ -1939,7 +1939,8 @@ async def _verify_pipeline_outputs(state: PipelineState) -> None:
 
     # ExperienceVector: store pipeline failure for semantic retrieval
     try:
-        from core.apps.learning.experience_vector import get_experience_cache
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import get_experience_cache
         cache = get_experience_cache()
         await cache.store(
             run_id=run_id,  # noqa: F821

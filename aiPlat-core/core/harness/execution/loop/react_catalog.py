@@ -80,8 +80,9 @@ class ReActCatalogMixin:
                     success = getattr(t, "_success_rate", None)
                     if success is None:
                         try:
-                            from core.apps.learning.tool_drift_detector import get_detector
-                            stats = get_detector().get_stats(name)
+                            # 为什么：get_detector 不存在；经 CoreFacade 取 get_drift_detector
+                            from core.api.core_facade import get_drift_detector
+                            stats = get_drift_detector().get_stats(name)
                             success = stats.get("success_rate", 0.5) if stats else 0.5
                         except Exception:
                             success = 0.5

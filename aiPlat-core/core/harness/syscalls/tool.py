@@ -919,7 +919,8 @@ async def sys_tool_call(
                 logging.warning(str(e), exc_info=True)
         # ToolDriftDetector: record this call for drift analysis (non-blocking)
         try:
-            from core.apps.learning.tool_drift_detector import get_drift_detector
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import get_drift_detector
             dd = get_drift_detector()
             dd.record_call(
                 tool_name=tool_name or "<unknown>",
