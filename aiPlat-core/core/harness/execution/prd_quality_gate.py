@@ -78,7 +78,8 @@ def _split_overview_cap_tokens(chunk: str) -> List[str]:
         # 通用前缀；媒体「对视频|视频」仅 pack 开时剥离
         t = re.sub(r"^(?:对内容|对用户)", "", t).strip()
         try:
-            from core.apps.multimodal.media_pack_api import media_pack_enabled
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import media_pack_enabled
 
             if media_pack_enabled():
                 t = re.sub(r"^(?:对视频|视频)", "", t).strip()
@@ -90,7 +91,7 @@ def _split_overview_cap_tokens(chunk: str) -> List[str]:
             continue
         filler = set(_OVERVIEW_CAP_FILLER)
         try:
-            from core.apps.multimodal.media_pack_api import media_pack_enabled
+            from core.api.core_facade import media_pack_enabled
 
             if media_pack_enabled():
                 filler |= set(_OVERVIEW_CAP_FILLER_MEDIA)
@@ -164,7 +165,7 @@ def _capability_token_covered(tok: str, corpus: str, lines: List[str]) -> bool:
         return True
     # 媒体近义（语音/字幕/画面）仅 pack 开时生效
     try:
-        from core.apps.multimodal.media_pack_api import media_overview_token_covered
+        from core.api.core_facade import media_overview_token_covered
 
         if media_overview_token_covered(t, corpus):
             return True
@@ -405,7 +406,7 @@ def _anchor_text_for_pack_match(text: str) -> str:
         return s
 
     try:
-        from core.apps.multimodal.media_pack_api import (
+        from core.api.core_facade import (
             scrub_out_of_scope_pack_triggers,
         )
 
@@ -913,7 +914,7 @@ def _apply_action(
     else:
         # media pack infer_*（speech_pipeline / url_scope）；未知 kind 忽略
         try:
-            from core.apps.multimodal.media_pack_api import (
+            from core.api.core_facade import (
                 apply_media_prd_infer,
                 media_prd_infer_kinds,
             )
@@ -1212,7 +1213,7 @@ def assess_prd(
                     "confidence_empty_policy",
                 ]
                 try:
-                    from core.apps.multimodal.media_pack_api import (
+                    from core.api.core_facade import (
                         media_open_decision_keys,
                     )
 

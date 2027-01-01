@@ -24557,6 +24557,60 @@ from core.apps.multimodal.media_skill_handlers import path0_qa_for_invent_name  
 from core.apps.multimodal.media_skill_handlers import resolve_media_handler_name  # noqa: boundary — CoreFacade canonical re-export
 from core.apps.multimodal.media_skill_handlers import resolve_platform_media_skill  # noqa: boundary — CoreFacade canonical re-export
 from core.apps.multimodal.media_skill_handlers import suggest_platform_media_skill  # noqa: boundary — CoreFacade canonical re-export
+# F2: media_pack_* → apps/multimodal — harness 经 CoreFacade（禁直导；已导出 handlers 符号不重复）
+from core.apps.multimodal.media_pack_api import (  # noqa: boundary
+    HANDLERS,
+    URL_DOWNLOAD_FAIL_MARKERS,
+    apply_media_prd_infer,
+    default_transcript_section,
+    demo_platform_host_markers,
+    extract_media_skill_remaps_from_report,
+    is_asr_required_pipeline,
+    is_features_only_pipeline,
+    is_prompt_only_skill_name,
+    media_acoustic_labels_key,
+    media_acoustic_nested_fields,
+    media_allowed_video_extensions,
+    media_assert_needle_aliases,
+    media_contains_synonyms,
+    media_default_dashboard_sections,
+    media_default_keyframes_contains_assert,
+    media_enrich_role_case,
+    media_field_gte_paths,
+    media_field_path_aliases,
+    media_fix_plan_frontend_needles,
+    media_fixture_alias,
+    media_handler_fix_signals,
+    media_input_only_needles,
+    media_max_upload_bytes,
+    media_open_decision_keys,
+    media_overview_token_covered,
+    media_pack_domain_ids,
+    media_prd_infer_kinds,
+    media_qa_commitment_needles,
+    media_result_section_type_aliases,
+    media_result_section_types,
+    media_section_key_type_hints,
+    media_skill_body_hints,
+    media_skill_name_looks_subtitle,
+    media_skip_assert_needles,
+    media_speech_merge_acoustic_clause,
+    media_speech_merge_desc_markers,
+    media_status_value_aliases,
+    media_vision_interval_input_needles,
+    media_vision_output_needles,
+    media_vision_weak_needles,
+    parse_prd_obj,
+    prepare_true_test_media_params,
+    prune_invent_alias_skill_dirs,
+    resolve_speech_pipeline_from_obj,
+    scrub_out_of_scope_pack_triggers,
+    speech_pipeline_fe_guidance,
+)
+from core.apps.multimodal.media_pack_contracts import (  # noqa: boundary
+    media_pack_contract_ok,
+    media_pack_contract_roles,
+)
 from core.harness.execution.prd_markdown import parse_prd_markdown  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.prd_quality_gate import matched_domain_packs  # noqa: boundary — CoreFacade canonical re-export
 from core.harness.execution.prd_quality_gate import matched_packs_for_text  # noqa: boundary — CoreFacade canonical re-export

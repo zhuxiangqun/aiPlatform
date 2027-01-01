@@ -26,7 +26,8 @@ def _platform_media_canonical_names() -> Set[str]:
         canonical media skill 名集合；导入失败时为空集。
     """
     try:
-        from core.apps.multimodal.media_pack_api import (
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import (
             list_platform_media_skill_names,
         )
 
@@ -568,7 +569,7 @@ def ensure_wizard_stage_io(
             # Prefer analysis/report skill when progress still points at ingest
             target = analysis_skill or bindings.get("result_dashboard") or ""
             try:
-                from core.apps.multimodal.media_pack_api import resolve_media_handler_name
+                from core.api.core_facade import resolve_media_handler_name
 
                 target = resolve_media_handler_name(target) or target
             except Exception:  # noqa: cleanup-best-effort
@@ -583,7 +584,7 @@ def ensure_wizard_stage_io(
             else:
                 # Alias on progress (report_assembly) → canonical catalog name
                 try:
-                    from core.apps.multimodal.media_pack_api import resolve_media_handler_name
+                    from core.api.core_facade import resolve_media_handler_name
 
                     canon = resolve_media_handler_name(cur_skill)
                     if canon and canon != cur_skill:
@@ -648,7 +649,7 @@ def ensure_wizard_stage_io(
                 meta["results_input"] = True
             dash_skill = bindings.get("result_dashboard")
             try:
-                from core.apps.multimodal.media_pack_api import resolve_media_handler_name
+                from core.api.core_facade import resolve_media_handler_name
 
                 dash_skill = resolve_media_handler_name(dash_skill) or dash_skill
                 cur = str(stage.get("skill") or "").strip()
@@ -683,7 +684,7 @@ def canonicalize_app_page_media_skills(
     if not isinstance(stages, list):
         return page, meta
     try:
-        from core.apps.multimodal.media_pack_api import resolve_media_handler_name
+        from core.api.core_facade import resolve_media_handler_name
     except Exception as exc:  # noqa: BLE001
         return page, {**meta, "ok": False, "reason": str(exc)[:120]}
 
@@ -707,7 +708,7 @@ def _speech_pipeline_from_src(src: Any) -> str:
         src: PRD / artifact 源。
     """
     try:
-        from core.apps.multimodal.media_pack_api import (
+        from core.api.core_facade import (
             parse_prd_obj,
             resolve_speech_pipeline_from_obj,
         )
@@ -744,7 +745,7 @@ def ensure_result_dashboard_sections(
         return page, meta
 
     try:
-        from core.apps.multimodal.media_pack_api import (
+        from core.api.core_facade import (
             is_asr_required_pipeline,
             is_features_only_pipeline,
         )
@@ -768,7 +769,7 @@ def ensure_result_dashboard_sections(
         sections = cfg.get("sections")
         if not isinstance(sections, list) or not sections:
             try:
-                from core.apps.multimodal.media_pack_api import (
+                from core.api.core_facade import (
                     media_default_dashboard_sections,
                 )
 
@@ -793,7 +794,7 @@ def ensure_result_dashboard_sections(
                 key = str(sec.get("key") or "").lower()
                 # 媒体 section 启发式（含中文合同词）仅 pack 开时生效
                 try:
-                    from core.apps.multimodal.media_pack_api import (
+                    from core.api.core_facade import (
                         media_section_key_type_hints,
                     )
 
@@ -855,7 +856,7 @@ def ensure_result_dashboard_sections(
                 ):
                     insert_at = i + 1
             try:
-                from core.apps.multimodal.media_pack_api import (
+                from core.api.core_facade import (
                     default_transcript_section,
                 )
 
@@ -1037,7 +1038,7 @@ def _skill_as_agent_identity(skill_name: str) -> str:
     roles: List[str] = []
     preferred: List[str] = []
     try:
-        from core.apps.multimodal.media_pack_api import (
+        from core.api.core_facade import (
             list_platform_media_skill_names,
         )
         from core.harness.maintenance.asset_boundary import get_factory_skill_policy
@@ -1098,7 +1099,7 @@ def _rename_skill_colliding_architecture_agents(obj: Dict[str, Any]) -> Dict[str
         if not role or role == "worker":
             # 用 Path0 首个 role；未知则 worker 保持由上层决定
             try:
-                from core.apps.multimodal.media_pack_api import (
+                from core.api.core_facade import (
                     list_platform_media_skill_names,
                 )
 
@@ -1226,7 +1227,7 @@ def sync_architecture_from_agent_app(
                 "本期不交付 chat 入口，以报告 Skill 为准。"
             )
             try:
-                from core.apps.multimodal.media_pack_api import (
+                from core.api.core_facade import (
                     media_qa_commitment_needles,
                 )
 
@@ -2269,7 +2270,7 @@ def _skill_has_role(name: str, role: str) -> bool:
     if sn in names:
         return True
     try:
-        from core.apps.multimodal.media_pack_api import resolve_media_handler_name
+        from core.api.core_facade import resolve_media_handler_name
 
         canon = resolve_media_handler_name(sn) or sn
     except Exception:
@@ -2353,7 +2354,7 @@ def _media_role_contract_ok(role: str, body: str) -> bool:
         True 表示契约通过；未知 role / 导入失败时 False（勿静默放行）。
     """
     try:
-        from core.apps.multimodal.media_pack_contracts import media_pack_contract_ok
+        from core.api.core_facade import media_pack_contract_ok
 
         ok = media_pack_contract_ok(role, body)
     except Exception:
@@ -2469,7 +2470,7 @@ def ensure_platform_media_skill_contracts(raw: str) -> Tuple[str, Dict[str, Any]
             continue
         stem = m_skill.group(1)
         try:
-            from core.apps.multimodal.media_pack_api import resolve_media_handler_name
+            from core.api.core_facade import resolve_media_handler_name
 
             canon = resolve_media_handler_name(stem) or stem
         except Exception:
@@ -2480,7 +2481,7 @@ def ensure_platform_media_skill_contracts(raw: str) -> Tuple[str, Dict[str, Any]
         # 契约校验按 Path0 role 派发；启发式在 apps/multimodal pack
         _roles_for_canon: List[str] = []
         try:
-            from core.apps.multimodal.media_pack_api import (
+            from core.api.core_facade import (
                 list_platform_media_skill_names,
             )
 
@@ -2489,7 +2490,7 @@ def ensure_platform_media_skill_contracts(raw: str) -> Tuple[str, Dict[str, Any]
         except Exception:
             _roles_for_canon = []
         try:
-            from core.apps.multimodal.media_pack_contracts import media_pack_contract_roles
+            from core.api.core_facade import media_pack_contract_roles
 
             _contract_roles = list(media_pack_contract_roles())
         except Exception:
@@ -2896,7 +2897,7 @@ def _media_pack_active() -> bool:
         False 时跳过 Path0 合同套种 / 媒体 sanitize 注入。
     """
     try:
-        from core.apps.multimodal.media_pack_api import media_pack_enabled
+        from core.api.core_facade import media_pack_enabled
 
         return bool(media_pack_enabled())
     except Exception:
@@ -2913,7 +2914,7 @@ def _is_path0_media_stem(stem: str) -> bool:
     if not sn:
         return False
     try:
-        from core.apps.multimodal.media_pack_api import (
+        from core.api.core_facade import (
             list_platform_media_skill_names,
             resolve_media_handler_name,
         )
@@ -3279,7 +3280,7 @@ def ensure_agent_app_cross_artifact_consistency(raw: str) -> Tuple[str, Dict[str
     # 入库 Skill：轻量补 file_path/source_url（避免 LLM 漏键 + local_path 分发假拦）
     meta.setdefault("ingress_keys_injected", [])
     try:
-        from core.apps.multimodal.media_pack_api import resolve_media_handler_name
+        from core.api.core_facade import resolve_media_handler_name
     except Exception:
         resolve_media_handler_name = lambda n: None  # type: ignore
     for i, (header, body) in enumerate(list(blocks)):
@@ -3569,7 +3570,7 @@ def ensure_agent_app_cross_artifact_consistency(raw: str) -> Tuple[str, Dict[str
                     continue
                 # acoustic_labels 对象已声明时，语种/说话人/情绪视为嵌套满足（字段属 pack）
                 try:
-                    from core.apps.multimodal.media_pack_api import (
+                    from core.api.core_facade import (
                         media_acoustic_nested_fields,
                     )
 
@@ -3577,7 +3578,7 @@ def ensure_agent_app_cross_artifact_consistency(raw: str) -> Tuple[str, Dict[str
                 except Exception:
                     _nested = frozenset()
                 try:
-                    from core.apps.multimodal.media_pack_api import (
+                    from core.api.core_facade import (
                         media_acoustic_labels_key,
                     )
 
@@ -3751,7 +3752,7 @@ def _media_skill_canonical_target(name: str) -> Optional[str]:
     if not n:
         return None
     try:
-        from core.apps.multimodal.media_pack_api import (
+        from core.api.core_facade import (
             resolve_media_handler_name,
             suggest_platform_media_skill,
         )
@@ -3805,7 +3806,7 @@ def normalize_media_skill_names(raw: str) -> Tuple[str, Dict[str, Any]]:
     meta: Dict[str, Any] = {"ok": True, "remapped": {}, "unchanged": 0}
     text = _repair_glued_file_headers(strip_reasoning_preamble(raw))
     try:
-        from core.apps.multimodal.media_pack_api import (  # noqa: F401 — catalog probe
+        from core.api.core_facade import (  # noqa: F401 — catalog probe
             HANDLERS,
         )
     except Exception as exc:  # noqa: BLE001 — optional infra
@@ -4018,7 +4019,7 @@ def _dedupe_required_skills_yaml(body: str) -> str:
 def _media_body_hints(kind: str) -> tuple:
     """媒体 SKILL 正文启发式（pack）；关 pack 时空。"""
     try:
-        from core.apps.multimodal.media_pack_api import media_skill_body_hints
+        from core.api.core_facade import media_skill_body_hints
 
         return tuple(media_skill_body_hints(kind))
     except Exception:
@@ -4102,7 +4103,7 @@ def _merge_skill_bodies(stem: str, body_a: str, body_b: str) -> str:
         if m:
             sec_desc = m.group(1).strip()
         try:
-            from core.apps.multimodal.media_pack_api import (
+            from core.api.core_facade import (
                 media_speech_merge_acoustic_clause,
                 media_speech_merge_desc_markers,
             )
@@ -4304,7 +4305,7 @@ def ensure_agent_app_skill_consistency(raw: str) -> Tuple[str, Dict[str, Any]]:
             # skill_routing is SoT for ownership — one skill → one agent
             owner_of = {str(k): str(v) for k, v in new_routing.items()}
             try:
-                from core.apps.multimodal.media_pack_api import is_prompt_only_skill_name
+                from core.api.core_facade import is_prompt_only_skill_name
             except Exception:  # noqa: BLE001
 
                 def is_prompt_only_skill_name(_n: str) -> bool:  # type: ignore
@@ -4505,7 +4506,7 @@ def _is_report_or_ingest_skill_name(name: str) -> bool:
     if any(x in s for x in ("download", "ingest", "import", "upload")):
         return True
     try:
-        from core.apps.multimodal.media_pack_api import resolve_media_handler_name
+        from core.api.core_facade import resolve_media_handler_name
         from core.harness.maintenance.asset_boundary import platform_media_skills_for_role
 
         canon = resolve_media_handler_name(s) or s
@@ -4538,7 +4539,7 @@ def _text_claims_interactive_qa(*blobs: Any) -> bool:
     # 产品中文/AD 承诺针属 media pack；关 pack 时仅靠 role=qa skill 名
     needles: List[str] = []
     try:
-        from core.apps.multimodal.media_pack_api import media_qa_commitment_needles
+        from core.api.core_facade import media_qa_commitment_needles
 
         needles.extend(media_qa_commitment_needles())
     except Exception:
@@ -4844,7 +4845,7 @@ def _pick_routed_media_skill(
 ) -> str:
     """Prefer a skill present in routing that resolves to a platform media handler."""
     try:
-        from core.apps.multimodal.media_pack_api import resolve_media_handler_name
+        from core.api.core_facade import resolve_media_handler_name
     except Exception:
         resolve_media_handler_name = lambda n: None  # type: ignore
 
@@ -5016,7 +5017,7 @@ def enrich_media_true_test_questions(
 
         if _blob_hits_tokens(blob, gates.get("file_ext_tokens")):
             try:
-                from core.apps.multimodal.media_pack_api import (
+                from core.api.core_facade import (
                     media_allowed_video_extensions,
                     media_max_upload_bytes,
                 )
@@ -5044,7 +5045,7 @@ def enrich_media_true_test_questions(
             continue
         if _blob_hits_tokens(blob, gates.get("file_size_tokens")):
             try:
-                from core.apps.multimodal.media_pack_api import (
+                from core.api.core_facade import (
                     media_allowed_video_extensions,
                     media_max_upload_bytes,
                 )
@@ -5094,7 +5095,7 @@ def enrich_media_true_test_questions(
 
         if role:
             try:
-                from core.apps.multimodal.media_pack_api import media_enrich_role_case
+                from core.api.core_facade import media_enrich_role_case
 
                 plan = media_enrich_role_case(role, blob)
             except Exception:
@@ -5230,7 +5231,7 @@ def ensure_wizard_io_true_test_case(
         # Fallback: media routing still implies upload→analyze→report wizard
         try:
             from core.harness.execution.app_page_skill_inject import extract_skill_routing
-            from core.apps.multimodal.media_pack_api import resolve_media_handler_name
+            from core.api.core_facade import resolve_media_handler_name
 
             routing = extract_skill_routing(routing_src) or {}
             if not routing and isinstance(routing_src, dict):
@@ -5371,7 +5372,7 @@ def _true_test_input_only_needles() -> frozenset:
     """平台 + 媒体 pack 的 input-only contains 禁针。"""
     out = set(_TRUE_TEST_INPUT_ONLY_NEEDLES)
     try:
-        from core.apps.multimodal.media_pack_api import media_input_only_needles
+        from core.api.core_facade import media_input_only_needles
 
         out |= set(media_input_only_needles())
     except Exception:
@@ -5643,7 +5644,7 @@ def strengthen_true_test_guardrail_asserts(
     # 平台横切 skip 针；NO_* 轨道码来自 media pack
     skip_needles: List[str] = ["skipped_reason", "skip_reason"]
     try:
-        from core.apps.multimodal.media_pack_api import media_skip_assert_needles
+        from core.api.core_facade import media_skip_assert_needles
 
         skip_needles.extend(media_skip_assert_needles())
     except Exception:
@@ -5784,7 +5785,7 @@ def strengthen_true_test_guardrail_asserts(
 
         # --- vision：补出参 keyframes；interval 只写 invoke.params（垂直语义在 pack）---
         try:
-            from core.apps.multimodal.media_pack_api import (
+            from core.api.core_facade import (
                 media_default_keyframes_contains_assert,
                 media_pack_enabled as _media_pack_on,
                 media_vision_interval_input_needles,
@@ -6076,7 +6077,7 @@ def ensure_true_test_suite_quality(
         return f"{prefix}-{n:03d}"
 
     try:
-        from core.apps.multimodal.media_pack_api import (
+        from core.api.core_facade import (
             is_asr_required_pipeline as _asr_req,
             media_pack_enabled as _media_on,
         )

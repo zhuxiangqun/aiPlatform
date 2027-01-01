@@ -1,5 +1,5 @@
 # F2 residual harness→apps imports (non-shim). Ratchet: only NEW edges fail.
-# regenerated 2027-01-01 after fact_query_audit→CoreFacade; count=133
+# regenerated 2027-01-01 after media_pack_*→CoreFacade; count=121
 harness/evo_compute/__init__.py	apps/evaluation
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_baseline
 harness/evo_compute/__init__.py	apps/evaluation/evo_compute_coverage
@@ -17,16 +17,12 @@ harness/evo_compute/evolution_engine.py	apps/ops/deployment/canary
 harness/evo_compute/evolution_engine.py	apps/value/value_calculator
 harness/evo_compute/evolution_engine.py	apps/workbench/spec_lifecycle
 harness/evo_compute/live_sources.py	apps/evaluation/evo_compute_coverage
-harness/execution/app_page_skill_inject.py	apps/multimodal/media_pack_api
 harness/execution/e2e_verifier.py	apps/evaluation/adversarial_test_suite
 harness/execution/e2e_verifier.py	apps/evaluation/conversation_ingestor
 harness/execution/e2e_verifier.py	apps/evaluation/knowledge_roi
 harness/execution/event_loop.py	apps/evaluation/scene_model
 harness/execution/evox_executor.py	apps/document/template_engine
-harness/execution/factory_artifact_sanitize.py	apps/multimodal/media_pack_api
-harness/execution/factory_artifact_sanitize.py	apps/multimodal/media_pack_contracts
 harness/execution/factory_fix_plan.py	apps/multimodal/media_ops
-harness/execution/factory_fix_plan.py	apps/multimodal/media_pack_api
 harness/execution/loop/base.py	apps/evaluation/eval_metrics
 harness/execution/loop/base.py	apps/evaluation/eval_runner
 harness/execution/loop/base.py	apps/evaluation/eval_types
@@ -49,12 +45,7 @@ harness/execution/pipeline_eval.py	apps/evaluation/rag_evaluator
 harness/execution/pipeline_eval.py	apps/evaluation/standards_validator
 harness/execution/pipeline_prompt.py	apps/evaluation/scene_model
 harness/execution/pipeline_quality.py	apps/evaluation/knowledge_quality
-harness/execution/pipeline_skill_runner.py	apps/multimodal/media_pack_api
-harness/execution/prd_gate_loader.py	apps/multimodal/media_pack_api
-harness/execution/prd_quality_gate.py	apps/multimodal/media_pack_api
 harness/execution/true_test_runtime.py	apps/multimodal/media_ops
-harness/execution/true_test_runtime.py	apps/multimodal/media_pack_api
-harness/execution/true_test_runtime.py	apps/multimodal/media_pack_true_test
 harness/infrastructure/gates/audit_trail_gate.py	apps/evaluation/audit_rules
 harness/infrastructure/hooks/hook_manager.py	apps/evaluation/eval_types
 harness/infrastructure/hooks/hook_manager.py	apps/learning/learn_nudge_hook
@@ -97,11 +88,8 @@ harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/object_set
 harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/query_abstain_citations
 harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/resolver
 harness/knowledge_pipeline/fact_ledger.py	apps/evaluation/retriever
-harness/maintenance/asset_admit.py	apps/multimodal/media_pack_api
 harness/maintenance/asset_admit.py	apps/tools/base
 harness/maintenance/asset_admit.py	apps/tools/discovery
-harness/maintenance/asset_boundary.py	apps/multimodal/media_pack_api
-harness/maintenance/asset_compat.py	apps/multimodal/media_pack_api
 harness/maintenance/asset_compat.py	apps/tools/base
 harness/ontology_engine/action_registry.py	apps/evaluation/lv4_false_positive_gate
 harness/ontology_engine/engine.py	apps/evaluation/class_mapper

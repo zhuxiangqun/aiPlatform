@@ -46,7 +46,8 @@ def _skip_media_pack_seed(path: Path, pack: Optional[Dict[str, Any]] = None) -> 
         pack: 已解析 pack；None 时仅按文件名启发式。
     """
     try:
-        from core.apps.multimodal.media_pack_api import (
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import (
             media_pack_domain_ids,
             media_pack_enabled,
         )

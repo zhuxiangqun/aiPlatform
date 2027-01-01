@@ -25,7 +25,8 @@ def _is_demo_platform_host(url_low: str) -> bool:
     if not low:
         return False
     try:
-        from core.apps.multimodal.media_pack_api import demo_platform_host_markers
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import demo_platform_host_markers
 
         return any(m in low for m in demo_platform_host_markers())
     except Exception:
@@ -49,7 +50,7 @@ def _skill_has_path0_role(skill: str, role: str) -> bool:
         names = {str(x) for x in platform_media_skills_for_role(r) if str(x).strip()}
         if sn in names:
             return True
-        from core.apps.multimodal.media_pack_api import resolve_media_handler_name
+        from core.api.core_facade import resolve_media_handler_name
 
         canon = resolve_media_handler_name(sn) or sn
         return bool(canon and canon in names)
@@ -198,7 +199,7 @@ def is_agent_as_skill_target(
     if name in keys:
         return False
     try:
-        from core.apps.multimodal.media_pack_api import resolve_media_handler_name
+        from core.api.core_facade import resolve_media_handler_name
 
         if resolve_media_handler_name(name):
             return False
@@ -637,7 +638,7 @@ def _contract_roles_for_bug(
         "skill_alias_not_canonical",
     ]
     try:
-        from core.apps.multimodal.media_pack_api import media_fix_plan_frontend_needles
+        from core.api.core_facade import media_fix_plan_frontend_needles
 
         _fe_needles.extend(media_fix_plan_frontend_needles())
     except Exception:
@@ -889,7 +890,7 @@ def extract_media_skill_remaps_from_report(test_report: Any) -> Dict[str, str]:
     Args:
         test_report: 测真报告 JSON / raw。
     """
-    from core.apps.multimodal.media_pack_api import (
+    from core.api.core_facade import (
         extract_media_skill_remaps_from_report as _extract,
     )
 
@@ -1214,7 +1215,7 @@ def _assert_needle_aliases() -> Dict[str, str]:
     """
     out = dict(_ASSERT_NEEDLE_ALIASES)
     try:
-        from core.apps.multimodal.media_pack_api import media_assert_needle_aliases
+        from core.api.core_facade import media_assert_needle_aliases
 
         out.update(media_assert_needle_aliases())
     except Exception:
@@ -1379,7 +1380,7 @@ def apply_no_platform_handler_fixes(
     if test_cases is not None:
         # Enrich remaps for any remaining invented media names in cases
         try:
-            from core.apps.multimodal.media_pack_api import (
+            from core.api.core_facade import (
                 resolve_media_handler_name,
                 suggest_platform_media_skill,
             )
@@ -1402,7 +1403,7 @@ def apply_no_platform_handler_fixes(
                         resolved = resolve_media_handler_name(skill) or suggest_platform_media_skill(skill)
                         # Only remap when resolved to a *different* catalog name
                         if resolved and resolved != skill:
-                            from core.apps.multimodal.media_pack_api import resolve_platform_media_skill
+                            from core.api.core_facade import resolve_platform_media_skill
 
                             canon = resolve_platform_media_skill(resolved) or resolved
                             remaps[skill] = canon
@@ -1518,7 +1519,7 @@ def bugs_are_media_handler_fixable(test_report: Any) -> bool:
     if not bugs:
         return False
     try:
-        from core.apps.multimodal.media_pack_api import media_handler_fix_signals
+        from core.api.core_facade import media_handler_fix_signals
 
         media_signals = list(media_handler_fix_signals())
     except Exception:
@@ -2059,7 +2060,7 @@ def plan_fix_from_report(
         # Also remap any invoke skills found via suggest when remaps empty
         if not remaps:
             try:
-                from core.apps.multimodal.media_pack_api import (
+                from core.api.core_facade import (
                     resolve_media_handler_name,
                     suggest_platform_media_skill,
                 )

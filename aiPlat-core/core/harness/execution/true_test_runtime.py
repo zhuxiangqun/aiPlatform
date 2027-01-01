@@ -28,29 +28,43 @@ TRUE_TEST_INVOKE_TIMEOUT_SEC = 20.0
 # SSRF DNS 探测上限——getaddrinfo 无超时会拖满整案 25s（youtube/bilibili 等）。
 _SSRF_DNS_TIMEOUT_SEC = 2.0
 
-# 显式下载失败 URL 标记：SSOT 在 media pack（prepare 与 invoke 共用）
-try:
-    from core.apps.multimodal.media_pack_true_test import (  # noqa: F401
-        URL_DOWNLOAD_FAIL_MARKERS,
-    )
-except Exception:  # pragma: no cover — pack 缺失时兜底，避免 import 环破测真
-    URL_DOWNLOAD_FAIL_MARKERS = (
-        "unreachable",
-        "timeout",
-        "invalid_video",
-        "invalid-video",
-        "invalid_video_id",
-        "/fail",
-        "404",
-        "not-found",
-        "not_found",
-        "broken",
-        "corrupt",
-        "damaged",
-        "download_fail",
-        "not-downloadable",
-        "not_downloadable",
-    )
+# 显式下载失败 URL 标记：SSOT 在 media pack；经 CoreFacade 懒加载避免与 facade 顶层互导成环
+_URL_DOWNLOAD_FAIL_MARKERS_FALLBACK = (
+    "unreachable",
+    "timeout",
+    "invalid_video",
+    "invalid-video",
+    "invalid_video_id",
+    "/fail",
+    "404",
+    "not-found",
+    "not_found",
+    "broken",
+    "corrupt",
+    "damaged",
+    "download_fail",
+    "not-downloadable",
+    "not_downloadable",
+)
+
+
+def _url_download_fail_markers() -> tuple:
+    """媒体 pack 下载失败 URL 标记（CoreFacade→SSOT；环/缺失时兜底）。
+
+    Returns:
+        小写子串标记元组。
+    """
+    try:
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import URL_DOWNLOAD_FAIL_MARKERS as _m
+
+        return tuple(_m)
+    except Exception:  # pragma: no cover — pack/facade 缺失时兜底
+        return _URL_DOWNLOAD_FAIL_MARKERS_FALLBACK
+
+
+# 兼容旧名：模块属性仍可被测试/调用方读取；运行时优先走懒加载函数
+URL_DOWNLOAD_FAIL_MARKERS = _URL_DOWNLOAD_FAIL_MARKERS_FALLBACK
 
 # Closed set of platform component ids (renderer registry). Not product-specific.
 _PLATFORM_COMPONENTS = frozenset(
@@ -101,7 +115,7 @@ RESULT_DASHBOARD_SECTION_TYPE_ALIASES: Dict[str, str] = {
 def _result_section_types() -> frozenset:
     """平台 + 媒体 pack 的结果页 type 闭集。"""
     try:
-        from core.apps.multimodal.media_pack_api import media_result_section_types
+        from core.api.core_facade import media_result_section_types
 
         return frozenset(_PLATFORM_RESULT_SECTION_TYPES) | frozenset(
             media_result_section_types()
@@ -114,7 +128,7 @@ def _result_section_type_aliases() -> Dict[str, str]:
     """平台 + 媒体 pack 的 type 别名表。"""
     out = dict(RESULT_DASHBOARD_SECTION_TYPE_ALIASES)
     try:
-        from core.apps.multimodal.media_pack_api import media_result_section_type_aliases
+        from core.api.core_facade import media_result_section_type_aliases
 
         out.update(media_result_section_type_aliases())
     except Exception:
@@ -365,7 +379,7 @@ def check_wizard_stage_io(
         # Media catalog: aliases on stage.skill must be canonicalized by factory repair
         if skill:
             try:
-                from core.apps.multimodal.media_pack_api import resolve_media_handler_name
+                from core.api.core_facade import resolve_media_handler_name
 
                 canon = resolve_media_handler_name(skill)
                 if canon and canon != skill:
@@ -563,7 +577,7 @@ def prepare_true_test_media_params(
         asserts: 用例断言。
         app_name: fixtures 归属应用名。
     """
-    from core.apps.multimodal.media_pack_api import (
+    from core.api.core_facade import (
         prepare_true_test_media_params as _prepare,
     )
 
@@ -769,7 +783,7 @@ def _contains_candidates(needle: str) -> Tuple[str, ...]:
     if not n:
         return ()
     try:
-        from core.apps.multimodal.media_pack_api import media_contains_synonyms
+        from core.api.core_facade import media_contains_synonyms
 
         pack = media_contains_synonyms().get(n)
         if pack:
@@ -832,7 +846,7 @@ def _field_path_alias_candidates(part: str) -> Tuple[str, ...]:
     if not p:
         return ()
     try:
-        from core.apps.multimodal.media_pack_api import media_field_path_aliases
+        from core.api.core_facade import media_field_path_aliases
 
         pack = media_field_path_aliases().get(p)
         if pack:
@@ -851,7 +865,7 @@ def _status_alias_set(exp: str) -> Optional[frozenset]:
     if not e:
         return None
     try:
-        from core.apps.multimodal.media_pack_api import media_status_value_aliases
+        from core.api.core_facade import media_status_value_aliases
 
         pack = media_status_value_aliases()
         hit = pack.get(e) or pack.get(e.upper())
@@ -865,7 +879,7 @@ def _status_alias_set(exp: str) -> Optional[frozenset]:
 def _demo_host_needles() -> Tuple[str, ...]:
     """演示平台 host 子串（pack）；关 pack 时空。"""
     try:
-        from core.apps.multimodal.media_pack_api import demo_platform_host_markers
+        from core.api.core_facade import demo_platform_host_markers
 
         return tuple(demo_platform_host_markers())
     except Exception:
@@ -1013,7 +1027,7 @@ _FIELD_LTE_PATHS = frozenset(
 def _field_gte_paths() -> frozenset:
     """≥ 比较路径（平台 + 媒体 pack）。"""
     try:
-        from core.apps.multimodal.media_pack_api import media_field_gte_paths
+        from core.api.core_facade import media_field_gte_paths
 
         return frozenset(_FIELD_GTE_PATHS) | frozenset(media_field_gte_paths())
     except Exception:
@@ -1058,7 +1072,7 @@ def enrich_media_invoke_from_asserts(
         out.setdefault("claimed_duration", claimed)
         out.setdefault("duration_sec", claimed)
     try:
-        from core.apps.multimodal.media_pack_api import media_skill_name_looks_subtitle
+        from core.api.core_facade import media_skill_name_looks_subtitle
 
         is_subtitle_skill = media_skill_name_looks_subtitle(skill_l)
     except Exception:
@@ -1078,7 +1092,7 @@ def enrich_media_invoke_from_asserts(
                 break
             # YAML fixture_aliases（pack）；禁硬编码 /tmp/media
             try:
-                from core.apps.multimodal.media_pack_api import media_fixture_alias
+                from core.api.core_facade import media_fixture_alias
 
                 alias = media_fixture_alias("with_subtitle")
             except Exception:
@@ -1089,7 +1103,7 @@ def enrich_media_invoke_from_asserts(
         else:
             if not str(out.get("subtitle_raw") or out.get("raw") or "").strip():
                 try:
-                    from core.apps.multimodal.media_pack_api import media_fixture_alias
+                    from core.api.core_facade import media_fixture_alias
 
                     alias = media_fixture_alias("with_subtitle")
                 except Exception:
@@ -1338,7 +1352,7 @@ async def invoke_skill_via_agent(
 
     # ── P0: real handler execution (media pipeline + registered handlers) ──
     try:
-        from core.apps.multimodal.media_pack_api import (
+        from core.api.core_facade import (
             HANDLERS,
             execute_media_skill,
             resolve_media_handler_name,
@@ -1383,7 +1397,7 @@ async def invoke_skill_via_agent(
                 # Keep explicit failure URLs for exception asserts (DOWNLOAD_FAILED)
                 # 须与 URL_DOWNLOAD_FAIL_MARKERS / handler broken 分支对齐（含 broken/corrupt）
                 if low.startswith("http") and any(
-                    x in low for x in URL_DOWNLOAD_FAIL_MARKERS
+                    x in low for x in _url_download_fail_markers()
                 ):
                     continue
                 # Keep create-only demo watch pages (handler returns queued)
@@ -1436,7 +1450,7 @@ async def invoke_skill_via_agent(
 
     # 无 Path0 handler：测真禁止嵌套 LLM（invent 名空等 25s×N → 整套变慢）
     try:
-        from core.apps.multimodal.media_pack_api import (
+        from core.api.core_facade import (
             is_prompt_only_skill_name,
             suggest_platform_media_skill,
         )
@@ -1970,7 +1984,7 @@ async def run_true_test_case(
         # UNLESS a platform handler exists for this skill name (real media pipeline).
         _has_platform_handler = False
         try:
-            from core.apps.multimodal.media_pack_api import resolve_media_handler_name
+            from core.api.core_facade import resolve_media_handler_name
 
             _has_platform_handler = bool(resolve_media_handler_name(str(skill)))
         except Exception:
@@ -1992,7 +2006,7 @@ async def run_true_test_case(
         ):
             # Intentional conversational/QA skills must not be remapped to ffmpeg handlers.
             try:
-                from core.apps.multimodal.media_pack_api import is_prompt_only_skill_name
+                from core.api.core_facade import is_prompt_only_skill_name
 
                 _prompt_only = is_prompt_only_skill_name(str(skill))
             except Exception:
@@ -2013,7 +2027,7 @@ async def run_true_test_case(
                 }
             suggested = ""
             try:
-                from core.apps.multimodal.media_pack_api import suggest_platform_media_skill
+                from core.api.core_facade import suggest_platform_media_skill
 
                 suggested = suggest_platform_media_skill(skill) or ""
             except Exception:
