@@ -43,10 +43,6 @@ from typing import Any, Dict, List, Optional
 
 from core.harness.knowledge.ontology_loader import OntologyDomain, load_ontology_from_yaml
 
-from core.apps.evaluation.class_mapper import ClassMapper
-
-from core.apps.evaluation.property_extractor import PropertyExtractor
-
 from core.harness.ontology_engine.state_machine import StateMachine, EvalContext, StateTransitionResult, compute_indicators
 
 from core.harness.ontology_engine.state_history import record_transition
@@ -206,6 +202,7 @@ class OntologyEngine:
 
         self._tenant_id = (tenant_id or "").strip() or DomainRouter.default_tenant()
 
+        # 为什么：经 CoreFacade 的 mapper 用模块级名字，便于单测 monkeypatch，且避免 facade↔engine 环。
         self._mapper = ClassMapper(domain)
 
         self._extractor = PropertyExtractor(domain)
@@ -1200,8 +1197,7 @@ class OntologyEngine:
 
             try:
 
-                from core.apps.evaluation.relation_mapper import RelationMapper
-
+                # 为什么：经 CoreFacade 的 RelationMapper 用模块级名字，便于单测 patch。
                 rm = RelationMapper(self._domain)
 
                 # Attach chunk_id to instances for co-occurrence detection
@@ -2175,4 +2171,20 @@ async def trigger_pipeline(pipeline_id: str, params: dict | None = None) -> None
         _log.getLogger("trigger_pipeline").debug(
 
             "Pipeline '%s' skipped: %s", pipeline_id, e)
+
+
+def __getattr__(name: str):
+    """惰性绑定 ClassMapper 等，避免 facade 环，并保留单测 monkeypatch 点。
+
+    Args:
+        name: 模块属性名。
+    """
+    if name in {"ClassMapper", "PropertyExtractor", "RelationMapper"}:
+        from core.api.core_facade import ClassMapper, PropertyExtractor, RelationMapper
+
+        globals()["ClassMapper"] = ClassMapper
+        globals()["PropertyExtractor"] = PropertyExtractor
+        globals()["RelationMapper"] = RelationMapper
+        return globals()[name]
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 

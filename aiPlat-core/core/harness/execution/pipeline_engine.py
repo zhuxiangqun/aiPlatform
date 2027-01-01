@@ -121,7 +121,6 @@ from core.harness.kernel.types import DAG
 from core.apps.evaluation.repo_map import RepositoryMap
 
 from .langgraph.stage_runner import StageRunner
-from core.apps.evaluation.eval_runner import EvalRunner
 from core.apps.evaluation.postprocess import PostprocessCorrector
 from core.harness.execution.failure_classifier import FailureClassifier
 from core.harness.utils.model_injection import best_model_for_purpose
@@ -286,6 +285,9 @@ class PipelineEngine(
         self._skill_loader = skill_loader
         self._persist_callback = persist_callback  # called after each stage completes
         self._stage_runner = StageRunner(model=self._model, pipeline_config=config)
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）。延迟导入避免 facade↔pipeline 环。
+        from core.api.core_facade import EvalRunner
+
         self._eval_runner = EvalRunner()
         self._model_lock = asyncio.Lock()  # guards parallel stage model swaps
         # ── v3.1: HITL event-driven resume ──

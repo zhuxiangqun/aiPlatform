@@ -645,6 +645,7 @@ class BaseLoop(ILoop):
 
         try:
 
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
             from core.api.core_facade import start_grilling, continue_grilling, _finalize_grilling
 
 
@@ -805,7 +806,8 @@ class BaseLoop(ILoop):
 
             from core.apps.evaluation.eval_metrics import EvalMetricsEngine
 
-            from core.apps.evaluation.eval_runner import serialize_eval_result, persist_runtime_eval
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import serialize_eval_result, persist_runtime_eval
 
 
 

@@ -1085,6 +1085,7 @@ def _skill_in_path0_handlers(skill_id: str) -> bool:
             return True
         # alias / stem → canonical
         try:
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
             from core.api.core_facade import resolve_media_handler_name
 
             can = resolve_media_handler_name(sid)
@@ -2077,7 +2078,8 @@ def _tool_in_registry(tool_id: str) -> bool:
     if not tid:
         return False
     try:
-        from core.apps.tools.base import get_tool_registry
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import get_tool_registry
 
         reg = get_tool_registry()
         if reg is None:

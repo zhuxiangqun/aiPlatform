@@ -103,7 +103,8 @@ def register_node(
             input_schema=input_schema or {},
             output_schema=output_schema or {},
         )
-        from core.apps.tools.base import _global_registry
-        _global_registry.register(definition)
+        # 为什么：harness→apps 禁止直导；经 CoreFacade.get_tool_registry（NORM-LAYER / F2）
+        from core.api.core_facade import get_tool_registry
+        get_tool_registry().register(definition)
         return func
     return decorator

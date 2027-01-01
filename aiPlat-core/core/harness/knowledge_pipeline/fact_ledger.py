@@ -1098,7 +1098,8 @@ class FactLedger:
             )
         # 为什么：N20 — put_fact 热路径挂约束栈观测信封（不回滚写入）
         try:
-            from core.apps.evaluation.constraint_layers import (
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import (
                 maybe_attach_put_fact_constraint_hotpath,
             )
 
@@ -3381,7 +3382,8 @@ class FactLedger:
         if stamp_constraint_hotpath:
             # 为什么：N20 — 直调 list 旁路挂观测；主返回仍为 list（子类属性）
             try:
-                from core.apps.evaluation.constraint_layers import (
+                # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                from core.api.core_facade import (
                     maybe_stamp_bare_list_constraint_hotpath,
                 )
 
@@ -3529,7 +3531,8 @@ class FactLedger:
         if attach_constraint_hotpath:
             # 为什么：N20 — 直调旁路挂约束观测信封（统一入口由 _finish 挂，关此开关）
             try:
-                from core.apps.evaluation.constraint_layers import (
+                # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                from core.api.core_facade import (
                     maybe_attach_query_facts_gateway_constraint_hotpath,
                 )
 
@@ -3644,7 +3647,8 @@ async def unified_query_gateway(
             )
         # 为什么：N20 — Gateway 热路径挂约束栈观测信封（不阻断 F.1）
         try:
-            from core.apps.evaluation.constraint_layers import (
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import (
                 maybe_attach_constraint_stack_hotpath,
             )
 
@@ -3686,7 +3690,8 @@ async def unified_query_gateway(
         return _finish(resp)
 
     if r == "wiki":
-        from core.apps.evaluation.query_abstain_citations import (
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import (
             query_wiki_with_abstain,
         )
 
@@ -3701,7 +3706,8 @@ async def unified_query_gateway(
 
     if r == "index":
         # 为什么：Index 路由映射 KB 查询形
-        from core.apps.evaluation.query_abstain_citations import (
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import (
             query_kb_with_abstain,
         )
 
@@ -5099,6 +5105,7 @@ async def run_cross_tenant_isolation_suite(
             # 为什么：经 CoreFacade + importlib，避免 harness AST 直导 apps/
             import importlib
 
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
             from core.api.core_facade import governance_locate_view
             from core.harness.syscalls.retrieval_crag import sys_crag_retrieve
 

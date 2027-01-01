@@ -914,7 +914,7 @@ domains:
       - symbol: "remap_fixture_path"
         module: aiPlat-core/core/apps/multimodal/media_ops.py
         type: function
-        signature: "remap_fixture_path(path, app_name)"
+        signature: 'remap_fixture_path(path, app_name)；harness 经 CoreFacade（F2 88→66）'
       - symbol: "handle_video_downloader"
         module: aiPlat-core/core/apps/multimodal/media_skill_handlers.py
         type: function
@@ -11293,7 +11293,7 @@ domains:
         module: aiPlat-core/core/apps/agents/kpi_agent.py
       - symbol: get_kpi_agent
         type: function
-        signature: '获取 kpi_agent。'
+        signature: '获取 kpi_agent。；harness 经 CoreFacade（F2 88→66）'
         module: aiPlat-core/core/apps/agents/kpi_agent.py
       - symbol: AdjustResult
         type: dataclass
@@ -11593,11 +11593,11 @@ domains:
         module: aiPlat-core/core/apps/evaluation/eval_runner.py
       - symbol: serialize_eval_result
         type: function
-        signature: 'Serialize AgentEvalResult into the persisted dict (legacy_7dim + honesty).'
+        signature: 'Serialize AgentEvalResult into the persisted dict (legacy_7dim + honesty).；harness 经 CoreFacade（F2 88→66）'
         module: aiPlat-core/core/apps/evaluation/eval_runner.py
       - symbol: persist_runtime_eval
         type: function
-        signature: 'Write an eval-result dict to the eval_results dir, pruning to the newest。'
+        signature: 'Write an eval-result dict to the eval_results dir, pruning to the newest。；harness 经 CoreFacade（F2 88→66）'
         module: aiPlat-core/core/apps/evaluation/eval_runner.py
       - symbol: load_agent_eval_results
         type: function
@@ -12501,7 +12501,7 @@ domains:
         module: aiPlat-core/core/apps/evaluation/audit_rules.py
       - symbol: ClassMapper
         type: class
-        signature: 'Map text entities to ontology domain classes.'
+        signature: 'Map text entities to ontology domain classes.；harness 经 CoreFacade（F2 88→66）'
         module: aiPlat-core/core/apps/evaluation/class_mapper.py
       - symbol: get_entity_trace
         type: function
@@ -12597,11 +12597,11 @@ domains:
         module: aiPlat-core/core/apps/evaluation/ontology_branch.py
       - symbol: PropertyExtractor
         type: class
-        signature: 'Extract property values from text using LLM, guided by class field definitions.'
+        signature: 'Extract property values from text using LLM, guided by class field definitions.；harness 经 CoreFacade（F2 88→66）'
         module: aiPlat-core/core/apps/evaluation/property_extractor.py
       - symbol: RelationMapper
         type: class
-        signature: 'Map relationships between ontology instances.'
+        signature: 'Map relationships between ontology instances.；harness 经 CoreFacade（F2 88→66）'
         module: aiPlat-core/core/apps/evaluation/relation_mapper.py
       - symbol: validate_rule
         type: function
@@ -12949,7 +12949,7 @@ domains:
         module: aiPlat-core/core/apps/evaluation/cost_estimator.py
       - symbol: estimate_query_cost
         type: function
-        signature: 'Estimate token cost and recommend routing strategy.'
+        signature: 'Estimate token cost and recommend routing strategy.；harness 经 CoreFacade（F2 88→66）'
         module: aiPlat-core/core/apps/evaluation/cost_estimator.py
       - symbol: resolve_routing_mode
         type: function

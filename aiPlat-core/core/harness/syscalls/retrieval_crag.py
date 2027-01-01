@@ -202,7 +202,8 @@ async def sys_crag_retrieve(
     # ── Cost-aware threshold (shared across ALL callers, v3.1) ──
     _effective_top_k = top_k
     try:
-        from core.apps.evaluation.cost_estimator import estimate_query_cost
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import estimate_query_cost
         cost = estimate_query_cost(query, top_k=top_k)
         if cost.complexity == "high":
             _effective_top_k = max(3, top_k // 2)
