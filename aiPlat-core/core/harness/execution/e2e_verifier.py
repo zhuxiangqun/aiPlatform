@@ -259,7 +259,8 @@ class E2EVerifier:
         t0 = _time.time()
         if verify_roi:
             try:
-                from core.apps.evaluation.knowledge_roi import KnowledgeROI
+                # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                from core.api.core_facade import KnowledgeROI
                 roi = KnowledgeROI()
                 summary = roi.summary(days=1)
                 if summary.total_queries > 0:
@@ -291,7 +292,8 @@ class E2EVerifier:
         t0 = _time.time()
         if verify_ingestor:
             try:
-                from core.apps.evaluation.conversation_ingestor import ConversationIngestor
+                # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                from core.api.core_facade import ConversationIngestor
                 ingestor = ConversationIngestor()
                 ingest_result = ingestor.ingest_recent(hours=1, max_messages=5)
                 

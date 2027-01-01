@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6224
+total_capabilities: 6226
 last_updated: 2027-01-01
 version: "30.22"
 auto_sync: true
@@ -640,6 +640,8 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
+| pipeline_prompt | `harness/execution/pipeline_prompt.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| e2e_verifier | `harness/execution/e2e_verifier.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | contrast_signals | `harness/execution/contrast_signals.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | stage_reflection | `harness/execution/stage_reflection.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | upstream_id_coverage | `harness/execution/upstream_id_coverage.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -4152,7 +4154,7 @@ scan_hash: 8f9548ec24f4
 | ------ | ------ | :---: | ------ | ------ |
 | OKFExporter | apps/evaluation/okf_exporter.py | ✅ | GraphIndex实体→OKF .okf.md 标准格式导出 (YAML Frontmatter + Markdown正文) | 已合入 |
 | OKF 增量导出 | apps/evaluation/okf_exporter.py | ✅ | incremental模式仅导出变更实体，按last_export_ts筛选 | 已合入 |
-| KnowledgeROI | apps/evaluation/knowledge_roi.py | ✅ | RAG vs Wiki Token对比追踪：knowledge_roi表(9字段)+累积节省+折合成本 | 已合入 |
+| KnowledgeROI | apps/evaluation/knowledge_roi.py | ✅ | RAG vs Wiki Token对比追踪：knowledge_roi表(9字段)+累积节省+折合成本；harness 经 CoreFacade（F2 101→88） | 已合入 |
 | CompilationDashboard (UI) | aiPlat-management/frontend/src/pages/Diagnostics/CompilationDashboard.tsx | ✅ | 三层可视化：总量→效率对比→ROI累积+日趋势+按域分解 | 已合入 |
 | POST /knowledge/export-okf | platform/apps/fde/api/fde.py | ✅ | 导出域本体为OKF标准格式 | 已合入 |
 | GET /knowledge/roi | platform/apps/fde/api/fde.py | ✅ | 获取知识编译ROI数据 (可设domain/days) | 已合入 |
@@ -4165,7 +4167,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | ------ | ------ | :---: | ------ | ------ |
-| ConversationIngestor | apps/evaluation/conversation_ingestor.py | ✅ | memory_messages→LLM判断价值→Wiki自动写入，含平台+repo双路径 | 已合入 |
+| ConversationIngestor | apps/evaluation/conversation_ingestor.py | ✅ | memory_messages→LLM判断价值→Wiki自动写入，含平台+repo双路径；harness 经 CoreFacade（F2 101→88） | 已合入 |
 | AutoGarden | apps/evaluation/auto_garden.py | ✅ | 自动Wiki花园：过期(软删除)/重复/孤立/薄内容清理+健康评分 | 已合入 |
 | conversation_ingest cron | harness/scheduler/cron.py | ✅ | 每5小时自动扫描对话→Wiki (CodeAlmanac sync) | 已合入 |
 | auto_garden cron | harness/scheduler/cron.py | ✅ | 每天自动清理过期/重复/孤立页面 (CodeAlmanac garden) | 已合入 |
@@ -4243,7 +4245,7 @@ scan_hash: 8f9548ec24f4
 
 | 维度 | 人工确认 | 自动回执 | 待确认 | 合计 |
 |------|:---:|:---:|:---:|:---:|
-| Harness 执行引擎 | 738 | 462 | 62 | 1262 |
+| Harness 执行引擎 | 738 | 462 | 64 | 1264 |
 | 记忆子系统 | 40 | 55 | 1 | 96 |
 | 知识引擎（本体） | 291 | 641 | 25 | 957 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
@@ -4288,9 +4290,9 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2926** | **3009** | **289** | **6224** |
+| **总计** | **2926** | **3009** | **291** | **6226** |
 
-> 人工确认占比：**2926/6224 = 47.0%**（回执 3009 + 待确认 289 不计认证）。
+> 人工确认占比：**2926/6226 = 47.0%**（回执 3009 + 待确认 291 不计认证）。
 > 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2926** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 

@@ -10975,11 +10975,40 @@ from core.apps.evaluation.evo_compute_deepen_signoff import (  # noqa: boundary
     sign_production_deepen_d4 as _sign_production_deepen_d4_impl,
 )
 from core.apps.evaluation.evo_compute_coverage import (  # noqa: boundary
+    EVAL_THRESHOLD,
+    FDE_THRESHOLD,
+    coverage_from_baseline_kpi,
+    coverage_ratio_from_capability_report,
+    coverage_ratio_from_inventory,
+    default_g2_eval_inventory_fixture,
+    default_g2_fde_inventory_fixture,
     measure_eval_coverage as _measure_eval_coverage_impl,
     measure_fde_evidence_coverage as _measure_fde_evidence_coverage_impl,
     measure_eval_coverage_from_inventory as _measure_eval_coverage_from_inventory_impl,
     measure_fde_evidence_coverage_from_inventory as _measure_fde_evidence_coverage_from_inventory_impl,
     measure_eval_coverage_from_capability_report as _measure_eval_coverage_from_capability_report_impl,
+)
+# F2: harness evo_compute 公开名（与 _impl 同对象；禁 harness 直导 apps）
+measure_eval_coverage = _measure_eval_coverage_impl
+measure_fde_evidence_coverage = _measure_fde_evidence_coverage_impl
+measure_eval_coverage_from_inventory = _measure_eval_coverage_from_inventory_impl
+measure_fde_evidence_coverage_from_inventory = _measure_fde_evidence_coverage_from_inventory_impl
+measure_eval_coverage_from_capability_report = _measure_eval_coverage_from_capability_report_impl
+run_closed_loop_baseline_suite = _run_closed_loop_baseline_suite_impl
+evaluate_closed_loop_baseline_gate = _evaluate_closed_loop_baseline_gate_impl
+collect_production_deepen_track_closeout = _collect_production_deepen_track_closeout_impl
+evaluate_production_deepen_track_closeout = _evaluate_production_deepen_track_closeout_impl
+# F2: evo_compute/__init__ __getattr__ 惰性子模块（经 Facade，避免 AST 直导 apps）
+from core.apps.evaluation import (  # noqa: boundary
+    evo_compute_battery,
+    evo_compute_deepen_signoff,
+    evo_compute_drill,
+    evo_compute_exit_readiness,
+    evo_compute_holdout,
+    evo_compute_holdout_dataset,
+    evo_compute_negatives_suite,
+    evo_compute_regression,
+    evo_compute_suite,
 )
 from core.apps.evaluation.evo_compute_regression import (  # noqa: boundary
     run_regression_gate as _run_regression_gate_impl,
@@ -19912,6 +19941,8 @@ from core.harness.infrastructure.gates.approval_exemption import (  # noqa: boun
 from core.harness.execution.atomic_splitter import AtomicTaskDefinition  # noqa: boundary
 from core.apps.evaluation.auto_garden import AutoGarden  # noqa: boundary
 from core.apps.evaluation.conversation_ingestor import ConversationIngestor  # noqa: boundary
+# F2: scene_model.get_scene — harness event_loop/pipeline_prompt 经 CoreFacade
+from core.apps.evaluation.scene_model import get_scene  # noqa: boundary
 from core.harness.infrastructure.throttle import DecisionThrottle  # noqa: boundary
 from core.harness.execution.e2e_verifier import E2EVerifier  # noqa: boundary
 from core.apps.evaluation.ab_optimizer import EvalABOptimizer  # noqa: boundary

@@ -10,6 +10,10 @@ purpose: SYS_ARCH changelog 超长条目归档（D2；主文件 keep_head=40）
 
 > 由 `scripts/check_sys_arch_changelog_probes.py --apply-archive` 生成；主文件仅保留最近条目。
 
+> 2026-12-28：应用工厂 Bind→Create SSOT（废止 Path0 特权叙事）——`capability_bom` 为能力真源；仅落盘 hard 门 + BOM 回填；HITL 预审默认参谋非法官（无 auto-reject）；QA invoke 按 `test_id` 回写；媒体降为可 bind 资产。计划：`docs/architecture/plans/factory-bind-create-ssot.md`。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
+
+---
+
 > 2026-12-24：P0-G Phase 0 工程收口——`p0g_prod_switch_probe.py --markdown` 输出可贴回 §2.4「生产实值」；运维待办 RBAC enforced / harness hard / 实值回填（变更窗）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 
 ---

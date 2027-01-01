@@ -3517,7 +3517,7 @@ domains:
         module: aiPlat-core/core/harness/evo_compute/ga.py
       - symbol: measure_eval_coverage
         type: function
-        signature: "measure_eval_coverage(measured=None); honest missing"
+        signature: "measure_eval_coverage(measured=None); honest missing；harness 经 CoreFacade（F2 101→88）"
         module: aiPlat-core/core/apps/evaluation/evo_compute_coverage.py
       - symbol: measure_fde_evidence_coverage
         type: function
@@ -13009,7 +13009,7 @@ domains:
         module: aiPlat-core/core/apps/evaluation/knowledge_roi.py
       - symbol: KnowledgeROI
         type: class
-        signature: '知识 ROI 追踪器.'
+        signature: '知识 ROI 追踪器.；harness 经 CoreFacade（F2 101→88）'
         module: aiPlat-core/core/apps/evaluation/knowledge_roi.py
       - symbol: MappingIssue
         type: dataclass
@@ -13201,7 +13201,7 @@ domains:
         module: aiPlat-core/core/apps/evaluation/conversation_ingestor.py
       - symbol: ConversationIngestor
         type: class
-        signature: '对话自动摄入器.'
+        signature: '对话自动摄入器.；harness 经 CoreFacade（F2 101→88）'
         module: aiPlat-core/core/apps/evaluation/conversation_ingestor.py
       - symbol: sync_docs_to_wiki
         type: function

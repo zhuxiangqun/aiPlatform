@@ -1775,7 +1775,8 @@ def sys_knowledge_retrieve(
 
     # Phase 47: KnowledgeROI auto-recording (best-effort)
     try:
-        from core.apps.evaluation.knowledge_roi import KnowledgeROI
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import KnowledgeROI
 
         # Estimate tokens: ~500 per wiki page + ~300 per kb doc
         rag_tokens = len(results) * 500
