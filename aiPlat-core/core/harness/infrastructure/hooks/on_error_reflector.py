@@ -173,7 +173,8 @@ class OnErrorReflector:
     async def _trigger_auto_learner(self, context: Any):
         """Self-iteration loop: persistent errors → AutoLearner draft generation."""
         try:
-            from core.apps.learning import get_auto_learner
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import get_auto_learner
             learner = get_auto_learner()
             _log.info("OnErrorReflector: triggering AutoLearner for self-iteration")
             await learner.process_pending(min_confidence=0.6)

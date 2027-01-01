@@ -785,7 +785,8 @@ def get_default_hooks() -> Dict[str, Hook]:
 
     # ── LearnNudge: 会话内实时学习触发 (P1-A1) ──
     try:
-        from core.apps.learning.learn_nudge_hook import create_learn_nudge_hook
+        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+        from core.api.core_facade import create_learn_nudge_hook
         hooks["learn_nudge"] = create_learn_nudge_hook()
     except Exception as e:
         logging.debug("learn_nudge hook not registered: %s", e, exc_info=True)

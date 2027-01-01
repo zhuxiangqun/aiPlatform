@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2027-01-01：质量保证 P2 harness→apps 真收敛——learning（get_auto_learner/SkillCurator/Simulator/AgentRefiner/FeedbackRadar/kpi/nudge/ontology/get_generalizer→get_success_generalizer）改走 CoreFacade（baseline 121→108）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-01：质量保证 P2 harness→apps 真收敛——media_pack_*（api/contracts/true_test 标记）改走 CoreFacade（baseline 133→121）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-01：质量保证 P2 harness→apps 真收敛——fact_query_audit hotpath（maybe_record_*）改走 CoreFacade（baseline 141→133）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-01：质量保证 P2 harness→apps 真收敛——knowledge_validator（TripleStore/validate/detect/compute）改走 CoreFacade（baseline 146→141）；补 validate_all/validate_entity 薄封装。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
@@ -58,7 +59,7 @@ review_cycle: 90d
 > 2026-12-28：应用工厂 HITL L1 证据与生成对齐——`factory_hitl_prereview` L1 与生成共用 `input_artifacts`/`depends_on→output_artifact` 上游正文；裁决经 `independent_decide`（typed Ollaya）；sidecar/`_hitl_prereviews` hydrate；默认参谋非法官；小朱答审默认可走同一入口。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 > 2026-12-28：应用工厂 Bind→Create SSOT（废止 Path0 特权叙事）——`capability_bom` 为能力真源；仅落盘 hard 门 + BOM 回填；HITL 预审默认参谋非法官（无 auto-reject）；QA invoke 按 `test_id` 回写；媒体降为可 bind 资产。计划：`docs/architecture/plans/factory-bind-create-ssot.md`。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 > 2026-12-24：P0-G Phase 0 工程收口——`p0g_prod_switch_probe.py --markdown` 输出可贴回 §2.4「生产实值」；运维待办 RBAC enforced / harness hard / 实值回填（变更窗）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
-> 2026-12-24：P0-G §2.4 `AIPLAT_HARNESS_CHANGE_HARD` 姿态——`collect_p0g_switch_posture` 暴露 `harness_change_hard`；prodish 未开→watch（不硬翻默认；生产开硬拒仍变更窗）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
+> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
