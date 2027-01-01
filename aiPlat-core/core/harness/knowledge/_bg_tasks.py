@@ -45,7 +45,8 @@ async def _process_one(task: Dict[str, Any]) -> None:
     task_type = task.get("type", "")
     try:
         if task_type == "rebuild_metrics":
-            from core.apps.evaluation.knowledge_validator import compute_ontology_metrics
+            # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+            from core.api.core_facade import compute_ontology_metrics
             cid = task.get("collection_id", "default")
             force_fresh = bool(task.get("force_fresh", True))
             # Heavy sync work (YAML frontmatter parse + A-Box build + inference) — run

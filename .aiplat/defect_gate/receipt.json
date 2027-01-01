@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2027-01-01T09:20:00+08:00",
+  "reviewed_at": "2027-01-01T09:51:58+0800",
   "base_ref": "origin/main",
-  "merge_base": "833ae3446c0e7377856a61f62fb96041cf6d7717",
-  "diff_sha256": "ae04191473a26618a77fa85e396623b387861131a21051e53b9716e08bb3cbf2",
-  "head_sha": "2b602c04867474fabcafcbca0143492507527744",
+  "merge_base": "8899cc13774f575a06b6bcae2f467d76b5805bea",
+  "diff_sha256": "bc33bb6e67c810e7c72c2d96c85a6ad613a60713d169a4294cfcfcfaeef8164e",
+  "head_sha": "fae76377885bd061e8d4ae1bee0b831a025ff7a1",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,7 +16,7 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "solo_self_approved; provenance via CoreFacade; F2+arch_guard pre-commit green; baseline 149→146. Local lock only.",
+  "note": "solo_self_approved; knowledge_validator via CoreFacade + validate_all/validate_entity wrappers for dead symbols; F2+arch_guard green; baseline 146→141. Local lock only.",
   "scope": "sensitive-full",
   "scope_reason": "review all sensitive harness paths in merge diff",
   "norm_checklist_pass": true,
@@ -36,8 +36,10 @@
   ],
   "arch_guard_pass": true,
   "sensitive_paths_reviewed": [
-    "aiPlat-core/core/harness/knowledge/retriever.py",
-    "aiPlat-core/core/harness/knowledge/wiki_engine.py",
-    "aiPlat-core/core/harness/syscalls/retrieval.py"
+    "aiPlat-core/core/harness/knowledge/_bg_tasks.py",
+    "aiPlat-core/core/harness/knowledge/knowledge_action.py",
+    "aiPlat-core/core/harness/knowledge/knowledge_ontology.py",
+    "aiPlat-core/core/harness/knowledge/wiki_retriever.py",
+    "aiPlat-core/core/harness/syscalls/ontology_context.py"
   ]
 }

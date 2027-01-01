@@ -10,6 +10,10 @@ purpose: SYS_ARCH changelog 超长条目归档（D2；主文件 keep_head=40）
 
 > 由 `scripts/check_sys_arch_changelog_probes.py --apply-archive` 生成；主文件仅保留最近条目。
 
+> 2026-12-23：Harness V2 契约/分支健壮性——`contract_gates_v2.run_contract_robustness_v2`（routing→SKILL.md / harness_intent / 占位与空 catalog）→`release_input.contract_gates`；占位/空 catalog 失败折进 `skill_routing_has_files=false` 供 E5 release 否决；**不**第二发布执行器、**不** live LLM。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
+
+---
+
 > 2026-12-23：Harness S1 同模架构对照——`architecture_experiment_s1.run_architecture_experiment_s1`（噪声带内选更简单架构）→`release_input.selection`；**不**第二发布执行器、**不** live LLM。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 
 ---

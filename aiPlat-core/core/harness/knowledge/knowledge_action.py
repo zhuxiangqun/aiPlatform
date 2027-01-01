@@ -415,7 +415,8 @@ def _execute_contradict(action: OntologyAction, onto: KnowledgeOntology) -> Dict
 def _execute_validate(
     action: OntologyAction, onto: KnowledgeOntology, collection_id: str
 ) -> Dict[str, Any]:
-    from core.apps.evaluation.knowledge_validator import validate_entity
+    # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+    from core.api.core_facade import validate_entity
     result = validate_entity(action.target_entity_uri, onto)
     return {
         "triples_added": 0,
