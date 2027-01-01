@@ -424,7 +424,8 @@ class KnowledgeRetriever:
         # Provenance stale filter — exclude results from known-stale sources
         if results:
             try:
-                from core.apps.evaluation.provenance import get_provenance_tracker
+                # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+                from core.api.core_facade import get_provenance_tracker
                 tracker = get_provenance_tracker()
                 stale_ids = tracker.get_stale_source_ids()
                 if stale_ids:

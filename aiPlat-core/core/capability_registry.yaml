@@ -13621,15 +13621,15 @@ domains:
         module: aiPlat-core/core/apps/evaluation/provenance.py
       - symbol: ProvenanceTracker
         type: class
-        signature: 'ProvenanceTracker。'
+        signature: 'ProvenanceTracker；wiki/retrieval 经 CoreFacade。'
         module: aiPlat-core/core/apps/evaluation/provenance.py
       - symbol: ProvenanceScanner
         type: class
-        signature: 'ProvenanceScanner。'
+        signature: 'ProvenanceScanner；wiki_engine 经 CoreFacade。'
         module: aiPlat-core/core/apps/evaluation/provenance.py
       - symbol: get_provenance_tracker
         type: function
-        signature: '获取 provenance_tracker。'
+        signature: 'get_provenance_tracker()；wiki/retrieval 经 CoreFacade。'
         module: aiPlat-core/core/apps/evaluation/provenance.py
       - symbol: OntologyScene
         type: dataclass

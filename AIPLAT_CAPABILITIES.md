@@ -1874,7 +1874,7 @@ scan_hash: 8f9548ec24f4
 | LatentStageCache | harness/knowledge/semantic_cache.py:305 | ✅ | 多阶段隐空间缓存，query+domain+retrieval向量组合匹配 | 已合入 |
 | QueryRewriter | harness/knowledge/query_rewriter.py | ✅ | 查询改写/扩展 | 已合入 |
 | Reranker | harness/knowledge/reranker.py | ✅ | CrossEncoder 重排序 | 已合入 |
-| ProvenanceTracker | apps/evaluation/provenance.py | ✅ | 声明级溯源 + 过期扫描 | 已合入 |
+| ProvenanceTracker | apps/evaluation/provenance.py | ✅ | 声明级溯源 + 过期扫描；wiki/retrieval 经 CoreFacade | 已合入 |
 | PostRetrievalGovernor | harness/knowledge/post_retrieval_governor.py | ✅ | 检索后去重/归一化/截断 | 已合入 |
 | HallucinationTracker | apps/evaluation/hallucination_tracker.py | ✅ | NLI 事实核查 + GraphIndex 图边验证；harness/syscall 经 CoreFacade | 已合入 |
 | 答案生成管道 | apps/document_intelligence/answer_generator.py | ✅ | generate_answer + generate_stream_answer + build_rag_user_message；原 harness/generation shim 已退役 | 已合入 |
