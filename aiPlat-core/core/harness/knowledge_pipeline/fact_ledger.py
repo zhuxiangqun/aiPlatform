@@ -3428,6 +3428,7 @@ class FactLedger:
         Returns:
             查询响应（含 abstained / citations）。
         """
+        _ensure_facade_reexports()
         facts = await self.query_facts(
             tenant_id=tenant_id,
             collection_id=collection_id,
@@ -3577,6 +3578,22 @@ _FACT_LEDGER_FACADE_REEXPORTS = frozenset({
     "run_datasource_vendor_matrix_suite",
 })
 
+
+def _ensure_facade_reexports() -> None:
+    """把 Gateway/评测门符号绑进本模块 globals（供内部裸名；避免 facade 环）。
+
+    为什么：``__getattr__`` 只服务外部 ``fact_ledger.X`` 访问，模块内裸名不会触发。
+    """
+    missing = [n for n in _FACT_LEDGER_FACADE_REEXPORTS if n not in globals()]
+    if not missing:
+        return
+    from core.api import core_facade as _facade
+
+    g = globals()
+    for n in missing:
+        g[n] = getattr(_facade, n)
+
+
 async def unified_query_gateway(
     *,
     tenant_id: str,
@@ -3617,6 +3634,7 @@ async def unified_query_gateway(
     Raises:
         FactLedgerError: 路由不在矩阵内。
     """
+    _ensure_facade_reexports()
     r = require_unified_query_route(route)
     tid = (tenant_id or "").strip()
     if not tid:
@@ -3744,9 +3762,9 @@ async def unified_query_gateway(
         )
 
     # object_set → F.1 信封（无命中则 abstain）
-    # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
+    # 为什么：harness→apps 禁止直导；经 CoreFacade._query_object_set_impl（带 ledger=，非 API 包装）。
     from core.api.core_facade import (
-        query_object_set as _query_os,
+        _query_object_set_impl as _query_os,
     )
 
     req = dict(object_set_request or {})
@@ -3831,6 +3849,7 @@ async def run_unified_query_gateway_suite(
     Returns:
         套件汇总；``certified`` / ``n06_full_conformance`` 恒 false。
     """
+    _ensure_facade_reexports()
     import tempfile
 
     own = ledger is None
@@ -4852,8 +4871,8 @@ async def run_cross_tenant_isolation_suite(
         )
 
         # K1：ObjectSet 入口跨租户（经 FactLedger 租户前置；临时 ObjectType）
-        # 为什么：harness→apps 禁止直导；经 CoreFacade（NORM-LAYER / F2）
-        from core.api.core_facade import query_object_set
+        # 为什么：harness→apps 禁止直导；经 CoreFacade._query_object_set_impl（带 ledger=）。
+        from core.api.core_facade import _query_object_set_impl as query_object_set
 
         os_kwargs: Dict[str, Any] = {"ledger": lg}
         if bindings_path is not None:

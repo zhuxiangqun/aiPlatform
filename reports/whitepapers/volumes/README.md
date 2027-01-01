@@ -14,6 +14,6 @@ doc_type: Report
 | 生态与集成白皮书 (`ecosystem-integration`) | [04-ecosystem-integration.md](./04-ecosystem-integration.md) |
 | 安全与治理白皮书 (`security-governance`) | [05-security-governance.md](./05-security-governance.md) |
 
-suite_sha256=`ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e` · caps_sha256=`93094fc11603bfea71c8b4640bc4a9d3625973c0da834ec8bd23227ecf4da307` · scores_sha256=`bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2` · generated_at=`2027-01-01T13:31:30Z`
+suite_sha256=`ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e` · caps_sha256=`81a7ceaad82b03554a8df587f2081e107102f563785b760bccc3e4b48b25cb59` · scores_sha256=`bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2` · generated_at=`2027-01-01T14:25:56Z`
 
 同步：`bash scripts/sync_whitepapers.sh`
