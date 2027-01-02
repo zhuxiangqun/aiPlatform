@@ -16,7 +16,7 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "CAP-5: 29 empty receipt locations → file::line; --check hard-fails missing_location>0; fixed 0-or--1 false drift. solo_self_approved",
+  "note": "CAP-5: 29 empty receipt locations -> file::line; --check hard-fails missing_location>0; fixed 0-as-falsy drift. solo_self_approved",
   "norm_checklist_pass": true,
   "arch_guard_pass": false,
   "norm_ids_checked": [
