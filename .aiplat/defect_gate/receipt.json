@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2027-01-02T08:13:04+08:00",
+  "reviewed_at": "2027-01-02T08:40:54+08:00",
   "base_ref": "origin/main",
-  "merge_base": "61668ecc2334f229e2dfa52142794e26044738b3",
-  "diff_sha256": "1bfe9cc0854568119516d3f0802154b3b5c1701fc114a3e6a35e7e028ed50034",
-  "head_sha": "7688a59afe3201c6440698c66e0f678cec2566ea",
+  "merge_base": "3b4eb94b053bbdaf033441476e8dfff3c65c27a0",
+  "diff_sha256": "b32f4f389cee18de1d33f6efecce7b59404aff2e8dd0338cbf3b825e25e11c33",
+  "head_sha": "e2a4b4d999497d0cb42b7ac39a9d27765cb9f654",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,7 +16,7 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "solo_self_approved. CG-7: default_roots expands packages/scripts/aiplat-sdk/aiplat-vscode; AIPLAT_CODE_GRAPH_ROOTS override. Residual: workflow/LW.",
+  "note": "solo_self_approved. CAP-2: teams+templates workflow defs; active runs supplemental; status four-state+isolated (LW-1). Residual: _expected_workflow_def_ids soft-empty on exception.",
   "scope": "sensitive-full",
   "scope_reason": "review all 1 sensitive path(s) in merge diff",
   "norm_checklist_pass": true,
@@ -36,6 +36,6 @@
   ],
   "arch_guard_pass": true,
   "sensitive_paths_reviewed": [
-    "aiPlat-core/core/harness/knowledge/code_graph.py"
+    "aiPlat-core/core/harness/knowledge/capability_graph.py"
   ]
 }

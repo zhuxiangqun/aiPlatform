@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6235
+total_capabilities: 6236
 last_updated: 2027-01-02
 version: "30.22"
 auto_sync: true
@@ -1828,7 +1828,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| capability_graph | harness/knowledge/capability_graph.py | ✅ | 能力图谱（agent/skill/tool/mcp/workflow 节点 + requires/uses/provides 边）；工作区扫描经 get_aiplat_home()；缓存带 `stale`/`fingerprint`；A1 P0：`mtime` 落库增量 + `clear_capability_cache` 只清内存不删库（DEF-01/07）；生成物适用：已接线 | 已合入 |
+| capability_graph | harness/knowledge/capability_graph.py | ✅ | 能力图谱（agent/skill/tool/mcp/workflow 节点 + requires/uses/provides 边）；工作区扫描经 get_aiplat_home()；缓存带 `stale`/`fingerprint`；A1 P0：mtime 落库增量 + clear 只清内存；CAP-2：workflow 来自 teams YAML + workflow_templates（active run 仅补充）+ status 四态/`isolated`（LW-1）；生成物适用：已接线 | 已合入 |
 | code_graph | harness/knowledge/code_graph.py | ✅ | 代码图谱（AST imports/calls/symbols/routes + mtime 增量 + 新文件发现）；A1 P0：`is_code_file`+全文件 hash；CG-6 TTL early-hit；CG-7 `default_roots` 扩 packages/scripts/sdk/vscode（`AIPLAT_CODE_GRAPH_ROOTS` 可覆盖）；生成物适用：已接线 | 已合入 |
 | **security_view** | apps/evaluation/security_view.py | ✅ | 基于 code_graph 的确定性安全视图编译器（secview.v1：entries/sinks/gates/scored hot_paths）；无 LLM；reachability≠taint（heuristic）；CoreFacade + sys_code_intel_security_*+ diagnostics/code-intel/security-view | 已合入 |
 | **security_review team (Phase B)** | workspace_seeds/teams/security_review.yaml + engine/skills/security_{plan,trace,critique,report} | ✅ | 全 handler 无 LLM 干跑：plan→trace→critique→report；`run_security_review_dry` + `POST .../security-review-dry`；severity≤candidate | 已合入 |
@@ -1889,7 +1889,8 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | ------ | ------ | :---: | ------ | ------ |
-| build_capability_graph | `core/harness/knowledge/capability_graph.py` | ✅ | 能力图谱构建入口；mtime 增量；`clear_capability_cache` 只清内存不删库（A1 P0 DEF-01/07）；CG-6/`AIPLAT_GRAPH_TTL` 内存 early-hit（DEF-08）；生成物适用：已接线 | 已合入 |
+| build_capability_graph | `core/harness/knowledge/capability_graph.py` | ✅ | 能力图谱构建入口；mtime 增量；`clear_capability_cache` 只清内存不删库（A1 P0 DEF-01/07）；CG-6/`AIPLAT_GRAPH_TTL` 内存 early-hit（DEF-08）；CAP-2 workflow 定义态索引；生成物适用：已接线 | 已合入 |
+| normalize_capability_status | `core/harness/knowledge/capability_graph.py` | ✅ | CAP-2/LW-1：status 收敛为 enabled/disabled/deprecated/unknown；MCP reachable 等别名收敛；生成物适用：已接线 | 已合入 |
 | FileWatcher | `aiPlat-infra/infra/management/file_watcher.py` | ✅ | 目录前缀匹配 + created/deleted/moved + 递归轮询；start 后仍可 watch（A1 P0 DEF-06）；生成物适用：已接线 | 已合入 |
 | GraphSyncHandler | `core/harness/knowledge/graph_sync.py` | ✅ | RESOURCE_MUTATED 防抖清两图缓存；订 Resource EventBus；server lifespan start/stop（A1 P0）；生成物适用：已接线 | 已合入 |
 | graph_memory_ttl_seconds | `core/harness/knowledge/graph_sync.py` | ✅ | CG-6/`AIPLAT_GRAPH_TTL`（默认 60s；≤0 关 early-hit）；cap/code 读路径共用；生成物适用：已接线 | 已合入 |
@@ -4258,7 +4259,7 @@ scan_hash: 8f9548ec24f4
 | 记忆子系统 | 40 | 55 | 1 | 96 |
 | 知识引擎（本体） | 291 | 641 | 25 | 957 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
-| 知识基础设施 | 38 | 0 | 63 | 101 |
+| 知识基础设施 | 39 | 0 | 63 | 102 |
 | Agent 系统 | 252 | 913 | 2 | 1167 |
 | Skill 系统 | 202 | 114 | 47 | 363 |
 | 安全与治理 | 156 | 75 | 36 | 267 |
@@ -4299,10 +4300,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2932** | **3009** | **294** | **6235** |
+| **总计** | **2933** | **3009** | **294** | **6236** |
 
-> 人工确认占比：**2932/6235 = 47.0%**（回执 3009 + 待确认 294 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2932** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2933/6236 = 47.0%**（回执 3009 + 待确认 294 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2933** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。
