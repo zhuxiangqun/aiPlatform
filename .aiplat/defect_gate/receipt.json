@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2027-01-02T15:28:30+08:00",
+  "reviewed_at": "2027-01-02T16:28:00+08:00",
   "base_ref": "origin/main",
-  "merge_base": "857f62ee2a72f675c771e0238b2763390831f104",
-  "diff_sha256": "c67a8691eb0e9aa524a90bf0d762d130e4f3fd757138d74a13f7b9a0cdff98f7",
-  "head_sha": "f89e1ea083c371268e626ba37f859edf0295668e",
+  "merge_base": "ef59d6410c78f371dd053612339bfe02c9269c5f",
+  "diff_sha256": "5187fcc0584cd4a00a1e8baa495da5fec5a812e7f139c91755dc8f559ff1240b",
+  "head_sha": "f23db1f1fed4c8a8db676d2619bdffaf947bc308",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,9 +16,9 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "solo_self_approved. A2 CG-8: FE→BE api edges enrich from api-routes.snapshot.json; kill switch AIPLAT_CODE_GRAPH_ROUTE_SNAPSHOT=0; routes not embedded as graph node bodies.",
+  "note": "solo_self_approved. A2 D4: offline OpenAPI 3 paths skeleton from api-routes AST (no app.openapi); first-wins method×path dedupe; arch_guard §99x STRICT=1; GOV selftest presence-only; not graph nodes.",
   "scope": "sensitive-full",
-  "scope_reason": "reviewed code_graph.py CG-8 enrich + graph_selftest code_route_snapshot probe",
+  "scope_reason": "reviewed graph_selftest openapi_routes_snapshot probe + openapi_routes_snapshot.py / §99x wiring",
   "norm_checklist_pass": true,
   "norm_ids_checked": [
     "NORM-LAYER-002",
@@ -36,7 +36,8 @@
   ],
   "arch_guard_pass": true,
   "sensitive_paths_reviewed": [
-    "aiPlat-core/core/harness/knowledge/code_graph.py",
-    "aiPlat-core/core/harness/knowledge/graph_selftest.py"
+    "aiPlat-core/core/harness/knowledge/graph_selftest.py",
+    "scripts/openapi_routes_snapshot.py",
+    "scripts/architecture_guard.sh"
   ]
 }
