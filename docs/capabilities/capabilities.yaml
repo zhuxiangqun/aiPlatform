@@ -3,10 +3,10 @@ generated_from: AIPLAT_CAPABILITIES.md(+receipts via capabilities_ledger.load_ca
 note: A2 D3/CAP-5 capability master data; NOT embedded in graph nodes; md still authoring SSOT this slice
 capability_count: 6295
 location_kind_counts:
-  file_line: 3581
+  file_line: 3610
   symbol: 0
   path_only: 2685
-  missing: 29
+  missing: 0
   other: 0
 capabilities:
 - id: '**ABox 角色×动作轴（v4.3.1 N07/N22 deepen）**'
@@ -30378,9 +30378,9 @@ capabilities:
 - id: ACPProvider
   name: ACPProvider
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/apps/agents/subagent/providers.py::176
+  location_raw: aiPlat-core/core/apps/agents/subagent/providers.py::176
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -30648,9 +30648,9 @@ capabilities:
 - id: BaseAgent
   name: BaseAgent
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/apps/agents/base.py::40
+  location_raw: aiPlat-core/core/apps/agents/base.py::40
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -32124,9 +32124,9 @@ capabilities:
 - id: InProcessProvider
   name: InProcessProvider
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/apps/agents/subagent/providers.py::102
+  location_raw: aiPlat-core/core/apps/agents/subagent/providers.py::102
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -33124,18 +33124,18 @@ capabilities:
 - id: ProviderCapabilities
   name: ProviderCapabilities
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/apps/agents/subagent/providers.py::29
+  location_raw: aiPlat-core/core/apps/agents/subagent/providers.py::29
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
 - id: ProviderResult
   name: ProviderResult
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/apps/agents/subagent/providers.py::40
+  location_raw: aiPlat-core/core/apps/agents/subagent/providers.py::40
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -35446,9 +35446,9 @@ capabilities:
 - id: apply_gate_to_prd
   name: apply_gate_to_prd
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/harness/execution/prd_quality_gate.py::1679
+  location_raw: aiPlat-core/core/harness/execution/prd_quality_gate.py::1679
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -35959,9 +35959,9 @@ capabilities:
 - id: assess_prd
   name: assess_prd
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/harness/execution/prd_quality_gate.py::1084
+  location_raw: aiPlat-core/core/harness/execution/prd_quality_gate.py::1084
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -36742,9 +36742,9 @@ capabilities:
 - id: build_model_usage_bridge
   name: build_model_usage_bridge
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/harness/knowledge/cross_domain_bridge.py::121
+  location_raw: aiPlat-core/core/harness/knowledge/cross_domain_bridge.py::121
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -36814,9 +36814,9 @@ capabilities:
 - id: build_prompt_to_agent_bridge
   name: build_prompt_to_agent_bridge
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/harness/knowledge/cross_domain_bridge.py::147
+  location_raw: aiPlat-core/core/harness/knowledge/cross_domain_bridge.py::147
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -37021,9 +37021,9 @@ capabilities:
 - id: build_wiki_to_agent_bridge
   name: build_wiki_to_agent_bridge
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/harness/knowledge/cross_domain_bridge.py::77
+  location_raw: aiPlat-core/core/harness/knowledge/cross_domain_bridge.py::77
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -37561,9 +37561,9 @@ capabilities:
 - id: clear_prd_gate_pack_cache
   name: clear_prd_gate_pack_cache
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/harness/execution/prd_gate_loader.py::160
+  location_raw: aiPlat-core/core/harness/execution/prd_gate_loader.py::160
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -37597,9 +37597,9 @@ capabilities:
 - id: clear_trace
   name: clear_trace
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/harness/execution/decision_trace.py::390
+  location_raw: aiPlat-core/core/harness/execution/decision_trace.py::390
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -38146,9 +38146,9 @@ capabilities:
 - id: compile_ontology_constraints
   name: compile_ontology_constraints
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/harness/knowledge/ontology_constraint_compiler.py::90
+  location_raw: aiPlat-core/core/harness/knowledge/ontology_constraint_compiler.py::90
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -38488,9 +38488,9 @@ capabilities:
 - id: cost_for
   name: cost_for
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/harness/execution/cost_budget.py::29
+  location_raw: aiPlat-core/core/harness/execution/cost_budget.py::29
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -40018,9 +40018,9 @@ capabilities:
 - id: enrich_prd
   name: enrich_prd
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/harness/execution/prd_quality_gate.py::1258
+  location_raw: aiPlat-core/core/harness/execution/prd_quality_gate.py::1258
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -42754,9 +42754,9 @@ capabilities:
 - id: factory_finalize_prd
   name: factory_finalize_prd
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/harness/execution/prd_quality_gate.py::1392
+  location_raw: aiPlat-core/core/harness/execution/prd_quality_gate.py::1392
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -43258,9 +43258,9 @@ capabilities:
 - id: followup_questions_from_report
   name: followup_questions_from_report
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/harness/execution/prd_quality_gate.py::1719
+  location_raw: aiPlat-core/core/harness/execution/prd_quality_gate.py::1719
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -44509,9 +44509,9 @@ capabilities:
 - id: get_pricing
   name: get_pricing
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/harness/execution/cost_budget.py::23
+  location_raw: aiPlat-core/core/harness/execution/cost_budget.py::23
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -44581,9 +44581,9 @@ capabilities:
 - id: get_provider_factories
   name: get_provider_factories
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/apps/agents/subagent/providers.py::333
+  location_raw: aiPlat-core/core/apps/agents/subagent/providers.py::333
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -44923,9 +44923,9 @@ capabilities:
 - id: get_trace
   name: get_trace
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/harness/execution/decision_trace.py::327
+  location_raw: aiPlat-core/core/harness/execution/decision_trace.py::327
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -45868,9 +45868,9 @@ capabilities:
 - id: is_media_prd
   name: is_media_prd
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/harness/execution/prd_quality_gate.py::592
+  location_raw: aiPlat-core/core/harness/execution/prd_quality_gate.py::592
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -47992,9 +47992,9 @@ capabilities:
 - id: looks_like_prd
   name: looks_like_prd
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/harness/execution/prd_quality_gate.py::1474
+  location_raw: aiPlat-core/core/harness/execution/prd_quality_gate.py::1474
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -48109,9 +48109,9 @@ capabilities:
 - id: mark_failed
   name: mark_failed
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/harness/execution/decision_trace.py::197
+  location_raw: aiPlat-core/core/harness/execution/decision_trace.py::197
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -48217,9 +48217,9 @@ capabilities:
 - id: matched_domain_packs
   name: matched_domain_packs
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/harness/execution/prd_quality_gate.py::438
+  location_raw: aiPlat-core/core/harness/execution/prd_quality_gate.py::438
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -48946,9 +48946,9 @@ capabilities:
 - id: normalize_constraints
   name: normalize_constraints
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/harness/execution/prd_quality_gate.py::306
+  location_raw: aiPlat-core/core/harness/execution/prd_quality_gate.py::306
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -51133,9 +51133,9 @@ capabilities:
 - id: record_decision
   name: record_decision
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/harness/execution/decision_trace.py::140
+  location_raw: aiPlat-core/core/harness/execution/decision_trace.py::140
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -53437,9 +53437,9 @@ capabilities:
 - id: run_voice_brainstorm
   name: run_voice_brainstorm
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/apps/fde/service/voice.py::82
+  location_raw: aiPlat-core/core/apps/fde/service/voice.py::82
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -53842,9 +53842,9 @@ capabilities:
 - id: scan_skill_dir
   name: scan_skill_dir
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/harness/maintenance/skill_boundary.py::352
+  location_raw: aiPlat-core/core/harness/maintenance/skill_boundary.py::352
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入
@@ -54076,9 +54076,9 @@ capabilities:
 - id: seed_confirmed_prd_into_state
   name: seed_confirmed_prd_into_state
   chapter: 附录、自动回执（≠接线认证）
-  location: ''
-  location_raw: ''
-  location_kind: missing
+  location: aiPlat-core/core/harness/execution/prd_quality_gate.py::1659
+  location_raw: aiPlat-core/core/harness/execution/prd_quality_gate.py::1659
+  location_kind: file_line
   status: 回执
   note: 自动同步
   impl: 已合入

@@ -1312,6 +1312,29 @@ def check_capabilities_master(path: Path | None = None) -> Dict[str, Any]:
             ):
                 ok = False
                 detail = "join_map capability_count drift"
+            elif int(live_join.get("missing_location") or 0) != 0:
+                # 为什么：CAP-5 位置列空串会让 join_map 丢锚点；已清零后禁止回归。
+                ok = False
+                detail = (
+                    "join_map missing_location>0 "
+                    f"live={live_join.get('missing_location')}"
+                )
+            else:
+                # 为什么：0 是合法值，禁止用 `or -1`（会把 0 当成缺省）。
+                committed_missing = committed_join.get("missing_location")
+                live_missing = live_join.get("missing_location")
+                if committed_missing is None or live_missing is None:
+                    ok = False
+                    detail = (
+                        "join_map missing_location key missing "
+                        f"committed={committed_missing} live={live_missing}"
+                    )
+                elif int(committed_missing) != int(live_missing):
+                    ok = False
+                    detail = (
+                        "join_map missing_location drift "
+                        f"committed={committed_missing} live={live_missing}"
+                    )
     return {
         "ok": ok,
         "expected": len(exp),
