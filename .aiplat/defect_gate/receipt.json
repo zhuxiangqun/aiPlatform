@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2027-01-02T08:40:21+08:00",
+  "reviewed_at": "2027-01-02T08:40:54+08:00",
   "base_ref": "origin/main",
-  "merge_base": "61668ecc2334f229e2dfa52142794e26044738b3",
-  "diff_sha256": "e16710c0937cfb6f5720820d31fd038b4a38fd36d8831bfdfa97d61902770f7f",
-  "head_sha": "f32fe417059c98feee29710c17df7bff757e55d5",
+  "merge_base": "3b4eb94b053bbdaf033441476e8dfff3c65c27a0",
+  "diff_sha256": "b32f4f389cee18de1d33f6efecce7b59404aff2e8dd0338cbf3b825e25e11c33",
+  "head_sha": "e2a4b4d999497d0cb42b7ac39a9d27765cb9f654",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,7 +16,7 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "solo_self_approved. CAP-2: teams+templates workflow defs; active runs supplemental; status four-state+isolated (LW-1). Residual: _expected_workflow_def_ids soft-empty on exception; branch still carries unmerged CG-7 pending #1238.",
+  "note": "solo_self_approved. CAP-2: teams+templates workflow defs; active runs supplemental; status four-state+isolated (LW-1). Residual: _expected_workflow_def_ids soft-empty on exception.",
   "scope": "sensitive-full",
   "scope_reason": "review all 1 sensitive path(s) in merge diff",
   "norm_checklist_pass": true,
@@ -36,7 +36,6 @@
   ],
   "arch_guard_pass": true,
   "sensitive_paths_reviewed": [
-    "aiPlat-core/core/harness/knowledge/capability_graph.py",
-    "aiPlat-core/core/harness/knowledge/code_graph.py"
+    "aiPlat-core/core/harness/knowledge/capability_graph.py"
   ]
 }
