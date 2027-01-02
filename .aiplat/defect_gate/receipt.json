@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2027-01-02T20:20:00+08:00",
+  "reviewed_at": "2027-01-02T21:33:14+08:00",
   "base_ref": "origin/main",
-  "merge_base": "669d447f0a37f15f7a55cc13f756a34ee0d0538c",
-  "diff_sha256": "dee79d7517f2af8bc49a8dec04db1eabbb1666ad3c776a626ad5d191d780ab9b",
-  "head_sha": "f0a25e2666f5f7b759ff301c9a2dd2bf49ad3bf3",
+  "merge_base": "ba4518479a2e82a627d0e03372fe4059399519aa",
+  "diff_sha256": "26a292ca5836e319f09bb36dee3cd29f0f62ecbdf5be55dc05521757b79cd87a",
+  "head_sha": "f1f22f15bd3b1e0ef90a63c152c0629d80789e52",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,13 +16,13 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "solo_self_approved. A2 join_map v5: span via offline span-surfaces.snapshot.json (TraceGate/OTEL/trace_service path prefixes). GOV presence-only for snapshot; drift hard-fail via §99aa + capabilities_master --check. join_map axes complete (route/cap_graph/deploy/eval/span).",
-  "scope": "sensitive-full",
-  "scope_reason": "reviewed graph_selftest.py presence probes + join_map v5 span gates; offline snapshot scripts only",
+  "note": "DEF-11: bulk+watcher share docs_sync_wiki_status()→draft; wiki new-page FSM forbids published. solo_self_approved",
   "norm_checklist_pass": true,
+  "arch_guard_pass": true,
   "norm_ids_checked": [
+    "NORM-LAYER-001",
     "NORM-LAYER-002",
-    "NORM-KERNEL-001",
+    "NORM-CONTENT-001",
     "NORM-DOC-001",
     "NORM-DOC-003",
     "NORM-DOC-004",
@@ -30,12 +30,9 @@
     "NORM-SEC-001",
     "NORM-SEC-002",
     "NORM-WIRE-001",
-    "NORM-COST-001",
     "NORM-GATE-001",
     "NORM-GATE-FEAT-001"
   ],
-  "arch_guard_pass": true,
-  "sensitive_paths_reviewed": [
-    "aiPlat-core/core/harness/knowledge/graph_selftest.py"
-  ]
+  "scope": "non-sensitive",
+  "scope_reason": "apps/evaluation docs_sync status unify + docs/registry; no harness/policy/auth"
 }
