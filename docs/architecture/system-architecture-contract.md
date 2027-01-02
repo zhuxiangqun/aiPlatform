@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2027-01-02：质量保证 A2 D4 OpenAPI 路由骨架——`scripts/openapi_routes_snapshot.py` + `docs/contracts/snapshots/openapi-routes.snapshot.json`（自 api-routes 投影；**不** `app.openapi()`）；arch_guard §99x；**不**写入图谱节点。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-02：质量保证 A2 CG-8——`code_graph._link_frontend_to_backend` 用 `api-routes.snapshot.json` enrich FE→BE `kind=api` 边（`AIPLAT_CODE_GRAPH_ROUTE_SNAPSHOT=0` 关）；GOV selftest 验索引；**不**把路由正文写入图谱节点。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-02：质量保证 A2 join_map v1——`build_join_map_coverage` 用 `api-routes.snapshot.json` 行邻近回填 `route`；GOV selftest 验 `join_map_version`/`with_route_line_match`；**不**写入图谱节点。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-02：质量保证 A2 D3/CAP-5 能力主数据——`scripts/capabilities_master.py` + `docs/capabilities/capabilities.yaml` + `join_map.coverage.json`（位置列尽量 `file::line`）；arch_guard §99w；**不**写入图谱节点；本切片 md 仍为作者面。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
@@ -58,7 +59,7 @@ review_cycle: 90d
 > 2026-12-31：质量保证 P1 policy runs dedupe——`runs` 去掉 `rbac_check_permission`+`rbac_guard` 叠床，统一 `rbac_decide`（allowlist 8→7）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 P1 policy get_policy_gate——operator/k_wave/pipeline_healing/fde 3d 直构改 `get_policy_gate`（allowlist 13→8）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 P1 policy integration——`integration` agent/skill 权限判定改 `get_policy_gate().check_*`（删 allowlist 两行；须 ActiveRequestContext）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
-> 2026-12-31：质量保证 P1 purpose/policy——`agent_creation` alias→`agent`（去 overlay 平行键）；policy allowlist `other`→`grandfather`（integration/healing；真收敛仍待改走 PolicyGate）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
+> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
