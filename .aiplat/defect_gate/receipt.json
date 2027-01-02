@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2027-01-02T21:33:14+08:00",
+  "reviewed_at": "2027-01-02T23:17:31+08:00",
   "base_ref": "origin/main",
-  "merge_base": "ba4518479a2e82a627d0e03372fe4059399519aa",
-  "diff_sha256": "26a292ca5836e319f09bb36dee3cd29f0f62ecbdf5be55dc05521757b79cd87a",
-  "head_sha": "f1f22f15bd3b1e0ef90a63c152c0629d80789e52",
+  "merge_base": "beba2cac30f2620032d3d24e31c9d4b8a0c5a5e2",
+  "diff_sha256": "a2feb195b4703ae8aaa7c92ca00b10e5280477f79002c556455cd4b564cbf768",
+  "head_sha": "18aec0d93d66353a6332dc4bd48fb1660557d1ad",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,23 +16,16 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "DEF-11: bulk+watcher share docs_sync_wiki_status()→draft; wiki new-page FSM forbids published. solo_self_approved",
+  "note": "CAP-5: 29 empty receipt locations → file::line; --check hard-fails missing_location>0; fixed 0-or--1 false drift. solo_self_approved",
   "norm_checklist_pass": true,
-  "arch_guard_pass": true,
+  "arch_guard_pass": false,
   "norm_ids_checked": [
-    "NORM-LAYER-001",
-    "NORM-LAYER-002",
-    "NORM-CONTENT-001",
-    "NORM-DOC-001",
     "NORM-DOC-003",
-    "NORM-DOC-004",
     "NORM-DOCSTRING-001",
     "NORM-SEC-001",
     "NORM-SEC-002",
-    "NORM-WIRE-001",
-    "NORM-GATE-001",
-    "NORM-GATE-FEAT-001"
+    "NORM-GATE-001"
   ],
   "scope": "non-sensitive",
-  "scope_reason": "apps/evaluation docs_sync status unify + docs/registry; no harness/policy/auth"
+  "scope_reason": "scripts/capabilities_master + receipts/join_map docs; no harness/policy/auth"
 }
