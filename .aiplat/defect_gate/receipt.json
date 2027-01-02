@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2027-01-02T13:47:58+08:00",
+  "reviewed_at": "2027-01-02T14:26:42+08:00",
   "base_ref": "origin/main",
-  "merge_base": "eb0fd3e9136682414499b06c0092613649df4cb9",
-  "diff_sha256": "fa4034932628ee026b69a1ef20c161d10f4965d647197dc7fa682daf38e9fb7f",
-  "head_sha": "1548d5f3ff50f9d18881a1182e6fbaa962ca2e06",
+  "merge_base": "f9d873886117a781ae07ce54de8214f7c361278d",
+  "diff_sha256": "9d37a68e12f4afc95e7e4c1c061070de4ce303d6ae4f49493765813d5bcba070",
+  "head_sha": "ded22b655ee88c8359c5874fe12beaac1890ad35",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,9 +16,9 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "solo_self_approved. A2 D3/CAP-5 + DOCUMENT_SYSTEM register docs/capabilities (Docs Verify). §99w STRICT; GOV selftest presence-only; md remains authoring SSOT.",
+  "note": "solo_self_approved. A2 join_map v1: route via line-proximity to api-routes snapshot (177 hits); GOV checks join_map_version/with_route_line_match; contracts stay offline.",
   "scope": "sensitive-full",
-  "scope_reason": "reviewed harness graph_selftest.py + capabilities_master.py + arch_guard §99w + DOCUMENT_SYSTEM registration",
+  "scope_reason": "reviewed harness graph_selftest.py + capabilities_master join_map v1 route fill",
   "norm_checklist_pass": true,
   "norm_ids_checked": [
     "NORM-LAYER-002",
@@ -34,7 +34,7 @@
     "NORM-GATE-001",
     "NORM-GATE-FEAT-001"
   ],
-  "arch_guard_pass": false,
+  "arch_guard_pass": true,
   "sensitive_paths_reviewed": [
     "aiPlat-core/core/harness/knowledge/graph_selftest.py"
   ]
