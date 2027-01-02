@@ -1252,6 +1252,26 @@ else
     fi
 fi
 
+# ── §99y: A2 D4 deploy-units 离线快照（不进图谱；默认 STRICT）──
+# 活投影 vs docs/contracts/snapshots/deploy-units.snapshot.json；AIPLAT_DEPLOY_UNITS_SNAPSHOT_STRICT=0 降 WARNING。
+echo -n "§99y: deploy-units snapshot: "
+if [ "${AIPLAT_DEPLOY_UNITS_SNAPSHOT_STRICT:-1}" = "0" ]; then
+    if python3 scripts/deploy_units_snapshot.py --check >/tmp/aiplat_deploy_units_snap.txt 2>&1; then
+        echo "✅"
+    else
+        echo "⚠️ (set AIPLAT_DEPLOY_UNITS_SNAPSHOT_STRICT=1 to hard-fail; --write to refresh)"
+        head -15 /tmp/aiplat_deploy_units_snap.txt 2>/dev/null | sed 's/^/   /'
+    fi
+else
+    if python3 scripts/deploy_units_snapshot.py --check >/tmp/aiplat_deploy_units_snap.txt 2>&1; then
+        echo "✅"
+    else
+        echo "❌"
+        FAIL=1
+        head -20 /tmp/aiplat_deploy_units_snap.txt 2>/dev/null | sed 's/^/   /'
+    fi
+fi
+
 # ── §99w: A2 D3/CAP-5 能力主数据 YAML（不进图谱；默认 STRICT）──
 # 活抽取 vs docs/capabilities/capabilities.yaml；AIPLAT_CAPABILITIES_MASTER_STRICT=0 降 WARNING。
 echo -n "§99w: capabilities master: "

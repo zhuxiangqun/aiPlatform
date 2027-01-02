@@ -16,6 +16,6 @@ last_reviewed: 2027-01-02
 | 文件 | 生成 / 校验 | 说明 |
 |------|-------------|------|
 | [`capabilities.yaml`](./capabilities.yaml) | `python3 scripts/capabilities_master.py --write` / `--check` | 自 `AIPLAT_CAPABILITIES.md`(+回执) 导出；位置列尽量规范为 `file::line` |
-| [`join_map.coverage.json`](./join_map.coverage.json) | 同上 `--write` | ID 轴覆盖率；**v2** 回填行邻近 `route`（源=`api-routes.snapshot.json`）+ 离线 `cap_graph_node`（仓库内 agent/skill/tool/workflow；**不**调 `build_capability_graph`）；`deploy_unit` / `span` 仍后续 |
+| [`join_map.coverage.json`](./join_map.coverage.json) | 同上 `--write` | ID 轴覆盖率；**v3** 回填行邻近 `route` + 离线 `cap_graph_node` + `deploy_unit`（源=`deploy-units.snapshot.json` 路径前缀）；`span` / `eval_case` 仍后续 |
 
 本切片仍以 md 为作者面（auto_sync）；YAML 为机读主数据与口径对账。漂移时先改 CAPS / 路由快照，再 `--write`。架构守卫 §99w 默认 STRICT。

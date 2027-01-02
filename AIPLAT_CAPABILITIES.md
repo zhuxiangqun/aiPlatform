@@ -1913,11 +1913,18 @@ scan_hash: 8f9548ec24f4
 | capabilities_master | `scripts/capabilities_master.py` | ✅ | A2 D3/CAP-5 能力主数据模块（`--write`/`--check`）；GOV selftest 仅验文件存在；生成物适用：不适用（工程横切） | 本批 |
 | resolve_location | `scripts/capabilities_master.py` | ✅ | A2 D3：位置列规范化为 `file::line`/`symbol://`；生成物适用：不适用（工程横切） | 本批 |
 | iter_capability_rows | `scripts/capabilities_master.py` | ✅ | A2 D3：解析 CAPS(+回执) 能力表行；生成物适用：不适用（工程横切） | 本批 |
-| build_join_map_coverage | `scripts/capabilities_master.py` | ✅ | A2 join_map v2：行邻近 `route` + 离线 `cap_graph_node`（仓库 agent/skill/tool/workflow；不调 `build_capability_graph`）；`deploy_unit`/span 仍预留；生成物适用：不适用（工程横切） | 本批 |
+| build_join_map_coverage | `scripts/capabilities_master.py` | ✅ | A2 join_map v3：行邻近 `route` + 离线 `cap_graph_node` + `deploy_unit`（compose path_prefix）；`span`/eval 仍预留；生成物适用：不适用（工程横切） | 本批 |
 | load_api_routes_by_file | `scripts/capabilities_master.py` | ✅ | A2 join_map：按文件索引已提交 api-routes 快照；生成物适用：不适用（工程横切） | 本批 |
 | match_routes_for_capability | `scripts/capabilities_master.py` | ✅ | A2 join_map：能力×路由行邻近匹配（窗口/截断）；生成物适用：不适用（工程横切） | 本批 |
 | load_offline_cap_graph_nodes | `scripts/capabilities_master.py` | ✅ | A2 join_map v2：离线索引仓库内 agent/skill/tool/workflow 节点（避免 `~/.aiplat`）；生成物适用：不适用（工程横切） | 本批 |
 | match_cap_graph_nodes_for_capability | `scripts/capabilities_master.py` | ✅ | A2 join_map v2：能力×离线 cap-graph 节点路径/id 匹配（截断）；生成物适用：不适用（工程横切） | 本批 |
+| load_deploy_unit_path_rules | `scripts/capabilities_master.py` | ✅ | A2 join_map v3：加载 deploy-units 快照 path_prefix 规则；生成物适用：不适用（工程横切） | 本批 |
+| match_deploy_unit_for_capability | `scripts/capabilities_master.py` | ✅ | A2 join_map v3：能力 location→deploy_unit 服务名；生成物适用：不适用（工程横切） | 本批 |
+| build_deploy_units_snapshot | `scripts/deploy_units_snapshot.py` | ✅ | A2 D4：compose services + path_prefix 离线契约；落盘 snapshots；**不**进图谱；生成物适用：不适用（工程横切） | 本批 |
+| check_deploy_units_snapshot | `scripts/deploy_units_snapshot.py` | ✅ | A2 D4：活 compose 投影 vs 已提交 deploy-units 快照；arch_guard §99y；生成物适用：不适用（工程横切） | 本批 |
+| write_deploy_units_snapshot | `scripts/deploy_units_snapshot.py` | ✅ | A2 D4：写回 `deploy-units.snapshot.json`；生成物适用：不适用（工程横切） | 本批 |
+| load_deploy_units_snapshot | `scripts/deploy_units_snapshot.py` | ✅ | A2 D4：读取已提交 deploy-units 快照；生成物适用：不适用（工程横切） | 本批 |
+| match_deploy_unit_for_path | `scripts/deploy_units_snapshot.py` | ✅ | A2 D4：路径前缀→compose service；生成物适用：不适用（工程横切） | 本批 |
 | yaml_path | `scripts/capabilities_master.py` | ✅ | A2 D3：主数据 YAML 路径解析；生成物适用：不适用（工程横切） | 本批 |
 | join_path | `scripts/capabilities_master.py` | ✅ | A2 D3：join_map.coverage.json 路径解析；生成物适用：不适用（工程横切） | 本批 |
 | load_capabilities_master | `scripts/capabilities_master.py` | ✅ | A2 D3：读取已提交能力主数据；生成物适用：不适用（工程横切） | 本批 |

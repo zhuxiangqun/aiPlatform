@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "generated_from": "docker-compose.yml services + stable path_prefix rules",
+  "note": "A2 D4 offline deploy-units contract from compose; NOT embedded in graph nodes",
+  "compose_file": "docker-compose.yml",
+  "service_count": 9,
+  "services": [
+    {
+      "name": "app",
+      "dockerfile": "aiPlat-app/Dockerfile",
+      "image": "",
+      "ports": [
+        "8004:8004"
+      ]
+    },
+    {
+      "name": "core",
+      "dockerfile": "aiPlat-core/Dockerfile",
+      "image": "",
+      "ports": [
+        "8002:8002"
+      ]
+    },
+    {
+      "name": "frontend",
+      "dockerfile": "Dockerfile",
+      "image": "",
+      "ports": [
+        "5173:80"
+      ]
+    },
+    {
+      "name": "grafana",
+      "dockerfile": "",
+      "image": "grafana/grafana:10.4.0",
+      "ports": [
+        "3001:3000"
+      ]
+    },
+    {
+      "name": "infra",
+      "dockerfile": "aiPlat-infra/Dockerfile",
+      "image": "",
+      "ports": [
+        "8001:8001"
+      ]
+    },
+    {
+      "name": "jaeger",
+      "dockerfile": "",
+      "image": "jaegertracing/all-in-one:1.54",
+      "ports": [
+        "16686:16686",
+        "4317:4317",
+        "4318:4318"
+      ]
+    },
+    {
+      "name": "management",
+      "dockerfile": "aiPlat-management/Dockerfile",
+      "image": "",
+      "ports": [
+        "8000:8000"
+      ]
+    },
+    {
+      "name": "platform",
+      "dockerfile": "aiPlat-platform/Dockerfile",
+      "image": "",
+      "ports": [
+        "8003:8003"
+      ]
+    },
+    {
+      "name": "prometheus",
+      "dockerfile": "",
+      "image": "prom/prometheus:v2.52.0",
+      "ports": [
+        "9090:9090"
+      ]
+    }
+  ],
+  "path_rules": [
+    {
+      "prefix": "aiPlat-management/frontend/",
+      "service": "frontend"
+    },
+    {
+      "prefix": "aiPlat-management/",
+      "service": "management"
+    },
+    {
+      "prefix": "aiPlat-infra/",
+      "service": "infra"
+    },
+    {
+      "prefix": "aiPlat-platform/",
+      "service": "platform"
+    },
+    {
+      "prefix": "aiPlat-app/",
+      "service": "app"
+    },
+    {
+      "prefix": "aiPlat-core/deploy/prometheus/",
+      "service": "prometheus"
+    },
+    {
+      "prefix": "aiPlat-core/deploy/grafana/",
+      "service": "grafana"
+    },
+    {
+      "prefix": "aiPlat-core/",
+      "service": "core"
+    }
+  ],
+  "path_rule_count": 8
+}
