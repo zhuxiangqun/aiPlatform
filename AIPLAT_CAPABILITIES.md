@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6272
+total_capabilities: 6280
 last_updated: 2027-01-02
 version: "30.22"
 auto_sync: true
@@ -1913,7 +1913,7 @@ scan_hash: 8f9548ec24f4
 | capabilities_master | `scripts/capabilities_master.py` | ✅ | A2 D3/CAP-5 能力主数据模块（`--write`/`--check`）；GOV selftest 仅验文件存在；生成物适用：不适用（工程横切） | 本批 |
 | resolve_location | `scripts/capabilities_master.py` | ✅ | A2 D3：位置列规范化为 `file::line`/`symbol://`；生成物适用：不适用（工程横切） | 本批 |
 | iter_capability_rows | `scripts/capabilities_master.py` | ✅ | A2 D3：解析 CAPS(+回执) 能力表行；生成物适用：不适用（工程横切） | 本批 |
-| build_join_map_coverage | `scripts/capabilities_master.py` | ✅ | A2 join_map v3：行邻近 `route` + 离线 `cap_graph_node` + `deploy_unit`（compose path_prefix）；`span`/eval 仍预留；生成物适用：不适用（工程横切） | 本批 |
+| build_join_map_coverage | `scripts/capabilities_master.py` | ✅ | A2 join_map v4：行邻近 `route` + 离线 `cap_graph_node` + `deploy_unit` + `eval_case`（seeds/gold path_prefix）；`span` 仍预留；生成物适用：不适用（工程横切） | 本批 |
 | load_api_routes_by_file | `scripts/capabilities_master.py` | ✅ | A2 join_map：按文件索引已提交 api-routes 快照；生成物适用：不适用（工程横切） | 本批 |
 | match_routes_for_capability | `scripts/capabilities_master.py` | ✅ | A2 join_map：能力×路由行邻近匹配（窗口/截断）；生成物适用：不适用（工程横切） | 本批 |
 | load_offline_cap_graph_nodes | `scripts/capabilities_master.py` | ✅ | A2 join_map v2：离线索引仓库内 agent/skill/tool/workflow 节点（避免 `~/.aiplat`）；生成物适用：不适用（工程横切） | 本批 |
@@ -1925,6 +1925,14 @@ scan_hash: 8f9548ec24f4
 | write_deploy_units_snapshot | `scripts/deploy_units_snapshot.py` | ✅ | A2 D4：写回 `deploy-units.snapshot.json`；生成物适用：不适用（工程横切） | 本批 |
 | load_deploy_units_snapshot | `scripts/deploy_units_snapshot.py` | ✅ | A2 D4：读取已提交 deploy-units 快照；生成物适用：不适用（工程横切） | 本批 |
 | match_deploy_unit_for_path | `scripts/deploy_units_snapshot.py` | ✅ | A2 D4：路径前缀→compose service；生成物适用：不适用（工程横切） | 本批 |
+| load_eval_case_path_rules | `scripts/capabilities_master.py` | ✅ | A2 join_map v4：加载 eval-cases 快照 path_prefix 规则；生成物适用：不适用（工程横切） | 本批 |
+| match_eval_case_for_capability | `scripts/capabilities_master.py` | ✅ | A2 join_map v4：能力 location→eval_case pack_id；生成物适用：不适用（工程横切） | 本批 |
+| build_path_rules | `scripts/eval_cases_snapshot.py` | ✅ | A2 D4：由 packs + EXTRA_PATH_RULES 生成 path_prefix→pack_id；生成物适用：不适用（工程横切） | 本批 |
+| build_eval_cases_snapshot | `scripts/eval_cases_snapshot.py` | ✅ | A2 D4：workspace_seeds/eval + gold 实现离线契约；落盘 snapshots；**不**进图谱；生成物适用：不适用（工程横切） | 本批 |
+| check_eval_cases_snapshot | `scripts/eval_cases_snapshot.py` | ✅ | A2 D4：活 seeds 投影 vs 已提交 eval-cases 快照；arch_guard §99z；生成物适用：不适用（工程横切） | 本批 |
+| write_eval_cases_snapshot | `scripts/eval_cases_snapshot.py` | ✅ | A2 D4：写回 `eval-cases.snapshot.json`；生成物适用：不适用（工程横切） | 本批 |
+| load_eval_cases_snapshot | `scripts/eval_cases_snapshot.py` | ✅ | A2 D4：读取已提交 eval-cases 快照；生成物适用：不适用（工程横切） | 本批 |
+| match_eval_case_for_path | `scripts/eval_cases_snapshot.py` | ✅ | A2 D4：路径前缀→eval pack_id；生成物适用：不适用（工程横切） | 本批 |
 | yaml_path | `scripts/capabilities_master.py` | ✅ | A2 D3：主数据 YAML 路径解析；生成物适用：不适用（工程横切） | 本批 |
 | join_path | `scripts/capabilities_master.py` | ✅ | A2 D3：join_map.coverage.json 路径解析；生成物适用：不适用（工程横切） | 本批 |
 | load_capabilities_master | `scripts/capabilities_master.py` | ✅ | A2 D3：读取已提交能力主数据；生成物适用：不适用（工程横切） | 本批 |
@@ -4295,7 +4303,7 @@ scan_hash: 8f9548ec24f4
 | 记忆子系统 | 40 | 55 | 1 | 96 |
 | 知识引擎（本体） | 291 | 641 | 25 | 957 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
-| 知识基础设施 | 75 | 0 | 63 | 138 |
+| 知识基础设施 | 83 | 0 | 63 | 146 |
 | Agent 系统 | 252 | 913 | 2 | 1167 |
 | Skill 系统 | 202 | 114 | 47 | 363 |
 | 安全与治理 | 156 | 75 | 36 | 267 |
@@ -4336,10 +4344,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2969** | **3009** | **294** | **6272** |
+| **总计** | **2977** | **3009** | **294** | **6280** |
 
-> 人工确认占比：**2969/6272 = 47.3%**（回执 3009 + 待确认 294 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2969** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2977/6280 = 47.4%**（回执 3009 + 待确认 294 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2977** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

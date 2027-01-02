@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "generated_from": "aiPlat-core/workspace_seeds/eval + evaluation/platform gold impl paths",
+  "note": "A2 D4 offline eval-cases contract; NOT ~/.aiplat/eval_packs; NOT embedded in graph nodes",
+  "pack_count": 19,
+  "packs": [
+    {
+      "id": "agent_capability",
+      "kind": "case_pack",
+      "path": "aiPlat-core/workspace_seeds/eval/agent_capability",
+      "has_pack_meta": true,
+      "has_cases_dir": true
+    },
+    {
+      "id": "api_capability",
+      "kind": "case_pack",
+      "path": "aiPlat-core/workspace_seeds/eval/api_capability",
+      "has_pack_meta": true,
+      "has_cases_dir": true
+    },
+    {
+      "id": "code_review_capability",
+      "kind": "case_pack",
+      "path": "aiPlat-core/workspace_seeds/eval/code_review_capability",
+      "has_pack_meta": true,
+      "has_cases_dir": true
+    },
+    {
+      "id": "code_review_gold",
+      "kind": "gold",
+      "path": "aiPlat-core/workspace_seeds/eval/code_review_gold",
+      "has_pack_meta": false,
+      "has_cases_dir": false
+    },
+    {
+      "id": "dataset_capability",
+      "kind": "case_pack",
+      "path": "aiPlat-core/workspace_seeds/eval/dataset_capability",
+      "has_pack_meta": true,
+      "has_cases_dir": true
+    },
+    {
+      "id": "generated_app_capability",
+      "kind": "case_pack",
+      "path": "aiPlat-core/workspace_seeds/eval/generated_app_capability",
+      "has_pack_meta": true,
+      "has_cases_dir": true
+    },
+    {
+      "id": "kb_capability",
+      "kind": "case_pack",
+      "path": "aiPlat-core/workspace_seeds/eval/kb_capability",
+      "has_pack_meta": true,
+      "has_cases_dir": true
+    },
+    {
+      "id": "model_capability",
+      "kind": "case_pack",
+      "path": "aiPlat-core/workspace_seeds/eval/model_capability",
+      "has_pack_meta": true,
+      "has_cases_dir": true
+    },
+    {
+      "id": "multi_agent_capability",
+      "kind": "case_pack",
+      "path": "aiPlat-core/workspace_seeds/eval/multi_agent_capability",
+      "has_pack_meta": true,
+      "has_cases_dir": true
+    },
+    {
+      "id": "prompt_capability",
+      "kind": "case_pack",
+      "path": "aiPlat-core/workspace_seeds/eval/prompt_capability",
+      "has_pack_meta": true,
+      "has_cases_dir": true
+    },
+    {
+      "id": "session_capability",
+      "kind": "case_pack",
+      "path": "aiPlat-core/workspace_seeds/eval/session_capability",
+      "has_pack_meta": true,
+      "has_cases_dir": true
+    },
+    {
+      "id": "skill_capability",
+      "kind": "case_pack",
+      "path": "aiPlat-core/workspace_seeds/eval/skill_capability",
+      "has_pack_meta": true,
+      "has_cases_dir": true
+    },
+    {
+      "id": "system_capability",
+      "kind": "case_pack",
+      "path": "aiPlat-core/workspace_seeds/eval/system_capability",
+      "has_pack_meta": true,
+      "has_cases_dir": true
+    },
+    {
+      "id": "tool_capability",
+      "kind": "case_pack",
+      "path": "aiPlat-core/workspace_seeds/eval/tool_capability",
+      "has_pack_meta": true,
+      "has_cases_dir": true
+    },
+    {
+      "id": "workflow_capability",
+      "kind": "case_pack",
+      "path": "aiPlat-core/workspace_seeds/eval/workflow_capability",
+      "has_pack_meta": true,
+      "has_cases_dir": true
+    },
+    {
+      "id": "xiaozhu_answer_gold",
+      "kind": "gold",
+      "path": "aiPlat-core/workspace_seeds/eval/xiaozhu_answer_gold",
+      "has_pack_meta": false,
+      "has_cases_dir": false
+    },
+    {
+      "id": "xiaozhu_capability",
+      "kind": "case_pack",
+      "path": "aiPlat-core/workspace_seeds/eval/xiaozhu_capability",
+      "has_pack_meta": true,
+      "has_cases_dir": true
+    },
+    {
+      "id": "knowledge_gold_eval",
+      "kind": "gold_impl",
+      "path": "aiPlat-core/core/apps/evaluation/knowledge_gold_eval.py",
+      "has_pack_meta": false,
+      "has_cases_dir": false
+    },
+    {
+      "id": "gold_profile_gate",
+      "kind": "gold_impl",
+      "path": "aiPlat-core/core/apps/evaluation/gold_profile_gate.py",
+      "has_pack_meta": false,
+      "has_cases_dir": false
+    }
+  ],
+  "path_rules": [
+    {
+      "prefix": "packages/aiplat-evaluation/app/worker/runners/xiaozhu_answer_gold.py",
+      "pack_id": "xiaozhu_answer_gold"
+    },
+    {
+      "prefix": "packages/aiplat-evaluation/app/worker/runners/code_review_gold.py",
+      "pack_id": "code_review_gold"
+    },
+    {
+      "prefix": "aiPlat-core/workspace_seeds/eval/generated_app_capability/",
+      "pack_id": "generated_app_capability"
+    },
+    {
+      "prefix": "aiPlat-platform/apps/fde/api/knowledge_gold_eval_routes.py",
+      "pack_id": "knowledge_gold_eval"
+    },
+    {
+      "prefix": "aiPlat-core/workspace_seeds/eval/code_review_capability/",
+      "pack_id": "code_review_capability"
+    },
+    {
+      "prefix": "aiPlat-core/workspace_seeds/eval/multi_agent_capability/",
+      "pack_id": "multi_agent_capability"
+    },
+    {
+      "prefix": "aiPlat-core/core/apps/evaluation/knowledge_gold_eval.py",
+      "pack_id": "knowledge_gold_eval"
+    },
+    {
+      "prefix": "aiPlat-core/core/apps/evaluation/xiaozhu_answer_gold.py",
+      "pack_id": "xiaozhu_answer_gold"
+    },
+    {
+      "prefix": "aiPlat-core/workspace_seeds/eval/workflow_capability/",
+      "pack_id": "workflow_capability"
+    },
+    {
+      "prefix": "aiPlat-core/workspace_seeds/eval/xiaozhu_answer_gold/",
+      "pack_id": "xiaozhu_answer_gold"
+    },
+    {
+      "prefix": "aiPlat-core/core/apps/evaluation/gold_profile_gate.py",
+      "pack_id": "gold_profile_gate"
+    },
+    {
+      "prefix": "aiPlat-core/workspace_seeds/eval/dataset_capability/",
+      "pack_id": "dataset_capability"
+    },
+    {
+      "prefix": "aiPlat-core/workspace_seeds/eval/session_capability/",
+      "pack_id": "session_capability"
+    },
+    {
+      "prefix": "aiPlat-core/workspace_seeds/eval/xiaozhu_capability/",
+      "pack_id": "xiaozhu_capability"
+    },
+    {
+      "prefix": "aiPlat-core/core/apps/evaluation/code_review_gold.py",
+      "pack_id": "code_review_gold"
+    },
+    {
+      "prefix": "aiPlat-platform/apps/eval/api/xiaozhu_answer_gold.py",
+      "pack_id": "xiaozhu_answer_gold"
+    },
+    {
+      "prefix": "aiPlat-core/workspace_seeds/eval/prompt_capability/",
+      "pack_id": "prompt_capability"
+    },
+    {
+      "prefix": "aiPlat-core/workspace_seeds/eval/system_capability/",
+      "pack_id": "system_capability"
+    },
+    {
+      "prefix": "aiPlat-core/workspace_seeds/eval/agent_capability/",
+      "pack_id": "agent_capability"
+    },
+    {
+      "prefix": "aiPlat-core/workspace_seeds/eval/code_review_gold/",
+      "pack_id": "code_review_gold"
+    },
+    {
+      "prefix": "aiPlat-core/workspace_seeds/eval/model_capability/",
+      "pack_id": "model_capability"
+    },
+    {
+      "prefix": "aiPlat-core/workspace_seeds/eval/skill_capability/",
+      "pack_id": "skill_capability"
+    },
+    {
+      "prefix": "aiPlat-core/workspace_seeds/eval/tool_capability/",
+      "pack_id": "tool_capability"
+    },
+    {
+      "prefix": "aiPlat-platform/apps/eval/api/code_review_gold.py",
+      "pack_id": "code_review_gold"
+    },
+    {
+      "prefix": "aiPlat-core/workspace_seeds/eval/api_capability/",
+      "pack_id": "api_capability"
+    },
+    {
+      "prefix": "aiPlat-core/workspace_seeds/eval/kb_capability/",
+      "pack_id": "kb_capability"
+    }
+  ],
+  "path_rule_count": 26
+}
