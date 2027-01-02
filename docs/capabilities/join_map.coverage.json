@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "join_map_version": 2,
-  "generated_from": "capabilities.yaml + docs/contracts/snapshots/api-routes.snapshot.json + offline agent/skill/tool/workflow paths",
-  "note": "A2 join_map v2: route via api-routes line-proximity; cap_graph_node via offline repo agent/skill/tool/workflow paths (NOT build_capability_graph / NOT ~/.aiplat); deploy_unit/span/eval still later; NOT embedded in graph nodes",
-  "capability_count": 6273,
-  "with_file_line": 3559,
+  "join_map_version": 3,
+  "generated_from": "capabilities.yaml + api-routes.snapshot.json + offline agent/skill/tool/workflow paths + deploy-units.snapshot.json",
+  "note": "A2 join_map v3: route via api-routes; cap_graph_node via offline repo agent/skill/tool/workflow; deploy_unit via compose path_prefix rules (NOT build_capability_graph / NOT ~/.aiplat); span/eval still later; NOT embedded in graph nodes",
+  "capability_count": 6280,
+  "with_file_line": 3566,
   "with_path_only": 2685,
   "with_symbol": 0,
   "missing_location": 29,
-  "file_line_ratio": 0.5674,
+  "file_line_ratio": 0.5678,
   "with_route_line_match": 177,
   "with_route_file_hit": 448,
   "route_line_match_ratio": 0.0282,
@@ -16,7 +16,40 @@
   "with_cap_graph_node_match": 143,
   "cap_graph_node_match_ratio": 0.0228,
   "cap_graph_nodes_indexed": 132,
+  "with_deploy_unit_match": 5260,
+  "deploy_unit_match_ratio": 0.8376,
+  "deploy_unit_path_rules": 8,
   "entries_sample": [
+    {
+      "capability_id": "**Action Registry v3**",
+      "file_line": null,
+      "location": "harness/infrastructure/action_contract.py` + `action_registry.py` + `action_store.py` + `entity_lock.py",
+      "cap_graph_node": null,
+      "route": null,
+      "route_file_hit_count": 0,
+      "deploy_unit": {
+        "service": "core",
+        "prefix": "aiPlat-core/",
+        "path": "aiPlat-core/core/harness/infrastructure/action_contract.py"
+      },
+      "span": null,
+      "eval_case": null
+    },
+    {
+      "capability_id": "**ActionExecution（v4.3.1 W7 最小切片）**",
+      "file_line": null,
+      "location": "harness/infrastructure/action_execution.py` + CoreFacade `execute_action`/`lookup_action_execution` + FDE `POST …/actions/execute` / `GET …/actions/executions/lookup",
+      "cap_graph_node": null,
+      "route": null,
+      "route_file_hit_count": 0,
+      "deploy_unit": {
+        "service": "core",
+        "prefix": "aiPlat-core/",
+        "path": "aiPlat-core/core/harness/infrastructure/action_execution.py"
+      },
+      "span": null,
+      "eval_case": null
+    },
     {
       "capability_id": "**Agent Tool（v4.3.1 W6 最小切片）**",
       "file_line": null,
@@ -81,143 +114,86 @@
       ],
       "route": null,
       "route_file_hit_count": 0,
-      "deploy_unit": null,
+      "deploy_unit": {
+        "service": "core",
+        "prefix": "aiPlat-core/",
+        "path": "aiPlat-core/core/apps/tools/knowledge_agent_tools.py"
+      },
       "span": null,
       "eval_case": null
     },
     {
-      "capability_id": "**action.execute（v4.3.1 W6 最小切片）**",
+      "capability_id": "**CC/Codex hooks 协议桥（G6）**",
       "file_line": null,
-      "location": "apps/tools/knowledge_agent_tools.py` → `ActionExecuteTool` + CoreFacade `execute_action",
-      "cap_graph_node": [
-        {
-          "id": "tool:calculator",
-          "type": "tool",
-          "path": "aiPlat-core/core/apps/tools/base.py",
-          "raw_id": "calculator",
-          "match": "path"
-        },
-        {
-          "id": "tool:tool_search",
-          "type": "tool",
-          "path": "aiPlat-core/core/apps/tools/base.py",
-          "raw_id": "tool_search",
-          "match": "path"
-        },
-        {
-          "id": "tool:search",
-          "type": "tool",
-          "path": "aiPlat-core/core/apps/tools/base.py",
-          "raw_id": "search",
-          "match": "path"
-        },
-        {
-          "id": "tool:file_operations",
-          "type": "tool",
-          "path": "aiPlat-core/core/apps/tools/base.py",
-          "raw_id": "file_operations",
-          "match": "path"
-        },
-        {
-          "id": "tool:browser",
-          "type": "tool",
-          "path": "aiPlat-core/core/apps/tools/browser.py",
-          "raw_id": "browser",
-          "match": "path"
-        },
-        {
-          "id": "tool:code",
-          "type": "tool",
-          "path": "aiPlat-core/core/apps/tools/code.py",
-          "raw_id": "code",
-          "match": "path"
-        },
-        {
-          "id": "tool:RetrieveCompactedTool",
-          "type": "tool",
-          "path": "aiPlat-core/core/apps/tools/compact_retrieve.py",
-          "raw_id": "RetrieveCompactedTool",
-          "match": "path"
-        },
-        {
-          "id": "tool:database",
-          "type": "tool",
-          "path": "aiPlat-core/core/apps/tools/database.py",
-          "raw_id": "database",
-          "match": "path"
-        }
-      ],
+      "location": "harness/infrastructure/hooks/cc_bridge.py` + `cc_bridge_rules.py",
+      "cap_graph_node": null,
       "route": null,
       "route_file_hit_count": 0,
-      "deploy_unit": null,
+      "deploy_unit": {
+        "service": "core",
+        "prefix": "aiPlat-core/",
+        "path": "aiPlat-core/core/harness/infrastructure/hooks/cc_bridge.py"
+      },
       "span": null,
       "eval_case": null
     },
     {
-      "capability_id": "**object_set.aggregate（v4.3.1 W6 最小切片）**",
+      "capability_id": "**Confidence Calibration（v4.3.1 W10 最小切片）**",
       "file_line": null,
-      "location": "apps/tools/knowledge_agent_tools.py` → `ObjectSetAggregateTool",
-      "cap_graph_node": [
-        {
-          "id": "tool:calculator",
-          "type": "tool",
-          "path": "aiPlat-core/core/apps/tools/base.py",
-          "raw_id": "calculator",
-          "match": "path"
-        },
-        {
-          "id": "tool:tool_search",
-          "type": "tool",
-          "path": "aiPlat-core/core/apps/tools/base.py",
-          "raw_id": "tool_search",
-          "match": "path"
-        },
-        {
-          "id": "tool:search",
-          "type": "tool",
-          "path": "aiPlat-core/core/apps/tools/base.py",
-          "raw_id": "search",
-          "match": "path"
-        },
-        {
-          "id": "tool:file_operations",
-          "type": "tool",
-          "path": "aiPlat-core/core/apps/tools/base.py",
-          "raw_id": "file_operations",
-          "match": "path"
-        },
-        {
-          "id": "tool:browser",
-          "type": "tool",
-          "path": "aiPlat-core/core/apps/tools/browser.py",
-          "raw_id": "browser",
-          "match": "path"
-        },
-        {
-          "id": "tool:code",
-          "type": "tool",
-          "path": "aiPlat-core/core/apps/tools/code.py",
-          "raw_id": "code",
-          "match": "path"
-        },
-        {
-          "id": "tool:RetrieveCompactedTool",
-          "type": "tool",
-          "path": "aiPlat-core/core/apps/tools/compact_retrieve.py",
-          "raw_id": "RetrieveCompactedTool",
-          "match": "path"
-        },
-        {
-          "id": "tool:database",
-          "type": "tool",
-          "path": "aiPlat-core/core/apps/tools/database.py",
-          "raw_id": "database",
-          "match": "path"
-        }
-      ],
+      "location": "apps/evaluation/confidence_calibration.py` + CoreFacade publish/validate/resolve + FDE `/confidence-calibrations*",
+      "cap_graph_node": null,
       "route": null,
       "route_file_hit_count": 0,
-      "deploy_unit": null,
+      "deploy_unit": {
+        "service": "core",
+        "prefix": "aiPlat-core/",
+        "path": "aiPlat-core/core/apps/evaluation/confidence_calibration.py"
+      },
+      "span": null,
+      "eval_case": null
+    },
+    {
+      "capability_id": "**Conformance Pack（v4.3.1 W10 最小切片）**",
+      "file_line": null,
+      "location": "apps/evaluation/conformance_pack.py` + CoreFacade build/gate + FDE `/conformance-pack*",
+      "cap_graph_node": null,
+      "route": null,
+      "route_file_hit_count": 0,
+      "deploy_unit": {
+        "service": "core",
+        "prefix": "aiPlat-core/",
+        "path": "aiPlat-core/core/apps/evaluation/conformance_pack.py"
+      },
+      "span": null,
+      "eval_case": null
+    },
+    {
+      "capability_id": "**Fact Ledger（v4.3.1 Phase 1）**",
+      "file_line": null,
+      "location": "harness/knowledge_pipeline/fact_ledger.py` + CoreFacade `fact_ledger_query_gateway` + FDE confirm / `GET .../extractions/facts",
+      "cap_graph_node": null,
+      "route": null,
+      "route_file_hit_count": 0,
+      "deploy_unit": {
+        "service": "core",
+        "prefix": "aiPlat-core/",
+        "path": "aiPlat-core/core/harness/knowledge_pipeline/fact_ledger.py"
+      },
+      "span": null,
+      "eval_case": null
+    },
+    {
+      "capability_id": "**Fact State Machine（v4.3.1 W3 / N12）**",
+      "file_line": null,
+      "location": "apps/evaluation/fact_state_machine.py` + FactLedger `put_fact` 硬门/`get_fact` + CoreFacade review/lifecycle/claim/gate + FDE `/fact-state*",
+      "cap_graph_node": null,
+      "route": null,
+      "route_file_hit_count": 0,
+      "deploy_unit": {
+        "service": "core",
+        "prefix": "aiPlat-core/",
+        "path": "aiPlat-core/core/apps/evaluation/fact_state_machine.py"
+      },
       "span": null,
       "eval_case": null
     },
@@ -317,159 +293,79 @@
       "eval_case": null
     },
     {
-      "capability_id": "**跨租户 default tenant 外层签名默认（v4.3.1 N09 K50）**",
-      "file_line": null,
-      "location": "facade/syscalls/memory/ontology_engine/platform → `default_tenant()",
-      "cap_graph_node": [
+      "capability_id": "cancel_job",
+      "file_line": "packages/aiplat-evaluation/app/store/jobs.py::183",
+      "location": "packages/aiplat-evaluation/app/store/jobs.py::183",
+      "cap_graph_node": null,
+      "route": [
         {
-          "id": "workflow:team:default",
-          "type": "workflow",
-          "path": "aiPlat-core/core/workspace_seeds/teams/default.yaml",
-          "raw_id": "default",
-          "match": "token"
+          "method": "DELETE",
+          "path": "/api/core/jobs/{job_id}",
+          "file": "aiPlat-core/core/api/routers/jobs.py",
+          "line": 172
         }
       ],
-      "route": null,
-      "route_file_hit_count": 0,
+      "route_file_hit_count": 13,
       "deploy_unit": null,
       "span": null,
       "eval_case": null
     },
     {
-      "capability_id": "**跨租户 default tenant 运行时回退（v4.3.1 N09 K54）**",
-      "file_line": null,
-      "location": "memory/retrieval/pipeline/agents → `default_tenant()",
-      "cap_graph_node": [
+      "capability_id": "claim_next_job",
+      "file_line": "packages/aiplat-evaluation/app/store/jobs.py::281",
+      "location": "packages/aiplat-evaluation/app/store/jobs.py::281",
+      "cap_graph_node": null,
+      "route": [
         {
-          "id": "workflow:team:default",
-          "type": "workflow",
-          "path": "aiPlat-core/core/workspace_seeds/teams/default.yaml",
-          "raw_id": "default",
-          "match": "token"
+          "method": "POST",
+          "path": "/api/core/jobs/{job_id}/run",
+          "file": "aiPlat-core/core/api/routers/jobs.py",
+          "line": 267
         }
       ],
-      "route": null,
-      "route_file_hit_count": 0,
+      "route_file_hit_count": 13,
       "deploy_unit": null,
       "span": null,
       "eval_case": null
     },
     {
-      "capability_id": "XiaozhuGoldCase",
-      "file_line": "aiPlat-core/core/apps/evaluation/xiaozhu_answer_gold.py::95",
-      "location": "aiPlat-core/core/apps/evaluation/xiaozhu_answer_gold.py::95",
+      "capability_id": "enqueue_job",
+      "file_line": "packages/aiplat-evaluation/app/store/jobs.py::76",
+      "location": "packages/aiplat-evaluation/app/store/jobs.py::76",
       "cap_graph_node": null,
       "route": [
         {
           "method": "GET",
-          "path": "/api/platform/apps/eval/xiaozhu-answer-gold/reports",
+          "path": "/api/core/jobs",
+          "file": "aiPlat-core/core/api/routers/jobs.py",
+          "line": 41
+        },
+        {
+          "method": "POST",
+          "path": "/api/core/jobs",
+          "file": "aiPlat-core/core/api/routers/jobs.py",
+          "line": 56
+        }
+      ],
+      "route_file_hit_count": 13,
+      "deploy_unit": null,
+      "span": null,
+      "eval_case": null
+    },
+    {
+      "capability_id": "run_xiaozhu_answer_gold",
+      "file_line": "packages/aiplat-evaluation/app/worker/runners/xiaozhu_answer_gold.py::13",
+      "location": "packages/aiplat-evaluation/app/worker/runners/xiaozhu_answer_gold.py::13",
+      "cap_graph_node": null,
+      "route": [
+        {
+          "method": "POST",
+          "path": "/api/platform/apps/eval/xiaozhu-answer-gold/evaluate",
           "file": "aiPlat-platform/apps/eval/api/xiaozhu_answer_gold.py",
-          "line": 75
+          "line": 14
         }
       ],
       "route_file_hit_count": 2,
-      "deploy_unit": null,
-      "span": null,
-      "eval_case": null
-    },
-    {
-      "capability_id": "attach_list_retrieve_n21_envelope_route",
-      "file_line": "aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py::318",
-      "location": "aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py::318",
-      "cap_graph_node": null,
-      "route": [
-        {
-          "method": "POST",
-          "path": "/api/platform/apps/query-abstain-citations/graphrag",
-          "file": "aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py",
-          "line": 293
-        },
-        {
-          "method": "POST",
-          "path": "/api/platform/apps/query-abstain-citations/list-shape",
-          "file": "aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py",
-          "line": 317
-        }
-      ],
-      "route_file_hit_count": 11,
-      "deploy_unit": null,
-      "span": null,
-      "eval_case": null
-    },
-    {
-      "capability_id": "enforce_materials_chat_cache_hit_output_route",
-      "file_line": "aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py::272",
-      "location": "aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py::272",
-      "cap_graph_node": null,
-      "route": [
-        {
-          "method": "POST",
-          "path": "/api/platform/apps/query-abstain-citations/materials",
-          "file": "aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py",
-          "line": 232
-        },
-        {
-          "method": "POST",
-          "path": "/api/platform/apps/query-abstain-citations/materials-shortcut",
-          "file": "aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py",
-          "line": 252
-        },
-        {
-          "method": "POST",
-          "path": "/api/platform/apps/query-abstain-citations/materials-cache-hit",
-          "file": "aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py",
-          "line": 271
-        }
-      ],
-      "route_file_hit_count": 11,
-      "deploy_unit": null,
-      "span": null,
-      "eval_case": null
-    },
-    {
-      "capability_id": "enforce_materials_chat_shortcut_output_route",
-      "file_line": "aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py::253",
-      "location": "aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py::253",
-      "cap_graph_node": null,
-      "route": [
-        {
-          "method": "POST",
-          "path": "/api/platform/apps/query-abstain-citations/materials",
-          "file": "aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py",
-          "line": 232
-        },
-        {
-          "method": "POST",
-          "path": "/api/platform/apps/query-abstain-citations/materials-shortcut",
-          "file": "aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py",
-          "line": 252
-        }
-      ],
-      "route_file_hit_count": 11,
-      "deploy_unit": null,
-      "span": null,
-      "eval_case": null
-    },
-    {
-      "capability_id": "session_file_under_root",
-      "file_line": "aiPlat-app/api/rest/routes.py::30",
-      "location": "aiPlat-app/api/rest/routes.py::30",
-      "cap_graph_node": null,
-      "route": [
-        {
-          "method": "GET",
-          "path": "/api/platform/apps/org/goals",
-          "file": "aiPlat-platform/apps/org/api/routes.py",
-          "line": 19
-        },
-        {
-          "method": "POST",
-          "path": "/api/platform/apps/org/goals/{goal_id}/status",
-          "file": "aiPlat-platform/apps/org/api/routes.py",
-          "line": 35
-        }
-      ],
-      "route_file_hit_count": 238,
       "deploy_unit": null,
       "span": null,
       "eval_case": null
@@ -506,29 +402,7 @@
       "deploy_unit": null,
       "span": null,
       "eval_case": null
-    },
-    {
-      "capability_id": "**Action Registry v3**",
-      "file_line": null,
-      "location": "harness/infrastructure/action_contract.py` + `action_registry.py` + `action_store.py` + `entity_lock.py",
-      "cap_graph_node": null,
-      "route": null,
-      "route_file_hit_count": 0,
-      "deploy_unit": null,
-      "span": null,
-      "eval_case": null
-    },
-    {
-      "capability_id": "**Action 审批 bypass 收紧（v4.3.1 N08 partial）**",
-      "file_line": null,
-      "location": "AsyncActionRegistry.execute` + `_approval_reentry_lock_id`；HTTP confirm/assert_inferred 去裸 bypass",
-      "cap_graph_node": null,
-      "route": null,
-      "route_file_hit_count": 0,
-      "deploy_unit": null,
-      "span": null,
-      "eval_case": null
     }
   ],
-  "entries_count": 6273
+  "entries_count": 6280
 }

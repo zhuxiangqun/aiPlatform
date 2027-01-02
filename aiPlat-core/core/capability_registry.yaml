@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5315
+total_capabilities: 5322
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -8296,7 +8296,7 @@ domains:
   knowledge-infrastructure:
     section: "四附"
     section_name: "知识基础设施"
-    caps_count: 38
+    caps_count: 45
     provides:
       - symbol: "ContextBus"
         module: core/harness/knowledge/context_bus.py
@@ -8394,7 +8394,7 @@ domains:
       - symbol: "build_join_map_coverage"
         module: scripts/capabilities_master.py
         type: function
-        signature: "master → join_map v2 coverage; route + offline cap_graph_node"
+        signature: "master → join_map v3 coverage; route + cap_graph_node + deploy_unit"
       - symbol: "load_api_routes_by_file"
         module: scripts/capabilities_master.py
         type: function
@@ -8411,6 +8411,34 @@ domains:
         module: scripts/capabilities_master.py
         type: function
         signature: "cap,nodes → [{id,type,path,raw_id,match}]; path/id match capped"
+      - symbol: "load_deploy_unit_path_rules"
+        module: scripts/capabilities_master.py
+        type: function
+        signature: "path=None → [(prefix,service)]; from deploy-units snapshot"
+      - symbol: "match_deploy_unit_for_capability"
+        module: scripts/capabilities_master.py
+        type: function
+        signature: "cap,path_rules → {service,prefix,path}|None"
+      - symbol: "build_deploy_units_snapshot"
+        module: scripts/deploy_units_snapshot.py
+        type: function
+        signature: "() → {services,path_rules}; A2 D4 offline; not in graph"
+      - symbol: "check_deploy_units_snapshot"
+        module: scripts/deploy_units_snapshot.py
+        type: function
+        signature: "path=None → {ok,expected,actual,added,removed,detail}; arch_guard §99y"
+      - symbol: "write_deploy_units_snapshot"
+        module: scripts/deploy_units_snapshot.py
+        type: function
+        signature: "path=None → Path; regenerate deploy-units.snapshot.json"
+      - symbol: "load_deploy_units_snapshot"
+        module: scripts/deploy_units_snapshot.py
+        type: function
+        signature: "path=None → dict; load committed deploy-units offline contract"
+      - symbol: "match_deploy_unit_for_path"
+        module: scripts/deploy_units_snapshot.py
+        type: function
+        signature: "rel_path,path_rules=None → service|None; longest-prefix first"
       - symbol: "yaml_path"
         module: scripts/capabilities_master.py
         type: function

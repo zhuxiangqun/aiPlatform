@@ -58,17 +58,20 @@ def test_build_capabilities_master_shape(master_mod):
     assert all(c.get("name") != "**总计**" for c in snap["capabilities"])
 
 
-def test_join_map_v2_route_and_cap_graph_node(master_mod):
-    """join_map v2：route 行邻近 + 离线 cap_graph_node 均有命中。"""
+def test_join_map_v3_route_cap_graph_and_deploy_unit(master_mod):
+    """join_map v3：route + cap_graph_node + deploy_unit 均有命中。"""
     master = master_mod.build_capabilities_master()
     join = master_mod.build_join_map_coverage(master)
-    assert join["join_map_version"] == 2
+    assert join["join_map_version"] == 3
     assert join["with_route_line_match"] > 0
     assert join["api_route_files_indexed"] > 0
     assert join["with_cap_graph_node_match"] > 0
     assert join["cap_graph_nodes_indexed"] > 0
+    assert join["with_deploy_unit_match"] > 0
+    assert join["deploy_unit_path_rules"] > 0
     assert any(e.get("route") for e in join["entries_sample"])
     assert any(e.get("cap_graph_node") for e in join["entries_sample"])
+    assert any(e.get("deploy_unit") for e in join["entries_sample"])
     for e in join["entries_sample"]:
         if e.get("route"):
             assert isinstance(e["route"], list)
@@ -78,4 +81,9 @@ def test_join_map_v2_route_and_cap_graph_node(master_mod):
         if e.get("cap_graph_node"):
             assert isinstance(e["cap_graph_node"], list)
             assert "id" in e["cap_graph_node"][0] and "type" in e["cap_graph_node"][0]
+            break
+    for e in join["entries_sample"]:
+        if e.get("deploy_unit"):
+            assert isinstance(e["deploy_unit"], dict)
+            assert e["deploy_unit"].get("service") and e["deploy_unit"].get("path")
             break

@@ -8,7 +8,8 @@
 本切片**不**翻转 md 为 YAML 生成物（auto_sync 仍以 md 为作者面）；YAML 为机读
 主数据与 ID 轴。join_map v1 用 ``api-routes.snapshot.json`` 行邻近回填 ``route``；
 v2 用仓库内 agent/skill/tool/workflow 路径/id 邻近回填 ``cap_graph_node``（不调
-``build_capability_graph``，避免 ``~/.aiplat`` 漂移）。
+``build_capability_graph``，避免 ``~/.aiplat`` 漂移）；v3 用
+``deploy-units.snapshot.json`` 路径前缀回填 ``deploy_unit``。
 
 用法::
 
@@ -34,10 +35,13 @@ API_ROUTES_SNAPSHOT = (
 )
 CAPS_MD = WORKSPACE_ROOT / "AIPLAT_CAPABILITIES.md"
 SCHEMA_VERSION = 1
-JOIN_MAP_VERSION = 2
+JOIN_MAP_VERSION = 3
 ROUTE_LINE_WINDOW = 40
 ROUTE_MATCH_CAP = 8
 CAP_GRAPH_MATCH_CAP = 8
+DEPLOY_UNITS_SNAPSHOT = (
+    WORKSPACE_ROOT / "docs" / "contracts" / "snapshots" / "deploy-units.snapshot.json"
+)
 _ENGINE_AGENTS = WORKSPACE_ROOT / "aiPlat-core" / "core" / "engine" / "agents"
 _ENGINE_SKILLS = WORKSPACE_ROOT / "aiPlat-core" / "core" / "engine" / "skills"
 _SEED_AGENTS = WORKSPACE_ROOT / "aiPlat-core" / "core" / "workspace_seeds" / "agents"
@@ -720,8 +724,77 @@ def match_cap_graph_nodes_for_capability(
     return hits[:CAP_GRAPH_MATCH_CAP]
 
 
+def load_deploy_unit_path_rules(
+    path: Path | None = None,
+) -> List[Tuple[str, str]]:
+    """加载 deploy-units 快照中的 path_prefix→service 规则。
+
+    Args:
+        path: 快照路径；默认 ``deploy-units.snapshot.json``。
+
+    Returns:
+        ``(prefix, service)`` 列表；快照缺失时回退内置规则。
+    """
+    dest = Path(path) if path is not None else DEPLOY_UNITS_SNAPSHOT
+    if dest.is_file():
+        try:
+            data = json.loads(dest.read_text(encoding="utf-8"))
+            rules = data.get("path_rules") if isinstance(data, dict) else None
+            out: List[Tuple[str, str]] = []
+            if isinstance(rules, list):
+                for r in rules:
+                    if not isinstance(r, dict):
+                        continue
+                    pref = str(r.get("prefix") or "")
+                    svc = str(r.get("service") or "")
+                    if pref and svc:
+                        out.append((pref, svc))
+            if out:
+                return out
+        except (OSError, json.JSONDecodeError):
+            pass
+    _scripts_on_path()
+    from deploy_units_snapshot import _PATH_RULES  # noqa: WPS433
+
+    return list(_PATH_RULES)
+
+
+def match_deploy_unit_for_capability(
+    cap: Dict[str, Any],
+    path_rules: List[Tuple[str, str]],
+) -> Optional[Dict[str, Any]]:
+    """为单条能力匹配 deploy_unit（路径前缀）。
+
+    Args:
+        cap: 能力条目。
+        path_rules: ``load_deploy_unit_path_rules`` 结果。
+
+    Returns:
+        ``{service, prefix, path}`` 或 None。
+    """
+    _scripts_on_path()
+    from deploy_units_snapshot import match_deploy_unit_for_path  # noqa: WPS433
+
+    files = _capability_source_files(cap)
+    # location 头部也试一次
+    loc = str(cap.get("location") or "")
+    if "::" in loc:
+        files = [loc.split("::", 1)[0].strip()] + files
+    for f in files:
+        svc = match_deploy_unit_for_path(f, path_rules)
+        if not svc:
+            continue
+        matched_prefix = ""
+        for pref, name in path_rules:
+            if name == svc and (f == pref.rstrip("/") or f.startswith(pref)):
+                matched_prefix = pref
+                break
+        return {"service": svc, "prefix": matched_prefix, "path": f}
+    return None
+
+
 def build_join_map_coverage(master: Dict[str, Any]) -> Dict[str, Any]:
-    """构建 join_map 覆盖率（v2：route + 离线 cap_graph_node；其余列仍预留）。
+    """构建 join_map 覆盖率（v3：route + cap_graph_node + deploy_unit）。
 
     Args:
         master: ``build_capabilities_master`` 结果。
@@ -737,19 +810,24 @@ def build_join_map_coverage(master: Dict[str, Any]) -> Dict[str, Any]:
     n = len(caps)
     by_file = load_api_routes_by_file()
     cap_nodes = load_offline_cap_graph_nodes()
+    path_rules = load_deploy_unit_path_rules()
     with_route = 0
     with_route_file = 0
     with_cap = 0
+    with_deploy = 0
     entries: List[Dict[str, Any]] = []
     for c in caps:
         routes, file_hit = match_routes_for_capability(c, by_file)
         cap_hits = match_cap_graph_nodes_for_capability(c, cap_nodes)
+        deploy = match_deploy_unit_for_capability(c, path_rules)
         if routes:
             with_route += 1
         if file_hit:
             with_route_file += 1
         if cap_hits:
             with_cap += 1
+        if deploy:
+            with_deploy += 1
         entries.append(
             {
                 "capability_id": c["id"],
@@ -758,29 +836,40 @@ def build_join_map_coverage(master: Dict[str, Any]) -> Dict[str, Any]:
                 "cap_graph_node": cap_hits or None,
                 "route": routes or None,
                 "route_file_hit_count": file_hit,
-                "deploy_unit": None,
+                "deploy_unit": deploy,
                 "span": None,
                 "eval_case": None,
             }
         )
-    # 样本优先展示已命中 cap_graph_node / route 的条目，便于人工抽查
-    cap_sample = [e for e in entries if e.get("cap_graph_node")][:10]
-    route_sample = [e for e in entries if e.get("route") and not e.get("cap_graph_node")][:5]
-    miss_sample = [
-        e for e in entries if not e.get("route") and not e.get("cap_graph_node")
+    # 样本优先展示已命中 deploy / cap_graph / route 的条目
+    deploy_sample = [e for e in entries if e.get("deploy_unit")][:8]
+    cap_sample = [
+        e for e in entries if e.get("cap_graph_node") and not e.get("deploy_unit")
     ][:5]
+    route_sample = [
+        e
+        for e in entries
+        if e.get("route") and not e.get("cap_graph_node") and not e.get("deploy_unit")
+    ][:4]
+    miss_sample = [
+        e
+        for e in entries
+        if not e.get("route") and not e.get("cap_graph_node") and not e.get("deploy_unit")
+    ][:3]
     return {
         "schema_version": SCHEMA_VERSION,
         "join_map_version": JOIN_MAP_VERSION,
         "generated_from": (
-            "capabilities.yaml + docs/contracts/snapshots/api-routes.snapshot.json "
-            "+ offline agent/skill/tool/workflow paths"
+            "capabilities.yaml + api-routes.snapshot.json "
+            "+ offline agent/skill/tool/workflow paths "
+            "+ deploy-units.snapshot.json"
         ),
         "note": (
-            "A2 join_map v2: route via api-routes line-proximity; "
-            "cap_graph_node via offline repo agent/skill/tool/workflow paths "
+            "A2 join_map v3: route via api-routes; "
+            "cap_graph_node via offline repo agent/skill/tool/workflow; "
+            "deploy_unit via compose path_prefix rules "
             "(NOT build_capability_graph / NOT ~/.aiplat); "
-            "deploy_unit/span/eval still later; NOT embedded in graph nodes"
+            "span/eval still later; NOT embedded in graph nodes"
         ),
         "capability_count": n,
         "with_file_line": file_line,
@@ -795,7 +884,10 @@ def build_join_map_coverage(master: Dict[str, Any]) -> Dict[str, Any]:
         "with_cap_graph_node_match": with_cap,
         "cap_graph_node_match_ratio": round(with_cap / n, 4) if n else 0.0,
         "cap_graph_nodes_indexed": len(cap_nodes),
-        "entries_sample": cap_sample + route_sample + miss_sample,
+        "with_deploy_unit_match": with_deploy,
+        "deploy_unit_match_ratio": round(with_deploy / n, 4) if n else 0.0,
+        "deploy_unit_path_rules": len(path_rules),
+        "entries_sample": deploy_sample + cap_sample + route_sample + miss_sample,
         "entries_count": len(entries),
     }
 
@@ -969,6 +1061,10 @@ def check_capabilities_master(path: Path | None = None) -> Dict[str, Any]:
                 "with_cap_graph_node_match"
             ),
             "live_with_cap_graph_node_match": live_join.get("with_cap_graph_node_match"),
+            "committed_with_deploy_unit_match": committed_join.get(
+                "with_deploy_unit_match"
+            ),
+            "live_with_deploy_unit_match": live_join.get("with_deploy_unit_match"),
             "join_map_version": committed_join.get("join_map_version"),
         }
         if ok:
@@ -995,6 +1091,15 @@ def check_capabilities_master(path: Path | None = None) -> Dict[str, Any]:
                     "join_map cap_graph_node drift "
                     f"committed={committed_join.get('with_cap_graph_node_match')} "
                     f"live={live_join.get('with_cap_graph_node_match')}"
+                )
+            elif int(committed_join.get("with_deploy_unit_match") or -1) != int(
+                live_join.get("with_deploy_unit_match") or -2
+            ):
+                ok = False
+                detail = (
+                    "join_map deploy_unit drift "
+                    f"committed={committed_join.get('with_deploy_unit_match')} "
+                    f"live={live_join.get('with_deploy_unit_match')}"
                 )
             elif int(committed_join.get("capability_count") or -1) != int(
                 live_join.get("capability_count") or -2
@@ -1047,7 +1152,8 @@ def main(argv: List[str] | None = None) -> int:
             f"wrote {dest} capability_count={snap.get('capability_count')} "
             f"file_line={kinds.get('file_line')} path_only={kinds.get('path_only')} "
             f"join={jdest} with_route_line_match={join_meta.get('with_route_line_match')} "
-            f"with_cap_graph_node_match={join_meta.get('with_cap_graph_node_match')}"
+            f"with_cap_graph_node_match={join_meta.get('with_cap_graph_node_match')} "
+            f"with_deploy_unit_match={join_meta.get('with_deploy_unit_match')}"
         )
         return 0
     if args.print_stats:
@@ -1062,6 +1168,9 @@ def main(argv: List[str] | None = None) -> int:
             "with_cap_graph_node_match": join.get("with_cap_graph_node_match"),
             "cap_graph_nodes_indexed": join.get("cap_graph_nodes_indexed"),
             "cap_graph_node_match_ratio": join.get("cap_graph_node_match_ratio"),
+            "with_deploy_unit_match": join.get("with_deploy_unit_match"),
+            "deploy_unit_path_rules": join.get("deploy_unit_path_rules"),
+            "deploy_unit_match_ratio": join.get("deploy_unit_match_ratio"),
             "join_map_version": join.get("join_map_version"),
         }, ensure_ascii=False, indent=2))
         return 0
