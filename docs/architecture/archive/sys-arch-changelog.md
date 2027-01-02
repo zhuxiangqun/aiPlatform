@@ -10,6 +10,10 @@ purpose: SYS_ARCH changelog 超长条目归档（D2；主文件 keep_head=40）
 
 > 由 `scripts/check_sys_arch_changelog_probes.py --apply-archive` 生成；主文件仅保留最近条目。
 
+> 2026-12-31：质量保证 Phase J——NORM-POLICY-001 / CONTENT-003 / HITL-001 `enforce=guard`（既有 §99k/§99l/§99n STRICT 机械门）；checklist 仅留 GATE-001。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
+
+---
+
 > 2026-12-31：质量保证 Phase I——NORM-API-001 `enforce=guard`（`check_capability_entry_uniqueness` 同签名平行入口 ratchet §99u）+ G3 有第二 human write collaborator 时 `defect_gate_independence` 自动要求非作者 Approve（solo 仍允许自签且不算达标）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 
 ---

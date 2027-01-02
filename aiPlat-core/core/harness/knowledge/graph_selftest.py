@@ -159,6 +159,38 @@ def run_graph_selftest(*, deep: bool = False) -> Dict[str, Any]:
     except Exception as e:
         _add("api_routes_snapshot", "fail", f"{type(e).__name__}: {e}")
 
+    # 6c) A2 D3/CAP-5：能力主数据 YAML 存在（外挂；不进图；漂移由 capabilities_master --check）
+    try:
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[4]
+        master = root / "docs" / "capabilities" / "capabilities.yaml"
+        join = root / "docs" / "capabilities" / "join_map.coverage.json"
+        if not master.is_file():
+            _add("capabilities_master", "fail", f"missing {master}")
+        elif not join.is_file():
+            _add("capabilities_master", "fail", f"missing {join}")
+        else:
+            try:
+                import yaml as _yaml  # type: ignore
+
+                meta = _yaml.safe_load(master.read_text(encoding="utf-8"))
+            except Exception:
+                import json
+
+                meta = json.loads(master.read_text(encoding="utf-8"))
+            n = int((meta or {}).get("capability_count") or 0)
+            if n <= 0:
+                _add("capabilities_master", "fail", "capability_count<=0")
+            else:
+                _add(
+                    "capabilities_master",
+                    "pass",
+                    f"present capability_count={n} (offline; not in graph)",
+                )
+    except Exception as e:
+        _add("capabilities_master", "fail", f"{type(e).__name__}: {e}")
+
     # 7) deep：workflow 定义态 + status 收敛抽样
     if deep:
         try:

@@ -1232,6 +1232,26 @@ else
     fi
 fi
 
+# ── §99w: A2 D3/CAP-5 能力主数据 YAML（不进图谱；默认 STRICT）──
+# 活抽取 vs docs/capabilities/capabilities.yaml；AIPLAT_CAPABILITIES_MASTER_STRICT=0 降 WARNING。
+echo -n "§99w: capabilities master: "
+if [ "${AIPLAT_CAPABILITIES_MASTER_STRICT:-1}" = "0" ]; then
+    if python3 scripts/capabilities_master.py --check >/tmp/aiplat_cap_master.txt 2>&1; then
+        echo "✅"
+    else
+        echo "⚠️ (set AIPLAT_CAPABILITIES_MASTER_STRICT=1 to hard-fail; --write to refresh)"
+        head -15 /tmp/aiplat_cap_master.txt 2>/dev/null | sed 's/^/   /'
+    fi
+else
+    if python3 scripts/capabilities_master.py --check >/tmp/aiplat_cap_master.txt 2>&1; then
+        echo "✅"
+    else
+        echo "❌"
+        FAIL=1
+        head -20 /tmp/aiplat_cap_master.txt 2>/dev/null | sed 's/^/   /'
+    fi
+fi
+
 # ── §73: Capability consumer verification (replaces deprecated caller_verify.sh) ──
 # Phase 2.5 method-level wiring runs in phase_check.sh (method_verify.sh + wiring tests).
 echo -n "§73: capability consumers wired: "

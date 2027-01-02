@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5296
+total_capabilities: 5305
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -8296,7 +8296,7 @@ domains:
   knowledge-infrastructure:
     section: "四附"
     section_name: "知识基础设施"
-    caps_count: 19
+    caps_count: 28
     provides:
       - symbol: "ContextBus"
         module: core/harness/knowledge/context_bus.py
@@ -8355,6 +8355,42 @@ domains:
         module: scripts/api_routes_snapshot.py
         type: function
         signature: "path=None → dict; load committed API routes offline contract"
+      - symbol: "build_capabilities_master"
+        module: scripts/capabilities_master.py
+        type: function
+        signature: "() → {schema_version,capability_count,capabilities}; A2 D3/CAP-5 master; not in graph"
+      - symbol: "check_capabilities_master"
+        module: scripts/capabilities_master.py
+        type: function
+        signature: "path=None → {ok,expected,actual,added,removed,detail}; arch_guard §99w"
+      - symbol: "write_capabilities_master"
+        module: scripts/capabilities_master.py
+        type: function
+        signature: "path=None,join=None → (yaml_path,join_path); regenerate docs/capabilities/"
+      - symbol: "resolve_location"
+        module: scripts/capabilities_master.py
+        type: function
+        signature: "name,loc → (normalized_location, kind); file::line when resolvable"
+      - symbol: "iter_capability_rows"
+        module: scripts/capabilities_master.py
+        type: function
+        signature: "text → [{chapter,name,location,status,note,impl}]; CAPS table rows"
+      - symbol: "build_join_map_coverage"
+        module: scripts/capabilities_master.py
+        type: function
+        signature: "master → coverage report; route/span/eval reserved"
+      - symbol: "yaml_path"
+        module: scripts/capabilities_master.py
+        type: function
+        signature: "path=None → Path; docs/capabilities/capabilities.yaml"
+      - symbol: "join_path"
+        module: scripts/capabilities_master.py
+        type: function
+        signature: "path=None → Path; docs/capabilities/join_map.coverage.json"
+      - symbol: "load_capabilities_master"
+        module: scripts/capabilities_master.py
+        type: function
+        signature: "path=None → dict; load committed capabilities master YAML"
       - symbol: "FileWatcher"
         module: aiPlat-infra/infra/management/file_watcher.py
         type: class
