@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6238
+total_capabilities: 6239
 last_updated: 2027-01-02
 version: "30.22"
 auto_sync: true
@@ -1895,6 +1895,7 @@ scan_hash: 8f9548ec24f4
 | GraphSyncHandler | `core/harness/knowledge/graph_sync.py` | ✅ | RESOURCE_MUTATED 防抖清两图缓存；订 Resource EventBus；server lifespan start/stop（A1 P0）；`AIPLAT_GRAPH_SYNC=0` 可跳过 wire；生成物适用：已接线 | 已合入 |
 | graph_sync_enabled | `core/harness/knowledge/graph_sync.py` | ✅ | A1 GOV：`AIPLAT_GRAPH_SYNC` kill switch（0/false/off/no→关）；生成物适用：已接线 | 已合入 |
 | graph_memory_ttl_seconds | `core/harness/knowledge/graph_sync.py` | ✅ | CG-6/`AIPLAT_GRAPH_TTL`（默认 60s；≤0 关 early-hit）；cap/code 读路径共用；生成物适用：已接线 | 已合入 |
+| graph_selftest | `harness/knowledge/graph_selftest.py` | ✅ | A1 GOV 三图谱同步自检模块（`run_graph_selftest`）；诊断浅检已挂；**不**宣称实现全景；生成物适用：已接线 | 已合入 |
 | run_graph_selftest | `core/harness/knowledge/graph_selftest.py` | ✅ | A1 GOV 三图谱同步自检雏形（kill switch/EventBus 边界/clear 不删库/status/扩根/TTL；deep 可选 workflow）；诊断 `_check_capability` 浅检；**不**宣称实现全景；生成物适用：已接线 | 已合入 |
 | is_code_file | `core/harness/knowledge/code_graph.py` | ✅ | 代码图谱增量扩展名闸门；全类型（非仅 py）（A1 P0 DEF-02）；生成物适用：已接线 | 已合入 |
 | default_roots | `core/harness/knowledge/code_graph.py` | ✅ | 代码图扫描根；CG-7 默认含 packages/scripts/aiplat-sdk/aiplat-vscode；`AIPLAT_CODE_GRAPH_ROOTS` 整表覆盖；生成物适用：已接线 | 已合入 |
@@ -4261,7 +4262,7 @@ scan_hash: 8f9548ec24f4
 | 记忆子系统 | 40 | 55 | 1 | 96 |
 | 知识引擎（本体） | 291 | 641 | 25 | 957 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
-| 知识基础设施 | 41 | 0 | 63 | 104 |
+| 知识基础设施 | 42 | 0 | 63 | 105 |
 | Agent 系统 | 252 | 913 | 2 | 1167 |
 | Skill 系统 | 202 | 114 | 47 | 363 |
 | 安全与治理 | 156 | 75 | 36 | 267 |
@@ -4302,10 +4303,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2935** | **3009** | **294** | **6238** |
+| **总计** | **2936** | **3009** | **294** | **6239** |
 
-> 人工确认占比：**2935/6238 = 47.1%**（回执 3009 + 待确认 294 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2935** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2936/6239 = 47.1%**（回执 3009 + 待确认 294 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2936** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。
