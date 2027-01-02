@@ -19537,6 +19537,8 @@ from core.harness.utils.async_utils import _run_coro_blocking  # v2.5
 from core.harness.knowledge.domain_router import DomainRouter  # v2.5
 from core.apps.evaluation.capability_health import capability_health_report  # v2.5 — canonical re-export
 from core.harness.knowledge.capability_graph import build_capability_graph  # v2.5 — canonical re-export
+from core.harness.knowledge.graph_selftest import run_graph_selftest  # A1 GOV selftest
+from core.harness.knowledge.graph_sync import graph_sync_enabled, graph_memory_ttl_seconds  # A1 GOV / CG-6
 from core.harness.syscalls.retrieval import sys_knowledge_retrieve  # v2.5
 from core.harness.knowledge.doc_compressor import get_model_max_completion  # v2.5
 from core.management.workflow_manager import WorkflowManager  # v2.5  # noqa: boundary — CoreFacade canonical re-export

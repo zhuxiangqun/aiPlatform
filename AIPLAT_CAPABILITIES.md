@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6236
+total_capabilities: 6238
 last_updated: 2027-01-02
 version: "30.22"
 auto_sync: true
@@ -1892,8 +1892,10 @@ scan_hash: 8f9548ec24f4
 | build_capability_graph | `core/harness/knowledge/capability_graph.py` | ✅ | 能力图谱构建入口；mtime 增量；`clear_capability_cache` 只清内存不删库（A1 P0 DEF-01/07）；CG-6/`AIPLAT_GRAPH_TTL` 内存 early-hit（DEF-08）；CAP-2 workflow 定义态索引（枚举失败 `None`→强制重建，防假绿）；生成物适用：已接线 | 已合入 |
 | normalize_capability_status | `core/harness/knowledge/capability_graph.py` | ✅ | CAP-2/LW-1：status 收敛为 enabled/disabled/deprecated/unknown；MCP reachable 等别名收敛；生成物适用：已接线 | 已合入 |
 | FileWatcher | `aiPlat-infra/infra/management/file_watcher.py` | ✅ | 目录前缀匹配 + created/deleted/moved + 递归轮询；start 后仍可 watch（A1 P0 DEF-06）；生成物适用：已接线 | 已合入 |
-| GraphSyncHandler | `core/harness/knowledge/graph_sync.py` | ✅ | RESOURCE_MUTATED 防抖清两图缓存；订 Resource EventBus；server lifespan start/stop（A1 P0）；生成物适用：已接线 | 已合入 |
+| GraphSyncHandler | `core/harness/knowledge/graph_sync.py` | ✅ | RESOURCE_MUTATED 防抖清两图缓存；订 Resource EventBus；server lifespan start/stop（A1 P0）；`AIPLAT_GRAPH_SYNC=0` 可跳过 wire；生成物适用：已接线 | 已合入 |
+| graph_sync_enabled | `core/harness/knowledge/graph_sync.py` | ✅ | A1 GOV：`AIPLAT_GRAPH_SYNC` kill switch（0/false/off/no→关）；生成物适用：已接线 | 已合入 |
 | graph_memory_ttl_seconds | `core/harness/knowledge/graph_sync.py` | ✅ | CG-6/`AIPLAT_GRAPH_TTL`（默认 60s；≤0 关 early-hit）；cap/code 读路径共用；生成物适用：已接线 | 已合入 |
+| run_graph_selftest | `core/harness/knowledge/graph_selftest.py` | ✅ | A1 GOV 三图谱同步自检雏形（kill switch/EventBus 边界/clear 不删库/status/扩根/TTL；deep 可选 workflow）；诊断 `_check_capability` 浅检；**不**宣称实现全景；生成物适用：已接线 | 已合入 |
 | is_code_file | `core/harness/knowledge/code_graph.py` | ✅ | 代码图谱增量扩展名闸门；全类型（非仅 py）（A1 P0 DEF-02）；生成物适用：已接线 | 已合入 |
 | default_roots | `core/harness/knowledge/code_graph.py` | ✅ | 代码图扫描根；CG-7 默认含 packages/scripts/aiplat-sdk/aiplat-vscode；`AIPLAT_CODE_GRAPH_ROOTS` 整表覆盖；生成物适用：已接线 | 已合入 |
 | cross_domain_bridge | `harness/knowledge/cross_domain_bridge.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -1962,7 +1964,7 @@ scan_hash: 8f9548ec24f4
 | auto_garden | `apps/evaluation/auto_garden.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | SemanticEmbedder | harness/knowledge/embedder.py | ✅ | 文本→向量，via InfraEmbeddingAdapter | 已合入 |
 | DB Abstraction | harness/knowledge/db.py | ✅ | 知识库数据库抽象层 | 已合入 |
-| graph_sync | harness/knowledge/graph_sync.py | ✅ | RESOURCE_MUTATED → 防抖清两图缓存；A1 P0 订 Resource EventBus（observability.events）并 warning 接线失败；server lifespan await start/stop；CG-6 `graph_memory_ttl_seconds`；生成物适用：已接线 | 已合入 |
+| graph_sync | harness/knowledge/graph_sync.py | ✅ | RESOURCE_MUTATED → 防抖清两图缓存；A1 P0 订 Resource EventBus（observability.events）并 warning 接线失败；server lifespan await start/stop；CG-6 TTL；`AIPLAT_GRAPH_SYNC` kill switch；生成物适用：已接线 | 已合入 |
 | Graph Module | harness/knowledge/graph.py | ✅ | 知识图基础结构 | 已合入 |
 | RepoMap | apps/evaluation/repo_map.py | ✅ | 仓库结构映射；harness 经 CoreFacade（F2 45→19） | 已合入 |
 | Wiki FTS5 | harness/knowledge/wiki_fts.py | ✅ | FTS5 全文检索 | 已合入 |
@@ -4259,7 +4261,7 @@ scan_hash: 8f9548ec24f4
 | 记忆子系统 | 40 | 55 | 1 | 96 |
 | 知识引擎（本体） | 291 | 641 | 25 | 957 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
-| 知识基础设施 | 39 | 0 | 63 | 102 |
+| 知识基础设施 | 41 | 0 | 63 | 104 |
 | Agent 系统 | 252 | 913 | 2 | 1167 |
 | Skill 系统 | 202 | 114 | 47 | 363 |
 | 安全与治理 | 156 | 75 | 36 | 267 |
@@ -4300,10 +4302,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2933** | **3009** | **294** | **6236** |
+| **总计** | **2935** | **3009** | **294** | **6238** |
 
-> 人工确认占比：**2933/6236 = 47.0%**（回执 3009 + 待确认 294 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2933** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2935/6238 = 47.1%**（回执 3009 + 待确认 294 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2935** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。

@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2027-01-02：质量保证 A1 GOV graph_selftest——`run_graph_selftest` 机制探针（EventBus 边界/clear 不删库/status/扩根/TTL；deep 可选 workflow）；`AIPLAT_GRAPH_SYNC` kill switch；诊断 `_check_capability` 挂浅检；**不**宣称实现全景。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-02：质量保证 A1 CAP-2 harden——`_expected_workflow_def_ids` 枚举失败返回 `None`（≠ 空集）并强制全量重建，防「未知当空」假绿。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-02：质量保证 A1 CAP-2 capability_graph workflow/status——`_scan_workflows` 索引 teams YAML + workflow_templates（ExecutionStore `_active` 仅补充）；`normalize_capability_status` 四态 + `isolated`（LW-1）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-02：质量保证 A1 CG-7 code_graph 覆盖扩根——`default_roots` 默认加入 `packages`/`scripts`/`aiplat-sdk`/`aiplat-vscode`（可 `AIPLAT_CODE_GRAPH_ROOTS` 整表覆盖）；`should_skip` 仍排除 node_modules。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
@@ -58,7 +59,6 @@ review_cycle: 90d
 > 2026-12-31：质量保证 clause-sync——计划/G3 表述/`gaps` status/GATE 去伪 `§99*`/norm 挂 docs source；平行入口去同名（playbook/hooks/gold reports/wiki reject/smoke transport）；`quality_guarantee_baseline_debt.yaml` 台账。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 Phase J——NORM-POLICY-001 / CONTENT-003 / HITL-001 `enforce=guard`（既有 §99k/§99l/§99n STRICT 机械门）；checklist 仅留 GATE-001。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 Phase I——NORM-API-001 `enforce=guard`（`check_capability_entry_uniqueness` 同签名平行入口 ratchet §99u）+ G3 有第二 human write collaborator 时 `defect_gate_independence` 自动要求非作者 Approve（solo 仍允许自签且不算达标）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
-> 2026-12-30：工厂 `factory_*` purpose 别名进既有 `code_gen`（`best_model_for_purpose` / `_resolve_llm_purpose`，禁止平行 `purpose_profiles`）；内核去掉中文角色展示表（NORM-KERNEL-001）；learning LLM 模板迁 `apps/learning/prompts`；core `/workbench/fde-dashboard` 经 CoreFacade `dispatch("fde_dashboard")`，禁止 `from apps.fde`。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 
 ---

@@ -648,17 +648,35 @@ async def _check_code_intel():
 
 
 async def _check_capability():
-    """能力图谱 — 委托 CapabilityGraph 构建检查。stale 时返回缓存并标注，不宣称已同步。"""
+    """能力图谱 — 委托 CapabilityGraph 构建检查。stale 时返回缓存并标注，不宣称已同步。
+
+    附带 A1 GOV ``run_graph_selftest`` 浅检（不含 deep 全量建图）。
+    """
     try:
-        from core.api.core_facade import build_capability_graph
+        from core.api.core_facade import build_capability_graph, run_graph_selftest
         r = build_capability_graph()
         stale = bool(getattr(r, "stale", False))
         reason = str(getattr(r, "stale_reason", "") or "")
         detail = f"{len(r.nodes)} nodes"
+        gov = {}
+        try:
+            gov = run_graph_selftest(deep=False)
+            detail = f"{detail}; gov={gov.get('summary', '')}"
+        except Exception:
+            logging.debug("capability gov selftest skipped", exc_info=True)
         if stale:
-            detail = f"{len(r.nodes)} nodes (stale={reason or True}; not claiming synced)"
-            return {"status": "warn", "score": 70, "detail": detail, "stale": True, "stale_reason": reason}
-        return {"status": "pass", "score": 100, "detail": detail, "stale": False}
+            detail = f"{len(r.nodes)} nodes (stale={reason or True}; not claiming synced); gov={gov.get('summary', '')}"
+            return {
+                "status": "warn",
+                "score": 70,
+                "detail": detail,
+                "stale": True,
+                "stale_reason": reason,
+                "gov": gov,
+            }
+        status = "pass" if gov.get("ok", True) else "warn"
+        score = 100 if status == "pass" else 70
+        return {"status": status, "score": score, "detail": detail, "stale": False, "gov": gov}
     except Exception:
         return {"status": "warn", "score": 0, "detail": "capability graph unavailable"}
 

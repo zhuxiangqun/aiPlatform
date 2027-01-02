@@ -36,6 +36,19 @@ def graph_memory_ttl_seconds() -> float:
         return _DEFAULT_GRAPH_TTL
 
 
+def graph_sync_enabled() -> bool:
+    """Resource EventBus → 图谱失效是否启用（``AIPLAT_GRAPH_SYNC``）。
+
+    为什么：改善方案要求每条 FIX 可单独回退；``0/false/off/no`` 跳过
+    ``GraphSyncHandler.wire``，不订 ``RESOURCE_MUTATED``。
+
+    Returns:
+        默认 True；显式关闭时为 False。
+    """
+    raw = (os.getenv("AIPLAT_GRAPH_SYNC") or "1").strip().lower()
+    return raw not in ("0", "false", "off", "no")
+
+
 class GraphSyncHandler:
     """Centralized handler for resource mutation → graph cache invalidation."""
 
@@ -82,7 +95,11 @@ class GraphSyncHandler:
 
         与 observation.event_bus（per-run syscall 总线）同名不同物；须先
         ``await EventBus.get_instance().start()`` 才有 dispatch。
+        ``AIPLAT_GRAPH_SYNC=0`` 时跳过订阅（可回退）。
         """
+        if not graph_sync_enabled():
+            _log.info("GraphSyncHandler skipped (AIPLAT_GRAPH_SYNC=0)")
+            return
         try:
             from core.harness.observability.events import EventBus, EventType
             bus = EventBus.get_instance()
