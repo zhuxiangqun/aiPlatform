@@ -280,6 +280,41 @@ def run_graph_selftest(*, deep: bool = False) -> Dict[str, Any]:
     except Exception as e:
         _add("eval_cases_snapshot", "fail", f"{type(e).__name__}: {e}")
 
+    # 6b5) A2 D4：span-surfaces 快照存在（外挂；漂移由 span_surfaces_snapshot --check）
+    try:
+        from pathlib import Path
+
+        snap = (
+            Path(__file__).resolve().parents[4]
+            / "docs"
+            / "contracts"
+            / "snapshots"
+            / "span-surfaces.snapshot.json"
+        )
+        if not snap.is_file():
+            _add("span_surfaces_snapshot", "fail", f"missing {snap}")
+        else:
+            import json
+
+            meta = json.loads(snap.read_text(encoding="utf-8"))
+            n = int(meta.get("surface_count") or 0)
+            rules = meta.get("path_rules") if isinstance(meta, dict) else None
+            if n <= 0 or not isinstance(rules, list) or not rules:
+                _add(
+                    "span_surfaces_snapshot",
+                    "fail",
+                    "surface_count<=0 or empty path_rules",
+                )
+            else:
+                _add(
+                    "span_surfaces_snapshot",
+                    "pass",
+                    f"present surfaces={n} path_rules={len(rules)} "
+                    f"(offline TraceGate/OTEL; not in graph)",
+                )
+    except Exception as e:
+        _add("span_surfaces_snapshot", "fail", f"{type(e).__name__}: {e}")
+
     # 6c) A2 D3/CAP-5：能力主数据 YAML 存在（外挂；不进图；漂移由 capabilities_master --check）
     try:
         from pathlib import Path
@@ -307,33 +342,40 @@ def run_graph_selftest(*, deep: bool = False) -> Dict[str, Any]:
             cap_hits = int((join_meta or {}).get("with_cap_graph_node_match") or 0)
             deploy_hits = int((join_meta or {}).get("with_deploy_unit_match") or 0)
             eval_hits = int((join_meta or {}).get("with_eval_case_match") or 0)
+            span_hits = int((join_meta or {}).get("with_span_match") or 0)
             if n <= 0:
                 _add("capabilities_master", "fail", "capability_count<=0")
-            elif jver < 4:
-                _add("capabilities_master", "fail", f"join_map_version={jver} (<4)")
+            elif jver < 5:
+                _add("capabilities_master", "fail", f"join_map_version={jver} (<5)")
             elif route_hits <= 0:
                 _add(
                     "capabilities_master",
                     "fail",
-                    "with_route_line_match<=0 (join_map v4 expected)",
+                    "with_route_line_match<=0 (join_map v5 expected)",
                 )
             elif cap_hits <= 0:
                 _add(
                     "capabilities_master",
                     "fail",
-                    "with_cap_graph_node_match<=0 (join_map v4 expected)",
+                    "with_cap_graph_node_match<=0 (join_map v5 expected)",
                 )
             elif deploy_hits <= 0:
                 _add(
                     "capabilities_master",
                     "fail",
-                    "with_deploy_unit_match<=0 (join_map v4 expected)",
+                    "with_deploy_unit_match<=0 (join_map v5 expected)",
                 )
             elif eval_hits <= 0:
                 _add(
                     "capabilities_master",
                     "fail",
-                    "with_eval_case_match<=0 (join_map v4 expected)",
+                    "with_eval_case_match<=0 (join_map v5 expected)",
+                )
+            elif span_hits <= 0:
+                _add(
+                    "capabilities_master",
+                    "fail",
+                    "with_span_match<=0 (join_map v5 expected)",
                 )
             else:
                 _add(
@@ -341,7 +383,7 @@ def run_graph_selftest(*, deep: bool = False) -> Dict[str, Any]:
                     "pass",
                     f"present capability_count={n} join_v{jver} "
                     f"route_line={route_hits} cap_graph={cap_hits} "
-                    f"deploy={deploy_hits} eval={eval_hits} "
+                    f"deploy={deploy_hits} eval={eval_hits} span={span_hits} "
                     f"(offline; not in graph)",
                 )
     except Exception as e:

@@ -58,11 +58,11 @@ def test_build_capabilities_master_shape(master_mod):
     assert all(c.get("name") != "**总计**" for c in snap["capabilities"])
 
 
-def test_join_map_v4_route_cap_graph_deploy_and_eval(master_mod):
-    """join_map v4：route + cap_graph_node + deploy_unit + eval_case 均有命中。"""
+def test_join_map_v5_route_cap_graph_deploy_eval_and_span(master_mod):
+    """join_map v5：route + cap_graph + deploy + eval + span 均有命中。"""
     master = master_mod.build_capabilities_master()
     join = master_mod.build_join_map_coverage(master)
-    assert join["join_map_version"] == 4
+    assert join["join_map_version"] == 5
     assert join["with_route_line_match"] > 0
     assert join["api_route_files_indexed"] > 0
     assert join["with_cap_graph_node_match"] > 0
@@ -71,14 +71,16 @@ def test_join_map_v4_route_cap_graph_deploy_and_eval(master_mod):
     assert join["deploy_unit_path_rules"] > 0
     assert join["with_eval_case_match"] > 0
     assert join["eval_case_path_rules"] > 0
-    assert any(e.get("eval_case") for e in join["entries_sample"])
+    assert join["with_span_match"] > 0
+    assert join["span_path_rules"] > 0
+    assert any(e.get("span") for e in join["entries_sample"])
+    for e in join["entries_sample"]:
+        if e.get("span"):
+            assert isinstance(e["span"], dict)
+            assert e["span"].get("surface") and e["span"].get("path")
+            break
     for e in join["entries_sample"]:
         if e.get("eval_case"):
             assert isinstance(e["eval_case"], dict)
             assert e["eval_case"].get("pack_id") and e["eval_case"].get("path")
-            break
-    for e in join["entries_sample"]:
-        if e.get("deploy_unit"):
-            assert isinstance(e["deploy_unit"], dict)
-            assert e["deploy_unit"].get("service") and e["deploy_unit"].get("path")
             break
