@@ -1,9 +1,9 @@
 schema_version: 1
 generated_from: AIPLAT_CAPABILITIES.md(+receipts via capabilities_ledger.load_capabilities_text)
 note: A2 D3/CAP-5 capability master data; NOT embedded in graph nodes; md still authoring SSOT this slice
-capability_count: 6262
+capability_count: 6264
 location_kind_counts:
-  file_line: 3549
+  file_line: 3551
   symbol: 0
   path_only: 2684
   missing: 29
@@ -29285,7 +29285,7 @@ capabilities:
 - id: build_capabilities_master
   name: build_capabilities_master
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::220
+  location: scripts/capabilities_master.py::231
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29304,11 +29304,11 @@ capabilities:
 - id: build_join_map_coverage
   name: build_join_map_coverage
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::268
+  location: scripts/capabilities_master.py::431
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
-  note: A2 D3：join_map 覆盖率初版（route/span 预留）；生成物适用：不适用（工程横切）
+  note: A2 join_map v1：行邻近回填 `route`（源=api-routes 快照）；`cap_graph_node`/span 仍预留；生成物适用：不适用（工程横切）
   impl: 本批
 - id: candidate_pool
   name: candidate_pool
@@ -29349,7 +29349,7 @@ capabilities:
 - id: check_capabilities_master
   name: check_capabilities_master
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::424
+  location: scripts/capabilities_master.py::609
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29512,7 +29512,7 @@ capabilities:
 - id: iter_capability_rows
   name: iter_capability_rows
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::156
+  location: scripts/capabilities_master.py::167
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29521,7 +29521,7 @@ capabilities:
 - id: join_path
   name: join_path
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::319
+  location: scripts/capabilities_master.py::504
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29635,6 +29635,15 @@ capabilities:
   status: ⚠️
   note: 自动登记·待确认章节与接线（非已认证）
   impl: 待确认
+- id: load_api_routes_by_file
+  name: load_api_routes_by_file
+  chapter: 四附、知识基础设施（Knowledge）
+  location: scripts/capabilities_master.py::279
+  location_raw: scripts/capabilities_master.py
+  location_kind: file_line
+  status: ✅
+  note: A2 join_map：按文件索引已提交 api-routes 快照；生成物适用：不适用（工程横切）
+  impl: 本批
 - id: load_api_routes_snapshot
   name: load_api_routes_snapshot
   chapter: 四附、知识基础设施（Knowledge）
@@ -29647,7 +29656,7 @@ capabilities:
 - id: load_capabilities_master
   name: load_capabilities_master
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::384
+  location: scripts/capabilities_master.py::569
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29662,6 +29671,15 @@ capabilities:
   status: ⚠️
   note: 自动登记·待确认章节与接线（非已认证）
   impl: 待确认
+- id: match_routes_for_capability
+  name: match_routes_for_capability
+  chapter: 四附、知识基础设施（Knowledge）
+  location: scripts/capabilities_master.py::373
+  location_raw: scripts/capabilities_master.py
+  location_kind: file_line
+  status: ✅
+  note: A2 join_map：能力×路由行邻近匹配（窗口/截断）；生成物适用：不适用（工程横切）
+  impl: 本批
 - id: metric_engine
   name: metric_engine
   chapter: 四附、知识基础设施（Knowledge）
@@ -29836,7 +29854,7 @@ capabilities:
 - id: resolve_location
   name: resolve_location
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::96
+  location: scripts/capabilities_master.py::107
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -30025,7 +30043,7 @@ capabilities:
 - id: write_capabilities_master
   name: write_capabilities_master
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::358
+  location: scripts/capabilities_master.py::543
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -30034,7 +30052,7 @@ capabilities:
 - id: yaml_path
   name: yaml_path
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::310
+  location: scripts/capabilities_master.py::495
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅

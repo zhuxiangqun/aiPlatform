@@ -56,3 +56,18 @@ def test_build_capabilities_master_shape(master_mod):
     # 统计章 / AUTO-STATS 不得进主数据
     assert all(c.get("chapter") != "统计" for c in snap["capabilities"])
     assert all(c.get("name") != "**总计**" for c in snap["capabilities"])
+
+
+def test_join_map_v1_route_line_match(master_mod):
+    """join_map v1：至少有一部分能力命中行邻近 route，且样本含 route 字段。"""
+    master = master_mod.build_capabilities_master()
+    join = master_mod.build_join_map_coverage(master)
+    assert join["join_map_version"] == 1
+    assert join["with_route_line_match"] > 0
+    assert join["api_route_files_indexed"] > 0
+    assert any(e.get("route") for e in join["entries_sample"])
+    for e in join["entries_sample"]:
+        if e.get("route"):
+            assert isinstance(e["route"], list)
+            assert "method" in e["route"][0] and "path" in e["route"][0]
+            break

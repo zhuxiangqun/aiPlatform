@@ -6,7 +6,7 @@
 ``docs/capabilities/capabilities.yaml``，并输出 ``join_map`` 覆盖率初版。
 
 本切片**不**翻转 md 为 YAML 生成物（auto_sync 仍以 md 为作者面）；YAML 为机读
-主数据与 ID 轴初版。后续可再做 md←yaml。
+主数据与 ID 轴。join_map v1 用 ``api-routes.snapshot.json`` 行邻近回填 ``route``。
 
 用法::
 
@@ -27,8 +27,14 @@ from typing import Any, Dict, List, Optional, Tuple
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_YAML = WORKSPACE_ROOT / "docs" / "capabilities" / "capabilities.yaml"
 DEFAULT_JOIN = WORKSPACE_ROOT / "docs" / "capabilities" / "join_map.coverage.json"
+API_ROUTES_SNAPSHOT = (
+    WORKSPACE_ROOT / "docs" / "contracts" / "snapshots" / "api-routes.snapshot.json"
+)
 CAPS_MD = WORKSPACE_ROOT / "AIPLAT_CAPABILITIES.md"
 SCHEMA_VERSION = 1
+JOIN_MAP_VERSION = 1
+ROUTE_LINE_WINDOW = 40
+ROUTE_MATCH_CAP = 8
 
 _DEF_RE_CACHE: Dict[str, re.Pattern[str]] = {}
 _FILE_TEXT_CACHE: Dict[str, Optional[str]] = {}
@@ -47,9 +53,14 @@ def _candidate_paths(loc: str) -> List[Path]:
         loc: 已去反引号的位置列（可含 ``::line``）。
     """
     raw = (loc or "").strip().split("::", 1)[0].strip()
-    if raw.startswith("symbol://"):
+    if not raw or raw.startswith("symbol://"):
         return []
-    p = raw.split()[0].strip().lstrip("/")
+    parts = raw.split()
+    if not parts:
+        return []
+    p = parts[0].strip().lstrip("/")
+    if not p:
+        return []
     cands: List[str] = [p]
     if p.startswith("harness/"):
         cands.extend([f"aiPlat-core/core/{p}", f"core/{p}"])
@@ -265,14 +276,166 @@ def build_capabilities_master() -> Dict[str, Any]:
     }
 
 
+def load_api_routes_by_file(path: Path | None = None) -> Dict[str, List[Dict[str, Any]]]:
+    """加载已提交 API 路由快照并按文件索引。
+
+    Args:
+        path: 快照路径；默认 ``docs/contracts/snapshots/api-routes.snapshot.json``。
+
+    Returns:
+        ``file → [{method,path,line}, ...]``（按 line 升序）。空快照返回 ``{}``。
+    """
+    dest = Path(path) if path is not None else API_ROUTES_SNAPSHOT
+    if not dest.is_file():
+        return {}
+    try:
+        data = json.loads(dest.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    routes = data.get("routes") if isinstance(data, dict) else None
+    if not isinstance(routes, list):
+        return {}
+    by_file: Dict[str, List[Dict[str, Any]]] = {}
+    for r in routes:
+        if not isinstance(r, dict):
+            continue
+        f = str(r.get("file") or "").strip()
+        if not f:
+            continue
+        by_file.setdefault(f, []).append(
+            {
+                "method": str(r.get("method") or ""),
+                "path": str(r.get("path") or ""),
+                "line": int(r.get("line") or 0),
+                "file": f,
+            }
+        )
+    for f in by_file:
+        by_file[f].sort(key=lambda x: x["line"])
+    return by_file
+
+
+def _capability_source_files(cap: Dict[str, Any]) -> List[str]:
+    """解析能力条目可能对应的仓库相对路径。
+
+    Args:
+        cap: 主数据中的单条 capability。
+
+    Returns:
+        去重后的相对路径列表。
+    """
+    out: List[str] = []
+    seen: set[str] = set()
+    loc = str(cap.get("location") or "")
+    raw = str(cap.get("location_raw") or loc).strip()
+    if cap.get("location_kind") == "file_line" and "::" in loc:
+        head = loc.split("::", 1)[0].strip()
+        if head and head not in seen:
+            seen.add(head)
+            out.append(head)
+    if raw:
+        for p in _candidate_paths(raw):
+            try:
+                rel = p.relative_to(WORKSPACE_ROOT).as_posix()
+            except ValueError:
+                rel = p.as_posix()
+            if rel not in seen:
+                seen.add(rel)
+                out.append(rel)
+        for token in re.findall(r"([\w./-]+\.py)", raw):
+            name = Path(token).name
+            for pref in (
+                token,
+                f"aiPlat-core/{token}",
+                f"aiPlat-core/core/{token}",
+                f"aiPlat-platform/{token}",
+                f"aiPlat-infra/{token}",
+                f"aiPlat-management/{token}",
+            ):
+                if pref not in seen and (WORKSPACE_ROOT / pref).is_file():
+                    seen.add(pref)
+                    out.append(pref)
+            # basename soft：仅当唯一命中仓库内同名 .py 时不在此展开（避免误连）；
+            # 路由回填只认 by_file 键，下面 match 再按 basename 扫索引。
+            _ = name
+    return out
+
+
+def _parse_location_line(loc: str) -> Optional[int]:
+    if "::" not in (loc or ""):
+        return None
+    right = loc.split("::", 1)[1].strip()
+    if right.isdigit():
+        return int(right)
+    return None
+
+
+def match_routes_for_capability(
+    cap: Dict[str, Any],
+    by_file: Dict[str, List[Dict[str, Any]]],
+) -> Tuple[List[Dict[str, Any]], int]:
+    """为单条能力匹配 API 路由（行邻近优先）。
+
+    Args:
+        cap: 能力条目。
+        by_file: ``load_api_routes_by_file`` 索引。
+
+    Returns:
+        ``(route_matches, route_file_hit_count)``；matches 已截断到 ``ROUTE_MATCH_CAP``。
+    """
+    if not by_file:
+        return [], 0
+    files = _capability_source_files(cap)
+    # basename 扩展：位置列提到的 *.py 名若在路由索引中
+    raw = str(cap.get("location_raw") or cap.get("location") or "")
+    basenames = {Path(t).name for t in re.findall(r"([\w./-]+\.py)", raw)}
+    if basenames:
+        for f in list(by_file.keys()):
+            if Path(f).name in basenames and f not in files:
+                files.append(f)
+
+    file_hit = 0
+    line_matches: List[Dict[str, Any]] = []
+    line_no = _parse_location_line(str(cap.get("location") or ""))
+    for f in files:
+        routes = by_file.get(f) or []
+        if not routes:
+            continue
+        file_hit += len(routes)
+        if line_no is None:
+            continue
+        for r in routes:
+            rl = int(r.get("line") or 0)
+            # 为什么：装饰器行通常在 def 之上；允许小幅落在 def 后（嵌套/多装饰器）
+            if rl - 5 <= line_no <= rl + ROUTE_LINE_WINDOW:
+                line_matches.append(
+                    {
+                        "method": r["method"],
+                        "path": r["path"],
+                        "file": r["file"],
+                        "line": rl,
+                    }
+                )
+    # 去重保持顺序
+    seen_keys: set[Tuple[str, str, str, int]] = set()
+    uniq: List[Dict[str, Any]] = []
+    for r in line_matches:
+        key = (r["method"], r["path"], r["file"], r["line"])
+        if key in seen_keys:
+            continue
+        seen_keys.add(key)
+        uniq.append(r)
+    return uniq[:ROUTE_MATCH_CAP], file_hit
+
+
 def build_join_map_coverage(master: Dict[str, Any]) -> Dict[str, Any]:
-    """构建 join_map 覆盖率初版（route/span/eval 列预留空）。
+    """构建 join_map 覆盖率（v1：回填行邻近 route；其余列仍预留）。
 
     Args:
         master: ``build_capabilities_master`` 结果。
 
     Returns:
-        覆盖率报表字典。
+        覆盖率报表字典；**不**把路由正文写入图谱节点。
     """
     caps = master.get("capabilities") or []
     file_line = sum(1 for c in caps if c.get("location_kind") == "file_line")
@@ -280,29 +443,51 @@ def build_join_map_coverage(master: Dict[str, Any]) -> Dict[str, Any]:
     symbol = sum(1 for c in caps if c.get("location_kind") == "symbol")
     missing = sum(1 for c in caps if c.get("location_kind") == "missing")
     n = len(caps)
-    entries = [
-        {
-            "capability_id": c["id"],
-            "file_line": c["location"] if c.get("location_kind") == "file_line" else None,
-            "location": c.get("location") or None,
-            "cap_graph_node": None,
-            "route": None,
-            "deploy_unit": None,
-            "span": None,
-            "eval_case": None,
-        }
-        for c in caps
-    ]
+    by_file = load_api_routes_by_file()
+    with_route = 0
+    with_route_file = 0
+    entries: List[Dict[str, Any]] = []
+    for c in caps:
+        routes, file_hit = match_routes_for_capability(c, by_file)
+        if routes:
+            with_route += 1
+        if file_hit:
+            with_route_file += 1
+        entries.append(
+            {
+                "capability_id": c["id"],
+                "file_line": c["location"] if c.get("location_kind") == "file_line" else None,
+                "location": c.get("location") or None,
+                "cap_graph_node": None,
+                "route": routes or None,
+                "route_file_hit_count": file_hit,
+                "deploy_unit": None,
+                "span": None,
+                "eval_case": None,
+            }
+        )
+    # 样本优先展示已命中 route 的条目，便于人工抽查
+    hit_sample = [e for e in entries if e.get("route")][:15]
+    miss_sample = [e for e in entries if not e.get("route")][:5]
     return {
         "schema_version": SCHEMA_VERSION,
-        "note": "A2 D3 join_map coverage v0; cap_graph_node/route/deploy_unit filled in later slices",
+        "join_map_version": JOIN_MAP_VERSION,
+        "generated_from": "capabilities.yaml + docs/contracts/snapshots/api-routes.snapshot.json",
+        "note": (
+            "A2 join_map v1: route via line-proximity to api-routes snapshot; "
+            "cap_graph_node/deploy_unit/span/eval still later; NOT embedded in graph nodes"
+        ),
         "capability_count": n,
         "with_file_line": file_line,
         "with_path_only": path_only,
         "with_symbol": symbol,
         "missing_location": missing,
         "file_line_ratio": round(file_line / n, 4) if n else 0.0,
-        "entries_sample": entries[:20],
+        "with_route_line_match": with_route,
+        "with_route_file_hit": with_route_file,
+        "route_line_match_ratio": round(with_route / n, 4) if n else 0.0,
+        "api_route_files_indexed": len(by_file),
+        "entries_sample": hit_sample + miss_sample,
         "entries_count": len(entries),
     }
 
@@ -457,9 +642,44 @@ def check_capabilities_master(path: Path | None = None) -> Dict[str, Any]:
         and join_path().is_file()
     )
     detail = "match" if ok else f"drift added={len(added)} removed={len(removed)}"
+    join_stats: Dict[str, Any] = {}
     if not join_path().is_file():
         detail = "missing join_map.coverage.json"
         ok = False
+    else:
+        try:
+            committed_join = json.loads(join_path().read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as e:
+            ok = False
+            detail = f"join_map unreadable: {e}"
+            committed_join = {}
+        live_join = build_join_map_coverage(actual)
+        join_stats = {
+            "committed_with_route_line_match": committed_join.get("with_route_line_match"),
+            "live_with_route_line_match": live_join.get("with_route_line_match"),
+            "join_map_version": committed_join.get("join_map_version"),
+        }
+        if ok:
+            if int(committed_join.get("join_map_version") or 0) != JOIN_MAP_VERSION:
+                ok = False
+                detail = (
+                    f"join_map_version drift "
+                    f"expected={JOIN_MAP_VERSION} actual={committed_join.get('join_map_version')}"
+                )
+            elif int(committed_join.get("with_route_line_match") or -1) != int(
+                live_join.get("with_route_line_match") or -2
+            ):
+                ok = False
+                detail = (
+                    "join_map route drift "
+                    f"committed={committed_join.get('with_route_line_match')} "
+                    f"live={live_join.get('with_route_line_match')}"
+                )
+            elif int(committed_join.get("capability_count") or -1) != int(
+                live_join.get("capability_count") or -2
+            ):
+                ok = False
+                detail = "join_map capability_count drift"
     return {
         "ok": ok,
         "expected": len(exp),
@@ -472,6 +692,7 @@ def check_capabilities_master(path: Path | None = None) -> Dict[str, Any]:
         ],
         "detail": detail,
         "location_kind_counts": actual.get("location_kind_counts") or {},
+        "join_stats": join_stats,
     }
 
 
@@ -497,17 +718,25 @@ def main(argv: List[str] | None = None) -> int:
         dest, jdest = write_capabilities_master(args.path, args.join_path)
         snap = load_capabilities_master(dest)
         kinds = snap.get("location_kind_counts") or {}
+        try:
+            join_meta = json.loads(jdest.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            join_meta = {}
         print(
             f"wrote {dest} capability_count={snap.get('capability_count')} "
             f"file_line={kinds.get('file_line')} path_only={kinds.get('path_only')} "
-            f"join={jdest}"
+            f"join={jdest} with_route_line_match={join_meta.get('with_route_line_match')}"
         )
         return 0
     if args.print_stats:
         master = build_capabilities_master()
+        join = build_join_map_coverage(master)
         print(json.dumps({
             "capability_count": master["capability_count"],
             "location_kind_counts": master["location_kind_counts"],
+            "with_route_line_match": join.get("with_route_line_match"),
+            "with_route_file_hit": join.get("with_route_file_hit"),
+            "route_line_match_ratio": join.get("route_line_match_ratio"),
         }, ensure_ascii=False, indent=2))
         return 0
 
@@ -515,7 +744,8 @@ def main(argv: List[str] | None = None) -> int:
     if result["ok"]:
         print(
             f"PASS: capabilities master match count={result['actual']} "
-            f"kinds={result.get('location_kind_counts')}"
+            f"kinds={result.get('location_kind_counts')} "
+            f"join={result.get('join_stats')}"
         )
         return 0
     print(

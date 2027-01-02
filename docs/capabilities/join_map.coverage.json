@@ -1,19 +1,350 @@
 {
   "schema_version": 1,
-  "note": "A2 D3 join_map coverage v0; cap_graph_node/route/deploy_unit filled in later slices",
-  "capability_count": 6262,
-  "with_file_line": 3549,
+  "join_map_version": 1,
+  "generated_from": "capabilities.yaml + docs/contracts/snapshots/api-routes.snapshot.json",
+  "note": "A2 join_map v1: route via line-proximity to api-routes snapshot; cap_graph_node/deploy_unit/span/eval still later; NOT embedded in graph nodes",
+  "capability_count": 6264,
+  "with_file_line": 3551,
   "with_path_only": 2684,
   "with_symbol": 0,
   "missing_location": 29,
-  "file_line_ratio": 0.5668,
+  "file_line_ratio": 0.5669,
+  "with_route_line_match": 177,
+  "with_route_file_hit": 446,
+  "route_line_match_ratio": 0.0283,
+  "api_route_files_indexed": 227,
   "entries_sample": [
+    {
+      "capability_id": "XiaozhuGoldCase",
+      "file_line": "aiPlat-core/core/apps/evaluation/xiaozhu_answer_gold.py::95",
+      "location": "aiPlat-core/core/apps/evaluation/xiaozhu_answer_gold.py::95",
+      "cap_graph_node": null,
+      "route": [
+        {
+          "method": "GET",
+          "path": "/api/platform/apps/eval/xiaozhu-answer-gold/reports",
+          "file": "aiPlat-platform/apps/eval/api/xiaozhu_answer_gold.py",
+          "line": 75
+        }
+      ],
+      "route_file_hit_count": 2,
+      "deploy_unit": null,
+      "span": null,
+      "eval_case": null
+    },
+    {
+      "capability_id": "attach_list_retrieve_n21_envelope_route",
+      "file_line": "aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py::318",
+      "location": "aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py::318",
+      "cap_graph_node": null,
+      "route": [
+        {
+          "method": "POST",
+          "path": "/api/platform/apps/query-abstain-citations/graphrag",
+          "file": "aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py",
+          "line": 293
+        },
+        {
+          "method": "POST",
+          "path": "/api/platform/apps/query-abstain-citations/list-shape",
+          "file": "aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py",
+          "line": 317
+        }
+      ],
+      "route_file_hit_count": 11,
+      "deploy_unit": null,
+      "span": null,
+      "eval_case": null
+    },
+    {
+      "capability_id": "enforce_materials_chat_cache_hit_output_route",
+      "file_line": "aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py::272",
+      "location": "aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py::272",
+      "cap_graph_node": null,
+      "route": [
+        {
+          "method": "POST",
+          "path": "/api/platform/apps/query-abstain-citations/materials",
+          "file": "aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py",
+          "line": 232
+        },
+        {
+          "method": "POST",
+          "path": "/api/platform/apps/query-abstain-citations/materials-shortcut",
+          "file": "aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py",
+          "line": 252
+        },
+        {
+          "method": "POST",
+          "path": "/api/platform/apps/query-abstain-citations/materials-cache-hit",
+          "file": "aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py",
+          "line": 271
+        }
+      ],
+      "route_file_hit_count": 11,
+      "deploy_unit": null,
+      "span": null,
+      "eval_case": null
+    },
+    {
+      "capability_id": "enforce_materials_chat_shortcut_output_route",
+      "file_line": "aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py::253",
+      "location": "aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py::253",
+      "cap_graph_node": null,
+      "route": [
+        {
+          "method": "POST",
+          "path": "/api/platform/apps/query-abstain-citations/materials",
+          "file": "aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py",
+          "line": 232
+        },
+        {
+          "method": "POST",
+          "path": "/api/platform/apps/query-abstain-citations/materials-shortcut",
+          "file": "aiPlat-platform/apps/fde/api/query_abstain_citations_routes.py",
+          "line": 252
+        }
+      ],
+      "route_file_hit_count": 11,
+      "deploy_unit": null,
+      "span": null,
+      "eval_case": null
+    },
+    {
+      "capability_id": "session_file_under_root",
+      "file_line": "aiPlat-app/api/rest/routes.py::30",
+      "location": "aiPlat-app/api/rest/routes.py::30",
+      "cap_graph_node": null,
+      "route": [
+        {
+          "method": "GET",
+          "path": "/api/platform/apps/org/goals",
+          "file": "aiPlat-platform/apps/org/api/routes.py",
+          "line": 19
+        },
+        {
+          "method": "POST",
+          "path": "/api/platform/apps/org/goals/{goal_id}/status",
+          "file": "aiPlat-platform/apps/org/api/routes.py",
+          "line": 35
+        }
+      ],
+      "route_file_hit_count": 238,
+      "deploy_unit": null,
+      "span": null,
+      "eval_case": null
+    },
+    {
+      "capability_id": "list_run_events",
+      "file_line": "aiPlat-core/core/api/routers/runs.py::197",
+      "location": "aiPlat-core/core/api/routers/runs.py::197",
+      "cap_graph_node": null,
+      "route": [
+        {
+          "method": "GET",
+          "path": "/api/core/runs/{run_id}/events",
+          "file": "aiPlat-core/core/api/routers/runs.py",
+          "line": 196
+        }
+      ],
+      "route_file_hit_count": 17,
+      "deploy_unit": null,
+      "span": null,
+      "eval_case": null
+    },
+    {
+      "capability_id": "generate_workspace_agent_execution_examples",
+      "file_line": "aiPlat-core/core/api/routers/workspace_agents.py::2347",
+      "location": "aiPlat-core/core/api/routers/workspace_agents.py::2347",
+      "cap_graph_node": null,
+      "route": [
+        {
+          "method": "GET",
+          "path": "/api/core/workspace/agents/{agent_id}/execution-help",
+          "file": "aiPlat-core/core/api/routers/workspace_agents.py",
+          "line": 2307
+        },
+        {
+          "method": "POST",
+          "path": "/api/core/workspace/agents/{agent_id}/generate-execution-examples",
+          "file": "aiPlat-core/core/api/routers/workspace_agents.py",
+          "line": 2346
+        }
+      ],
+      "route_file_hit_count": 58,
+      "deploy_unit": null,
+      "span": null,
+      "eval_case": null
+    },
+    {
+      "capability_id": "generate_workspace_skill_execution_examples",
+      "file_line": "aiPlat-core/core/api/routers/workspace_skills.py::2888",
+      "location": "aiPlat-core/core/api/routers/workspace_skills.py::2888",
+      "cap_graph_node": null,
+      "route": [
+        {
+          "method": "GET",
+          "path": "/api/core/workspace/skills/{skill_id}/active-version",
+          "file": "aiPlat-core/core/api/routers/workspace_skills.py",
+          "line": 2848
+        },
+        {
+          "method": "GET",
+          "path": "/api/core/workspace/skills/{skill_id}/execution-help",
+          "file": "aiPlat-core/core/api/routers/workspace_skills.py",
+          "line": 2867
+        },
+        {
+          "method": "POST",
+          "path": "/api/core/workspace/skills/{skill_id}/generate-execution-examples",
+          "file": "aiPlat-core/core/api/routers/workspace_skills.py",
+          "line": 2887
+        }
+      ],
+      "route_file_hit_count": 39,
+      "deploy_unit": null,
+      "span": null,
+      "eval_case": null
+    },
+    {
+      "capability_id": "FDEBuilderOrchestrator",
+      "file_line": "aiPlat-core/core/apps/fde/service/_archive/builder.py::77",
+      "location": "aiPlat-core/core/apps/fde/service/_archive/builder.py::77",
+      "cap_graph_node": null,
+      "route": [
+        {
+          "method": "POST",
+          "path": "/api/platform/platform/builder/sessions",
+          "file": "aiPlat-platform/api/routers/builder.py",
+          "line": 59
+        }
+      ],
+      "route_file_hit_count": 102,
+      "deploy_unit": null,
+      "span": null,
+      "eval_case": null
+    },
+    {
+      "capability_id": "cancel_job",
+      "file_line": "packages/aiplat-evaluation/app/store/jobs.py::183",
+      "location": "packages/aiplat-evaluation/app/store/jobs.py::183",
+      "cap_graph_node": null,
+      "route": [
+        {
+          "method": "DELETE",
+          "path": "/api/core/jobs/{job_id}",
+          "file": "aiPlat-core/core/api/routers/jobs.py",
+          "line": 172
+        }
+      ],
+      "route_file_hit_count": 13,
+      "deploy_unit": null,
+      "span": null,
+      "eval_case": null
+    },
+    {
+      "capability_id": "claim_next_job",
+      "file_line": "packages/aiplat-evaluation/app/store/jobs.py::281",
+      "location": "packages/aiplat-evaluation/app/store/jobs.py::281",
+      "cap_graph_node": null,
+      "route": [
+        {
+          "method": "POST",
+          "path": "/api/core/jobs/{job_id}/run",
+          "file": "aiPlat-core/core/api/routers/jobs.py",
+          "line": 267
+        }
+      ],
+      "route_file_hit_count": 13,
+      "deploy_unit": null,
+      "span": null,
+      "eval_case": null
+    },
+    {
+      "capability_id": "enqueue_job",
+      "file_line": "packages/aiplat-evaluation/app/store/jobs.py::76",
+      "location": "packages/aiplat-evaluation/app/store/jobs.py::76",
+      "cap_graph_node": null,
+      "route": [
+        {
+          "method": "GET",
+          "path": "/api/core/jobs",
+          "file": "aiPlat-core/core/api/routers/jobs.py",
+          "line": 41
+        },
+        {
+          "method": "POST",
+          "path": "/api/core/jobs",
+          "file": "aiPlat-core/core/api/routers/jobs.py",
+          "line": 56
+        }
+      ],
+      "route_file_hit_count": 13,
+      "deploy_unit": null,
+      "span": null,
+      "eval_case": null
+    },
+    {
+      "capability_id": "get_code_review_gold_reports",
+      "file_line": "aiPlat-platform/apps/eval/api/code_review_gold.py::101",
+      "location": "aiPlat-platform/apps/eval/api/code_review_gold.py::101",
+      "cap_graph_node": null,
+      "route": [
+        {
+          "method": "GET",
+          "path": "/api/platform/apps/eval/code-review-gold/reports",
+          "file": "aiPlat-platform/apps/eval/api/code_review_gold.py",
+          "line": 100
+        }
+      ],
+      "route_file_hit_count": 4,
+      "deploy_unit": null,
+      "span": null,
+      "eval_case": null
+    },
+    {
+      "capability_id": "get_unit_success_bill_sample",
+      "file_line": "aiPlat-platform/apps/eval/api/unit_success_bill_api.py::16",
+      "location": "aiPlat-platform/apps/eval/api/unit_success_bill_api.py::16",
+      "cap_graph_node": null,
+      "route": [
+        {
+          "method": "GET",
+          "path": "/api/platform/apps/eval/unit-success-bill-sample",
+          "file": "aiPlat-platform/apps/eval/api/unit_success_bill_api.py",
+          "line": 15
+        }
+      ],
+      "route_file_hit_count": 1,
+      "deploy_unit": null,
+      "span": null,
+      "eval_case": null
+    },
+    {
+      "capability_id": "get_xiaozhu_answer_gold_reports",
+      "file_line": "aiPlat-platform/apps/eval/api/xiaozhu_answer_gold.py::76",
+      "location": "aiPlat-platform/apps/eval/api/xiaozhu_answer_gold.py::76",
+      "cap_graph_node": null,
+      "route": [
+        {
+          "method": "GET",
+          "path": "/api/platform/apps/eval/xiaozhu-answer-gold/reports",
+          "file": "aiPlat-platform/apps/eval/api/xiaozhu_answer_gold.py",
+          "line": 75
+        }
+      ],
+      "route_file_hit_count": 2,
+      "deploy_unit": null,
+      "span": null,
+      "eval_case": null
+    },
     {
       "capability_id": "**ABox 角色×动作轴（v4.3.1 N07/N22 deepen）**",
       "file_line": null,
       "location": "load_role_action_matrix` / `role_action_allowed` / suite/gate + Facade；`check_entity_acl` 接线",
       "cap_graph_node": null,
       "route": null,
+      "route_file_hit_count": 0,
       "deploy_unit": null,
       "span": null,
       "eval_case": null
@@ -24,6 +355,7 @@
       "location": "link_traverse.traverse_links(role=)` + Facade/Tool role 透传；复用 `graph_abox_acl",
       "cap_graph_node": null,
       "route": null,
+      "route_file_hit_count": 0,
       "deploy_unit": null,
       "span": null,
       "eval_case": null
@@ -34,6 +366,7 @@
       "location": "action_kill_switch_active` + require_approval 无 threshold 强制入队 + suite/gate + Facade",
       "cap_graph_node": null,
       "route": null,
+      "route_file_hit_count": 0,
       "deploy_unit": null,
       "span": null,
       "eval_case": null
@@ -44,6 +377,7 @@
       "location": "harness/infrastructure/action_contract.py` + `action_registry.py` + `action_store.py` + `entity_lock.py",
       "cap_graph_node": null,
       "route": null,
+      "route_file_hit_count": 0,
       "deploy_unit": null,
       "span": null,
       "eval_case": null
@@ -54,160 +388,11 @@
       "location": "AsyncActionRegistry.execute` + `_approval_reentry_lock_id`；HTTP confirm/assert_inferred 去裸 bypass",
       "cap_graph_node": null,
       "route": null,
-      "deploy_unit": null,
-      "span": null,
-      "eval_case": null
-    },
-    {
-      "capability_id": "**ActionExecution（v4.3.1 W7 最小切片）**",
-      "file_line": null,
-      "location": "harness/infrastructure/action_execution.py` + CoreFacade `execute_action`/`lookup_action_execution` + FDE `POST …/actions/execute` / `GET …/actions/executions/lookup",
-      "cap_graph_node": null,
-      "route": null,
-      "deploy_unit": null,
-      "span": null,
-      "eval_case": null
-    },
-    {
-      "capability_id": "**ActionStore tenant backfill（v4.3.1 N24 J9）**",
-      "file_line": null,
-      "location": "ActionStore.backfill_tenant_id` + `initialize` 幂等接线",
-      "cap_graph_node": null,
-      "route": null,
-      "deploy_unit": null,
-      "span": null,
-      "eval_case": null
-    },
-    {
-      "capability_id": "**ActionStore tenant_id（v4.3.1 N24 J8）**",
-      "file_line": null,
-      "location": "action_audit.tenant_id` 物理列 + `list_audit(tenant_id=)` 召回前过滤",
-      "cap_graph_node": null,
-      "route": null,
-      "deploy_unit": null,
-      "span": null,
-      "eval_case": null
-    },
-    {
-      "capability_id": "**Agent Tool（v4.3.1 W6 最小切片）**",
-      "file_line": null,
-      "location": "apps/tools/knowledge_agent_tools.py` → `object.query` / `function.call",
-      "cap_graph_node": null,
-      "route": null,
-      "deploy_unit": null,
-      "span": null,
-      "eval_case": null
-    },
-    {
-      "capability_id": "**Apps/Wiki 平台域 accessor 接线**",
-      "file_line": null,
-      "location": "wiki._persist_reviews`/`_load_few_shot_yaml` + `consultant_knowledge._default_wiki_collections` → `default_kb_domain`/`system_domain`/`it_ops_domain`（支持 `AIPLAT_*_DOMAIN`）",
-      "cap_graph_node": null,
-      "route": null,
-      "deploy_unit": null,
-      "span": null,
-      "eval_case": null
-    },
-    {
-      "capability_id": "**CC/Codex hooks 协议桥（G6）**",
-      "file_line": null,
-      "location": "harness/infrastructure/hooks/cc_bridge.py` + `cc_bridge_rules.py",
-      "cap_graph_node": null,
-      "route": null,
-      "deploy_unit": null,
-      "span": null,
-      "eval_case": null
-    },
-    {
-      "capability_id": "**Claim Revision 账本（v4.3.1 N24 H1）**",
-      "file_line": null,
-      "location": "list_claim_revisions` / `get_claim_at_revision` / `diff_claim_revisions` / `run_claim_revision_suite` / `evaluate_claim_revision_gate` + Facade list/get/diff/suite/gate",
-      "cap_graph_node": null,
-      "route": null,
-      "deploy_unit": null,
-      "span": null,
-      "eval_case": null
-    },
-    {
-      "capability_id": "**Claim 证据硬门+冲突+状态写（v4.3.1 N03 F2+write）**",
-      "file_line": null,
-      "location": "put_claim` / `record_claim_conflict` / `transition_claim_status`→`put_claim` / suite/gate + Facade 同名 + `POST …/claims/{id}/status-transition",
-      "cap_graph_node": null,
-      "route": null,
-      "deploy_unit": null,
-      "span": null,
-      "eval_case": null
-    },
-    {
-      "capability_id": "**Confidence Calibration（v4.3.1 W10 最小切片）**",
-      "file_line": null,
-      "location": "apps/evaluation/confidence_calibration.py` + CoreFacade publish/validate/resolve + FDE `/confidence-calibrations*",
-      "cap_graph_node": null,
-      "route": null,
-      "deploy_unit": null,
-      "span": null,
-      "eval_case": null
-    },
-    {
-      "capability_id": "**Confidence 校准流水线（v4.3.1 N13 deepen）**",
-      "file_line": null,
-      "location": "apply_calibration_ceiling` / `run_calibration_pipeline_suite` / `evaluate_calibration_pipeline_gate` + fact gateway 封顶 + Facade",
-      "cap_graph_node": null,
-      "route": null,
-      "deploy_unit": null,
-      "span": null,
-      "eval_case": null
-    },
-    {
-      "capability_id": "**Conformance Pack（v4.3.1 W10 最小切片）**",
-      "file_line": null,
-      "location": "apps/evaluation/conformance_pack.py` + CoreFacade build/gate + FDE `/conformance-pack*",
-      "cap_graph_node": null,
-      "route": null,
-      "deploy_unit": null,
-      "span": null,
-      "eval_case": null
-    },
-    {
-      "capability_id": "**Core 可认证路径（v4.3.1 Phase S/C/H）**",
-      "file_line": null,
-      "location": "evaluate_core_ready_gate` / `evaluate_pilot_core_certification` + Facade + FDE `/conformance-pack/core-ready` `/pilot-core-cert",
-      "cap_graph_node": null,
-      "route": null,
-      "deploy_unit": null,
-      "span": null,
-      "eval_case": null
-    },
-    {
-      "capability_id": "**DataSource→Raw 完整性（v4.3.1 N01 G1+process+matrix+vendor）**",
-      "file_line": null,
-      "location": "validate_datasource_content_hash` / `snapshot_datasource_bytes` / `ingest_datasource_raw` / `process_from_datasource`(默认强制/可 opt-out) / `datasource_raw_connector_matrix` / `datasource_vendor_driver_matrix` + Facade ingest/suite/matrix/vendor suite/gate",
-      "cap_graph_node": null,
-      "route": null,
-      "deploy_unit": null,
-      "span": null,
-      "eval_case": null
-    },
-    {
-      "capability_id": "**Extended 可认证路径（v4.3.1 Phase E）**",
-      "file_line": null,
-      "location": "evaluate_extended_ready_gate` / `evaluate_pilot_extended_certification` + Facade + FDE `/extended-ready` `/pilot-extended-cert",
-      "cap_graph_node": null,
-      "route": null,
-      "deploy_unit": null,
-      "span": null,
-      "eval_case": null
-    },
-    {
-      "capability_id": "**FDE API 平台域默认 accessor**",
-      "file_line": null,
-      "location": "extraction_routes` throttle/k5 + `action_routes` it-ops/data-gov 默认 → `fde_graph_domain`/`DomainRouter.it_ops_domain`/`data_gov_domain",
-      "cap_graph_node": null,
-      "route": null,
+      "route_file_hit_count": 0,
       "deploy_unit": null,
       "span": null,
       "eval_case": null
     }
   ],
-  "entries_count": 6262
+  "entries_count": 6264
 }

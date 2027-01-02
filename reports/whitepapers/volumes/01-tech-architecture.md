@@ -4,19 +4,19 @@ volume_id: tech-architecture
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2027-01-02T05:27:36Z"
+generated_at: "2027-01-02T06:23:05Z"
 audience: "CTO、架构师、平台工程师"
 core_question: "为什么这样设计？边界与权衡是什么？"
 priority: P0
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "d9232ca626e1315405339f7dc263b369138a37df3044b4b1cc24b2daa9f678bd"
+caps_sha256: "4fb338265f5ac591f7ce88202b0c35d535ed72c1a638f8a4aa7558552b2fb4ec"
 scores_sha256: "bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=tech-architecture suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=d9232ca626e1315405339f7dc263b369138a37df3044b4b1cc24b2daa9f678bd scores_sha256=bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2 -->
+<!-- volume_stamp id=tech-architecture suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=4fb338265f5ac591f7ce88202b0c35d535ed72c1a638f8a4aa7558552b2fb4ec scores_sha256=bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2 -->
 
 # aiPlat 技术架构白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 为什么这样设计？边界与权衡是什么？ |
 | 优先级 | P0 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2027-01-02T05:27:36Z` |
-| CAPABILITIES sha256 | `d9232ca626e1…` |
+| 生成时间 (UTC) | `2027-01-02T06:23:05Z` |
+| CAPABILITIES sha256 | `4fb338265f5a…` |
 | assessment-scores sha256 | `bd7da6b9e880…` |
 
 ## 1. 本卷论证目标
@@ -1946,7 +1946,13 @@ workspace-root/
 │   ├── contracts/                    ← 跨仓契约（FDE / Ontology / 五产品叙事等）
 │   │   ├── README.md
 │   │   ├── knowledge/                ← Ontology 契约正文
-│   │   └── products/five-products/   ← 五产品叙事契约
+│   │   ├── products/five-products/   ← 五产品叙事契约
+│   │   └── snapshots/                ← A2 D4 离线契约快照（api-routes 等；不进图谱）
+│   │
+│   ├── capabilities/                 ← A2 D3/CAP-5 能力主数据（机读 YAML + join_map；不进图谱）
+│   │   ├── README.md
+│   │   ├── capabilities.yaml
+│   │   └── join_map.coverage.json
 │   │
 │   ├── decisions/                    ← v2.4 顶层 ADR
 │   │   ├── architecture/             ← 架构 ADR
@@ -2006,30 +2012,17 @@ aiPlatform/
 │   │   ├── fde/
 │   │   ├── org/
 │   │   ├── knowledge/
-│   │   └── products/
+│   │   ├── products/
+│   │   └── snapshots/
+│   ├── capabilities/
+│   │   ├── README.md
+│   │   ├── capabilities.yaml
+│   │   └── join_map.coverage.json
 │   ├── products/
 │   │   ├── README.md
 │   │   └── five-products/
 │   │       ├── README.md
-│   │       ├── modules/
-│   │       └── plans/
-│   ├── decisions/
-│   │   ├── README.md
-│   │   ├── architecture/
-│   │   ├── product/
-│   │   ├── security/
-│   │   └── process/
-│   ├── guides/
-│   │   ├── README.md
-│   │   ├── knowledge/
-│   │   ├── development/
-│   │   ├── deployment/
-│   │   ├── operations/
-│   │   └── fde/
-│   ├── reference/
-│   │   ├── API/
-│   │   ├── glossary.md
-│   │
+│   │       ├── mo
 
 …
 

@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6254
+total_capabilities: 6256
 last_updated: 2027-01-02
 version: "30.22"
 auto_sync: true
@@ -1908,7 +1908,9 @@ scan_hash: 8f9548ec24f4
 | capabilities_master | `scripts/capabilities_master.py` | ✅ | A2 D3/CAP-5 能力主数据模块（`--write`/`--check`）；GOV selftest 仅验文件存在；生成物适用：不适用（工程横切） | 本批 |
 | resolve_location | `scripts/capabilities_master.py` | ✅ | A2 D3：位置列规范化为 `file::line`/`symbol://`；生成物适用：不适用（工程横切） | 本批 |
 | iter_capability_rows | `scripts/capabilities_master.py` | ✅ | A2 D3：解析 CAPS(+回执) 能力表行；生成物适用：不适用（工程横切） | 本批 |
-| build_join_map_coverage | `scripts/capabilities_master.py` | ✅ | A2 D3：join_map 覆盖率初版（route/span 预留）；生成物适用：不适用（工程横切） | 本批 |
+| build_join_map_coverage | `scripts/capabilities_master.py` | ✅ | A2 join_map v1：行邻近回填 `route`（源=api-routes 快照）；`cap_graph_node`/span 仍预留；生成物适用：不适用（工程横切） | 本批 |
+| load_api_routes_by_file | `scripts/capabilities_master.py` | ✅ | A2 join_map：按文件索引已提交 api-routes 快照；生成物适用：不适用（工程横切） | 本批 |
+| match_routes_for_capability | `scripts/capabilities_master.py` | ✅ | A2 join_map：能力×路由行邻近匹配（窗口/截断）；生成物适用：不适用（工程横切） | 本批 |
 | yaml_path | `scripts/capabilities_master.py` | ✅ | A2 D3：主数据 YAML 路径解析；生成物适用：不适用（工程横切） | 本批 |
 | join_path | `scripts/capabilities_master.py` | ✅ | A2 D3：join_map.coverage.json 路径解析；生成物适用：不适用（工程横切） | 本批 |
 | load_capabilities_master | `scripts/capabilities_master.py` | ✅ | A2 D3：读取已提交能力主数据；生成物适用：不适用（工程横切） | 本批 |
@@ -4277,7 +4279,7 @@ scan_hash: 8f9548ec24f4
 | 记忆子系统 | 40 | 55 | 1 | 96 |
 | 知识引擎（本体） | 291 | 641 | 25 | 957 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
-| 知识基础设施 | 57 | 0 | 63 | 120 |
+| 知识基础设施 | 59 | 0 | 63 | 122 |
 | Agent 系统 | 252 | 913 | 2 | 1167 |
 | Skill 系统 | 202 | 114 | 47 | 363 |
 | 安全与治理 | 156 | 75 | 36 | 267 |
@@ -4318,10 +4320,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2951** | **3009** | **294** | **6254** |
+| **总计** | **2953** | **3009** | **294** | **6256** |
 
-> 人工确认占比：**2951/6254 = 47.2%**（回执 3009 + 待确认 294 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2951** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2953/6256 = 47.2%**（回执 3009 + 待确认 294 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2953** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。
