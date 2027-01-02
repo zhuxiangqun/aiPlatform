@@ -6,7 +6,9 @@
 ``docs/capabilities/capabilities.yaml``，并输出 ``join_map`` 覆盖率初版。
 
 本切片**不**翻转 md 为 YAML 生成物（auto_sync 仍以 md 为作者面）；YAML 为机读
-主数据与 ID 轴。join_map v1 用 ``api-routes.snapshot.json`` 行邻近回填 ``route``。
+主数据与 ID 轴。join_map v1 用 ``api-routes.snapshot.json`` 行邻近回填 ``route``；
+v2 用仓库内 agent/skill/tool/workflow 路径/id 邻近回填 ``cap_graph_node``（不调
+``build_capability_graph``，避免 ``~/.aiplat`` 漂移）。
 
 用法::
 
@@ -32,9 +34,19 @@ API_ROUTES_SNAPSHOT = (
 )
 CAPS_MD = WORKSPACE_ROOT / "AIPLAT_CAPABILITIES.md"
 SCHEMA_VERSION = 1
-JOIN_MAP_VERSION = 1
+JOIN_MAP_VERSION = 2
 ROUTE_LINE_WINDOW = 40
 ROUTE_MATCH_CAP = 8
+CAP_GRAPH_MATCH_CAP = 8
+_ENGINE_AGENTS = WORKSPACE_ROOT / "aiPlat-core" / "core" / "engine" / "agents"
+_ENGINE_SKILLS = WORKSPACE_ROOT / "aiPlat-core" / "core" / "engine" / "skills"
+_SEED_AGENTS = WORKSPACE_ROOT / "aiPlat-core" / "core" / "workspace_seeds" / "agents"
+_SEED_SKILLS = WORKSPACE_ROOT / "aiPlat-core" / "core" / "workspace_seeds" / "skills"
+_SEED_TEAMS = WORKSPACE_ROOT / "aiPlat-core" / "core" / "workspace_seeds" / "teams"
+_SEED_WF_TPL = (
+    WORKSPACE_ROOT / "aiPlat-core" / "core" / "workspace_seeds" / "workflow_templates"
+)
+_ENGINE_TOOLS = WORKSPACE_ROOT / "aiPlat-core" / "core" / "apps" / "tools"
 
 _DEF_RE_CACHE: Dict[str, re.Pattern[str]] = {}
 _FILE_TEXT_CACHE: Dict[str, Optional[str]] = {}
@@ -428,14 +440,294 @@ def match_routes_for_capability(
     return uniq[:ROUTE_MATCH_CAP], file_hit
 
 
+def _rel_posix(path: Path) -> str:
+    """仓库相对 POSIX 路径。
+
+    Args:
+        path: 绝对或相对路径。
+    """
+    try:
+        return path.resolve().relative_to(WORKSPACE_ROOT.resolve()).as_posix()
+    except ValueError:
+        try:
+            return path.relative_to(WORKSPACE_ROOT).as_posix()
+        except ValueError:
+            return path.as_posix()
+
+
+def _scan_md_nodes(
+    root: Path,
+    *,
+    marker: str,
+    node_prefix: str,
+    node_type: str,
+) -> List[Dict[str, Any]]:
+    """扫描 AGENT.md / SKILL.md 目录树为离线 cap-graph 节点。
+
+    Args:
+        root: agents/skills 根目录。
+        marker: ``AGENT.md`` 或 ``SKILL.md``。
+        node_prefix: 节点 id 前缀（如 ``agent`` / ``workspace_skill``）。
+        node_type: 节点类型标签。
+    """
+    out: List[Dict[str, Any]] = []
+    if not root.is_dir():
+        return out
+    seen: set[str] = set()
+    for md in sorted(root.rglob(marker)):
+        if ".revisions" in md.parts or "__pycache__" in md.parts:
+            continue
+        parent = md.parent
+        key = str(parent.resolve())
+        if key in seen:
+            continue
+        seen.add(key)
+        raw_id = parent.name
+        out.append(
+            {
+                "id": f"{node_prefix}:{raw_id}",
+                "type": node_type,
+                "raw_id": raw_id,
+                "path": _rel_posix(md),
+                "dir": _rel_posix(parent),
+            }
+        )
+    return out
+
+
+def _scan_offline_tool_nodes(tools_root: Path) -> List[Dict[str, Any]]:
+    """AST 冷启动扫描 ``apps/tools``（不 import ToolRegistry）。
+
+    Args:
+        tools_root: tools 包目录。
+    """
+    import ast as _ast
+
+    out: List[Dict[str, Any]] = []
+    if not tools_root.is_dir():
+        return out
+    seen_ids: set[str] = set()
+
+    def _add(name: str, py: Path) -> None:
+        name = (name or "").strip()
+        if not name or name.startswith("_"):
+            return
+        nid = f"tool:{name}"
+        if nid in seen_ids:
+            return
+        seen_ids.add(nid)
+        out.append(
+            {
+                "id": nid,
+                "type": "tool",
+                "raw_id": name,
+                "path": _rel_posix(py),
+                "dir": _rel_posix(py.parent),
+            }
+        )
+
+    for py in sorted(tools_root.rglob("*.py")):
+        if py.name.startswith("_") or "__pycache__" in py.parts:
+            continue
+        try:
+            tree = _ast.parse(py.read_text(encoding="utf-8", errors="ignore"))
+        except (OSError, SyntaxError):
+            continue
+        for node in _ast.walk(tree):
+            if isinstance(node, _ast.ClassDef):
+                base_names: List[str] = []
+                for b in node.bases:
+                    if isinstance(b, _ast.Name):
+                        base_names.append(b.id)
+                    elif isinstance(b, _ast.Attribute):
+                        base_names.append(b.attr)
+                if not any(x in ("BaseTool", "Tool") for x in base_names):
+                    continue
+                tool_name: Optional[str] = None
+                for item in _ast.walk(node):
+                    if (
+                        isinstance(item, _ast.Call)
+                        and isinstance(item.func, _ast.Name)
+                        and item.func.id == "ToolConfig"
+                    ):
+                        for kw in item.keywords:
+                            if kw.arg == "name" and isinstance(kw.value, _ast.Constant):
+                                tool_name = str(kw.value.value)
+                _add(tool_name or node.name, py)
+            if isinstance(node, _ast.Assign):
+                for target in node.targets:
+                    if (
+                        isinstance(target, _ast.Name)
+                        and target.id == "TOOL_DEF"
+                        and isinstance(node.value, _ast.Dict)
+                    ):
+                        for k, v in zip(node.value.keys or [], node.value.values or []):
+                            if (
+                                isinstance(k, _ast.Constant)
+                                and k.value == "name"
+                                and isinstance(v, _ast.Constant)
+                            ):
+                                _add(str(v.value), py)
+    return out
+
+
+def load_offline_cap_graph_nodes() -> List[Dict[str, Any]]:
+    """从仓库内 agent/skill/tool/workflow 路径构建离线 cap-graph 节点索引。
+
+    **故意不**调用 ``build_capability_graph``，避免 ``~/.aiplat`` 漂移进 CI。
+
+    Returns:
+        ``{id,type,raw_id,path,dir}`` 列表。
+    """
+    nodes: List[Dict[str, Any]] = []
+    nodes.extend(
+        _scan_md_nodes(
+            _ENGINE_AGENTS, marker="AGENT.md", node_prefix="agent", node_type="agent"
+        )
+    )
+    nodes.extend(
+        _scan_md_nodes(
+            _SEED_AGENTS,
+            marker="AGENT.md",
+            node_prefix="workspace_agent",
+            node_type="workspace_agent",
+        )
+    )
+    nodes.extend(
+        _scan_md_nodes(
+            _ENGINE_SKILLS, marker="SKILL.md", node_prefix="skill", node_type="skill"
+        )
+    )
+    nodes.extend(
+        _scan_md_nodes(
+            _SEED_SKILLS,
+            marker="SKILL.md",
+            node_prefix="workspace_skill",
+            node_type="workspace_skill",
+        )
+    )
+    nodes.extend(_scan_offline_tool_nodes(_ENGINE_TOOLS))
+
+    if _SEED_TEAMS.is_dir():
+        for yml in sorted(_SEED_TEAMS.glob("*.yaml")):
+            nodes.append(
+                {
+                    "id": f"workflow:team:{yml.stem}",
+                    "type": "workflow",
+                    "raw_id": yml.stem,
+                    "path": _rel_posix(yml),
+                    "dir": _rel_posix(yml.parent),
+                }
+            )
+    if _SEED_WF_TPL.is_dir():
+        for j in sorted(_SEED_WF_TPL.glob("*.json")):
+            nodes.append(
+                {
+                    "id": f"workflow:tpl:{j.stem}",
+                    "type": "workflow",
+                    "raw_id": j.stem,
+                    "path": _rel_posix(j),
+                    "dir": _rel_posix(j.parent),
+                }
+            )
+        for sub in sorted(_SEED_WF_TPL.iterdir()):
+            wf = sub / "workflow.yaml"
+            if sub.is_dir() and wf.is_file():
+                nodes.append(
+                    {
+                        "id": f"workflow:tpl:{sub.name}",
+                        "type": "workflow",
+                        "raw_id": sub.name,
+                        "path": _rel_posix(wf),
+                        "dir": _rel_posix(sub),
+                    }
+                )
+    return nodes
+
+
+def match_cap_graph_nodes_for_capability(
+    cap: Dict[str, Any],
+    nodes: List[Dict[str, Any]],
+) -> List[Dict[str, Any]]:
+    """为单条能力匹配离线 cap-graph 节点（路径邻近 / id 对齐）。
+
+    Args:
+        cap: 能力条目。
+        nodes: ``load_offline_cap_graph_nodes`` 结果。
+
+    Returns:
+        截断到 ``CAP_GRAPH_MATCH_CAP`` 的 ``{id,type,path,raw_id,match}`` 列表。
+    """
+    if not nodes:
+        return []
+    files = _capability_source_files(cap)
+    cap_id = str(cap.get("id") or "").strip()
+    cap_name = str(cap.get("name") or "").strip()
+    loc = str(cap.get("location") or "")
+    raw = str(cap.get("location_raw") or loc)
+    hay = f"{cap_id}\n{cap_name}\n{loc}\n{raw}\n" + "\n".join(files)
+
+    hits: List[Dict[str, Any]] = []
+    seen: set[str] = set()
+
+    def _push(n: Dict[str, Any], how: str) -> None:
+        nid = str(n.get("id") or "")
+        if not nid or nid in seen:
+            return
+        seen.add(nid)
+        hits.append(
+            {
+                "id": nid,
+                "type": n.get("type"),
+                "path": n.get("path"),
+                "raw_id": n.get("raw_id"),
+                "match": how,
+            }
+        )
+
+    for n in nodes:
+        nid = str(n.get("id") or "")
+        raw_id = str(n.get("raw_id") or "")
+        npath = str(n.get("path") or "")
+        ndir = str(n.get("dir") or "")
+        # 1) 精确 id / raw_id 对齐
+        if cap_id and (cap_id == nid or cap_id == raw_id or cap_id.endswith(f":{raw_id}")):
+            _push(n, "id")
+            continue
+        if cap_name and (cap_name == nid or cap_name == raw_id):
+            _push(n, "name")
+            continue
+        # 2) 路径：能力源文件落在节点目录下，或等于节点文件
+        for f in files:
+            if not f:
+                continue
+            if f == npath or (ndir and (f == ndir or f.startswith(ndir.rstrip("/") + "/"))):
+                _push(n, "path")
+                break
+        else:
+            # 3) 文本邻近：location 含 /raw_id/ 或节点 path 片段
+            if raw_id and (
+                f"/{raw_id}/" in hay
+                or f"/{raw_id}." in hay
+                or hay.startswith(raw_id + "/")
+                or f":{raw_id}" in hay
+                or f" {raw_id}" in hay
+            ):
+                _push(n, "token")
+            elif npath and npath in hay:
+                _push(n, "path_token")
+
+    return hits[:CAP_GRAPH_MATCH_CAP]
+
+
 def build_join_map_coverage(master: Dict[str, Any]) -> Dict[str, Any]:
-    """构建 join_map 覆盖率（v1：回填行邻近 route；其余列仍预留）。
+    """构建 join_map 覆盖率（v2：route + 离线 cap_graph_node；其余列仍预留）。
 
     Args:
         master: ``build_capabilities_master`` 结果。
 
     Returns:
-        覆盖率报表字典；**不**把路由正文写入图谱节点。
+        覆盖率报表字典；**不**把路由/节点正文写入图谱节点。
     """
     caps = master.get("capabilities") or []
     file_line = sum(1 for c in caps if c.get("location_kind") == "file_line")
@@ -444,21 +736,26 @@ def build_join_map_coverage(master: Dict[str, Any]) -> Dict[str, Any]:
     missing = sum(1 for c in caps if c.get("location_kind") == "missing")
     n = len(caps)
     by_file = load_api_routes_by_file()
+    cap_nodes = load_offline_cap_graph_nodes()
     with_route = 0
     with_route_file = 0
+    with_cap = 0
     entries: List[Dict[str, Any]] = []
     for c in caps:
         routes, file_hit = match_routes_for_capability(c, by_file)
+        cap_hits = match_cap_graph_nodes_for_capability(c, cap_nodes)
         if routes:
             with_route += 1
         if file_hit:
             with_route_file += 1
+        if cap_hits:
+            with_cap += 1
         entries.append(
             {
                 "capability_id": c["id"],
                 "file_line": c["location"] if c.get("location_kind") == "file_line" else None,
                 "location": c.get("location") or None,
-                "cap_graph_node": None,
+                "cap_graph_node": cap_hits or None,
                 "route": routes or None,
                 "route_file_hit_count": file_hit,
                 "deploy_unit": None,
@@ -466,16 +763,24 @@ def build_join_map_coverage(master: Dict[str, Any]) -> Dict[str, Any]:
                 "eval_case": None,
             }
         )
-    # 样本优先展示已命中 route 的条目，便于人工抽查
-    hit_sample = [e for e in entries if e.get("route")][:15]
-    miss_sample = [e for e in entries if not e.get("route")][:5]
+    # 样本优先展示已命中 cap_graph_node / route 的条目，便于人工抽查
+    cap_sample = [e for e in entries if e.get("cap_graph_node")][:10]
+    route_sample = [e for e in entries if e.get("route") and not e.get("cap_graph_node")][:5]
+    miss_sample = [
+        e for e in entries if not e.get("route") and not e.get("cap_graph_node")
+    ][:5]
     return {
         "schema_version": SCHEMA_VERSION,
         "join_map_version": JOIN_MAP_VERSION,
-        "generated_from": "capabilities.yaml + docs/contracts/snapshots/api-routes.snapshot.json",
+        "generated_from": (
+            "capabilities.yaml + docs/contracts/snapshots/api-routes.snapshot.json "
+            "+ offline agent/skill/tool/workflow paths"
+        ),
         "note": (
-            "A2 join_map v1: route via line-proximity to api-routes snapshot; "
-            "cap_graph_node/deploy_unit/span/eval still later; NOT embedded in graph nodes"
+            "A2 join_map v2: route via api-routes line-proximity; "
+            "cap_graph_node via offline repo agent/skill/tool/workflow paths "
+            "(NOT build_capability_graph / NOT ~/.aiplat); "
+            "deploy_unit/span/eval still later; NOT embedded in graph nodes"
         ),
         "capability_count": n,
         "with_file_line": file_line,
@@ -487,7 +792,10 @@ def build_join_map_coverage(master: Dict[str, Any]) -> Dict[str, Any]:
         "with_route_file_hit": with_route_file,
         "route_line_match_ratio": round(with_route / n, 4) if n else 0.0,
         "api_route_files_indexed": len(by_file),
-        "entries_sample": hit_sample + miss_sample,
+        "with_cap_graph_node_match": with_cap,
+        "cap_graph_node_match_ratio": round(with_cap / n, 4) if n else 0.0,
+        "cap_graph_nodes_indexed": len(cap_nodes),
+        "entries_sample": cap_sample + route_sample + miss_sample,
         "entries_count": len(entries),
     }
 
@@ -657,6 +965,10 @@ def check_capabilities_master(path: Path | None = None) -> Dict[str, Any]:
         join_stats = {
             "committed_with_route_line_match": committed_join.get("with_route_line_match"),
             "live_with_route_line_match": live_join.get("with_route_line_match"),
+            "committed_with_cap_graph_node_match": committed_join.get(
+                "with_cap_graph_node_match"
+            ),
+            "live_with_cap_graph_node_match": live_join.get("with_cap_graph_node_match"),
             "join_map_version": committed_join.get("join_map_version"),
         }
         if ok:
@@ -674,6 +986,15 @@ def check_capabilities_master(path: Path | None = None) -> Dict[str, Any]:
                     "join_map route drift "
                     f"committed={committed_join.get('with_route_line_match')} "
                     f"live={live_join.get('with_route_line_match')}"
+                )
+            elif int(committed_join.get("with_cap_graph_node_match") or -1) != int(
+                live_join.get("with_cap_graph_node_match") or -2
+            ):
+                ok = False
+                detail = (
+                    "join_map cap_graph_node drift "
+                    f"committed={committed_join.get('with_cap_graph_node_match')} "
+                    f"live={live_join.get('with_cap_graph_node_match')}"
                 )
             elif int(committed_join.get("capability_count") or -1) != int(
                 live_join.get("capability_count") or -2
@@ -725,7 +1046,8 @@ def main(argv: List[str] | None = None) -> int:
         print(
             f"wrote {dest} capability_count={snap.get('capability_count')} "
             f"file_line={kinds.get('file_line')} path_only={kinds.get('path_only')} "
-            f"join={jdest} with_route_line_match={join_meta.get('with_route_line_match')}"
+            f"join={jdest} with_route_line_match={join_meta.get('with_route_line_match')} "
+            f"with_cap_graph_node_match={join_meta.get('with_cap_graph_node_match')}"
         )
         return 0
     if args.print_stats:
@@ -737,6 +1059,10 @@ def main(argv: List[str] | None = None) -> int:
             "with_route_line_match": join.get("with_route_line_match"),
             "with_route_file_hit": join.get("with_route_file_hit"),
             "route_line_match_ratio": join.get("route_line_match_ratio"),
+            "with_cap_graph_node_match": join.get("with_cap_graph_node_match"),
+            "cap_graph_nodes_indexed": join.get("cap_graph_nodes_indexed"),
+            "cap_graph_node_match_ratio": join.get("cap_graph_node_match_ratio"),
+            "join_map_version": join.get("join_map_version"),
         }, ensure_ascii=False, indent=2))
         return 0
 

@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2027-01-02T16:28:00+08:00",
+  "reviewed_at": "2027-01-02T17:14:35+08:00",
   "base_ref": "origin/main",
-  "merge_base": "ef59d6410c78f371dd053612339bfe02c9269c5f",
-  "diff_sha256": "5187fcc0584cd4a00a1e8baa495da5fec5a812e7f139c91755dc8f559ff1240b",
-  "head_sha": "f23db1f1fed4c8a8db676d2619bdffaf947bc308",
+  "merge_base": "9370a4de0369073fe381697c33ae8a2a4e8c01c5",
+  "diff_sha256": "b34f316eadaf7d59a29cdcc1dde7975f4f33fce6d1652f1c5ac39c0dd407596e",
+  "head_sha": "8a7379436176833ce3d5c686c7188dc4cf27b528",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,9 +16,9 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "solo_self_approved. A2 D4: offline OpenAPI 3 paths skeleton from api-routes AST (no app.openapi); first-wins method×path dedupe; arch_guard §99x STRICT=1; GOV selftest presence-only; not graph nodes.",
+  "note": "solo_self_approved. A2 join_map v2: offline cap_graph_node via repo agent/skill/tool/workflow (NOT build_capability_graph/~/.aiplat); route axis retained; GOV requires join_v>=2 + with_cap_graph_node_match>0; drift still §99w/--check. Evidence: scripts/capabilities_master.py JOIN_MAP_VERSION=2; graph_selftest.py capabilities_master; tests/unit/test_capabilities_master.py.",
   "scope": "sensitive-full",
-  "scope_reason": "reviewed graph_selftest openapi_routes_snapshot probe + openapi_routes_snapshot.py / §99x wiring",
+  "scope_reason": "review all sensitive path(s) in merge diff: graph_selftest.py",
   "norm_checklist_pass": true,
   "norm_ids_checked": [
     "NORM-LAYER-002",
@@ -36,8 +36,6 @@
   ],
   "arch_guard_pass": true,
   "sensitive_paths_reviewed": [
-    "aiPlat-core/core/harness/knowledge/graph_selftest.py",
-    "scripts/openapi_routes_snapshot.py",
-    "scripts/architecture_guard.sh"
+    "aiPlat-core/core/harness/knowledge/graph_selftest.py"
   ]
 }
