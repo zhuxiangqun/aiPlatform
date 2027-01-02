@@ -551,6 +551,97 @@ def _get_attr_name(node: ast.expr) -> str:
     return ""
 
 
+def _normalize_route_key(path: str) -> str:
+    """对齐前端 API 调用抽取的路径归一化口径。
+
+    Args:
+        path: 原始路由 / 调用路径。
+
+    Returns:
+        归一化后的路径键（可能为空）。
+    """
+    p = (path or "").strip().split("?")[0].rstrip("/")
+    if not p:
+        return ""
+    if not p.startswith("/"):
+        p = "/" + p
+    # 与 _extract_api_calls 一致：去掉 /api/ 与 /core/ 前缀片段
+    p = p.replace("/api/", "/").replace("/core/", "/")
+    return p
+
+
+def api_routes_snapshot_path(repo_root: Path) -> Path:
+    """解析 CG-8 路由快照路径。
+
+    Args:
+        repo_root: 代码图扫描根（通常为工作区根）。
+
+    Returns:
+        ``docs/contracts/snapshots/api-routes.snapshot.json``。
+    """
+    return Path(repo_root) / "docs" / "contracts" / "snapshots" / "api-routes.snapshot.json"
+
+
+def code_graph_route_snapshot_enabled() -> bool:
+    """CG-8：是否用离线路由快照 enrich FE→BE api 边。
+
+    Returns:
+        默认 True；``AIPLAT_CODE_GRAPH_ROUTE_SNAPSHOT=0`` 关闭。
+    """
+    return (os.getenv("AIPLAT_CODE_GRAPH_ROUTE_SNAPSHOT") or "1").strip() != "0"
+
+
+def load_api_route_index_from_snapshot(repo_root: Path) -> Dict[str, str]:
+    """从已提交 api-routes 快照构建 path→backend file 索引（CG-8）。
+
+    Args:
+        repo_root: 工作区根。
+
+    Returns:
+        多口径路径键 → 仓库相对文件路径；快照缺失或关闭时 ``{}``。
+        **不**把 OpenAPI/路由正文写入图谱节点，只用于边匹配。
+    """
+    if not code_graph_route_snapshot_enabled():
+        return {}
+    snap = api_routes_snapshot_path(repo_root)
+    if not snap.is_file():
+        return {}
+    try:
+        import json
+
+        data = json.loads(snap.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, TypeError) as e:
+        logging.debug("CG-8 snapshot load failed: %s", e, exc_info=True)
+        return {}
+    routes = data.get("routes") if isinstance(data, dict) else None
+    if not isinstance(routes, list):
+        return {}
+    index: Dict[str, str] = {}
+    for r in routes:
+        if not isinstance(r, dict):
+            continue
+        f = str(r.get("file") or "").strip()
+        if not f:
+            continue
+        # 仅收录工作区内真实存在的后端文件，避免脏快照污染边
+        if not (Path(repo_root) / f).is_file():
+            continue
+        candidates = [
+            str(r.get("path") or ""),
+            str(r.get("raw") or ""),
+            _normalize_route_key(str(r.get("path") or "")),
+            _normalize_route_key(str(r.get("raw") or "")),
+        ]
+        for key in candidates:
+            if not key or not key.startswith("/"):
+                continue
+            index.setdefault(key, f)
+            norm = _normalize_route_key(key)
+            if norm:
+                index.setdefault(norm, f)
+    return index
+
+
 def _link_frontend_to_backend(
     nodes: Dict[str, Any],
     edges: List[Dict[str, str]],
@@ -558,7 +649,10 @@ def _link_frontend_to_backend(
     backend_files: List[Path],
     repo_root: Path,
 ):
-    """Create cross-language edges: frontend API calls → backend routes."""
+    """Create cross-language edges: frontend API calls → backend routes.
+
+    CG-8：在 AST 抽取之外，合并 ``api-routes.snapshot.json`` 索引，抬高路由边召回。
+    """
     route_index: Dict[str, str] = {}
     for bf in backend_files:
         if bf.suffix.lower() != ".py":
@@ -567,22 +661,39 @@ def _link_frontend_to_backend(
             # Handle both old str format and new [path, handler, line, method] format
             path = route[0] if isinstance(route, (list, tuple)) and len(route) > 0 else str(route)
             if path.startswith('/'):
-                route_index.setdefault(path, str(bf.relative_to(repo_root)))
+                rel = str(bf.relative_to(repo_root))
+                route_index.setdefault(path, rel)
+                norm = _normalize_route_key(path)
+                if norm:
+                    route_index.setdefault(norm, rel)
+
+    # CG-8：离线快照补全挂载前缀 / 漏抽装饰器（可 kill switch）
+    for key, rel in load_api_route_index_from_snapshot(repo_root).items():
+        route_index.setdefault(key, rel)
 
     for ff in frontend_files:
+        # 仅前端源参与调用侧；.py 文件无 FE fetch 字符串
+        if ff.suffix.lower() not in {".ts", ".tsx", ".js", ".jsx", ".vue", ".svelte"}:
+            continue
         rel_from = str(ff.relative_to(repo_root))
         api_calls = _extract_api_calls(ff)
         for ep in api_calls:
-            if ep in route_index:
-                rel_to = route_index[ep]
-                if not any(e.get("from") == rel_from and e.get("to") == rel_to for e in edges):
-                    edges.append({"from": rel_from, "to": rel_to, "kind": "api", "label": ep})
-            else:
-                for route, backend_file in route_index.items():
-                    if _route_matches(ep, route):
-                        if not any(e.get("from") == rel_from and e.get("to") == backend_file for e in edges):
-                            edges.append({"from": rel_from, "to": backend_file, "kind": "api", "label": ep})
-                        break
+            keys = [ep, _normalize_route_key(ep)]
+            matched = False
+            for key in keys:
+                if key and key in route_index:
+                    rel_to = route_index[key]
+                    if not any(e.get("from") == rel_from and e.get("to") == rel_to and e.get("kind") == "api" for e in edges):
+                        edges.append({"from": rel_from, "to": rel_to, "kind": "api", "label": ep})
+                    matched = True
+                    break
+            if matched:
+                continue
+            for route, backend_file in route_index.items():
+                if _route_matches(ep, route) or _route_matches(_normalize_route_key(ep), route):
+                    if not any(e.get("from") == rel_from and e.get("to") == backend_file and e.get("kind") == "api" for e in edges):
+                        edges.append({"from": rel_from, "to": backend_file, "kind": "api", "label": ep})
+                    break
 
 
 def _route_matches(api_path: str, route_pattern: str) -> bool:

@@ -8,7 +8,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 # Capability Impact Matrix
 
 > Auto-generated from `capability_registry.yaml`
-> Version: 1.1.0 | 34 domains | 5307 capabilities (caps_count) | 5307 symbols (provides)
+> Version: 1.1.0 | 34 domains | 5309 capabilities (caps_count) | 5309 symbols (provides)
 
 > 口径：`caps_count` 应对齐 `len(provides)`（登记公开符号数）；勿与 `AIPLAT_CAPABILITIES.md` 产品能力行计数混算。
 
@@ -191,7 +191,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 |--------|---------|:---:|--------|
 | hermes-compression | §三十二 Hermes压缩对标 | 3 | build_context → normalize_roles + reminder dict injection |
 | memory-runtime-filtering | §二十九 记忆运行时过滤 | 2 | save_interaction 过滤逻辑 |
-| knowledge-infrastructure | §四附 知识基础设施 | 30 | build_context 注入 ContextBus |
+| knowledge-infrastructure | §四附 知识基础设施 | 32 | build_context 注入 ContextBus |
 
 ### core/harness/memory/reminders.py
 
@@ -383,7 +383,7 @@ doc_id: CAPABILITY_IMPACT_MATRIX
 - **core/apps/evaluation/ontology_completeness.py** — OCS 本体完整性六维评分
 - **core/api/core_facade.py** — N02 ObjectType publish Facade 入口
 
-### §四附 知识基础设施 (30 caps)
+### §四附 知识基础设施 (32 caps)
 
 - **core/harness/memory/manager.py** — build_context 注入 ContextBus
 

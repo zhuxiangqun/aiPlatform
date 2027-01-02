@@ -10,6 +10,10 @@ purpose: SYS_ARCH changelog 超长条目归档（D2；主文件 keep_head=40）
 
 > 由 `scripts/check_sys_arch_changelog_probes.py --apply-archive` 生成；主文件仅保留最近条目。
 
+> 2026-12-31：质量保证 P1 baseline 债——删未挂载 `harness_admin`；`artifact_digest` 语义 digest 直写 purpose=`clarify`（去掉 overlay `factory_digest`；非 local 仍 skip）；skip_claude `other` 重分类；`auto_sync` 不再补登 staged delete。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
+
+---
+
 > 2026-12-31：质量保证 clause-sync——计划/G3 表述/`gaps` status/GATE 去伪 `§99*`/norm 挂 docs source；平行入口去同名（playbook/hooks/gold reports/wiki reject/smoke transport）；`quality_guarantee_baseline_debt.yaml` 台账。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 
 ---

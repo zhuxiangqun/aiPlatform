@@ -1,9 +1,9 @@
 schema_version: 1
 generated_from: AIPLAT_CAPABILITIES.md(+receipts via capabilities_ledger.load_capabilities_text)
 note: A2 D3/CAP-5 capability master data; NOT embedded in graph nodes; md still authoring SSOT this slice
-capability_count: 6264
+capability_count: 6266
 location_kind_counts:
-  file_line: 3551
+  file_line: 3553
   symbol: 0
   path_only: 2684
   missing: 29
@@ -28391,7 +28391,8 @@ capabilities:
   location_kind: path_only
   status: ✅
   note: 代码图谱（AST imports/calls/symbols/routes + mtime 增量 + 新文件发现）；A1 P0：`is_code_file`+全文件 hash；CG-6 TTL early-hit；CG-7 `default_roots`
-    扩 packages/scripts/sdk/vscode（`AIPLAT_CODE_GRAPH_ROOTS` 可覆盖）；生成物适用：已接线
+    扩 packages/scripts/sdk/vscode；CG-8 FE→BE api 边用 `api-routes.snapshot.json` enrich（`AIPLAT_CODE_GRAPH_ROUTE_SNAPSHOT=0`
+    关）；生成物适用：已接线
   impl: 已合入
 - id: code_graph_persist
   name: code_graph_persist
@@ -29355,6 +29356,15 @@ capabilities:
   status: ✅
   note: A2 D3：活抽取 vs 已提交 `docs/capabilities/capabilities.yaml` 防脱节；arch_guard §99w + pytest；生成物适用：不适用（工程横切）
   impl: 本批
+- id: code_graph_route_snapshot_enabled
+  name: code_graph_route_snapshot_enabled
+  chapter: 四附、知识基础设施（Knowledge）
+  location: aiPlat-core/core/harness/knowledge/code_graph.py::585
+  location_raw: core/harness/knowledge/code_graph.py
+  location_kind: file_line
+  status: ✅
+  note: CG-8 kill switch（默认开；`AIPLAT_CODE_GRAPH_ROUTE_SNAPSHOT=0` 关）；生成物适用：已接线
+  impl: 本批
 - id: consistency_gate
   name: consistency_gate
   chapter: 四附、知识基础设施（Knowledge）
@@ -29503,7 +29513,7 @@ capabilities:
 - id: is_code_file
   name: is_code_file
   chapter: 四附、知识基础设施（Knowledge）
-  location: aiPlat-core/core/harness/knowledge/code_graph.py::604
+  location: aiPlat-core/core/harness/knowledge/code_graph.py::715
   location_raw: core/harness/knowledge/code_graph.py
   location_kind: file_line
   status: ✅
@@ -29635,6 +29645,15 @@ capabilities:
   status: ⚠️
   note: 自动登记·待确认章节与接线（非已认证）
   impl: 待确认
+- id: load_api_route_index_from_snapshot
+  name: load_api_route_index_from_snapshot
+  chapter: 四附、知识基础设施（Knowledge）
+  location: aiPlat-core/core/harness/knowledge/code_graph.py::594
+  location_raw: core/harness/knowledge/code_graph.py
+  location_kind: file_line
+  status: ✅
+  note: CG-8：从离线 api-routes 快照建 path→file 索引，enrich FE→BE `kind=api` 边；生成物适用：已接线
+  impl: 本批
 - id: load_api_routes_by_file
   name: load_api_routes_by_file
   chapter: 四附、知识基础设施（Knowledge）
