@@ -3,15 +3,15 @@
   "join_map_version": 1,
   "generated_from": "capabilities.yaml + docs/contracts/snapshots/api-routes.snapshot.json",
   "note": "A2 join_map v1: route via line-proximity to api-routes snapshot; cap_graph_node/deploy_unit/span/eval still later; NOT embedded in graph nodes",
-  "capability_count": 6264,
-  "with_file_line": 3551,
+  "capability_count": 6266,
+  "with_file_line": 3553,
   "with_path_only": 2684,
   "with_symbol": 0,
   "missing_location": 29,
-  "file_line_ratio": 0.5669,
+  "file_line_ratio": 0.567,
   "with_route_line_match": 177,
-  "with_route_file_hit": 446,
-  "route_line_match_ratio": 0.0283,
+  "with_route_file_hit": 448,
+  "route_line_match_ratio": 0.0282,
   "api_route_files_indexed": 227,
   "entries_sample": [
     {
@@ -394,5 +394,5 @@
       "eval_case": null
     }
   ],
-  "entries_count": 6264
+  "entries_count": 6266
 }

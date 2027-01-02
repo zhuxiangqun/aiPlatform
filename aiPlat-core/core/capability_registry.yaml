@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5307
+total_capabilities: 5309
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -8296,7 +8296,7 @@ domains:
   knowledge-infrastructure:
     section: "四附"
     section_name: "知识基础设施"
-    caps_count: 30
+    caps_count: 32
     provides:
       - symbol: "ContextBus"
         module: core/harness/knowledge/context_bus.py
@@ -8419,6 +8419,14 @@ domains:
         module: core/harness/knowledge/code_graph.py
         type: function
         signature: "() → List[str]; CG-7 expands packages/scripts/aiplat-sdk/aiplat-vscode; AIPLAT_CODE_GRAPH_ROOTS override"
+      - symbol: "load_api_route_index_from_snapshot"
+        module: core/harness/knowledge/code_graph.py
+        type: function
+        signature: "repo_root → {path:file}; CG-8 enrich FE→BE api edges from offline snapshot"
+      - symbol: "code_graph_route_snapshot_enabled"
+        module: core/harness/knowledge/code_graph.py
+        type: function
+        signature: "() → bool; CG-8 kill switch (AIPLAT_CODE_GRAPH_ROUTE_SNAPSHOT=0 off)"
     breaks: []
     consumers_expected:
       - module: "core/harness/memory/manager.py"

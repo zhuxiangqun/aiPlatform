@@ -4,19 +4,19 @@ volume_id: security-governance
 type: whitepaper-volume
 doc_type: Report
 status: generated
-generated_at: "2027-01-02T06:23:05Z"
+generated_at: "2027-01-02T07:01:52Z"
 audience: "CISO、合规、风控"
 core_question: "如何可信可控？"
 priority: P0
 source_status: ready
 suite: docs/reference/explanatory/whitepaper-suite.yaml
 suite_sha256: "ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e"
-caps_sha256: "4fb338265f5ac591f7ce88202b0c35d535ed72c1a638f8a4aa7558552b2fb4ec"
+caps_sha256: "7435790802a16f5d65682a62a40344a80ccadcd891281dafb965c0f2d23b768d"
 scores_sha256: "bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2"
 language: zh-CN
 ---
 
-<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=4fb338265f5ac591f7ce88202b0c35d535ed72c1a638f8a4aa7558552b2fb4ec scores_sha256=bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2 -->
+<!-- volume_stamp id=security-governance suite_sha256=ac2b473e03a74b5bd8b338489e347b4a8fb056165e22157b7c1d7a566963c82e caps_sha256=7435790802a16f5d65682a62a40344a80ccadcd891281dafb965c0f2d23b768d scores_sha256=bd7da6b9e880e23094df94fcca9ed081f48c913e0ffb2c9c02f9b65cf3913ad2 -->
 
 # aiPlat 安全与治理白皮书
 
@@ -33,8 +33,8 @@ language: zh-CN
 | 核心问题 | 如何可信可控？ |
 | 优先级 | P0 |
 | 材料完备度（suite） | `ready` |
-| 生成时间 (UTC) | `2027-01-02T06:23:05Z` |
-| CAPABILITIES sha256 | `4fb338265f5a…` |
+| 生成时间 (UTC) | `2027-01-02T07:01:52Z` |
+| CAPABILITIES sha256 | `7435790802a1…` |
 | assessment-scores sha256 | `bd7da6b9e880…` |
 
 ## 1. 本卷论证目标

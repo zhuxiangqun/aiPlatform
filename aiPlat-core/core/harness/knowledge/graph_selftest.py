@@ -121,6 +121,35 @@ def run_graph_selftest(*, deep: bool = False) -> Dict[str, Any]:
     except Exception as e:
         _add("code_default_roots", "fail", f"{type(e).__name__}: {e}")
 
+    # 5b) CG-8：离线路由快照可索引（enrich FE→BE api 边；不进图节点正文）
+    try:
+        from pathlib import Path
+
+        from core.harness.knowledge.code_graph import (
+            code_graph_route_snapshot_enabled,
+            load_api_route_index_from_snapshot,
+        )
+
+        root = Path(__file__).resolve().parents[4]
+        enabled = code_graph_route_snapshot_enabled()
+        idx = load_api_route_index_from_snapshot(root)
+        if not enabled:
+            _add(
+                "code_route_snapshot",
+                "pass",
+                "disabled via AIPLAT_CODE_GRAPH_ROUTE_SNAPSHOT=0",
+            )
+        elif len(idx) <= 0:
+            _add("code_route_snapshot", "fail", "enabled but snapshot index empty")
+        else:
+            _add(
+                "code_route_snapshot",
+                "pass",
+                f"enabled index_keys={len(idx)} (CG-8 offline enrich)",
+            )
+    except Exception as e:
+        _add("code_route_snapshot", "fail", f"{type(e).__name__}: {e}")
+
     # 6) TTL 解析
     try:
         from core.harness.knowledge.graph_sync import graph_memory_ttl_seconds

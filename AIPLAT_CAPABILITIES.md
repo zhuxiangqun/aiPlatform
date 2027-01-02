@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6256
+total_capabilities: 6258
 last_updated: 2027-01-02
 version: "30.22"
 auto_sync: true
@@ -1829,7 +1829,7 @@ scan_hash: 8f9548ec24f4
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | :--- | :--- | :--- | :--- | :--- |
 | capability_graph | harness/knowledge/capability_graph.py | ✅ | 能力图谱（agent/skill/tool/mcp/workflow 节点 + requires/uses/provides 边）；工作区扫描经 get_aiplat_home()；缓存带 `stale`/`fingerprint`；A1 P0：mtime 落库增量 + clear 只清内存；CAP-2：workflow 来自 teams YAML + workflow_templates（active run 仅补充）+ status 四态/`isolated`（LW-1）；生成物适用：已接线 | 已合入 |
-| code_graph | harness/knowledge/code_graph.py | ✅ | 代码图谱（AST imports/calls/symbols/routes + mtime 增量 + 新文件发现）；A1 P0：`is_code_file`+全文件 hash；CG-6 TTL early-hit；CG-7 `default_roots` 扩 packages/scripts/sdk/vscode（`AIPLAT_CODE_GRAPH_ROOTS` 可覆盖）；生成物适用：已接线 | 已合入 |
+| code_graph | harness/knowledge/code_graph.py | ✅ | 代码图谱（AST imports/calls/symbols/routes + mtime 增量 + 新文件发现）；A1 P0：`is_code_file`+全文件 hash；CG-6 TTL early-hit；CG-7 `default_roots` 扩 packages/scripts/sdk/vscode；CG-8 FE→BE api 边用 `api-routes.snapshot.json` enrich（`AIPLAT_CODE_GRAPH_ROUTE_SNAPSHOT=0` 关）；生成物适用：已接线 | 已合入 |
 | **security_view** | apps/evaluation/security_view.py | ✅ | 基于 code_graph 的确定性安全视图编译器（secview.v1：entries/sinks/gates/scored hot_paths）；无 LLM；reachability≠taint（heuristic）；CoreFacade + sys_code_intel_security_*+ diagnostics/code-intel/security-view | 已合入 |
 | **security_review team (Phase B)** | workspace_seeds/teams/security_review.yaml + engine/skills/security_{plan,trace,critique,report} | ✅ | 全 handler 无 LLM 干跑：plan→trace→critique→report；`run_security_review_dry` + `POST .../security-review-dry`；severity≤candidate | 已合入 |
 | Security coworker persona | workspace_seeds/agents/security_coworker + security_* seeds + aiPlat-core/core/workspace_seeds/personas/security_coworker/PERSONA.md | ✅ | OpenWorker 对位专科同事出厂包：outcome-first SOP + 推荐 `security_review` 团队 + attendance=inbox；startup 同步 `~/.aiplat/agents` + `personas`（不覆盖）；**不**新建并行扫描引擎；生成物适用：已接线（工厂/工作区种子） | 已合入 |
@@ -1916,6 +1916,8 @@ scan_hash: 8f9548ec24f4
 | load_capabilities_master | `scripts/capabilities_master.py` | ✅ | A2 D3：读取已提交能力主数据；生成物适用：不适用（工程横切） | 本批 |
 | is_code_file | `core/harness/knowledge/code_graph.py` | ✅ | 代码图谱增量扩展名闸门；全类型（非仅 py）（A1 P0 DEF-02）；生成物适用：已接线 | 已合入 |
 | default_roots | `core/harness/knowledge/code_graph.py` | ✅ | 代码图扫描根；CG-7 默认含 packages/scripts/aiplat-sdk/aiplat-vscode；`AIPLAT_CODE_GRAPH_ROOTS` 整表覆盖；生成物适用：已接线 | 已合入 |
+| load_api_route_index_from_snapshot | `core/harness/knowledge/code_graph.py` | ✅ | CG-8：从离线 api-routes 快照建 path→file 索引，enrich FE→BE `kind=api` 边；生成物适用：已接线 | 本批 |
+| code_graph_route_snapshot_enabled | `core/harness/knowledge/code_graph.py` | ✅ | CG-8 kill switch（默认开；`AIPLAT_CODE_GRAPH_ROUTE_SNAPSHOT=0` 关）；生成物适用：已接线 | 本批 |
 | cross_domain_bridge | `harness/knowledge/cross_domain_bridge.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | knowledge_action | `harness/knowledge/knowledge_action.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | _bg_tasks | `harness/knowledge/_bg_tasks.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -4279,7 +4281,7 @@ scan_hash: 8f9548ec24f4
 | 记忆子系统 | 40 | 55 | 1 | 96 |
 | 知识引擎（本体） | 291 | 641 | 25 | 957 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
-| 知识基础设施 | 59 | 0 | 63 | 122 |
+| 知识基础设施 | 61 | 0 | 63 | 124 |
 | Agent 系统 | 252 | 913 | 2 | 1167 |
 | Skill 系统 | 202 | 114 | 47 | 363 |
 | 安全与治理 | 156 | 75 | 36 | 267 |
@@ -4320,10 +4322,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2953** | **3009** | **294** | **6256** |
+| **总计** | **2955** | **3009** | **294** | **6258** |
 
-> 人工确认占比：**2953/6256 = 47.2%**（回执 3009 + 待确认 294 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2953** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2955/6258 = 47.2%**（回执 3009 + 待确认 294 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2955** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。
