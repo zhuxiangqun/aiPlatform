@@ -85,16 +85,41 @@ def repo_root() -> Path:
     return Path.cwd()
 
 
+# 五仓主树 + CG-7 扩根（packages 优先；scripts/sdk/vscode 同批）。
+_DEFAULT_CODE_GRAPH_ROOTS: tuple[str, ...] = (
+    "aiPlat-core",
+    "aiPlat-infra",
+    "aiPlat-platform",
+    "aiPlat-app",
+    "aiPlat-management",
+    "packages",
+    "scripts",
+    "aiplat-sdk",
+    "aiplat-vscode",
+)
+
+
 def default_roots() -> List[str]:
-    """default_roots。
+    """代码图扫描根（相对 ``repo_root()``）。
+
+    CG-7：默认含 ``packages`` / ``scripts`` / ``aiplat-sdk`` / ``aiplat-vscode``。
+    ``AIPLAT_CODE_GRAPH_ROOTS``（逗号分隔）可整表覆盖；缺目录由 ``build_graph`` 跳过。
+
+    Returns:
+        相对仓库根的根目录名列表（保序、去重）。
     """
-    return [
-        "aiPlat-core",
-        "aiPlat-infra",
-        "aiPlat-platform",
-        "aiPlat-app",
-        "aiPlat-management",
-    ]
+    raw = (os.getenv("AIPLAT_CODE_GRAPH_ROOTS") or "").strip()
+    if raw:
+        roots = [p.strip().strip("/\\") for p in raw.split(",") if p.strip()]
+        # 保序去重
+        seen: set[str] = set()
+        out: List[str] = []
+        for r in roots:
+            if r not in seen:
+                seen.add(r)
+                out.append(r)
+        return out or list(_DEFAULT_CODE_GRAPH_ROOTS)
+    return list(_DEFAULT_CODE_GRAPH_ROOTS)
 
 
 def strip_py_type_checking(text: str) -> str:

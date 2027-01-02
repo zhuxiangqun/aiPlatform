@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2027-01-02：质量保证 A1 CG-7 code_graph 覆盖扩根——`default_roots` 默认加入 `packages`/`scripts`/`aiplat-sdk`/`aiplat-vscode`（可 `AIPLAT_CODE_GRAPH_ROOTS` 整表覆盖）；`should_skip` 仍排除 node_modules。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-02：质量保证 A1 CG-6 graph TTL——`graph_memory_ttl_seconds`（`AIPLAT_GRAPH_TTL` 默认 60s；≤0 关）供 capability/code 读路径内存 early-hit（DEF-08）；失效仍靠 `clear_*` / GraphSync / TTL 到期。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-02：质量保证 A1 P0 graph sync——`server` lifespan 独立 `await` Resource EventBus（`observability.events`，≠ `observation.event_bus`）；`emit` 线程安全；`GraphSyncHandler` 订 `RESOURCE_MUTATED`；cap 图 mtime 持久化且 `clear_capability_cache` 只清内存；code_graph 增量走 `is_code_file` + 全文件 hash；FileWatcher 前缀/轮询/后注册。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-01：质量保证 P2 harness→apps 真收敛——knowledge/domain_router/ontology_engine/scheduler/syscalls/integration residual 改走 CoreFacade（baseline 19→0；F2 非 shim residual 清零）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
@@ -58,7 +59,6 @@ review_cycle: 90d
 > 2026-12-30：工厂 `factory_*` purpose 别名进既有 `code_gen`（`best_model_for_purpose` / `_resolve_llm_purpose`，禁止平行 `purpose_profiles`）；内核去掉中文角色展示表（NORM-KERNEL-001）；learning LLM 模板迁 `apps/learning/prompts`；core `/workbench/fde-dashboard` 经 CoreFacade `dispatch("fde_dashboard")`，禁止 `from apps.fde`。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 > 2026-12-30：质量保证 Phase D/D+——`contract_probes`（§99q）+ SYS_ARCH changelog 强制 `probes:` 与超长归档（§99r / `check_sys_arch_changelog_probes`）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-30：质量保证闭环批准 v1.1（Phase A + B0）——§0 裁决与 G3 分模式 / break-glass / hard_invariant-only guard 占比；`norm_index` touch_globs 补全；purpose_profiles 存量 baseline + ratchet WARNING；dual register 门。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
-> 2026-12-30：工厂同阶段上游覆盖闸 + Agent 种子物化——`quality_gate.fail_on_upstream_id_coverage` → `collect_upstream_id_coverage_gaps` / `UPSTREAM_COVERAGE` 同阶段打回（非 L0/L1；缺基线不执法）；telemetry `_upstream_coverage_defect` / `_generation_contract_defect`；HITL soft_advisory 匹配串英文化（§78b）；`agent_seed_sync.materialize_workspace_agent_seeds` 启动物化 workspace_seeds→运行时 agents。规范↔守卫：`norm_index`/`arch_guard_norm_map`/§99d STRICT（工程横切，非第二运行时）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 
 ---

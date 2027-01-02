@@ -10,6 +10,10 @@ purpose: SYS_ARCH changelog 超长条目归档（D2；主文件 keep_head=40）
 
 > 由 `scripts/check_sys_arch_changelog_probes.py --apply-archive` 生成；主文件仅保留最近条目。
 
+> 2026-12-30：工厂同阶段上游覆盖闸 + Agent 种子物化——`quality_gate.fail_on_upstream_id_coverage` → `collect_upstream_id_coverage_gaps` / `UPSTREAM_COVERAGE` 同阶段打回（非 L0/L1；缺基线不执法）；telemetry `_upstream_coverage_defect` / `_generation_contract_defect`；HITL soft_advisory 匹配串英文化（§78b）；`agent_seed_sync.materialize_workspace_agent_seeds` 启动物化 workspace_seeds→运行时 agents。规范↔守卫：`norm_index`/`arch_guard_norm_map`/§99d STRICT（工程横切，非第二运行时）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
+
+---
+
 > 2026-12-30：规范↔守卫存量清债——`arch_guard` 201 条全部挂 `NORM-*`（`legacy_unmapped` 基线清零）；`NORM-CACHE-001` 由 `enforce=none` 毕业为 `guard`；新增 `NORM-OBS-001` / `NORM-GATE-FEAT-001` / `NORM-RUNTIME-004` / `NORM-HITL-002`。**不改变** 运行时语义。`clause-sync`
 
 ---

@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5288
+total_capabilities: 5289
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -8296,7 +8296,7 @@ domains:
   knowledge-infrastructure:
     section: "四附"
     section_name: "知识基础设施"
-    caps_count: 11
+    caps_count: 12
     provides:
       - symbol: "ContextBus"
         module: core/harness/knowledge/context_bus.py
@@ -8343,6 +8343,10 @@ domains:
         module: core/harness/knowledge/code_graph.py
         type: function
         signature: "extension gate for incremental index (A1 P0: all code types, not py-only)"
+      - symbol: "default_roots"
+        module: core/harness/knowledge/code_graph.py
+        type: function
+        signature: "() → List[str]; CG-7 expands packages/scripts/aiplat-sdk/aiplat-vscode; AIPLAT_CODE_GRAPH_ROOTS override"
     breaks: []
     consumers_expected:
       - module: "core/harness/memory/manager.py"
