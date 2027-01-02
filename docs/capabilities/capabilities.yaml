@@ -1,11 +1,11 @@
 schema_version: 1
 generated_from: AIPLAT_CAPABILITIES.md(+receipts via capabilities_ledger.load_capabilities_text)
 note: A2 D3/CAP-5 capability master data; NOT embedded in graph nodes; md still authoring SSOT this slice
-capability_count: 6266
+capability_count: 6271
 location_kind_counts:
-  file_line: 3553
+  file_line: 3557
   symbol: 0
-  path_only: 2684
+  path_only: 2685
   missing: 29
   other: 0
 capabilities:
@@ -29311,6 +29311,15 @@ capabilities:
   status: ✅
   note: A2 join_map v1：行邻近回填 `route`（源=api-routes 快照）；`cap_graph_node`/span 仍预留；生成物适用：不适用（工程横切）
   impl: 本批
+- id: build_openapi_routes_snapshot
+  name: build_openapi_routes_snapshot
+  chapter: 四附、知识基础设施（Knowledge）
+  location: scripts/openapi_routes_snapshot.py::82
+  location_raw: scripts/openapi_routes_snapshot.py
+  location_kind: file_line
+  status: ✅
+  note: A2 D4：OpenAPI 3 paths 骨架（自 api-routes 投影；**不** `app.openapi()`）；落盘 snapshots；**不**进图谱；生成物适用：不适用（工程横切）
+  impl: 本批
 - id: candidate_pool
   name: candidate_pool
   chapter: 四附、知识基础设施（Knowledge）
@@ -29355,6 +29364,15 @@ capabilities:
   location_kind: file_line
   status: ✅
   note: A2 D3：活抽取 vs 已提交 `docs/capabilities/capabilities.yaml` 防脱节；arch_guard §99w + pytest；生成物适用：不适用（工程横切）
+  impl: 本批
+- id: check_openapi_routes_snapshot
+  name: check_openapi_routes_snapshot
+  chapter: 四附、知识基础设施（Knowledge）
+  location: scripts/openapi_routes_snapshot.py::209
+  location_raw: scripts/openapi_routes_snapshot.py
+  location_kind: file_line
+  status: ✅
+  note: A2 D4：活骨架 vs 已提交 openapi-routes 快照防脱节；arch_guard §99x + pytest；生成物适用：不适用（工程横切）
   impl: 本批
 - id: code_graph_route_snapshot_enabled
   name: code_graph_route_snapshot_enabled
@@ -29681,6 +29699,15 @@ capabilities:
   status: ✅
   note: A2 D3：读取已提交能力主数据；生成物适用：不适用（工程横切）
   impl: 本批
+- id: load_openapi_routes_snapshot
+  name: load_openapi_routes_snapshot
+  chapter: 四附、知识基础设施（Knowledge）
+  location: scripts/openapi_routes_snapshot.py::170
+  location_raw: scripts/openapi_routes_snapshot.py
+  location_kind: file_line
+  status: ✅
+  note: A2 D4：读取已提交 OpenAPI 路由骨架快照；生成物适用：不适用（工程横切）
+  impl: 本批
 - id: mapping_validator
   name: mapping_validator
   chapter: 四附、知识基础设施（Knowledge）
@@ -29798,6 +29825,15 @@ capabilities:
   status: ⚠️
   note: 自动登记·待确认章节与接线（非已认证）
   impl: 待确认
+- id: openapi_routes_snapshot
+  name: openapi_routes_snapshot
+  chapter: 四附、知识基础设施（Knowledge）
+  location: scripts/openapi_routes_snapshot.py
+  location_raw: scripts/openapi_routes_snapshot.py
+  location_kind: path_only
+  status: ✅
+  note: A2 D4 OpenAPI 路由骨架模块（`--write`/`--check`）；GOV selftest 仅验文件存在；生成物适用：不适用（工程横切）
+  impl: 本批
 - id: orchestrated_retrieval
   name: orchestrated_retrieval
   chapter: 四附、知识基础设施（Knowledge）
@@ -30067,6 +30103,15 @@ capabilities:
   location_kind: file_line
   status: ✅
   note: A2 D3：写回 `capabilities.yaml` + `join_map.coverage.json`；生成物适用：不适用（工程横切）
+  impl: 本批
+- id: write_openapi_routes_snapshot
+  name: write_openapi_routes_snapshot
+  chapter: 四附、知识基础设施（Knowledge）
+  location: scripts/openapi_routes_snapshot.py::151
+  location_raw: scripts/openapi_routes_snapshot.py
+  location_kind: file_line
+  status: ✅
+  note: A2 D4：写回 `openapi-routes.snapshot.json`；生成物适用：不适用（工程横切）
   impl: 本批
 - id: yaml_path
   name: yaml_path

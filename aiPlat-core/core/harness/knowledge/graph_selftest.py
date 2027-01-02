@@ -188,6 +188,36 @@ def run_graph_selftest(*, deep: bool = False) -> Dict[str, Any]:
     except Exception as e:
         _add("api_routes_snapshot", "fail", f"{type(e).__name__}: {e}")
 
+    # 6b2) A2 D4：OpenAPI 路由骨架快照存在（外挂；不 app.openapi；漂移由 openapi_routes_snapshot --check）
+    try:
+        from pathlib import Path
+
+        snap = (
+            Path(__file__).resolve().parents[4]
+            / "docs"
+            / "contracts"
+            / "snapshots"
+            / "openapi-routes.snapshot.json"
+        )
+        if not snap.is_file():
+            _add("openapi_routes_snapshot", "fail", f"missing {snap}")
+        else:
+            import json
+
+            meta = json.loads(snap.read_text(encoding="utf-8"))
+            n = int(meta.get("operation_count") or 0)
+            paths = meta.get("paths") if isinstance(meta, dict) else None
+            if n <= 0 or not isinstance(paths, dict) or not paths:
+                _add("openapi_routes_snapshot", "fail", "operation_count<=0 or empty paths")
+            else:
+                _add(
+                    "openapi_routes_snapshot",
+                    "pass",
+                    f"present operations={n} paths={len(paths)} (offline skeleton; not in graph)",
+                )
+    except Exception as e:
+        _add("openapi_routes_snapshot", "fail", f"{type(e).__name__}: {e}")
+
     # 6c) A2 D3/CAP-5：能力主数据 YAML 存在（外挂；不进图；漂移由 capabilities_master --check）
     try:
         from pathlib import Path

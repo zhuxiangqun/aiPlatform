@@ -16,5 +16,6 @@ last_reviewed: 2027-01-02
 | 文件 | 生成 / 校验 | 说明 |
 |------|-------------|------|
 | [`api-routes.snapshot.json`](./api-routes.snapshot.json) | `python3 scripts/api_routes_snapshot.py --write` / `--check` | 后端路由 AST 库存；抽取口径= `guard_frontend._extract_backend_routes` |
+| [`openapi-routes.snapshot.json`](./openapi-routes.snapshot.json) | `python3 scripts/openapi_routes_snapshot.py --write` / `--check` | OpenAPI 3 **paths 骨架**（无 schema；**不** `app.openapi()`）；由 api-routes 库存投影 |
 
-漂移时先确认是否为有意改路由，再 `--write` 刷新快照。架构守卫 §99v 默认 STRICT。
+漂移时先确认是否为有意改路由，再 `--write` 刷新快照。架构守卫 §99v / §99x 默认 STRICT。

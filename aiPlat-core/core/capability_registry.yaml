@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5309
+total_capabilities: 5313
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -8296,7 +8296,7 @@ domains:
   knowledge-infrastructure:
     section: "四附"
     section_name: "知识基础设施"
-    caps_count: 32
+    caps_count: 36
     provides:
       - symbol: "ContextBus"
         module: core/harness/knowledge/context_bus.py
@@ -8355,6 +8355,22 @@ domains:
         module: scripts/api_routes_snapshot.py
         type: function
         signature: "path=None → dict; load committed API routes offline contract"
+      - symbol: "build_openapi_routes_snapshot"
+        module: scripts/openapi_routes_snapshot.py
+        type: function
+        signature: "() → OpenAPI3 skeleton from api-routes; not app.openapi; not in graph"
+      - symbol: "check_openapi_routes_snapshot"
+        module: scripts/openapi_routes_snapshot.py
+        type: function
+        signature: "path=None → {ok,expected,actual,added,removed,detail}; arch_guard §99x"
+      - symbol: "write_openapi_routes_snapshot"
+        module: scripts/openapi_routes_snapshot.py
+        type: function
+        signature: "path=None → Path; regenerate openapi-routes.snapshot.json"
+      - symbol: "load_openapi_routes_snapshot"
+        module: scripts/openapi_routes_snapshot.py
+        type: function
+        signature: "path=None → dict; load committed OpenAPI routes offline skeleton"
       - symbol: "build_capabilities_master"
         module: scripts/capabilities_master.py
         type: function
