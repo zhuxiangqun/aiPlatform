@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2027-01-02T10:32:44+08:00",
+  "reviewed_at": "2027-01-02T11:01:35+08:00",
   "base_ref": "origin/main",
   "merge_base": "983e328648f9d7f451fbfd164ff23bcd381eb14d",
-  "diff_sha256": "7dfca3748914df630f7bdcebec7280cc6c6568a48a6f91ac8e0e8cbad86880c5",
-  "head_sha": "7bfc5abe67f33501328e5df8d4d64fb58ce99fc3",
+  "diff_sha256": "514897c52d761b26f23a4f1980da849f44c788bc2e0cf2e330568d2b86beb156",
+  "head_sha": "77326d9f7e761a622ec6c1dd8c946e700c744b88",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,10 +16,11 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "solo_self_approved. A1 GOV selftest + footprint ladder rg-fallback for contracts-guard CI. Does not claim panorama.",
+  "note": "solo_self_approved. A1 GOV + footprint rg-fallback + CAPS graph_selftest module row for doc sync.",
   "scope": "sensitive-full",
-  "scope_reason": "review harness/api + scripts/check_footprint_ladder.py in merge diff",
+  "scope_reason": "review harness/api/scripts in merge diff",
   "norm_checklist_pass": true,
+  "arch_guard_pass": true,
   "norm_ids_checked": [
     "NORM-LAYER-002",
     "NORM-KERNEL-001",
@@ -34,7 +35,6 @@
     "NORM-GATE-001",
     "NORM-GATE-FEAT-001"
   ],
-  "arch_guard_pass": true,
   "sensitive_paths_reviewed": [
     "aiPlat-core/core/harness/knowledge/graph_selftest.py",
     "aiPlat-core/core/harness/knowledge/graph_sync.py",
