@@ -723,7 +723,7 @@ docs/doc-paths.yaml
 | Arch Guard 规则 | 201 | `grep -c '^  - id:' aiPlat-core/core/management/arch_guard_rules.yaml` |
 | 本体引擎模块 | 17 | `ls aiPlat-core/core/harness/ontology_engine/*.py | wc -l` |
 | 本体引擎总行数 | 10241 | `wc -l aiPlat-core/core/harness/ontology_engine/*.py | tail -1 | awk '{print $1}'` |
-| 文档一级目录数 | 10 | `find docs -mindepth 1 -maxdepth 1 -type d | wc -l` |
+| 文档一级目录数 | 11 | `find docs -mindepth 1 -maxdepth 1 -type d | wc -l` |
 
 规则：
 
