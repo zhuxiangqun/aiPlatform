@@ -8338,7 +8338,7 @@ domains:
       - symbol: "build_capability_graph"
         module: core/harness/knowledge/capability_graph.py
         type: function
-        signature: "scan agents/skills/tools/mcp/workflows → nodes/edges; CAP-2 teams+templates; mtime incremental; clear memory-only"
+        signature: "scan agents/skills/tools/mcp/workflows → nodes/edges; CAP-2 teams+templates; enum fail None→rebuild; mtime incremental; clear memory-only"
       - symbol: "normalize_capability_status"
         module: core/harness/knowledge/capability_graph.py
         type: function
