@@ -74,7 +74,13 @@ workspace-root/
 │   ├── contracts/                    ← 跨仓契约（FDE / Ontology / 五产品叙事等）
 │   │   ├── README.md
 │   │   ├── knowledge/                ← Ontology 契约正文
-│   │   └── products/five-products/   ← 五产品叙事契约
+│   │   ├── products/five-products/   ← 五产品叙事契约
+│   │   └── snapshots/                ← A2 D4 离线契约快照（api-routes 等；不进图谱）
+│   │
+│   ├── capabilities/                 ← A2 D3/CAP-5 能力主数据（机读 YAML + join_map；不进图谱）
+│   │   ├── README.md
+│   │   ├── capabilities.yaml
+│   │   └── join_map.coverage.json
 │   │
 │   ├── decisions/                    ← v2.4 顶层 ADR
 │   │   ├── architecture/             ← 架构 ADR
@@ -134,7 +140,12 @@ aiPlatform/
 │   │   ├── fde/
 │   │   ├── org/
 │   │   ├── knowledge/
-│   │   └── products/
+│   │   ├── products/
+│   │   └── snapshots/
+│   ├── capabilities/
+│   │   ├── README.md
+│   │   ├── capabilities.yaml
+│   │   └── join_map.coverage.json
 │   ├── products/
 │   │   ├── README.md
 │   │   └── five-products/
@@ -274,7 +285,8 @@ reference / project / audit / archive
 | --- | --- | --- |
 | `standards/` | 已批准标准、附录、schema、批准记录 | 草稿、实现指南、报告 |
 | `architecture/` | 架构全景、跨层规范、边界、规划 | 具体 API 教程、生成报告、ADR |
-| `contracts/` | 跨层/跨仓行为约束 | 架构叙事、教程、模板 |
+| `contracts/` | 跨层/跨仓行为约束；含离线 snapshots | 架构叙事、教程、模板 |
+| `capabilities/` | 能力主数据机读 YAML + join_map 覆盖率 | 图谱节点、作者面 CAPS 正文 |
 | `decisions/` | ADR：架构/产品/安全/流程决策 | 架构叙事、教程、实现代码 |
 | `products/` | 产品定义、模块边界、产品计划 | 运行证据、生成报告 |
 | `guides/` | 任务步骤、SOP、操作手册 | 架构权威、标准正文 |
