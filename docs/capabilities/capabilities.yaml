@@ -1,9 +1,9 @@
 schema_version: 1
 generated_from: AIPLAT_CAPABILITIES.md(+receipts via capabilities_ledger.load_capabilities_text)
 note: A2 D3/CAP-5 capability master data; NOT embedded in graph nodes; md still authoring SSOT this slice
-capability_count: 6288
+capability_count: 6295
 location_kind_counts:
-  file_line: 3574
+  file_line: 3581
   symbol: 0
   path_only: 2685
   missing: 29
@@ -29286,7 +29286,7 @@ capabilities:
 - id: build_capabilities_master
   name: build_capabilities_master
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::251
+  location: scripts/capabilities_master.py::255
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29323,11 +29323,11 @@ capabilities:
 - id: build_join_map_coverage
   name: build_join_map_coverage
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::883
+  location: scripts/capabilities_master.py::955
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
-  note: A2 join_map v4：行邻近 `route` + 离线 `cap_graph_node` + `deploy_unit` + `eval_case`（seeds/gold path_prefix）；`span` 仍预留；生成物适用：不适用（工程横切）
+  note: A2 join_map v5：行邻近 `route` + 离线 `cap_graph_node` + `deploy_unit` + `eval_case` + `span`（TraceGate/OTEL path_prefix）；生成物适用：不适用（工程横切）
   impl: 本批
 - id: build_openapi_routes_snapshot
   name: build_openapi_routes_snapshot
@@ -29346,6 +29346,15 @@ capabilities:
   location_kind: file_line
   status: ✅
   note: A2 D4：由 packs + EXTRA_PATH_RULES 生成 path_prefix→pack_id；生成物适用：不适用（工程横切）
+  impl: 本批
+- id: build_span_surfaces_snapshot
+  name: build_span_surfaces_snapshot
+  chapter: 四附、知识基础设施（Knowledge）
+  location: scripts/span_surfaces_snapshot.py::174
+  location_raw: scripts/span_surfaces_snapshot.py
+  location_kind: file_line
+  status: ✅
+  note: A2 D4：TraceGate/OTEL/trace_service 生产面离线契约；落盘 snapshots；**不**进图谱；生成物适用：不适用（工程横切）
   impl: 本批
 - id: candidate_pool
   name: candidate_pool
@@ -29386,7 +29395,7 @@ capabilities:
 - id: check_capabilities_master
   name: check_capabilities_master
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::1108
+  location: scripts/capabilities_master.py::1191
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29418,6 +29427,15 @@ capabilities:
   location_kind: file_line
   status: ✅
   note: A2 D4：活骨架 vs 已提交 openapi-routes 快照防脱节；arch_guard §99x + pytest；生成物适用：不适用（工程横切）
+  impl: 本批
+- id: check_span_surfaces_snapshot
+  name: check_span_surfaces_snapshot
+  chapter: 四附、知识基础设施（Knowledge）
+  location: scripts/span_surfaces_snapshot.py::278
+  location_raw: scripts/span_surfaces_snapshot.py
+  location_kind: file_line
+  status: ✅
+  note: A2 D4：活扫描 vs 已提交 span-surfaces 快照；arch_guard §99aa；生成物适用：不适用（工程横切）
   impl: 本批
 - id: code_graph_route_snapshot_enabled
   name: code_graph_route_snapshot_enabled
@@ -29585,7 +29603,7 @@ capabilities:
 - id: iter_capability_rows
   name: iter_capability_rows
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::187
+  location: scripts/capabilities_master.py::191
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29594,7 +29612,7 @@ capabilities:
 - id: join_path
   name: join_path
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::1003
+  location: scripts/capabilities_master.py::1086
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29720,7 +29738,7 @@ capabilities:
 - id: load_api_routes_by_file
   name: load_api_routes_by_file
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::299
+  location: scripts/capabilities_master.py::303
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29738,7 +29756,7 @@ capabilities:
 - id: load_capabilities_master
   name: load_capabilities_master
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::1068
+  location: scripts/capabilities_master.py::1151
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29747,7 +29765,7 @@ capabilities:
 - id: load_deploy_unit_path_rules
   name: load_deploy_unit_path_rules
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::731
+  location: scripts/capabilities_master.py::735
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29765,7 +29783,7 @@ capabilities:
 - id: load_eval_case_path_rules
   name: load_eval_case_path_rules
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::800
+  location: scripts/capabilities_master.py::804
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29783,7 +29801,7 @@ capabilities:
 - id: load_offline_cap_graph_nodes
   name: load_offline_cap_graph_nodes
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::582
+  location: scripts/capabilities_master.py::586
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29798,6 +29816,24 @@ capabilities:
   status: ✅
   note: A2 D4：读取已提交 OpenAPI 路由骨架快照；生成物适用：不适用（工程横切）
   impl: 本批
+- id: load_span_surface_path_rules
+  name: load_span_surface_path_rules
+  chapter: 四附、知识基础设施（Knowledge）
+  location: scripts/capabilities_master.py::887
+  location_raw: scripts/capabilities_master.py
+  location_kind: file_line
+  status: ✅
+  note: A2 join_map v5：加载 span-surfaces 快照 path_prefix 规则；生成物适用：不适用（工程横切）
+  impl: 本批
+- id: load_span_surfaces_snapshot
+  name: load_span_surfaces_snapshot
+  chapter: 四附、知识基础设施（Knowledge）
+  location: scripts/span_surfaces_snapshot.py::216
+  location_raw: scripts/span_surfaces_snapshot.py
+  location_kind: file_line
+  status: ✅
+  note: A2 D4：读取已提交 span-surfaces 快照；生成物适用：不适用（工程横切）
+  impl: 本批
 - id: mapping_validator
   name: mapping_validator
   chapter: 四附、知识基础设施（Knowledge）
@@ -29810,7 +29846,7 @@ capabilities:
 - id: match_cap_graph_nodes_for_capability
   name: match_cap_graph_nodes_for_capability
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::656
+  location: scripts/capabilities_master.py::660
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29819,7 +29855,7 @@ capabilities:
 - id: match_deploy_unit_for_capability
   name: match_deploy_unit_for_capability
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::766
+  location: scripts/capabilities_master.py::770
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29837,7 +29873,7 @@ capabilities:
 - id: match_eval_case_for_capability
   name: match_eval_case_for_capability
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::839
+  location: scripts/capabilities_master.py::843
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29855,11 +29891,29 @@ capabilities:
 - id: match_routes_for_capability
   name: match_routes_for_capability
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::393
+  location: scripts/capabilities_master.py::397
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
   note: A2 join_map：能力×路由行邻近匹配（窗口/截断）；生成物适用：不适用（工程横切）
+  impl: 本批
+- id: match_span_for_capability
+  name: match_span_for_capability
+  chapter: 四附、知识基础设施（Knowledge）
+  location: scripts/capabilities_master.py::922
+  location_raw: scripts/capabilities_master.py
+  location_kind: file_line
+  status: ✅
+  note: A2 join_map v5：能力 location→span surface；生成物适用：不适用（工程横切）
+  impl: 本批
+- id: match_span_surface_for_path
+  name: match_span_surface_for_path
+  chapter: 四附、知识基础设施（Knowledge）
+  location: scripts/span_surfaces_snapshot.py::253
+  location_raw: scripts/span_surfaces_snapshot.py
+  location_kind: file_line
+  status: ✅
+  note: A2 D4：路径前缀→span surface id；生成物适用：不适用（工程横切）
   impl: 本批
 - id: metric_engine
   name: metric_engine
@@ -30044,7 +30098,7 @@ capabilities:
 - id: resolve_location
   name: resolve_location
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::127
+  location: scripts/capabilities_master.py::131
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -30233,7 +30287,7 @@ capabilities:
 - id: write_capabilities_master
   name: write_capabilities_master
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::1042
+  location: scripts/capabilities_master.py::1125
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -30266,10 +30320,19 @@ capabilities:
   status: ✅
   note: A2 D4：写回 `openapi-routes.snapshot.json`；生成物适用：不适用（工程横切）
   impl: 本批
+- id: write_span_surfaces_snapshot
+  name: write_span_surfaces_snapshot
+  chapter: 四附、知识基础设施（Knowledge）
+  location: scripts/span_surfaces_snapshot.py::197
+  location_raw: scripts/span_surfaces_snapshot.py
+  location_kind: file_line
+  status: ✅
+  note: A2 D4：写回 `span-surfaces.snapshot.json`；生成物适用：不适用（工程横切）
+  impl: 本批
 - id: yaml_path
   name: yaml_path
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::994
+  location: scripts/capabilities_master.py::1077
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅

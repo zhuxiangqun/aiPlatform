@@ -10,7 +10,8 @@
 v2 用仓库内 agent/skill/tool/workflow 路径/id 邻近回填 ``cap_graph_node``（不调
 ``build_capability_graph``，避免 ``~/.aiplat`` 漂移）；v3 用
 ``deploy-units.snapshot.json`` 路径前缀回填 ``deploy_unit``；v4 用
-``eval-cases.snapshot.json`` 路径前缀回填 ``eval_case``。
+``eval-cases.snapshot.json`` 路径前缀回填 ``eval_case``；v5 用
+``span-surfaces.snapshot.json`` 路径前缀回填 ``span``。
 
 用法::
 
@@ -36,7 +37,7 @@ API_ROUTES_SNAPSHOT = (
 )
 CAPS_MD = WORKSPACE_ROOT / "AIPLAT_CAPABILITIES.md"
 SCHEMA_VERSION = 1
-JOIN_MAP_VERSION = 4
+JOIN_MAP_VERSION = 5
 ROUTE_LINE_WINDOW = 40
 ROUTE_MATCH_CAP = 8
 CAP_GRAPH_MATCH_CAP = 8
@@ -45,6 +46,9 @@ DEPLOY_UNITS_SNAPSHOT = (
 )
 EVAL_CASES_SNAPSHOT = (
     WORKSPACE_ROOT / "docs" / "contracts" / "snapshots" / "eval-cases.snapshot.json"
+)
+SPAN_SURFACES_SNAPSHOT = (
+    WORKSPACE_ROOT / "docs" / "contracts" / "snapshots" / "span-surfaces.snapshot.json"
 )
 _ENGINE_AGENTS = WORKSPACE_ROOT / "aiPlat-core" / "core" / "engine" / "agents"
 _ENGINE_SKILLS = WORKSPACE_ROOT / "aiPlat-core" / "core" / "engine" / "skills"
@@ -880,8 +884,76 @@ def match_eval_case_for_capability(
     return None
 
 
+def load_span_surface_path_rules(
+    path: Path | None = None,
+) -> List[Tuple[str, str]]:
+    """加载 span-surfaces 快照中的 path_prefix→surface 规则。
+
+    Args:
+        path: 快照路径；默认 ``span-surfaces.snapshot.json``。
+
+    Returns:
+        ``(prefix, surface)`` 列表；快照缺失时回退内置规则。
+    """
+    dest = Path(path) if path is not None else SPAN_SURFACES_SNAPSHOT
+    if dest.is_file():
+        try:
+            data = json.loads(dest.read_text(encoding="utf-8"))
+            rules = data.get("path_rules") if isinstance(data, dict) else None
+            out: List[Tuple[str, str]] = []
+            if isinstance(rules, list):
+                for r in rules:
+                    if not isinstance(r, dict):
+                        continue
+                    pref = str(r.get("prefix") or "")
+                    surface = str(r.get("surface") or "")
+                    if pref and surface:
+                        out.append((pref, surface))
+            if out:
+                return out
+        except (OSError, json.JSONDecodeError):
+            pass
+    _scripts_on_path()
+    from span_surfaces_snapshot import _PATH_RULES  # noqa: WPS433
+
+    return list(_PATH_RULES)
+
+
+def match_span_for_capability(
+    cap: Dict[str, Any],
+    path_rules: List[Tuple[str, str]],
+) -> Optional[Dict[str, Any]]:
+    """为单条能力匹配 span surface（路径前缀）。
+
+    Args:
+        cap: 能力条目。
+        path_rules: ``load_span_surface_path_rules`` 结果。
+
+    Returns:
+        ``{surface, prefix, path}`` 或 None。
+    """
+    _scripts_on_path()
+    from span_surfaces_snapshot import match_span_surface_for_path  # noqa: WPS433
+
+    files = _capability_source_files(cap)
+    loc = str(cap.get("location") or "")
+    if "::" in loc:
+        files = [loc.split("::", 1)[0].strip()] + files
+    for f in files:
+        surface = match_span_surface_for_path(f, path_rules)
+        if not surface:
+            continue
+        matched_prefix = ""
+        for pref, name in sorted(path_rules, key=lambda x: len(x[0]), reverse=True):
+            if name == surface and (f == pref.rstrip("/") or f.startswith(pref)):
+                matched_prefix = pref
+                break
+        return {"surface": surface, "prefix": matched_prefix, "path": f}
+    return None
+
+
 def build_join_map_coverage(master: Dict[str, Any]) -> Dict[str, Any]:
-    """构建 join_map 覆盖率（v4：route + cap_graph_node + deploy_unit + eval_case）。
+    """构建 join_map 覆盖率（v5：route + cap_graph + deploy + eval + span）。
 
     Args:
         master: ``build_capabilities_master`` 结果。
@@ -899,17 +971,20 @@ def build_join_map_coverage(master: Dict[str, Any]) -> Dict[str, Any]:
     cap_nodes = load_offline_cap_graph_nodes()
     path_rules = load_deploy_unit_path_rules()
     eval_rules = load_eval_case_path_rules()
+    span_rules = load_span_surface_path_rules()
     with_route = 0
     with_route_file = 0
     with_cap = 0
     with_deploy = 0
     with_eval = 0
+    with_span = 0
     entries: List[Dict[str, Any]] = []
     for c in caps:
         routes, file_hit = match_routes_for_capability(c, by_file)
         cap_hits = match_cap_graph_nodes_for_capability(c, cap_nodes)
         deploy = match_deploy_unit_for_capability(c, path_rules)
         eval_case = match_eval_case_for_capability(c, eval_rules)
+        span = match_span_for_capability(c, span_rules)
         if routes:
             with_route += 1
         if file_hit:
@@ -920,6 +995,8 @@ def build_join_map_coverage(master: Dict[str, Any]) -> Dict[str, Any]:
             with_deploy += 1
         if eval_case:
             with_eval += 1
+        if span:
+            with_span += 1
         entries.append(
             {
                 "capability_id": c["id"],
@@ -929,19 +1006,19 @@ def build_join_map_coverage(master: Dict[str, Any]) -> Dict[str, Any]:
                 "route": routes or None,
                 "route_file_hit_count": file_hit,
                 "deploy_unit": deploy,
-                "span": None,
+                "span": span,
                 "eval_case": eval_case,
             }
         )
-    # 样本优先展示已命中 eval / deploy / cap_graph / route 的条目
-    eval_sample = [e for e in entries if e.get("eval_case")][:8]
+    # 样本优先展示已命中 span / eval / deploy / route 的条目
+    span_sample = [e for e in entries if e.get("span")][:8]
+    eval_sample = [
+        e for e in entries if e.get("eval_case") and not e.get("span")
+    ][:4]
     deploy_sample = [
-        e for e in entries if e.get("deploy_unit") and not e.get("eval_case")
-    ][:5]
-    cap_sample = [
         e
         for e in entries
-        if e.get("cap_graph_node") and not e.get("deploy_unit") and not e.get("eval_case")
+        if e.get("deploy_unit") and not e.get("eval_case") and not e.get("span")
     ][:4]
     route_sample = [
         e
@@ -950,6 +1027,7 @@ def build_join_map_coverage(master: Dict[str, Any]) -> Dict[str, Any]:
         and not e.get("cap_graph_node")
         and not e.get("deploy_unit")
         and not e.get("eval_case")
+        and not e.get("span")
     ][:3]
     return {
         "schema_version": SCHEMA_VERSION,
@@ -957,15 +1035,17 @@ def build_join_map_coverage(master: Dict[str, Any]) -> Dict[str, Any]:
         "generated_from": (
             "capabilities.yaml + api-routes.snapshot.json "
             "+ offline agent/skill/tool/workflow paths "
-            "+ deploy-units.snapshot.json + eval-cases.snapshot.json"
+            "+ deploy-units.snapshot.json + eval-cases.snapshot.json "
+            "+ span-surfaces.snapshot.json"
         ),
         "note": (
-            "A2 join_map v4: route via api-routes; "
+            "A2 join_map v5: route via api-routes; "
             "cap_graph_node via offline repo agent/skill/tool/workflow; "
             "deploy_unit via compose path_prefix; "
-            "eval_case via workspace_seeds/eval + gold impl paths "
+            "eval_case via workspace_seeds/eval + gold impl paths; "
+            "span via TraceGate/OTEL surface path_prefix "
             "(NOT build_capability_graph / NOT ~/.aiplat); "
-            "span still later; NOT embedded in graph nodes"
+            "NOT embedded in graph nodes"
         ),
         "capability_count": n,
         "with_file_line": file_line,
@@ -986,7 +1066,10 @@ def build_join_map_coverage(master: Dict[str, Any]) -> Dict[str, Any]:
         "with_eval_case_match": with_eval,
         "eval_case_match_ratio": round(with_eval / n, 4) if n else 0.0,
         "eval_case_path_rules": len(eval_rules),
-        "entries_sample": eval_sample + deploy_sample + cap_sample + route_sample,
+        "with_span_match": with_span,
+        "span_match_ratio": round(with_span / n, 4) if n else 0.0,
+        "span_path_rules": len(span_rules),
+        "entries_sample": span_sample + eval_sample + deploy_sample + route_sample,
         "entries_count": len(entries),
     }
 
@@ -1168,6 +1251,8 @@ def check_capabilities_master(path: Path | None = None) -> Dict[str, Any]:
                 "with_eval_case_match"
             ),
             "live_with_eval_case_match": live_join.get("with_eval_case_match"),
+            "committed_with_span_match": committed_join.get("with_span_match"),
+            "live_with_span_match": live_join.get("with_span_match"),
             "join_map_version": committed_join.get("join_map_version"),
         }
         if ok:
@@ -1212,6 +1297,15 @@ def check_capabilities_master(path: Path | None = None) -> Dict[str, Any]:
                     "join_map eval_case drift "
                     f"committed={committed_join.get('with_eval_case_match')} "
                     f"live={live_join.get('with_eval_case_match')}"
+                )
+            elif int(committed_join.get("with_span_match") or -1) != int(
+                live_join.get("with_span_match") or -2
+            ):
+                ok = False
+                detail = (
+                    "join_map span drift "
+                    f"committed={committed_join.get('with_span_match')} "
+                    f"live={live_join.get('with_span_match')}"
                 )
             elif int(committed_join.get("capability_count") or -1) != int(
                 live_join.get("capability_count") or -2
@@ -1266,7 +1360,8 @@ def main(argv: List[str] | None = None) -> int:
             f"join={jdest} with_route_line_match={join_meta.get('with_route_line_match')} "
             f"with_cap_graph_node_match={join_meta.get('with_cap_graph_node_match')} "
             f"with_deploy_unit_match={join_meta.get('with_deploy_unit_match')} "
-            f"with_eval_case_match={join_meta.get('with_eval_case_match')}"
+            f"with_eval_case_match={join_meta.get('with_eval_case_match')} "
+            f"with_span_match={join_meta.get('with_span_match')}"
         )
         return 0
     if args.print_stats:
@@ -1287,6 +1382,9 @@ def main(argv: List[str] | None = None) -> int:
             "with_eval_case_match": join.get("with_eval_case_match"),
             "eval_case_path_rules": join.get("eval_case_path_rules"),
             "eval_case_match_ratio": join.get("eval_case_match_ratio"),
+            "with_span_match": join.get("with_span_match"),
+            "span_path_rules": join.get("span_path_rules"),
+            "span_match_ratio": join.get("span_match_ratio"),
             "join_map_version": join.get("join_map_version"),
         }, ensure_ascii=False, indent=2))
         return 0

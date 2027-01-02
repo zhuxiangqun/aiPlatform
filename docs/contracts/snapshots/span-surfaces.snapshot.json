@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "generated_from": "TraceGate/OTEL/trace_service producer scan + stable path_prefix rules",
+  "note": "A2 D4 offline span-surfaces contract; NOT embedded in graph nodes",
+  "surface_count": 33,
+  "surfaces": [
+    {
+      "id": "agent",
+      "path": "aiPlat-core/core/engine/agents",
+      "kind": "path_rule"
+    },
+    {
+      "id": "execution",
+      "path": "aiPlat-core/core/harness/execution",
+      "kind": "path_rule"
+    },
+    {
+      "id": "harness",
+      "path": "aiPlat-core/core/harness",
+      "kind": "path_rule"
+    },
+    {
+      "id": "integration",
+      "path": "aiPlat-core/core/harness/integration",
+      "kind": "path_rule"
+    },
+    {
+      "id": "observation",
+      "path": "aiPlat-core/core/harness/observation",
+      "kind": "path_rule"
+    },
+    {
+      "id": "otel_bridge",
+      "path": "aiPlat-core/core/harness/observation/otel_bridge.py",
+      "kind": "path_rule"
+    },
+    {
+      "id": "skill",
+      "path": "aiPlat-core/core/engine/skills",
+      "kind": "path_rule"
+    },
+    {
+      "id": "syscall",
+      "path": "aiPlat-core/core/harness/syscalls",
+      "kind": "path_rule"
+    },
+    {
+      "id": "trace_gate",
+      "path": "aiPlat-core/core/harness/infrastructure/gates/trace_gate.py",
+      "kind": "path_rule"
+    },
+    {
+      "id": "trace_mixin",
+      "path": "aiPlat-core/core/services/execution_store/trace_mixin.py",
+      "kind": "path_rule"
+    },
+    {
+      "id": "trace_service",
+      "path": "aiPlat-core/core/services/trace_service.py",
+      "kind": "path_rule"
+    },
+    {
+      "id": "trace_visualizer",
+      "path": "aiPlat-core/core/harness/execution/trace_visualizer.py",
+      "kind": "path_rule"
+    },
+    {
+      "id": "traceable_compact",
+      "path": "aiPlat-core/core/harness/execution/traceable_compact.py",
+      "kind": "path_rule"
+    },
+    {
+      "id": "traces_api",
+      "path": "aiPlat-core/core/api/routers/traces_graphs.py",
+      "kind": "path_rule"
+    },
+    {
+      "id": "file:__init__",
+      "path": "aiPlat-core/core/harness/infrastructure/gates/__init__.py",
+      "kind": "producer_file"
+    },
+    {
+      "id": "file:agent",
+      "path": "aiPlat-core/core/harness/integration/agent.py",
+      "kind": "producer_file"
+    },
+    {
+      "id": "file:aiPlat-core.core.harness.integration.__init__",
+      "path": "aiPlat-core/core/harness/integration/__init__.py",
+      "kind": "producer_file"
+    },
+    {
+      "id": "file:aiPlat-core.core.harness.syscalls.skill",
+      "path": "aiPlat-core/core/harness/syscalls/skill.py",
+      "kind": "producer_file"
+    },
+    {
+      "id": "file:aiPlat-core.core.harness.syscalls.tool",
+      "path": "aiPlat-core/core/harness/syscalls/tool.py",
+      "kind": "producer_file"
+    },
+    {
+      "id": "file:code",
+      "path": "aiPlat-core/core/harness/syscalls/code.py",
+      "kind": "producer_file"
+    },
+    {
+      "id": "file:core_facade",
+      "path": "aiPlat-core/core/api/core_facade.py",
+      "kind": "producer_file"
+    },
+    {
+      "id": "file:file",
+      "path": "aiPlat-core/core/harness/syscalls/file.py",
+      "kind": "producer_file"
+    },
+    {
+      "id": "file:graph",
+      "path": "aiPlat-core/core/harness/integration/graph.py",
+      "kind": "producer_file"
+    },
+    {
+      "id": "file:graph_selftest",
+      "path": "aiPlat-core/core/harness/knowledge/graph_selftest.py",
+      "kind": "producer_file"
+    },
+    {
+      "id": "file:llm",
+      "path": "aiPlat-core/core/harness/syscalls/llm.py",
+      "kind": "producer_file"
+    },
+    {
+      "id": "file:otel_bridge",
+      "path": "aiPlat-core/core/harness/observation/otel_bridge.py",
+      "kind": "producer_file"
+    },
+    {
+      "id": "file:run_graph",
+      "path": "aiPlat-core/core/harness/observation/run_graph.py",
+      "kind": "producer_file"
+    },
+    {
+      "id": "file:skill",
+      "path": "aiPlat-core/core/harness/integration/skill.py",
+      "kind": "producer_file"
+    },
+    {
+      "id": "file:syscall_mixin",
+      "path": "aiPlat-core/core/services/execution_store/syscall_mixin.py",
+      "kind": "producer_file"
+    },
+    {
+      "id": "file:tool",
+      "path": "aiPlat-core/core/harness/integration/tool.py",
+      "kind": "producer_file"
+    },
+    {
+      "id": "file:trace_gate",
+      "path": "aiPlat-core/core/harness/infrastructure/gates/trace_gate.py",
+      "kind": "producer_file"
+    },
+    {
+      "id": "file:trace_service",
+      "path": "aiPlat-core/core/services/trace_service.py",
+      "kind": "producer_file"
+    },
+    {
+      "id": "file:traces_graphs",
+      "path": "aiPlat-core/core/api/routers/traces_graphs.py",
+      "kind": "producer_file"
+    }
+  ],
+  "path_rules": [
+    {
+      "prefix": "aiPlat-core/core/harness/observation/otel_bridge.py",
+      "surface": "otel_bridge"
+    },
+    {
+      "prefix": "aiPlat-core/core/harness/infrastructure/gates/trace_gate.py",
+      "surface": "trace_gate"
+    },
+    {
+      "prefix": "aiPlat-core/core/services/trace_service.py",
+      "surface": "trace_service"
+    },
+    {
+      "prefix": "aiPlat-core/core/api/routers/traces_graphs.py",
+      "surface": "traces_api"
+    },
+    {
+      "prefix": "aiPlat-core/core/harness/execution/trace_visualizer.py",
+      "surface": "trace_visualizer"
+    },
+    {
+      "prefix": "aiPlat-core/core/harness/execution/traceable_compact.py",
+      "surface": "traceable_compact"
+    },
+    {
+      "prefix": "aiPlat-core/core/services/execution_store/trace_mixin.py",
+      "surface": "trace_mixin"
+    },
+    {
+      "prefix": "aiPlat-core/core/harness/syscalls/",
+      "surface": "syscall"
+    },
+    {
+      "prefix": "aiPlat-core/core/harness/observation/",
+      "surface": "observation"
+    },
+    {
+      "prefix": "aiPlat-core/core/harness/integration/",
+      "surface": "integration"
+    },
+    {
+      "prefix": "aiPlat-core/core/harness/execution/",
+      "surface": "execution"
+    },
+    {
+      "prefix": "aiPlat-core/core/engine/skills/",
+      "surface": "skill"
+    },
+    {
+      "prefix": "aiPlat-core/core/engine/agents/",
+      "surface": "agent"
+    },
+    {
+      "prefix": "aiPlat-core/core/harness/",
+      "surface": "harness"
+    }
+  ],
+  "path_rule_count": 14
+}

@@ -1292,6 +1292,26 @@ else
     fi
 fi
 
+# ── §99aa: A2 D4 span-surfaces 离线快照（不进图谱；默认 STRICT）──
+# 活投影 vs docs/contracts/snapshots/span-surfaces.snapshot.json；AIPLAT_SPAN_SURFACES_SNAPSHOT_STRICT=0 降 WARNING。
+echo -n "§99aa: span-surfaces snapshot: "
+if [ "${AIPLAT_SPAN_SURFACES_SNAPSHOT_STRICT:-1}" = "0" ]; then
+    if python3 scripts/span_surfaces_snapshot.py --check >/tmp/aiplat_span_surfaces_snap.txt 2>&1; then
+        echo "✅"
+    else
+        echo "⚠️ (set AIPLAT_SPAN_SURFACES_SNAPSHOT_STRICT=1 to hard-fail; --write to refresh)"
+        head -15 /tmp/aiplat_span_surfaces_snap.txt 2>/dev/null | sed 's/^/   /'
+    fi
+else
+    if python3 scripts/span_surfaces_snapshot.py --check >/tmp/aiplat_span_surfaces_snap.txt 2>&1; then
+        echo "✅"
+    else
+        echo "❌"
+        FAIL=1
+        head -20 /tmp/aiplat_span_surfaces_snap.txt 2>/dev/null | sed 's/^/   /'
+    fi
+fi
+
 # ── §99w: A2 D3/CAP-5 能力主数据 YAML（不进图谱；默认 STRICT）──
 # 活抽取 vs docs/capabilities/capabilities.yaml；AIPLAT_CAPABILITIES_MASTER_STRICT=0 降 WARNING。
 echo -n "§99w: capabilities master: "
