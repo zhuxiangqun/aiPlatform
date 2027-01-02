@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5305
+total_capabilities: 5307
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -8296,7 +8296,7 @@ domains:
   knowledge-infrastructure:
     section: "四附"
     section_name: "知识基础设施"
-    caps_count: 28
+    caps_count: 30
     provides:
       - symbol: "ContextBus"
         module: core/harness/knowledge/context_bus.py
@@ -8378,7 +8378,15 @@ domains:
       - symbol: "build_join_map_coverage"
         module: scripts/capabilities_master.py
         type: function
-        signature: "master → coverage report; route/span/eval reserved"
+        signature: "master → join_map v1 coverage; route via api-routes line proximity"
+      - symbol: "load_api_routes_by_file"
+        module: scripts/capabilities_master.py
+        type: function
+        signature: "path=None → {file:[{method,path,line}]}; index api-routes snapshot"
+      - symbol: "match_routes_for_capability"
+        module: scripts/capabilities_master.py
+        type: function
+        signature: "cap,by_file → (routes,file_hit_count); line-proximity match capped"
       - symbol: "yaml_path"
         module: scripts/capabilities_master.py
         type: function

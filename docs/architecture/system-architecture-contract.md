@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2027-01-02：质量保证 A2 join_map v1——`build_join_map_coverage` 用 `api-routes.snapshot.json` 行邻近回填 `route`；GOV selftest 验 `join_map_version`/`with_route_line_match`；**不**写入图谱节点。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-02：质量保证 A2 D3/CAP-5 能力主数据——`scripts/capabilities_master.py` + `docs/capabilities/capabilities.yaml` + `join_map.coverage.json`（位置列尽量 `file::line`）；arch_guard §99w；**不**写入图谱节点；本切片 md 仍为作者面。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-02：质量保证 A2 D4 API 路由离线契约——`scripts/api_routes_snapshot.py` + `docs/contracts/snapshots/api-routes.snapshot.json`（AST 口径=`guard_frontend`）；arch_guard §99v；**不**写入图谱节点。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-02：质量保证 A1 GOV graph_selftest——`run_graph_selftest` 机制探针（EventBus 边界/clear 不删库/status/扩根/TTL；deep 可选 workflow）；`AIPLAT_GRAPH_SYNC` kill switch；诊断 `_check_capability` 挂浅检；**不**宣称实现全景。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
@@ -58,7 +59,7 @@ review_cycle: 90d
 > 2026-12-31：质量保证 P1 policy integration——`integration` agent/skill 权限判定改 `get_policy_gate().check_*`（删 allowlist 两行；须 ActiveRequestContext）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 P1 purpose/policy——`agent_creation` alias→`agent`（去 overlay 平行键）；policy allowlist `other`→`grandfather`（integration/healing；真收敛仍待改走 PolicyGate）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 P1 baseline 债——删未挂载 `harness_admin`；`artifact_digest` 语义 digest 直写 purpose=`clarify`（去掉 overlay `factory_digest`；非 local 仍 skip）；skip_claude `other` 重分类；`auto_sync` 不再补登 staged delete。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
-> 2026-12-31：质量保证 clause-sync——计划/G3 表述/`gaps` status/GATE 去伪 `§99*`/norm 挂 docs source；平行入口去同名（playbook/hooks/gold reports/wiki reject/smoke transport）；`quality_guarantee_baseline_debt.yaml` 台账。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
+> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。

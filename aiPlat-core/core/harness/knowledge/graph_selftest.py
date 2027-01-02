@@ -171,22 +171,34 @@ def run_graph_selftest(*, deep: bool = False) -> Dict[str, Any]:
         elif not join.is_file():
             _add("capabilities_master", "fail", f"missing {join}")
         else:
+            import json
+
             try:
                 import yaml as _yaml  # type: ignore
 
                 meta = _yaml.safe_load(master.read_text(encoding="utf-8"))
             except Exception:
-                import json
-
                 meta = json.loads(master.read_text(encoding="utf-8"))
             n = int((meta or {}).get("capability_count") or 0)
+            join_meta = json.loads(join.read_text(encoding="utf-8"))
+            jver = int((join_meta or {}).get("join_map_version") or 0)
+            route_hits = int((join_meta or {}).get("with_route_line_match") or 0)
             if n <= 0:
                 _add("capabilities_master", "fail", "capability_count<=0")
+            elif jver < 1:
+                _add("capabilities_master", "fail", f"join_map_version={jver} (<1)")
+            elif route_hits <= 0:
+                _add(
+                    "capabilities_master",
+                    "fail",
+                    "with_route_line_match<=0 (join_map v1 expected)",
+                )
             else:
                 _add(
                     "capabilities_master",
                     "pass",
-                    f"present capability_count={n} (offline; not in graph)",
+                    f"present capability_count={n} join_v{jver} "
+                    f"route_line={route_hits} (offline; not in graph)",
                 )
     except Exception as e:
         _add("capabilities_master", "fail", f"{type(e).__name__}: {e}")
