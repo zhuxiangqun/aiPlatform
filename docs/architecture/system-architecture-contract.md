@@ -19,6 +19,7 @@ review_cycle: 90d
 > 说明：各层的细化规范请参考各层 `docs/`，本文件只定义跨层“硬约束”和最小必要契约。
 > 全景摘要见 [`overview.md`](./overview.md)（非规范）；层边界判定见 [`boundary-standard.md`](./boundary-standard.md)。
 
+> 2027-01-02：质量保证 A2 CAP-5 missing_location 清零——`AIPLAT_CAPABILITIES_RECEIPTS.md` 29 条空位置补 `file::line`；`capabilities_master --check` 硬拦 `missing_location>0`；**不**写入图谱节点。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-02：质量保证 A2 LW-1 / DEF-11——`docs_sync` bulk 与 watcher 共用 `docs_sync_wiki_status()`→`draft`（新建页状态机仅 `""→draft|curated`，禁 watcher 直写 `published`）；**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-02：质量保证 A2 join_map v5——`span-surfaces.snapshot.json`（TraceGate/OTEL path_prefix）回填 `span`；arch_guard §99aa；GOV selftest 验 `join_map_version≥5`/`with_span_match`；**不**写入图谱节点。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2027-01-02：质量保证 A2 join_map v4——`eval-cases.snapshot.json`（workspace_seeds/eval + gold 实现路径）回填 `eval_case`；arch_guard §99z；GOV selftest 验 `join_map_version≥4`/`with_eval_case_match`；**不**写入图谱节点。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
@@ -58,7 +59,7 @@ review_cycle: 90d
 > 2026-12-31：质量保证 P2 pipeline_llm_bypass——守卫改多文件扫描（stage_core/skill_runner/healing）；删已迁 InfraReranker 的 `workflow_kb_rerank`（假 36→真 4 keep/keep_capped，标 done）；skip_claude 残留 11 标 done（NORM 合法澄清/prompt_skill）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 P1 skip_claude 再收敛——knowledge_gold/artifact_digest/stage_reflection/approval_reviewer/answer_audit 去 `skip_claude_md`（改 slim；allowlist 16→11）；残留均为真澄清或 prompt_skill。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 > 2026-12-31：质量保证 P1 skip_claude 收敛——examples/eval/memory 去 `skip_claude_md`（改 slim）；inference 透传去掉字面量 True（allowlist 22→16）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
-> 2026-12-31：质量保证 P1 policy syscall lazy-import——skill/tool syscall 内懒加载 `get_policy_gate`（破 facade→execution→loop 环；修 `sys_tool_call` ImportError）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
+> 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。
 > 更早 changelog 见 [`archive/sys-arch-changelog.md`](./archive/sys-arch-changelog.md)（D2 归档）。

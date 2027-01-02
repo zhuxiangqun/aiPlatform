@@ -10,6 +10,10 @@ purpose: SYS_ARCH changelog 超长条目归档（D2；主文件 keep_head=40）
 
 > 由 `scripts/check_sys_arch_changelog_probes.py --apply-archive` 生成；主文件仅保留最近条目。
 
+> 2026-12-31：质量保证 P1 policy syscall lazy-import——skill/tool syscall 内懒加载 `get_policy_gate`（破 facade→execution→loop 环；修 `sys_tool_call` ImportError）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
+
+---
+
 > 2026-12-31：质量保证 P1 policy single-check 收口——`deps/guard`→`check_http_rbac`；syscall agent/skill/tool→`get_policy_gate`（allowlist 6→2；仅 facade+policy_gate 定义位点）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 
 ---

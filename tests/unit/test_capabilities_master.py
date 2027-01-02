@@ -84,3 +84,12 @@ def test_join_map_v5_route_cap_graph_deploy_eval_and_span(master_mod):
             assert isinstance(e["eval_case"], dict)
             assert e["eval_case"].get("pack_id") and e["eval_case"].get("path")
             break
+
+
+def test_join_map_missing_location_is_zero(master_mod):
+    """CAP-5：能力位置列不得为空（missing_location 已清零，禁止回归）。"""
+    master = master_mod.build_capabilities_master()
+    join = master_mod.build_join_map_coverage(master)
+    assert master["location_kind_counts"].get("missing", 0) == 0
+    assert join.get("missing_location", 0) == 0
+    assert all(c.get("location_kind") != "missing" for c in master["capabilities"])
