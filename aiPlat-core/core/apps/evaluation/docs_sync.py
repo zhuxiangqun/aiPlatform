@@ -4,6 +4,9 @@ Canonical: ``core.apps.evaluation.docs_sync`` （F2-144；harness shim 已退役
 
 B. 启动时同步：sync_docs_to_wiki() — 遍历 docs/ 导入全部文件
 C. 文件监视：   start_docs_watcher()  — 监视 docs/ 变更，增量同步
+
+DEF-11 / LW-1：bulk 与 watcher 共用同一 Wiki ``status``（``draft``）。
+新建页状态机只允许 ``"" → draft|curated``；watcher 写 ``published`` 会在新文件上失败。
 """
 
 from __future__ import annotations
@@ -12,6 +15,18 @@ import logging
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
+
+# 为什么：wiki_engine 新建页仅允许 draft/curated；docs/ SSOT 同步是工程导入而非编辑发布。
+DOCS_SYNC_WIKI_STATUS = "draft"
+
+
+def docs_sync_wiki_status() -> str:
+    """返回 docs→Wiki 同步统一写入的页面 status（DEF-11）。
+
+    Returns:
+        固定为 ``draft``；bulk 与 watcher 必须同值。
+    """
+    return DOCS_SYNC_WIKI_STATUS
 
 
 def _get_docs_dir() -> Path:
@@ -89,7 +104,7 @@ def sync_docs_to_wiki(collection: str = "system_docs") -> dict:
                 category="topics",
                 tags=["documentation", md_file.parent.name],
                 collection_id=collection,
-                status="draft",
+                status=docs_sync_wiki_status(),
                 skip_validation=True,
             )
             created += 1
@@ -140,7 +155,7 @@ def start_docs_watcher(collection: str = "system_docs"):
                 category="topics",
                 tags=["documentation", md_path.parent.name],
                 collection_id=collection,
-                status="published",
+                status=docs_sync_wiki_status(),
                 skip_validation=True,
             )
             logger.info("Wiki page synced: %s", title)

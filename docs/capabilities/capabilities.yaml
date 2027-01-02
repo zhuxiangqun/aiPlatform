@@ -29506,9 +29506,10 @@ capabilities:
   location: aiPlat-core/core/apps/evaluation/docs_sync.py
   location_raw: apps/evaluation/docs_sync.py
   location_kind: path_only
-  status: ⚠️
-  note: 自动登记·待确认章节与接线（非已认证）
-  impl: 待确认
+  status: ✅
+  note: docs→Wiki：`sync_docs_to_wiki` + `start_docs_watcher`；DEF-11/A2 LW-1 统一 `docs_sync_wiki_status()`→`draft`（新建页状态机禁直发
+    published）；server lifespan 已接线；生成物适用：已接线
+  impl: 已合入
 - id: domain_maturity
   name: domain_maturity
   chapter: 四附、知识基础设施（Knowledge）
@@ -54876,7 +54877,7 @@ capabilities:
 - id: start_docs_watcher
   name: start_docs_watcher
   chapter: 附录、自动回执（≠接线认证）
-  location: aiPlat-core/core/apps/evaluation/docs_sync.py::104
+  location: aiPlat-core/core/apps/evaluation/docs_sync.py::119
   location_raw: core/apps/evaluation/docs_sync.py
   location_kind: file_line
   status: 回执
@@ -55335,7 +55336,7 @@ capabilities:
 - id: sync_docs_to_wiki
   name: sync_docs_to_wiki
   chapter: 附录、自动回执（≠接线认证）
-  location: aiPlat-core/core/apps/evaluation/docs_sync.py::62
+  location: aiPlat-core/core/apps/evaluation/docs_sync.py::77
   location_raw: core/apps/evaluation/docs_sync.py
   location_kind: file_line
   status: 回执

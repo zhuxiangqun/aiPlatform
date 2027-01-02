@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5337
+total_capabilities: 5338
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -8550,7 +8550,7 @@ domains:
   agent-system:
     section: "五"
     section_name: "Agent 系统"
-    caps_count: 1399
+    caps_count: 1400
     provides:
       - symbol: "finalize_agent_compat"
         module: aiPlat-core/core/harness/maintenance/asset_compat.py
@@ -13427,6 +13427,11 @@ domains:
         type: function
         signature: '启动文档目录的变更监视（文件增删改 → 增量同步 Wiki）。'
         module: aiPlat-core/core/apps/evaluation/docs_sync.py
+      - symbol: docs_sync_wiki_status
+        type: function
+        signature: '返回 docs→Wiki 同步统一写入的页面 status（DEF-11；bulk/watcher 同口径 draft）。'
+        module: aiPlat-core/core/apps/evaluation/docs_sync.py
+
       - symbol: EvolutionSnapshot
         type: dataclass
         signature: 'Snapshot of wiki state before a generation for rollback.'

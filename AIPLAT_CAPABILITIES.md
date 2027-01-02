@@ -2004,7 +2004,7 @@ scan_hash: 8f9548ec24f4
 | evolution_runner | `apps/evaluation/evolution_runner.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | domain_router | `harness/knowledge/domain_router.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | domain_maturity | `apps/evaluation/domain_maturity.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
-| docs_sync | `apps/evaluation/docs_sync.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
+| docs_sync | `apps/evaluation/docs_sync.py` | ✅ | docs→Wiki：`sync_docs_to_wiki` + `start_docs_watcher`；DEF-11/A2 LW-1 统一 `docs_sync_wiki_status()`→`draft`（新建页状态机禁直发 published）；server lifespan 已接线；生成物适用：已接线 | 已合入 |
 | cost_estimator | `apps/evaluation/cost_estimator.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | conversation_ingestor | `apps/evaluation/conversation_ingestor.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
 | consistency_gate | `apps/evaluation/consistency_gate.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -4310,7 +4310,7 @@ scan_hash: 8f9548ec24f4
 | 记忆子系统 | 40 | 55 | 1 | 96 |
 | 知识引擎（本体） | 291 | 641 | 25 | 957 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
-| 知识基础设施 | 90 | 0 | 63 | 153 |
+| 知识基础设施 | 91 | 0 | 62 | 153 |
 | Agent 系统 | 252 | 913 | 2 | 1167 |
 | Skill 系统 | 202 | 114 | 47 | 363 |
 | 安全与治理 | 156 | 75 | 36 | 267 |
@@ -4351,10 +4351,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2984** | **3009** | **294** | **6287** |
+| **总计** | **2985** | **3009** | **293** | **6287** |
 
-> 人工确认占比：**2984/6287 = 47.5%**（回执 3009 + 待确认 294 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2984** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2985/6287 = 47.5%**（回执 3009 + 待确认 293 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2985** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。
