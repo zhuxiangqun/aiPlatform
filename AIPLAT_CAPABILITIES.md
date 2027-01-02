@@ -1889,7 +1889,7 @@ scan_hash: 8f9548ec24f4
 
 | 能力 | 位置 | 状态 | 说明 | 实施状态 |
 | ------ | ------ | :---: | ------ | ------ |
-| build_capability_graph | `core/harness/knowledge/capability_graph.py` | ✅ | 能力图谱构建入口；mtime 增量；`clear_capability_cache` 只清内存不删库（A1 P0 DEF-01/07）；CG-6/`AIPLAT_GRAPH_TTL` 内存 early-hit（DEF-08）；CAP-2 workflow 定义态索引；生成物适用：已接线 | 已合入 |
+| build_capability_graph | `core/harness/knowledge/capability_graph.py` | ✅ | 能力图谱构建入口；mtime 增量；`clear_capability_cache` 只清内存不删库（A1 P0 DEF-01/07）；CG-6/`AIPLAT_GRAPH_TTL` 内存 early-hit（DEF-08）；CAP-2 workflow 定义态索引（枚举失败 `None`→强制重建，防假绿）；生成物适用：已接线 | 已合入 |
 | normalize_capability_status | `core/harness/knowledge/capability_graph.py` | ✅ | CAP-2/LW-1：status 收敛为 enabled/disabled/deprecated/unknown；MCP reachable 等别名收敛；生成物适用：已接线 | 已合入 |
 | FileWatcher | `aiPlat-infra/infra/management/file_watcher.py` | ✅ | 目录前缀匹配 + created/deleted/moved + 递归轮询；start 后仍可 watch（A1 P0 DEF-06）；生成物适用：已接线 | 已合入 |
 | GraphSyncHandler | `core/harness/knowledge/graph_sync.py` | ✅ | RESOURCE_MUTATED 防抖清两图缓存；订 Resource EventBus；server lifespan start/stop（A1 P0）；生成物适用：已接线 | 已合入 |

@@ -133,6 +133,57 @@ class TestScanWorkflowsCap2(unittest.TestCase):
             self.assertIn("workflow:team:cached_miss", result.nodes)
             self.assertEqual(result.nodes["workflow:team:cached_miss"]["source"], "team_yaml")
 
+    def test_expected_workflow_ids_none_forces_rebuild(self):
+        """枚举失败返回 None 时必须全量重建，不得把未知当空清单（CAP-2 假绿）。"""
+        from core.harness.knowledge import capability_graph as cg
+
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td)
+            teams = home / "teams"
+            teams.mkdir()
+            (teams / "after_fail.yaml").write_text(
+                "team_name: AfterFail\nstages:\n  - agent_id: pm_agent\n",
+                encoding="utf-8",
+            )
+            db = home / "cap_graph.db"
+            with mock.patch.dict(os.environ, {"AIPLAT_HOME": str(home), "AIPLAT_GRAPH_TTL": "0"}):
+                with mock.patch(
+                    "core.harness.knowledge.capability_graph._team_workflow_dirs",
+                    return_value=[teams],
+                ):
+                    with mock.patch(
+                        "core.harness.knowledge.capability_graph._workflow_template_dirs",
+                        return_value=[],
+                    ):
+                        with mock.patch(
+                            "core.harness.knowledge.cap_graph_persist._db_path",
+                            return_value=db,
+                        ):
+                            from core.harness.knowledge import cap_graph_persist as persist
+
+                            persist.init_db()
+                            persist.save_graph(
+                                {
+                                    "agent:pm_agent": {
+                                        "id": "agent:pm_agent",
+                                        "type": "agent",
+                                        "label": "pm",
+                                        "path": "",
+                                        "_mtime": 0,
+                                    }
+                                },
+                                [],
+                            )
+                            cg.clear_capability_cache()
+                            with mock.patch(
+                                "core.harness.knowledge.capability_graph._expected_workflow_def_ids",
+                                return_value=None,
+                            ):
+                                result = cg.build_capability_graph()
+            self.assertIn("workflow:team:after_fail", result.nodes)
+
 
 if __name__ == "__main__":
     unittest.main()

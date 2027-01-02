@@ -243,11 +243,12 @@ def _workflow_template_dirs() -> List[Path]:
     return dirs
 
 
-def _expected_workflow_def_ids() -> Set[str]:
+def _expected_workflow_def_ids() -> Optional[Set[str]]:
     """磁盘上应有的定义态 workflow 节点 id（teams + templates）。
 
     Returns:
-        ``workflow:team:*`` / ``workflow:tpl:*`` id 集合；目录缺失时为空。
+        ``workflow:team:*`` / ``workflow:tpl:*`` id 集合；目录缺失时为空集合。
+        枚举过程异常时返回 ``None``（CAP-2：未知 ≠ 空，调用方须强制全量重建，防假绿）。
     """
     ids: Set[str] = set()
     try:
@@ -265,7 +266,9 @@ def _expected_workflow_def_ids() -> Set[str]:
                 if (sub / "workflow.yaml").is_file():
                     ids.add(f"workflow:tpl:{sub.name}")
     except Exception:
-        logging.debug("cap_graph expected workflow ids failed", exc_info=True)
+        # 为什么：软空会把「枚举失败」当成「磁盘无定义」，旧库无 workflow 时 CAP-2 假绿。
+        logging.warning("cap_graph expected workflow ids failed; force rebuild", exc_info=True)
+        return None
     return ids
 
 
@@ -483,9 +486,10 @@ def build_capability_graph() -> CapabilityGraphResult:
                         break
 
                 # CAP-2：磁盘定义态 workflow 未入缓存（含升级前旧库）→ 全量重建
+                # 枚举失败 (None) 也强制重建——未知不得当空清单。
                 if not new_detected:
                     expected_wf = _expected_workflow_def_ids()
-                    if expected_wf - cache_ids:
+                    if expected_wf is None or (expected_wf - cache_ids):
                         new_detected = True
 
                 if new_detected:
