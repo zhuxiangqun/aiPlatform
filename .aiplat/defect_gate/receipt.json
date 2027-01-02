@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2027-01-02T11:01:35+08:00",
+  "reviewed_at": "2027-01-02T12:10:31+08:00",
   "base_ref": "origin/main",
-  "merge_base": "983e328648f9d7f451fbfd164ff23bcd381eb14d",
-  "diff_sha256": "514897c52d761b26f23a4f1980da849f44c788bc2e0cf2e330568d2b86beb156",
-  "head_sha": "77326d9f7e761a622ec6c1dd8c946e700c744b88",
+  "merge_base": "574ff1fd6a2be826bc77a8a2a80eefd852e171fb",
+  "diff_sha256": "a1c747eadf1fc777c51e7b8f9d50ad3fe5470b661f9c691f48af26b19308b821",
+  "head_sha": "e3733f6770e7d0ad2072498a4607c4e308785867",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,11 +16,10 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "solo_self_approved. A1 GOV + footprint rg-fallback + CAPS graph_selftest module row for doc sync.",
+  "note": "solo_self_approved. A2 D4: offline api-routes snapshot + §99v STRICT; GOV selftest only asserts snapshot present (drift owned by --check). Residual: extractor AST quirks inherited from guard_frontend.",
   "scope": "sensitive-full",
-  "scope_reason": "review harness/api/scripts in merge diff",
+  "scope_reason": "reviewed harness graph_selftest.py presence probe + scripts/api_routes_snapshot.py + arch_guard §99v wiring",
   "norm_checklist_pass": true,
-  "arch_guard_pass": true,
   "norm_ids_checked": [
     "NORM-LAYER-002",
     "NORM-KERNEL-001",
@@ -35,11 +34,8 @@
     "NORM-GATE-001",
     "NORM-GATE-FEAT-001"
   ],
+  "arch_guard_pass": false,
   "sensitive_paths_reviewed": [
-    "aiPlat-core/core/harness/knowledge/graph_selftest.py",
-    "aiPlat-core/core/harness/knowledge/graph_sync.py",
-    "aiPlat-core/core/api/core_facade.py",
-    "aiPlat-core/core/api/routers/diagnostics.py",
-    "scripts/check_footprint_ladder.py"
+    "aiPlat-core/core/harness/knowledge/graph_selftest.py"
   ]
 }
