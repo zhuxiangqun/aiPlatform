@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5322
+total_capabilities: 5330
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -8296,7 +8296,7 @@ domains:
   knowledge-infrastructure:
     section: "四附"
     section_name: "知识基础设施"
-    caps_count: 45
+    caps_count: 53
     provides:
       - symbol: "ContextBus"
         module: core/harness/knowledge/context_bus.py
@@ -8394,7 +8394,7 @@ domains:
       - symbol: "build_join_map_coverage"
         module: scripts/capabilities_master.py
         type: function
-        signature: "master → join_map v3 coverage; route + cap_graph_node + deploy_unit"
+        signature: "master → join_map v4 coverage; route + cap_graph + deploy_unit + eval_case"
       - symbol: "load_api_routes_by_file"
         module: scripts/capabilities_master.py
         type: function
@@ -8439,6 +8439,38 @@ domains:
         module: scripts/deploy_units_snapshot.py
         type: function
         signature: "rel_path,path_rules=None → service|None; longest-prefix first"
+      - symbol: "load_eval_case_path_rules"
+        module: scripts/capabilities_master.py
+        type: function
+        signature: "path=None → [(prefix,pack_id)]; from eval-cases snapshot"
+      - symbol: "match_eval_case_for_capability"
+        module: scripts/capabilities_master.py
+        type: function
+        signature: "cap,path_rules → {pack_id,prefix,path}|None"
+      - symbol: "build_path_rules"
+        module: scripts/eval_cases_snapshot.py
+        type: function
+        signature: "packs → [(prefix,pack_id)]; seed dirs + EXTRA_PATH_RULES"
+      - symbol: "build_eval_cases_snapshot"
+        module: scripts/eval_cases_snapshot.py
+        type: function
+        signature: "() → {packs,path_rules}; A2 D4 offline seeds/gold; not in graph"
+      - symbol: "check_eval_cases_snapshot"
+        module: scripts/eval_cases_snapshot.py
+        type: function
+        signature: "path=None → {ok,expected,actual,added,removed,detail}; arch_guard §99z"
+      - symbol: "write_eval_cases_snapshot"
+        module: scripts/eval_cases_snapshot.py
+        type: function
+        signature: "path=None → Path; regenerate eval-cases.snapshot.json"
+      - symbol: "load_eval_cases_snapshot"
+        module: scripts/eval_cases_snapshot.py
+        type: function
+        signature: "path=None → dict; load committed eval-cases offline contract"
+      - symbol: "match_eval_case_for_path"
+        module: scripts/eval_cases_snapshot.py
+        type: function
+        signature: "rel_path,path_rules=None → pack_id|None; longest-prefix first"
       - symbol: "yaml_path"
         module: scripts/capabilities_master.py
         type: function

@@ -1272,6 +1272,26 @@ else
     fi
 fi
 
+# ── §99z: A2 D4 eval-cases 离线快照（不进图谱；默认 STRICT）──
+# 活投影 vs docs/contracts/snapshots/eval-cases.snapshot.json；AIPLAT_EVAL_CASES_SNAPSHOT_STRICT=0 降 WARNING。
+echo -n "§99z: eval-cases snapshot: "
+if [ "${AIPLAT_EVAL_CASES_SNAPSHOT_STRICT:-1}" = "0" ]; then
+    if python3 scripts/eval_cases_snapshot.py --check >/tmp/aiplat_eval_cases_snap.txt 2>&1; then
+        echo "✅"
+    else
+        echo "⚠️ (set AIPLAT_EVAL_CASES_SNAPSHOT_STRICT=1 to hard-fail; --write to refresh)"
+        head -15 /tmp/aiplat_eval_cases_snap.txt 2>/dev/null | sed 's/^/   /'
+    fi
+else
+    if python3 scripts/eval_cases_snapshot.py --check >/tmp/aiplat_eval_cases_snap.txt 2>&1; then
+        echo "✅"
+    else
+        echo "❌"
+        FAIL=1
+        head -20 /tmp/aiplat_eval_cases_snap.txt 2>/dev/null | sed 's/^/   /'
+    fi
+fi
+
 # ── §99w: A2 D3/CAP-5 能力主数据 YAML（不进图谱；默认 STRICT）──
 # 活抽取 vs docs/capabilities/capabilities.yaml；AIPLAT_CAPABILITIES_MASTER_STRICT=0 降 WARNING。
 echo -n "§99w: capabilities master: "

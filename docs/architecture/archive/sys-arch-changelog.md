@@ -10,6 +10,10 @@ purpose: SYS_ARCH changelog 超长条目归档（D2；主文件 keep_head=40）
 
 > 由 `scripts/check_sys_arch_changelog_probes.py --apply-archive` 生成；主文件仅保留最近条目。
 
+> 2026-12-31：质量保证 P1 policy runs dedupe——`runs` 去掉 `rbac_check_permission`+`rbac_guard` 叠床，统一 `rbac_decide`（allowlist 8→7）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
+
+---
+
 > 2026-12-31：质量保证 P1 policy get_policy_gate——operator/k_wave/pipeline_healing/fde 3d 直构改 `get_policy_gate`（allowlist 13→8）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 
 ---

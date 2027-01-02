@@ -1,9 +1,9 @@
 schema_version: 1
 generated_from: AIPLAT_CAPABILITIES.md(+receipts via capabilities_ledger.load_capabilities_text)
 note: A2 D3/CAP-5 capability master data; NOT embedded in graph nodes; md still authoring SSOT this slice
-capability_count: 6280
+capability_count: 6288
 location_kind_counts:
-  file_line: 3566
+  file_line: 3574
   symbol: 0
   path_only: 2685
   missing: 29
@@ -29286,7 +29286,7 @@ capabilities:
 - id: build_capabilities_master
   name: build_capabilities_master
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::247
+  location: scripts/capabilities_master.py::251
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29311,14 +29311,23 @@ capabilities:
   status: ✅
   note: A2 D4：compose services + path_prefix 离线契约；落盘 snapshots；**不**进图谱；生成物适用：不适用（工程横切）
   impl: 本批
+- id: build_eval_cases_snapshot
+  name: build_eval_cases_snapshot
+  chapter: 四附、知识基础设施（Knowledge）
+  location: scripts/eval_cases_snapshot.py::163
+  location_raw: scripts/eval_cases_snapshot.py
+  location_kind: file_line
+  status: ✅
+  note: A2 D4：workspace_seeds/eval + gold 实现离线契约；落盘 snapshots；**不**进图谱；生成物适用：不适用（工程横切）
+  impl: 本批
 - id: build_join_map_coverage
   name: build_join_map_coverage
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::796
+  location: scripts/capabilities_master.py::883
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
-  note: A2 join_map v3：行邻近 `route` + 离线 `cap_graph_node` + `deploy_unit`（compose path_prefix）；`span`/eval 仍预留；生成物适用：不适用（工程横切）
+  note: A2 join_map v4：行邻近 `route` + 离线 `cap_graph_node` + `deploy_unit` + `eval_case`（seeds/gold path_prefix）；`span` 仍预留；生成物适用：不适用（工程横切）
   impl: 本批
 - id: build_openapi_routes_snapshot
   name: build_openapi_routes_snapshot
@@ -29328,6 +29337,15 @@ capabilities:
   location_kind: file_line
   status: ✅
   note: A2 D4：OpenAPI 3 paths 骨架（自 api-routes 投影；**不** `app.openapi()`）；落盘 snapshots；**不**进图谱；生成物适用：不适用（工程横切）
+  impl: 本批
+- id: build_path_rules
+  name: build_path_rules
+  chapter: 四附、知识基础设施（Knowledge）
+  location: scripts/eval_cases_snapshot.py::128
+  location_raw: scripts/eval_cases_snapshot.py
+  location_kind: file_line
+  status: ✅
+  note: A2 D4：由 packs + EXTRA_PATH_RULES 生成 path_prefix→pack_id；生成物适用：不适用（工程横切）
   impl: 本批
 - id: candidate_pool
   name: candidate_pool
@@ -29368,7 +29386,7 @@ capabilities:
 - id: check_capabilities_master
   name: check_capabilities_master
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::1009
+  location: scripts/capabilities_master.py::1108
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29382,6 +29400,15 @@ capabilities:
   location_kind: file_line
   status: ✅
   note: A2 D4：活 compose 投影 vs 已提交 deploy-units 快照；arch_guard §99y；生成物适用：不适用（工程横切）
+  impl: 本批
+- id: check_eval_cases_snapshot
+  name: check_eval_cases_snapshot
+  chapter: 四附、知识基础设施（Knowledge）
+  location: scripts/eval_cases_snapshot.py::280
+  location_raw: scripts/eval_cases_snapshot.py
+  location_kind: file_line
+  status: ✅
+  note: A2 D4：活 seeds 投影 vs 已提交 eval-cases 快照；arch_guard §99z；生成物适用：不适用（工程横切）
   impl: 本批
 - id: check_openapi_routes_snapshot
   name: check_openapi_routes_snapshot
@@ -29558,7 +29585,7 @@ capabilities:
 - id: iter_capability_rows
   name: iter_capability_rows
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::183
+  location: scripts/capabilities_master.py::187
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29567,7 +29594,7 @@ capabilities:
 - id: join_path
   name: join_path
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::904
+  location: scripts/capabilities_master.py::1003
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29693,7 +29720,7 @@ capabilities:
 - id: load_api_routes_by_file
   name: load_api_routes_by_file
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::295
+  location: scripts/capabilities_master.py::299
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29711,7 +29738,7 @@ capabilities:
 - id: load_capabilities_master
   name: load_capabilities_master
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::969
+  location: scripts/capabilities_master.py::1068
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29720,7 +29747,7 @@ capabilities:
 - id: load_deploy_unit_path_rules
   name: load_deploy_unit_path_rules
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::727
+  location: scripts/capabilities_master.py::731
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29735,10 +29762,28 @@ capabilities:
   status: ✅
   note: A2 D4：读取已提交 deploy-units 快照；生成物适用：不适用（工程横切）
   impl: 本批
+- id: load_eval_case_path_rules
+  name: load_eval_case_path_rules
+  chapter: 四附、知识基础设施（Knowledge）
+  location: scripts/capabilities_master.py::800
+  location_raw: scripts/capabilities_master.py
+  location_kind: file_line
+  status: ✅
+  note: A2 join_map v4：加载 eval-cases 快照 path_prefix 规则；生成物适用：不适用（工程横切）
+  impl: 本批
+- id: load_eval_cases_snapshot
+  name: load_eval_cases_snapshot
+  chapter: 四附、知识基础设施（Knowledge）
+  location: scripts/eval_cases_snapshot.py::206
+  location_raw: scripts/eval_cases_snapshot.py
+  location_kind: file_line
+  status: ✅
+  note: A2 D4：读取已提交 eval-cases 快照；生成物适用：不适用（工程横切）
+  impl: 本批
 - id: load_offline_cap_graph_nodes
   name: load_offline_cap_graph_nodes
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::578
+  location: scripts/capabilities_master.py::582
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29765,7 +29810,7 @@ capabilities:
 - id: match_cap_graph_nodes_for_capability
   name: match_cap_graph_nodes_for_capability
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::652
+  location: scripts/capabilities_master.py::656
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29774,7 +29819,7 @@ capabilities:
 - id: match_deploy_unit_for_capability
   name: match_deploy_unit_for_capability
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::762
+  location: scripts/capabilities_master.py::766
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29789,10 +29834,28 @@ capabilities:
   status: ✅
   note: A2 D4：路径前缀→compose service；生成物适用：不适用（工程横切）
   impl: 本批
+- id: match_eval_case_for_capability
+  name: match_eval_case_for_capability
+  chapter: 四附、知识基础设施（Knowledge）
+  location: scripts/capabilities_master.py::839
+  location_raw: scripts/capabilities_master.py
+  location_kind: file_line
+  status: ✅
+  note: A2 join_map v4：能力 location→eval_case pack_id；生成物适用：不适用（工程横切）
+  impl: 本批
+- id: match_eval_case_for_path
+  name: match_eval_case_for_path
+  chapter: 四附、知识基础设施（Knowledge）
+  location: scripts/eval_cases_snapshot.py::254
+  location_raw: scripts/eval_cases_snapshot.py
+  location_kind: file_line
+  status: ✅
+  note: A2 D4：路径前缀→eval pack_id；生成物适用：不适用（工程横切）
+  impl: 本批
 - id: match_routes_for_capability
   name: match_routes_for_capability
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::389
+  location: scripts/capabilities_master.py::393
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -29981,7 +30044,7 @@ capabilities:
 - id: resolve_location
   name: resolve_location
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::123
+  location: scripts/capabilities_master.py::127
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -30170,7 +30233,7 @@ capabilities:
 - id: write_capabilities_master
   name: write_capabilities_master
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::943
+  location: scripts/capabilities_master.py::1042
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅
@@ -30185,6 +30248,15 @@ capabilities:
   status: ✅
   note: A2 D4：写回 `deploy-units.snapshot.json`；生成物适用：不适用（工程横切）
   impl: 本批
+- id: write_eval_cases_snapshot
+  name: write_eval_cases_snapshot
+  chapter: 四附、知识基础设施（Knowledge）
+  location: scripts/eval_cases_snapshot.py::187
+  location_raw: scripts/eval_cases_snapshot.py
+  location_kind: file_line
+  status: ✅
+  note: A2 D4：写回 `eval-cases.snapshot.json`；生成物适用：不适用（工程横切）
+  impl: 本批
 - id: write_openapi_routes_snapshot
   name: write_openapi_routes_snapshot
   chapter: 四附、知识基础设施（Knowledge）
@@ -30197,7 +30269,7 @@ capabilities:
 - id: yaml_path
   name: yaml_path
   chapter: 四附、知识基础设施（Knowledge）
-  location: scripts/capabilities_master.py::895
+  location: scripts/capabilities_master.py::994
   location_raw: scripts/capabilities_master.py
   location_kind: file_line
   status: ✅

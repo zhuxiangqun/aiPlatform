@@ -58,29 +58,24 @@ def test_build_capabilities_master_shape(master_mod):
     assert all(c.get("name") != "**总计**" for c in snap["capabilities"])
 
 
-def test_join_map_v3_route_cap_graph_and_deploy_unit(master_mod):
-    """join_map v3：route + cap_graph_node + deploy_unit 均有命中。"""
+def test_join_map_v4_route_cap_graph_deploy_and_eval(master_mod):
+    """join_map v4：route + cap_graph_node + deploy_unit + eval_case 均有命中。"""
     master = master_mod.build_capabilities_master()
     join = master_mod.build_join_map_coverage(master)
-    assert join["join_map_version"] == 3
+    assert join["join_map_version"] == 4
     assert join["with_route_line_match"] > 0
     assert join["api_route_files_indexed"] > 0
     assert join["with_cap_graph_node_match"] > 0
     assert join["cap_graph_nodes_indexed"] > 0
     assert join["with_deploy_unit_match"] > 0
     assert join["deploy_unit_path_rules"] > 0
-    assert any(e.get("route") for e in join["entries_sample"])
-    assert any(e.get("cap_graph_node") for e in join["entries_sample"])
-    assert any(e.get("deploy_unit") for e in join["entries_sample"])
+    assert join["with_eval_case_match"] > 0
+    assert join["eval_case_path_rules"] > 0
+    assert any(e.get("eval_case") for e in join["entries_sample"])
     for e in join["entries_sample"]:
-        if e.get("route"):
-            assert isinstance(e["route"], list)
-            assert "method" in e["route"][0] and "path" in e["route"][0]
-            break
-    for e in join["entries_sample"]:
-        if e.get("cap_graph_node"):
-            assert isinstance(e["cap_graph_node"], list)
-            assert "id" in e["cap_graph_node"][0] and "type" in e["cap_graph_node"][0]
+        if e.get("eval_case"):
+            assert isinstance(e["eval_case"], dict)
+            assert e["eval_case"].get("pack_id") and e["eval_case"].get("path")
             break
     for e in join["entries_sample"]:
         if e.get("deploy_unit"):

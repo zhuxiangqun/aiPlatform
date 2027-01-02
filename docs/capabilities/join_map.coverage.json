@@ -1,25 +1,195 @@
 {
   "schema_version": 1,
-  "join_map_version": 3,
-  "generated_from": "capabilities.yaml + api-routes.snapshot.json + offline agent/skill/tool/workflow paths + deploy-units.snapshot.json",
-  "note": "A2 join_map v3: route via api-routes; cap_graph_node via offline repo agent/skill/tool/workflow; deploy_unit via compose path_prefix rules (NOT build_capability_graph / NOT ~/.aiplat); span/eval still later; NOT embedded in graph nodes",
-  "capability_count": 6280,
-  "with_file_line": 3566,
+  "join_map_version": 4,
+  "generated_from": "capabilities.yaml + api-routes.snapshot.json + offline agent/skill/tool/workflow paths + deploy-units.snapshot.json + eval-cases.snapshot.json",
+  "note": "A2 join_map v4: route via api-routes; cap_graph_node via offline repo agent/skill/tool/workflow; deploy_unit via compose path_prefix; eval_case via workspace_seeds/eval + gold impl paths (NOT build_capability_graph / NOT ~/.aiplat); span still later; NOT embedded in graph nodes",
+  "capability_count": 6288,
+  "with_file_line": 3574,
   "with_path_only": 2685,
   "with_symbol": 0,
   "missing_location": 29,
-  "file_line_ratio": 0.5678,
+  "file_line_ratio": 0.5684,
   "with_route_line_match": 177,
   "with_route_file_hit": 448,
-  "route_line_match_ratio": 0.0282,
+  "route_line_match_ratio": 0.0281,
   "api_route_files_indexed": 227,
   "with_cap_graph_node_match": 143,
-  "cap_graph_node_match_ratio": 0.0228,
+  "cap_graph_node_match_ratio": 0.0227,
   "cap_graph_nodes_indexed": 132,
   "with_deploy_unit_match": 5260,
-  "deploy_unit_match_ratio": 0.8376,
+  "deploy_unit_match_ratio": 0.8365,
   "deploy_unit_path_rules": 8,
+  "with_eval_case_match": 43,
+  "eval_case_match_ratio": 0.0068,
+  "eval_case_path_rules": 26,
   "entries_sample": [
+    {
+      "capability_id": "**知识域 Gold 评测（v4.3.1 N10 deepen）**",
+      "file_line": null,
+      "location": "aiPlat-core/core/apps/evaluation/knowledge_gold_eval.py` + Facade + FDE `/knowledge-gold*",
+      "cap_graph_node": null,
+      "route": null,
+      "route_file_hit_count": 0,
+      "deploy_unit": {
+        "service": "core",
+        "prefix": "aiPlat-core/",
+        "path": "aiPlat-core/core/apps/evaluation/knowledge_gold_eval.py"
+      },
+      "span": null,
+      "eval_case": {
+        "pack_id": "knowledge_gold_eval",
+        "prefix": "aiPlat-core/core/apps/evaluation/knowledge_gold_eval.py",
+        "path": "aiPlat-core/core/apps/evaluation/knowledge_gold_eval.py",
+        "match": "path"
+      }
+    },
+    {
+      "capability_id": "XiaozhuGoldCase",
+      "file_line": "aiPlat-core/core/apps/evaluation/xiaozhu_answer_gold.py::95",
+      "location": "aiPlat-core/core/apps/evaluation/xiaozhu_answer_gold.py::95",
+      "cap_graph_node": null,
+      "route": [
+        {
+          "method": "GET",
+          "path": "/api/platform/apps/eval/xiaozhu-answer-gold/reports",
+          "file": "aiPlat-platform/apps/eval/api/xiaozhu_answer_gold.py",
+          "line": 75
+        }
+      ],
+      "route_file_hit_count": 2,
+      "deploy_unit": {
+        "service": "core",
+        "prefix": "aiPlat-core/",
+        "path": "aiPlat-core/core/apps/evaluation/xiaozhu_answer_gold.py"
+      },
+      "span": null,
+      "eval_case": {
+        "pack_id": "xiaozhu_answer_gold",
+        "prefix": "aiPlat-core/core/apps/evaluation/xiaozhu_answer_gold.py",
+        "path": "aiPlat-core/core/apps/evaluation/xiaozhu_answer_gold.py",
+        "match": "path"
+      }
+    },
+    {
+      "capability_id": "knowledge_gold_eval",
+      "file_line": null,
+      "location": "aiPlat-core/core/apps/evaluation/knowledge_gold_eval.py",
+      "cap_graph_node": null,
+      "route": null,
+      "route_file_hit_count": 0,
+      "deploy_unit": {
+        "service": "core",
+        "prefix": "aiPlat-core/",
+        "path": "aiPlat-core/core/apps/evaluation/knowledge_gold_eval.py"
+      },
+      "span": null,
+      "eval_case": {
+        "pack_id": "knowledge_gold_eval",
+        "prefix": "aiPlat-platform/apps/fde/api/knowledge_gold_eval_routes.py",
+        "path": "knowledge_gold_eval",
+        "match": "id"
+      }
+    },
+    {
+      "capability_id": "run_xiaozhu_answer_gold_eval",
+      "file_line": "aiPlat-core/core/apps/evaluation/xiaozhu_answer_gold.py::436",
+      "location": "aiPlat-core/core/apps/evaluation/xiaozhu_answer_gold.py::436",
+      "cap_graph_node": null,
+      "route": null,
+      "route_file_hit_count": 2,
+      "deploy_unit": {
+        "service": "core",
+        "prefix": "aiPlat-core/",
+        "path": "aiPlat-core/core/apps/evaluation/xiaozhu_answer_gold.py"
+      },
+      "span": null,
+      "eval_case": {
+        "pack_id": "xiaozhu_answer_gold",
+        "prefix": "aiPlat-core/core/apps/evaluation/xiaozhu_answer_gold.py",
+        "path": "aiPlat-core/core/apps/evaluation/xiaozhu_answer_gold.py",
+        "match": "path"
+      }
+    },
+    {
+      "capability_id": "evaluate_llm_judge_product_gate",
+      "file_line": "aiPlat-core/core/apps/evaluation/knowledge_gold_eval.py::321",
+      "location": "aiPlat-core/core/apps/evaluation/knowledge_gold_eval.py::321",
+      "cap_graph_node": null,
+      "route": null,
+      "route_file_hit_count": 0,
+      "deploy_unit": {
+        "service": "core",
+        "prefix": "aiPlat-core/",
+        "path": "aiPlat-core/core/apps/evaluation/knowledge_gold_eval.py"
+      },
+      "span": null,
+      "eval_case": {
+        "pack_id": "knowledge_gold_eval",
+        "prefix": "aiPlat-core/core/apps/evaluation/knowledge_gold_eval.py",
+        "path": "aiPlat-core/core/apps/evaluation/knowledge_gold_eval.py",
+        "match": "path"
+      }
+    },
+    {
+      "capability_id": "llm_judge_object_equiv_product",
+      "file_line": "aiPlat-core/core/apps/evaluation/knowledge_gold_eval.py::198",
+      "location": "aiPlat-core/core/apps/evaluation/knowledge_gold_eval.py::198",
+      "cap_graph_node": null,
+      "route": null,
+      "route_file_hit_count": 0,
+      "deploy_unit": {
+        "service": "core",
+        "prefix": "aiPlat-core/",
+        "path": "aiPlat-core/core/apps/evaluation/knowledge_gold_eval.py"
+      },
+      "span": null,
+      "eval_case": {
+        "pack_id": "knowledge_gold_eval",
+        "prefix": "aiPlat-core/core/apps/evaluation/knowledge_gold_eval.py",
+        "path": "aiPlat-core/core/apps/evaluation/knowledge_gold_eval.py",
+        "match": "path"
+      }
+    },
+    {
+      "capability_id": "run_llm_judge_product_suite",
+      "file_line": "aiPlat-core/core/apps/evaluation/knowledge_gold_eval.py::235",
+      "location": "aiPlat-core/core/apps/evaluation/knowledge_gold_eval.py::235",
+      "cap_graph_node": null,
+      "route": null,
+      "route_file_hit_count": 0,
+      "deploy_unit": {
+        "service": "core",
+        "prefix": "aiPlat-core/",
+        "path": "aiPlat-core/core/apps/evaluation/knowledge_gold_eval.py"
+      },
+      "span": null,
+      "eval_case": {
+        "pack_id": "knowledge_gold_eval",
+        "prefix": "aiPlat-core/core/apps/evaluation/knowledge_gold_eval.py",
+        "path": "aiPlat-core/core/apps/evaluation/knowledge_gold_eval.py",
+        "match": "path"
+      }
+    },
+    {
+      "capability_id": "code_review_gold",
+      "file_line": null,
+      "location": "aiPlat-platform/apps/eval/api/code_review_gold.py",
+      "cap_graph_node": null,
+      "route": null,
+      "route_file_hit_count": 4,
+      "deploy_unit": {
+        "service": "platform",
+        "prefix": "aiPlat-platform/",
+        "path": "aiPlat-platform/apps/eval/api/code_review_gold.py"
+      },
+      "span": null,
+      "eval_case": {
+        "pack_id": "code_review_gold",
+        "prefix": "packages/aiplat-evaluation/app/worker/runners/code_review_gold.py",
+        "path": "code_review_gold",
+        "match": "id"
+      }
+    },
     {
       "capability_id": "**Action Registry v3**",
       "file_line": null,
@@ -153,51 +323,6 @@
       "eval_case": null
     },
     {
-      "capability_id": "**Conformance Pack（v4.3.1 W10 最小切片）**",
-      "file_line": null,
-      "location": "apps/evaluation/conformance_pack.py` + CoreFacade build/gate + FDE `/conformance-pack*",
-      "cap_graph_node": null,
-      "route": null,
-      "route_file_hit_count": 0,
-      "deploy_unit": {
-        "service": "core",
-        "prefix": "aiPlat-core/",
-        "path": "aiPlat-core/core/apps/evaluation/conformance_pack.py"
-      },
-      "span": null,
-      "eval_case": null
-    },
-    {
-      "capability_id": "**Fact Ledger（v4.3.1 Phase 1）**",
-      "file_line": null,
-      "location": "harness/knowledge_pipeline/fact_ledger.py` + CoreFacade `fact_ledger_query_gateway` + FDE confirm / `GET .../extractions/facts",
-      "cap_graph_node": null,
-      "route": null,
-      "route_file_hit_count": 0,
-      "deploy_unit": {
-        "service": "core",
-        "prefix": "aiPlat-core/",
-        "path": "aiPlat-core/core/harness/knowledge_pipeline/fact_ledger.py"
-      },
-      "span": null,
-      "eval_case": null
-    },
-    {
-      "capability_id": "**Fact State Machine（v4.3.1 W3 / N12）**",
-      "file_line": null,
-      "location": "apps/evaluation/fact_state_machine.py` + FactLedger `put_fact` 硬门/`get_fact` + CoreFacade review/lifecycle/claim/gate + FDE `/fact-state*",
-      "cap_graph_node": null,
-      "route": null,
-      "route_file_hit_count": 0,
-      "deploy_unit": {
-        "service": "core",
-        "prefix": "aiPlat-core/",
-        "path": "aiPlat-core/core/apps/evaluation/fact_state_machine.py"
-      },
-      "span": null,
-      "eval_case": null
-    },
-    {
       "capability_id": "**跨租户 default collection/profile SSOT（v4.3.1 N09 K52）**",
       "file_line": null,
       "location": "PLATFORM_DEFAULT_COLLECTION` / `PLATFORM_DEFAULT_PROFILE` + helpers",
@@ -274,25 +399,6 @@
       "eval_case": null
     },
     {
-      "capability_id": "**跨租户 default tenant SSOT（v4.3.1 N09 K49）**",
-      "file_line": null,
-      "location": "DomainRouter.PLATFORM_DEFAULT_TENANT` + `default_tenant()`（knowledge 层）",
-      "cap_graph_node": [
-        {
-          "id": "workflow:team:default",
-          "type": "workflow",
-          "path": "aiPlat-core/core/workspace_seeds/teams/default.yaml",
-          "raw_id": "default",
-          "match": "token"
-        }
-      ],
-      "route": null,
-      "route_file_hit_count": 0,
-      "deploy_unit": null,
-      "span": null,
-      "eval_case": null
-    },
-    {
       "capability_id": "cancel_job",
       "file_line": "packages/aiplat-evaluation/app/store/jobs.py::183",
       "location": "packages/aiplat-evaluation/app/store/jobs.py::183",
@@ -351,58 +457,7 @@
       "deploy_unit": null,
       "span": null,
       "eval_case": null
-    },
-    {
-      "capability_id": "run_xiaozhu_answer_gold",
-      "file_line": "packages/aiplat-evaluation/app/worker/runners/xiaozhu_answer_gold.py::13",
-      "location": "packages/aiplat-evaluation/app/worker/runners/xiaozhu_answer_gold.py::13",
-      "cap_graph_node": null,
-      "route": [
-        {
-          "method": "POST",
-          "path": "/api/platform/apps/eval/xiaozhu-answer-gold/evaluate",
-          "file": "aiPlat-platform/apps/eval/api/xiaozhu_answer_gold.py",
-          "line": 14
-        }
-      ],
-      "route_file_hit_count": 2,
-      "deploy_unit": null,
-      "span": null,
-      "eval_case": null
-    },
-    {
-      "capability_id": "**ABox 角色×动作轴（v4.3.1 N07/N22 deepen）**",
-      "file_line": null,
-      "location": "load_role_action_matrix` / `role_action_allowed` / suite/gate + Facade；`check_entity_acl` 接线",
-      "cap_graph_node": null,
-      "route": null,
-      "route_file_hit_count": 0,
-      "deploy_unit": null,
-      "span": null,
-      "eval_case": null
-    },
-    {
-      "capability_id": "**ACL 召回扩面（v4.3.1 N07/N22 partial）**",
-      "file_line": null,
-      "location": "link_traverse.traverse_links(role=)` + Facade/Tool role 透传；复用 `graph_abox_acl",
-      "cap_graph_node": null,
-      "route": null,
-      "route_file_hit_count": 0,
-      "deploy_unit": null,
-      "span": null,
-      "eval_case": null
-    },
-    {
-      "capability_id": "**Action Policy/Approval/Audit（v4.3.1 N08 deepen）**",
-      "file_line": null,
-      "location": "action_kill_switch_active` + require_approval 无 threshold 强制入队 + suite/gate + Facade",
-      "cap_graph_node": null,
-      "route": null,
-      "route_file_hit_count": 0,
-      "deploy_unit": null,
-      "span": null,
-      "eval_case": null
     }
   ],
-  "entries_count": 6280
+  "entries_count": 6288
 }
