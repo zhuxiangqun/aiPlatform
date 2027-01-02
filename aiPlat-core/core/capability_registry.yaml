@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5290
+total_capabilities: 5292
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -8296,7 +8296,7 @@ domains:
   knowledge-infrastructure:
     section: "四附"
     section_name: "知识基础设施"
-    caps_count: 13
+    caps_count: 15
     provides:
       - symbol: "ContextBus"
         module: core/harness/knowledge/context_bus.py
@@ -8326,11 +8326,19 @@ domains:
       - symbol: "GraphSyncHandler"
         module: core/harness/knowledge/graph_sync.py
         type: class
-        signature: "RESOURCE_MUTATED debounce clear code/cap graph caches; Resource EventBus wire"
+        signature: "RESOURCE_MUTATED debounce clear; wire skippable via AIPLAT_GRAPH_SYNC=0"
+      - symbol: "graph_sync_enabled"
+        module: core/harness/knowledge/graph_sync.py
+        type: function
+        signature: "() → bool; AIPLAT_GRAPH_SYNC kill switch (0/false/off/no)"
       - symbol: "graph_memory_ttl_seconds"
         module: core/harness/knowledge/graph_sync.py
         type: function
         signature: "() → float; AIPLAT_GRAPH_TTL default 60; <=0 disables mem early-hit (CG-6/DEF-08)"
+      - symbol: "run_graph_selftest"
+        module: core/harness/knowledge/graph_selftest.py
+        type: function
+        signature: "deep=False → {ok,checks,summary}; A1 GOV sync probes (not panorama claim)"
       - symbol: "FileWatcher"
         module: aiPlat-infra/infra/management/file_watcher.py
         type: class

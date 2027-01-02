@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -106,6 +107,9 @@ def count_production_callers(rel: str) -> list[str]:
 
     Args:
         rel: 相对仓库根的新文件路径。
+
+    Notes:
+        优先 ``rg``；CI 无 ripgrep 时回退纯 Python 扫描（防 §99g FileNotFoundError）。
     """
     stem = _module_stem(rel)
     hint = _import_hint(rel)
@@ -115,47 +119,70 @@ def count_production_callers(rel: str) -> list[str]:
     # 短 stem 易误报；要求词界
     rg_pat = "|".join(re.escape(p) for p in patterns)
     roots = [
-        str(ROOT / "aiPlat-core" / "core"),
-        str(ROOT / "aiPlat-platform"),
+        ROOT / "aiPlat-core" / "core",
+        ROOT / "aiPlat-platform",
     ]
     hits: list[str] = []
-    for root in roots:
-        r = subprocess.run(
-            [
-                "rg",
-                "-l",
-                "--glob",
-                "*.py",
-                "--glob",
-                "!**/tests/**",
-                "--glob",
-                "!**/__pycache__/**",
-                "-e",
-                rg_pat,
-                root,
-            ],
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        for ln in (r.stdout or "").splitlines():
-            h = ln.strip()
-            if not h:
+    rg_bin = shutil.which("rg")
+    if rg_bin:
+        for root in roots:
+            if not root.is_dir():
                 continue
-            try:
-                rel_h = str(Path(h).resolve().relative_to(ROOT))
-            except ValueError:
-                rel_h = h
-            if rel_h == rel:
+            r = subprocess.run(
+                [
+                    rg_bin,
+                    "-l",
+                    "--glob",
+                    "*.py",
+                    "--glob",
+                    "!**/tests/**",
+                    "--glob",
+                    "!**/__pycache__/**",
+                    "-e",
+                    rg_pat,
+                    str(root),
+                ],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            for ln in (r.stdout or "").splitlines():
+                h = ln.strip()
+                if not h:
+                    continue
+                try:
+                    rel_h = str(Path(h).resolve().relative_to(ROOT))
+                except ValueError:
+                    rel_h = h
+                hits.append(rel_h)
+    else:
+        # 为什么：GitHub Actions contracts-guard 镜像未必装 ripgrep。
+        cre = re.compile(rg_pat)
+        for root in roots:
+            if not root.is_dir():
                 continue
-            if any(p in rel_h for p in _SKIP_PARTS):
-                continue
-            hits.append(rel_h)
-    # 去重保序
+            for py in root.rglob("*.py"):
+                try:
+                    rel_h = str(py.resolve().relative_to(ROOT))
+                except ValueError:
+                    continue
+                if any(p in rel_h for p in _SKIP_PARTS):
+                    continue
+                try:
+                    text = py.read_text(encoding="utf-8", errors="ignore")
+                except OSError:
+                    continue
+                if cre.search(text):
+                    hits.append(rel_h)
+    # 去重保序；排除自身
     seen: set[str] = set()
     uniq: list[str] = []
     for h in hits:
+        if h == rel:
+            continue
+        if any(p in h for p in _SKIP_PARTS):
+            continue
         if h not in seen:
             seen.add(h)
             uniq.append(h)

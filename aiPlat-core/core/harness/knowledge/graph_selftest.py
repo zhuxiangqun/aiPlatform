@@ -1,0 +1,192 @@
+"""A1 GOV：三图谱同步自检雏形。
+
+只做可机读的机制探针（kill switch / EventBus 边界 / clear 不删库 /
+status 四态 / workflow 定义态 / code_graph 扩根 / TTL）。结论须回代码与实测，
+**不**宣称实现全景或业务可用。
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+from typing import Any, Dict, List
+
+_log = logging.getLogger(__name__)
+
+_STATUS_OK = frozenset({"enabled", "disabled", "deprecated", "unknown"})
+
+
+def run_graph_selftest(*, deep: bool = False) -> Dict[str, Any]:
+    """运行图谱同步 GOV 自检。
+
+    Args:
+        deep: True 时构建 capability_graph 并检查 workflow/status（较慢）。
+
+    Returns:
+        ``{ok, checks:[{id,status,detail}], summary}``；``status`` ∈ pass|fail|warn。
+    """
+    checks: List[Dict[str, str]] = []
+
+    def _add(cid: str, status: str, detail: str) -> None:
+        checks.append({"id": cid, "status": status, "detail": detail})
+
+    # 1) kill switch
+    try:
+        from core.harness.knowledge.graph_sync import graph_sync_enabled
+
+        enabled = graph_sync_enabled()
+        raw = (os.getenv("AIPLAT_GRAPH_SYNC") or "1").strip()
+        _add(
+            "graph_sync_kill_switch",
+            "pass",
+            f"AIPLAT_GRAPH_SYNC={raw!r} → enabled={enabled}",
+        )
+    except Exception as e:
+        _add("graph_sync_kill_switch", "fail", f"{type(e).__name__}: {e}")
+
+    # 2) Resource EventBus ≠ observation EventBus（同名不同物）
+    try:
+        from core.harness.observability import events as res_mod
+        from core.harness.observation import event_bus as obs_mod
+
+        same_mod = res_mod.__name__ == obs_mod.__name__
+        has_rm = hasattr(res_mod.EventType, "RESOURCE_MUTATED")
+        if same_mod:
+            _add("eventbus_boundary", "fail", "observability.events is observation.event_bus")
+        elif not has_rm:
+            _add("eventbus_boundary", "fail", "RESOURCE_MUTATED missing")
+        else:
+            _add(
+                "eventbus_boundary",
+                "pass",
+                f"{res_mod.__name__} ≠ {obs_mod.__name__}; RESOURCE_MUTATED ok",
+            )
+    except Exception as e:
+        _add("eventbus_boundary", "fail", f"{type(e).__name__}: {e}")
+
+    # 3) clear_capability_cache 不删 SQLite
+    try:
+        from core.harness.knowledge import cap_graph_persist as persist
+        from core.harness.knowledge.capability_graph import clear_capability_cache
+
+        db = persist._db_path()
+        existed = os.path.isfile(db)
+        before = os.path.getsize(db) if existed else None
+        clear_capability_cache()
+        after_exists = os.path.isfile(db) if existed else True
+        if existed and not after_exists:
+            _add("clear_memory_only", "fail", f"deleted {db}")
+        else:
+            after = os.path.getsize(db) if os.path.isfile(db) else before
+            _add(
+                "clear_memory_only",
+                "pass",
+                f"db kept exists={after_exists} size_before={before} size_after={after}",
+            )
+    except Exception as e:
+        _add("clear_memory_only", "fail", f"{type(e).__name__}: {e}")
+
+    # 4) status 四态
+    try:
+        from core.harness.knowledge.capability_graph import normalize_capability_status
+
+        samples = {
+            "ready": "enabled",
+            "unreachable": "disabled",
+            "deprecated": "deprecated",
+            "": "unknown",
+        }
+        bad = [
+            f"{k}→{normalize_capability_status(k)}≠{v}"
+            for k, v in samples.items()
+            if normalize_capability_status(k) != v
+        ]
+        if bad:
+            _add("status_taxonomy", "fail", "; ".join(bad))
+        else:
+            _add("status_taxonomy", "pass", "aliases collapse to four-state")
+    except Exception as e:
+        _add("status_taxonomy", "fail", f"{type(e).__name__}: {e}")
+
+    # 5) code_graph default_roots 含 packages（CG-7）
+    try:
+        from core.harness.knowledge.code_graph import default_roots
+
+        roots = default_roots()
+        joined = " ".join(str(r) for r in roots)
+        if "packages" in joined:
+            _add("code_default_roots", "pass", f"n={len(roots)} includes packages")
+        else:
+            _add("code_default_roots", "fail", f"packages missing in {roots!r}")
+    except Exception as e:
+        _add("code_default_roots", "fail", f"{type(e).__name__}: {e}")
+
+    # 6) TTL 解析
+    try:
+        from core.harness.knowledge.graph_sync import graph_memory_ttl_seconds
+
+        ttl = graph_memory_ttl_seconds()
+        _add("graph_memory_ttl", "pass", f"ttl={ttl}")
+    except Exception as e:
+        _add("graph_memory_ttl", "fail", f"{type(e).__name__}: {e}")
+
+    # 7) deep：workflow 定义态 + status 收敛抽样
+    if deep:
+        try:
+            from core.harness.knowledge.capability_graph import (
+                _expected_workflow_def_ids,
+                build_capability_graph,
+                normalize_capability_status,
+            )
+
+            expected = _expected_workflow_def_ids()
+            if expected is None:
+                _add("workflow_defs", "warn", "expected workflow enum failed (None)")
+            else:
+                result = build_capability_graph()
+                wf_ids = {
+                    nid
+                    for nid in result.nodes
+                    if str(nid).startswith("workflow:team:") or str(nid).startswith("workflow:tpl:")
+                }
+                missing = set(expected) - set(result.nodes.keys())
+                if expected and missing:
+                    _add(
+                        "workflow_defs",
+                        "fail",
+                        f"missing {len(missing)}/{len(expected)} def nodes",
+                    )
+                elif expected:
+                    _add(
+                        "workflow_defs",
+                        "pass",
+                        f"def_nodes={len(wf_ids)} expected={len(expected)}",
+                    )
+                else:
+                    _add("workflow_defs", "warn", "no team/template defs on disk")
+
+                bad_status = []
+                for nid, n in result.nodes.items():
+                    if "status" not in n:
+                        continue
+                    s = normalize_capability_status(n.get("status"))
+                    if s not in _STATUS_OK:
+                        bad_status.append(f"{nid}:{n.get('status')!r}")
+                    if len(bad_status) >= 5:
+                        break
+                if bad_status:
+                    _add("status_on_graph", "fail", "; ".join(bad_status))
+                else:
+                    _add("status_on_graph", "pass", "sampled statuses canonical")
+        except Exception as e:
+            _log.debug("graph_selftest deep failed", exc_info=True)
+            _add("workflow_defs", "fail", f"{type(e).__name__}: {e}")
+
+    fails = sum(1 for c in checks if c["status"] == "fail")
+    warns = sum(1 for c in checks if c["status"] == "warn")
+    ok = fails == 0
+    return {
+        "ok": ok,
+        "checks": checks,
+        "summary": f"ok={ok} fail={fails} warn={warns} n={len(checks)} deep={deep}",
+    }

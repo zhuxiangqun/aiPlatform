@@ -10,6 +10,10 @@ purpose: SYS_ARCH changelog 超长条目归档（D2；主文件 keep_head=40）
 
 > 由 `scripts/check_sys_arch_changelog_probes.py --apply-archive` 生成；主文件仅保留最近条目。
 
+> 2026-12-30：工厂 `factory_*` purpose 别名进既有 `code_gen`（`best_model_for_purpose` / `_resolve_llm_purpose`，禁止平行 `purpose_profiles`）；内核去掉中文角色展示表（NORM-KERNEL-001）；learning LLM 模板迁 `apps/learning/prompts`；core `/workbench/fde-dashboard` 经 CoreFacade `dispatch("fde_dashboard")`，禁止 `from apps.fde`。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: n/a。`clause-sync`
+
+---
+
 > 2026-12-30：质量保证 Phase D/D+——`contract_probes`（§99q）+ SYS_ARCH changelog 强制 `probes:` 与超长归档（§99r / `check_sys_arch_changelog_probes`）。**不改变** `run_id`/`trace_id`/`request_id` 或鉴权透传语义。probes: all。`clause-sync`
 
 ---
