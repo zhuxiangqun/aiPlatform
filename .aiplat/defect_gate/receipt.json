@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2027-01-02T14:26:42+08:00",
+  "reviewed_at": "2027-01-02T15:28:30+08:00",
   "base_ref": "origin/main",
-  "merge_base": "f9d873886117a781ae07ce54de8214f7c361278d",
-  "diff_sha256": "9d37a68e12f4afc95e7e4c1c061070de4ce303d6ae4f49493765813d5bcba070",
-  "head_sha": "ded22b655ee88c8359c5874fe12beaac1890ad35",
+  "merge_base": "857f62ee2a72f675c771e0238b2763390831f104",
+  "diff_sha256": "c67a8691eb0e9aa524a90bf0d762d130e4f3fd757138d74a13f7b9a0cdff98f7",
+  "head_sha": "f89e1ea083c371268e626ba37f859edf0295668e",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,9 +16,9 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "solo_self_approved. A2 join_map v1: route via line-proximity to api-routes snapshot (177 hits); GOV checks join_map_version/with_route_line_match; contracts stay offline.",
+  "note": "solo_self_approved. A2 CG-8: FE→BE api edges enrich from api-routes.snapshot.json; kill switch AIPLAT_CODE_GRAPH_ROUTE_SNAPSHOT=0; routes not embedded as graph node bodies.",
   "scope": "sensitive-full",
-  "scope_reason": "reviewed harness graph_selftest.py + capabilities_master join_map v1 route fill",
+  "scope_reason": "reviewed code_graph.py CG-8 enrich + graph_selftest code_route_snapshot probe",
   "norm_checklist_pass": true,
   "norm_ids_checked": [
     "NORM-LAYER-002",
@@ -36,6 +36,7 @@
   ],
   "arch_guard_pass": true,
   "sensitive_paths_reviewed": [
+    "aiPlat-core/core/harness/knowledge/code_graph.py",
     "aiPlat-core/core/harness/knowledge/graph_selftest.py"
   ]
 }
