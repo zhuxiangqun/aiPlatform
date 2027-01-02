@@ -1212,6 +1212,26 @@ else
     head -20 /tmp/aiplat_cap_entry.txt 2>/dev/null | sed 's/^/   /'
 fi
 
+# ── §99v: A2 D4 API 路由离线契约快照（不进图谱；默认 STRICT）──
+# 活抽取 vs docs/contracts/snapshots/api-routes.snapshot.json；AIPLAT_API_ROUTES_SNAPSHOT_STRICT=0 降 WARNING。
+echo -n "§99v: api routes snapshot: "
+if [ "${AIPLAT_API_ROUTES_SNAPSHOT_STRICT:-1}" = "0" ]; then
+    if python3 scripts/api_routes_snapshot.py --check >/tmp/aiplat_api_routes_snap.txt 2>&1; then
+        echo "✅"
+    else
+        echo "⚠️ (set AIPLAT_API_ROUTES_SNAPSHOT_STRICT=1 to hard-fail; --write to refresh)"
+        head -15 /tmp/aiplat_api_routes_snap.txt 2>/dev/null | sed 's/^/   /'
+    fi
+else
+    if python3 scripts/api_routes_snapshot.py --check >/tmp/aiplat_api_routes_snap.txt 2>&1; then
+        echo "✅"
+    else
+        echo "❌"
+        FAIL=1
+        head -20 /tmp/aiplat_api_routes_snap.txt 2>/dev/null | sed 's/^/   /'
+    fi
+fi
+
 # ── §73: Capability consumer verification (replaces deprecated caller_verify.sh) ──
 # Phase 2.5 method-level wiring runs in phase_check.sh (method_verify.sh + wiring tests).
 echo -n "§73: capability consumers wired: "
