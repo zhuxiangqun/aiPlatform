@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2027-01-02T10:21:53+08:00",
+  "reviewed_at": "2027-01-02T10:32:44+08:00",
   "base_ref": "origin/main",
   "merge_base": "983e328648f9d7f451fbfd164ff23bcd381eb14d",
-  "diff_sha256": "c193a20655bccea0776f07f1af22b86a8a8a5b69fef465147d9f4994e58a5b89",
-  "head_sha": "05c8f132f5b579d8679372688c8abcc5b5141086",
+  "diff_sha256": "7dfca3748914df630f7bdcebec7280cc6c6568a48a6f91ac8e0e8cbad86880c5",
+  "head_sha": "7bfc5abe67f33501328e5df8d4d64fb58ce99fc3",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,9 +16,9 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "solo_self_approved. A1 GOV: run_graph_selftest + AIPLAT_GRAPH_SYNC; diagnostics shallow. Not panorama. A1 P0/TTL/coverage/workflow/LW/GOV closed.",
+  "note": "solo_self_approved. A1 GOV selftest + footprint ladder rg-fallback for contracts-guard CI. Does not claim panorama.",
   "scope": "sensitive-full",
-  "scope_reason": "review all sensitive harness/api paths in merge diff",
+  "scope_reason": "review harness/api + scripts/check_footprint_ladder.py in merge diff",
   "norm_checklist_pass": true,
   "norm_ids_checked": [
     "NORM-LAYER-002",
@@ -39,6 +39,7 @@
     "aiPlat-core/core/harness/knowledge/graph_selftest.py",
     "aiPlat-core/core/harness/knowledge/graph_sync.py",
     "aiPlat-core/core/api/core_facade.py",
-    "aiPlat-core/core/api/routers/diagnostics.py"
+    "aiPlat-core/core/api/routers/diagnostics.py",
+    "scripts/check_footprint_ladder.py"
   ]
 }
