@@ -1,5 +1,5 @@
 ---
-total_capabilities: 6244
+total_capabilities: 6254
 last_updated: 2027-01-02
 version: "30.22"
 auto_sync: true
@@ -1902,6 +1902,16 @@ scan_hash: 8f9548ec24f4
 | write_api_routes_snapshot | `scripts/api_routes_snapshot.py` | ✅ | A2 D4：写回 `api-routes.snapshot.json`；生成物适用：不适用（工程横切） | 本批 |
 | load_api_routes_snapshot | `scripts/api_routes_snapshot.py` | ✅ | A2 D4：读取已提交路由契约快照；生成物适用：不适用（工程横切） | 本批 |
 | api_routes_snapshot | `scripts/api_routes_snapshot.py` | ✅ | A2 D4 路由契约快照模块（`--write`/`--check`）；GOV selftest 仅验文件存在；生成物适用：不适用（工程横切） | 本批 |
+| build_capabilities_master | `scripts/capabilities_master.py` | ✅ | A2 D3/CAP-5：自 CAPS(+回执) 导出机读主数据 YAML；位置列尽量 `file::line`；**不**进图谱；本切片 md 仍作者面；生成物适用：不适用（工程横切） | 本批 |
+| check_capabilities_master | `scripts/capabilities_master.py` | ✅ | A2 D3：活抽取 vs 已提交 `docs/capabilities/capabilities.yaml` 防脱节；arch_guard §99w + pytest；生成物适用：不适用（工程横切） | 本批 |
+| write_capabilities_master | `scripts/capabilities_master.py` | ✅ | A2 D3：写回 `capabilities.yaml` + `join_map.coverage.json`；生成物适用：不适用（工程横切） | 本批 |
+| capabilities_master | `scripts/capabilities_master.py` | ✅ | A2 D3/CAP-5 能力主数据模块（`--write`/`--check`）；GOV selftest 仅验文件存在；生成物适用：不适用（工程横切） | 本批 |
+| resolve_location | `scripts/capabilities_master.py` | ✅ | A2 D3：位置列规范化为 `file::line`/`symbol://`；生成物适用：不适用（工程横切） | 本批 |
+| iter_capability_rows | `scripts/capabilities_master.py` | ✅ | A2 D3：解析 CAPS(+回执) 能力表行；生成物适用：不适用（工程横切） | 本批 |
+| build_join_map_coverage | `scripts/capabilities_master.py` | ✅ | A2 D3：join_map 覆盖率初版（route/span 预留）；生成物适用：不适用（工程横切） | 本批 |
+| yaml_path | `scripts/capabilities_master.py` | ✅ | A2 D3：主数据 YAML 路径解析；生成物适用：不适用（工程横切） | 本批 |
+| join_path | `scripts/capabilities_master.py` | ✅ | A2 D3：join_map.coverage.json 路径解析；生成物适用：不适用（工程横切） | 本批 |
+| load_capabilities_master | `scripts/capabilities_master.py` | ✅ | A2 D3：读取已提交能力主数据；生成物适用：不适用（工程横切） | 本批 |
 | is_code_file | `core/harness/knowledge/code_graph.py` | ✅ | 代码图谱增量扩展名闸门；全类型（非仅 py）（A1 P0 DEF-02）；生成物适用：已接线 | 已合入 |
 | default_roots | `core/harness/knowledge/code_graph.py` | ✅ | 代码图扫描根；CG-7 默认含 packages/scripts/aiplat-sdk/aiplat-vscode；`AIPLAT_CODE_GRAPH_ROOTS` 整表覆盖；生成物适用：已接线 | 已合入 |
 | cross_domain_bridge | `harness/knowledge/cross_domain_bridge.py` | ⚠️ | 自动登记·待确认章节与接线（非已认证） | 待确认 |
@@ -4267,7 +4277,7 @@ scan_hash: 8f9548ec24f4
 | 记忆子系统 | 40 | 55 | 1 | 96 |
 | 知识引擎（本体） | 291 | 641 | 25 | 957 |
 | RAG 检索 | 54 | 22 | 0 | 76 |
-| 知识基础设施 | 47 | 0 | 63 | 110 |
+| 知识基础设施 | 57 | 0 | 63 | 120 |
 | Agent 系统 | 252 | 913 | 2 | 1167 |
 | Skill 系统 | 202 | 114 | 47 | 363 |
 | 安全与治理 | 156 | 75 | 36 | 267 |
@@ -4308,10 +4318,10 @@ scan_hash: 8f9548ec24f4
 | Skill 目录标准化 | 9 | 0 | 0 | 9 |
 | Web 工具归并 | 4 | 0 | 0 | 4 |
 | E2E 端到端验证 | 18 | 0 | 0 | 18 |
-| **总计** | **2941** | **3009** | **294** | **6244** |
+| **总计** | **2951** | **3009** | **294** | **6254** |
 
-> 人工确认占比：**2941/6244 = 47.1%**（回执 3009 + 待确认 294 不计认证）。
-> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2941** 人工确认行（不阻断；优先补真实接线说明）。
+> 人工确认占比：**2951/6254 = 47.2%**（回执 3009 + 待确认 294 不计认证）。
+> 弱确认软指标（说明为空壳/占位如「本批」「已合入」）：**0/2951** 人工确认行（不阻断；优先补真实接线说明）。
 <!-- AUTO-STATS:END -->
 
 > 口径说明：人工确认 = 状态✅ 且说明整格非「自动同步」；状态「回执」或说明整格「自动同步」= 自动回执（≠认证，见 `AIPLAT_CAPABILITIES_RECEIPTS.md`）；待确认 = ⚠️。清单合计含三档。
