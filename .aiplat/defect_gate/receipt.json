@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2027-01-02T09:32:08+08:00",
+  "reviewed_at": "2027-01-02T10:20:53+08:00",
   "base_ref": "origin/main",
-  "merge_base": "03e22d81255b4628d9daa3649b602c972d029e97",
-  "diff_sha256": "320f9e63910287249ba6302252343d1f035f062828211259b80a7a19fef89125",
-  "head_sha": "c7c1ae63657b83bf0682d87389e63e42637cb540",
+  "merge_base": "983e328648f9d7f451fbfd164ff23bcd381eb14d",
+  "diff_sha256": "c193a20655bccea0776f07f1af22b86a8a8a5b69fef465147d9f4994e58a5b89",
+  "head_sha": "423ab05d2ed5b986e07d6f83930efa2e9d1655a2",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,9 +16,9 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "solo_self_approved. CAP-2 harden: _expected_workflow_def_ids returns None on enum failure → force rebuild (unknown≠empty). A1 TTL/coverage/workflow/LW line closed aside from optional GOV selftest.",
+  "note": "solo_self_approved. A1 GOV: run_graph_selftest + AIPLAT_GRAPH_SYNC kill switch; diagnostics shallow probe. Does not claim panorama. A1 line (P0/TTL/coverage/workflow/LW/GOV) complete.",
   "scope": "sensitive-full",
-  "scope_reason": "review all 1 sensitive path(s) in merge diff",
+  "scope_reason": "review all sensitive harness/api paths in merge diff",
   "norm_checklist_pass": true,
   "norm_ids_checked": [
     "NORM-LAYER-002",
@@ -36,6 +36,9 @@
   ],
   "arch_guard_pass": true,
   "sensitive_paths_reviewed": [
-    "aiPlat-core/core/harness/knowledge/capability_graph.py"
+    "aiPlat-core/core/harness/knowledge/graph_selftest.py",
+    "aiPlat-core/core/harness/knowledge/graph_sync.py",
+    "aiPlat-core/core/api/core_facade.py",
+    "aiPlat-core/core/api/routers/diagnostics.py"
   ]
 }
