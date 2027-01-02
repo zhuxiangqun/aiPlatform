@@ -6,10 +6,12 @@ Builds nodes + edges from 5 dimensions:
   - Skills  (SKILL.md frontmatter)
   - Tools   (ToolRegistry)
   - MCP Servers (MCPManager)
-  - Workflows   (PipelineStageConfig from ExecutionStore)
+  - Workflows   (teams YAML + workflow_templates；ExecutionStore active 仅补充)
 
 Zero analysis.  Graph/Analysis separation (CLAUDE.md principle).
 Analysis consumers (health, unused detection, impact) live in capability_health.py.
+
+CAP-2：status 收敛为 enabled|disabled|deprecated|unknown；无边节点标 isolated。
 """
 
 from __future__ import annotations
@@ -105,6 +107,230 @@ def _extract_syscalls_from_sop(body: str) -> List[str]:
     return sorted(calls)
 
 
+# CAP-2 / LW-1 状态口径：frontmatter / MCP probe 多值 → 四态
+_STATUS_CANONICAL = frozenset({"enabled", "disabled", "deprecated", "unknown"})
+_STATUS_ENABLED_ALIASES = frozenset({
+    "enabled", "ready", "active", "running", "listed", "reachable",
+})
+_STATUS_DISABLED_ALIASES = frozenset({"disabled", "unreachable", "draft", "inactive"})
+_STATUS_DEPRECATED_ALIASES = frozenset({"deprecated"})
+
+
+def normalize_capability_status(raw: Any) -> str:
+    """将能力节点 status 收敛为 enabled|disabled|deprecated|unknown（CAP-2 / LW-1）。
+
+    Args:
+        raw: frontmatter / MCP probe / 其它原始状态值。
+
+    Returns:
+        四态之一；空值与未识别值均为 unknown。
+    """
+    if raw is None:
+        return "unknown"
+    s = str(raw).strip().lower()
+    if not s:
+        return "unknown"
+    if s in _STATUS_CANONICAL:
+        return s
+    if s in _STATUS_DEPRECATED_ALIASES:
+        return "deprecated"
+    if s in _STATUS_DISABLED_ALIASES:
+        return "disabled"
+    if s in _STATUS_ENABLED_ALIASES:
+        return "enabled"
+    return "unknown"
+
+
+def _workflow_stage_refs(stage: Any) -> tuple[List[str], List[str]]:
+    """从 stage / canvas node 抽取 agent_id 与 skill 引用。
+
+    Args:
+        stage: Pipeline stage dict，或 canvas ``nodes[]`` 项。
+
+    Returns:
+        ``(agent_ids, skill_refs)``；缺字段时为空列表。
+    """
+    agents: List[str] = []
+    skills: List[str] = []
+    if not isinstance(stage, dict):
+        return agents, skills
+
+    agent = stage.get("agent_id") or stage.get("agentId") or ""
+    cfg = stage.get("config") if isinstance(stage.get("config"), dict) else {}
+    data = stage.get("data") if isinstance(stage.get("data"), dict) else {}
+    data_cfg = data.get("config") if isinstance(data.get("config"), dict) else {}
+    if not agent:
+        agent = (
+            cfg.get("agent_id")
+            or cfg.get("agentId")
+            or data_cfg.get("agent_id")
+            or data_cfg.get("agentId")
+            or ""
+        )
+    agent_s = str(agent).strip()
+    if agent_s:
+        agents.append(agent_s)
+
+    raw_skills = stage.get("required_skills") or stage.get("skills") or []
+    if isinstance(raw_skills, str):
+        raw_skills = [raw_skills]
+    skill_name = stage.get("skill_name") or cfg.get("skill_name") or data_cfg.get("skill_name")
+    if skill_name:
+        raw_skills = list(raw_skills or []) + [skill_name]
+    for ref in raw_skills or []:
+        s = str(ref).strip() if ref is not None else ""
+        if s:
+            skills.append(s)
+    return agents, skills
+
+
+def _emit_workflow_maps(
+    edges: List[Dict[str, str]],
+    *,
+    wf_nid: str,
+    stages: Any,
+) -> None:
+    """为 workflow 节点写入 maps_to agent/skill 边。
+
+    Args:
+        edges: 边列表（原地追加）。
+        wf_nid: workflow 节点 id。
+        stages: stages 列表，或含 ``stages``/``nodes`` 的 dict。
+    """
+    items: List[Any] = []
+    if isinstance(stages, dict):
+        items = list(stages.get("stages") or []) or list(stages.get("nodes") or [])
+    elif isinstance(stages, list):
+        items = stages
+    for stage in items:
+        agent_ids, skill_refs = _workflow_stage_refs(stage)
+        for agent_id in agent_ids:
+            edges.append({"from": wf_nid, "to": f"agent:{agent_id}", "relation": "maps_to"})
+        for skill_ref in skill_refs:
+            edges.append({"from": wf_nid, "to": f"skill:{skill_ref}", "relation": "maps_to"})
+
+
+def _team_workflow_dirs() -> List[Path]:
+    """团队 YAML 搜索目录：team/teams → AIPLAT_HOME/teams → workspace_seeds/teams。"""
+    dirs: List[Path] = []
+    try:
+        from core.harness.team.factory_seeds import resolve_team_yaml_candidates
+
+        for cand in resolve_team_yaml_candidates("_probe_"):
+            root = Path(cand).parent
+            if root.is_dir() and root not in dirs:
+                dirs.append(root)
+    except Exception:
+        logging.debug("cap_graph team dirs probe skipped", exc_info=True)
+    home = Path(os.environ.get("AIPLAT_HOME") or get_aiplat_home()) / "teams"
+    if home.is_dir() and home not in dirs:
+        dirs.append(home)
+    seeds = Path(__file__).resolve().parents[2] / "workspace_seeds" / "teams"
+    if seeds.is_dir() and seeds not in dirs:
+        dirs.append(seeds)
+    return dirs
+
+
+def _workflow_template_dirs() -> List[Path]:
+    """workflow_templates 目录：AIPLAT_HOME → workspace_seeds。"""
+    dirs: List[Path] = []
+    home = Path(os.environ.get("AIPLAT_HOME") or get_aiplat_home()) / "workflow_templates"
+    if home.is_dir():
+        dirs.append(home)
+    seeds = Path(__file__).resolve().parents[2] / "workspace_seeds" / "workflow_templates"
+    if seeds.is_dir() and seeds not in dirs:
+        dirs.append(seeds)
+    return dirs
+
+
+def _expected_workflow_def_ids() -> Set[str]:
+    """磁盘上应有的定义态 workflow 节点 id（teams + templates）。
+
+    Returns:
+        ``workflow:team:*`` / ``workflow:tpl:*`` id 集合；目录缺失时为空。
+    """
+    ids: Set[str] = set()
+    try:
+        for teams_dir in _team_workflow_dirs():
+            for yaml_path in teams_dir.glob("*.yaml"):
+                ids.add(f"workflow:team:{yaml_path.stem}")
+        for tpl_dir in _workflow_template_dirs():
+            for json_path in tpl_dir.glob("*.json"):
+                ids.add(f"workflow:tpl:{json_path.stem}")
+            try:
+                subs = [p for p in tpl_dir.iterdir() if p.is_dir()]
+            except Exception:
+                subs = []
+            for sub in subs:
+                if (sub / "workflow.yaml").is_file():
+                    ids.add(f"workflow:tpl:{sub.name}")
+    except Exception:
+        logging.debug("cap_graph expected workflow ids failed", exc_info=True)
+    return ids
+
+
+def _load_workflow_template_payload(path: Path) -> Optional[Dict[str, Any]]:
+    """读取 ``*.json`` 或 ``*/workflow.yaml`` 模板正文。
+
+    Args:
+        path: 模板文件路径。
+
+    Returns:
+        dict 载荷；无法解析时为 None。
+    """
+    try:
+        text = path.read_text(encoding="utf-8")
+    except Exception:
+        logging.debug("cap_graph workflow template read failed: %s", path, exc_info=True)
+        return None
+    if path.suffix.lower() == ".json":
+        try:
+            import json as _json
+
+            data = _json.loads(text)
+            return data if isinstance(data, dict) else None
+        except Exception:
+            logging.debug("cap_graph workflow json parse failed: %s", path, exc_info=True)
+            return None
+    # workflow.yaml：可选 frontmatter + JSON/YAML body
+    fm = _parse_frontmatter(text) if text.lstrip().startswith("---") else {}
+    body = text
+    if text.lstrip().startswith("---"):
+        parts = re.split(r"^---\s*$", text, maxsplit=2, flags=re.M)
+        if len(parts) >= 3:
+            body = parts[2]
+    body = body.strip()
+    data: Dict[str, Any] = {}
+    if body.startswith("{") or body.startswith("["):
+        try:
+            import json as _json
+
+            parsed = _json.loads(body)
+            if isinstance(parsed, dict):
+                data = parsed
+        except Exception:
+            logging.debug("cap_graph workflow.yaml json body failed: %s", path, exc_info=True)
+    if not data:
+        try:
+            import yaml as _yaml
+
+            parsed = _yaml.safe_load(body) if body else None
+            if isinstance(parsed, dict):
+                data = parsed
+        except Exception:
+            logging.debug("cap_graph workflow.yaml yaml body failed: %s", path, exc_info=True)
+            return None if not fm else {"_frontmatter": fm}
+    if fm:
+        data.setdefault("_frontmatter", fm)
+        if "status" not in data and "status" in fm:
+            data["status"] = fm.get("status")
+        if "name" not in data and fm.get("name"):
+            data["name"] = fm.get("name")
+        if "description" not in data and fm.get("description"):
+            data["description"] = fm.get("description")
+    return data if data else None
+
+
 # ---------------------------------------------------------------------------
 # Result type
 # ---------------------------------------------------------------------------
@@ -164,14 +390,29 @@ def build_capability_graph() -> CapabilityGraphResult:
             nodes = _ln()
             edges = _le()
 
-            # Incremental sync: check mtimes of AGENT.md/SKILL.md files
+            # Incremental sync: AGENT.md/SKILL.md + CAP-2 file-backed workflow defs
             # Missing path / missing md → treat as deleted (must invalidate), not skip.
             stale_ids: List[str] = []
             deleted_ids: List[str] = []
             for nid, n in list(nodes.items()):
                 ntype = n.get("type", "")
+                nid_s = str(nid)
+                # CAP-2：定义态 workflow（有 path 的 team/tpl）参与 mtime/delete
+                if ntype == "workflow" or nid_s.startswith("workflow:"):
+                    if nid_s.startswith("workflow:run:"):
+                        continue  # 运行态无文件背书
+                    fpath = n.get("path", "")
+                    if not fpath or not os.path.isfile(fpath):
+                        deleted_ids.append(nid)
+                        continue
+                    current_mtime = os.path.getmtime(fpath)
+                    if abs(current_mtime - float(n.get("_mtime", 0) or 0)) > 0.001:
+                        stale_ids.append(nid)
+                    continue
                 # Only file-backed agent/skill nodes participate in mtime/delete checks
-                if ntype not in ("agent", "skill") and not str(nid).startswith(("agent:", "skill:", "workspace_agent:", "workspace_skill:")):
+                if ntype not in ("agent", "skill") and not nid_s.startswith(
+                    ("agent:", "skill:", "workspace_agent:", "workspace_skill:")
+                ):
                     continue
                 fpath = n.get("path", "")
                 if not fpath or not os.path.exists(fpath):
@@ -194,7 +435,10 @@ def build_capability_graph() -> CapabilityGraphResult:
                 edges = [e for e in edges if e.get("from") not in deleted_ids and e.get("to") not in deleted_ids]
 
             touch_ids = stale_ids  # modified files to rescan
-            if 0 < len(touch_ids) <= 10:
+            # workflow 定义变更走全量重建，避免 maps_to 边在增量路径重复追加
+            if any(str(sid).startswith("workflow:") for sid in touch_ids):
+                pass  # fall through to full rebuild below
+            elif 0 < len(touch_ids) <= 10:
                 for sid in touch_ids:
                     if sid in nodes:
                         del nodes[sid]
@@ -204,10 +448,10 @@ def build_capability_graph() -> CapabilityGraphResult:
                 _save_cap_graph(nodes, edges)
                 return _cache_and_return(nodes, edges, freshly_built=True)
 
-            if len(touch_ids) > 10:
+            if any(str(sid).startswith("workflow:") for sid in touch_ids) or len(touch_ids) > 10:
                 pass  # fall through to full rebuild below
             else:
-                # 0 modified — but check for NEW agent/skill dirs (recursive) + persist deletions
+                # 0 modified — but check for NEW agent/skill dirs + CAP-2 workflow defs
                 cache_ids = set(nodes.keys())
                 new_detected = False
 
@@ -237,6 +481,12 @@ def build_capability_graph() -> CapabilityGraphResult:
                             break
                     if new_detected:
                         break
+
+                # CAP-2：磁盘定义态 workflow 未入缓存（含升级前旧库）→ 全量重建
+                if not new_detected:
+                    expected_wf = _expected_workflow_def_ids()
+                    if expected_wf - cache_ids:
+                        new_detected = True
 
                 if new_detected:
                     pass  # fall through to full rebuild
@@ -325,7 +575,7 @@ def _infer_domain(category: str, tags: list) -> str:
 
 
 def _finalize(nodes, edges):
-    """Compute degrees for all nodes."""
+    """Compute degrees、status 四态收敛、孤立标注（CAP-2）。"""
     for nid, n in nodes.items():
         n["in_degree"] = sum(1 for e in edges if e["to"] == nid)
         n["out_degree"] = sum(1 for e in edges if e["from"] == nid)
@@ -337,6 +587,15 @@ def _finalize(nodes, edges):
                 if os.path.exists(mdp):
                     n["_mtime"] = os.path.getmtime(mdp)
                     break
+            else:
+                if os.path.isfile(fpath):
+                    n["_mtime"] = os.path.getmtime(fpath)
+        # CAP-2：status 收敛 + 孤立可解释
+        if "status" in n or n.get("type") in (
+            "agent", "workspace_agent", "skill", "workspace_skill", "mcp_server", "workflow",
+        ):
+            n["status"] = normalize_capability_status(n.get("status", ""))
+        n["isolated"] = (n.get("in_degree", 0) == 0 and n.get("out_degree", 0) == 0)
 
 
 def _resolve_cross_namespace_edges(nodes: dict, edges: list):
@@ -879,39 +1138,147 @@ def _probe_mcp_reachability(nodes: Dict[str, Dict[str, Any]]):
 
 
 def _scan_workflows(nodes: Dict[str, Dict[str, Any]], edges: List[Dict[str, str]]):
-    """Scan ExecutionStore for active pipeline workflows."""
+    """索引 workflow 定义（teams YAML + workflow_templates）；active run 仅补充。
+
+    CAP-2：能力图不应依赖 ExecutionStore ``_active`` 才有 workflow 节点——
+    冷启动/无在跑流水线时仍应反映团队与模板清单。
+    """
+    seen: Set[str] = set()
+
+    # 1) teams/*.yaml（定义态）
+    try:
+        import yaml as _yaml
+
+        for teams_dir in _team_workflow_dirs():
+            for yaml_path in sorted(teams_dir.glob("*.yaml")):
+                name = yaml_path.stem
+                nid = f"workflow:team:{name}"
+                if nid in seen:
+                    continue
+                try:
+                    data = _yaml.safe_load(yaml_path.read_text(encoding="utf-8"))
+                except Exception:
+                    logging.debug("cap_graph team yaml load failed: %s", yaml_path, exc_info=True)
+                    continue
+                if not isinstance(data, dict):
+                    continue
+                stages = data.get("stages", [])
+                label = str(data.get("team_name") or data.get("name") or name)[:80]
+                try:
+                    mt = os.path.getmtime(yaml_path)
+                except Exception:
+                    mt = 0.0
+                nodes[nid] = {
+                    "id": nid,
+                    "type": "workflow",
+                    "label": label,
+                    "raw_id": name,
+                    "source": "team_yaml",
+                    "path": str(yaml_path),
+                    "status": data.get("status") or "enabled",
+                    "stage_count": len(stages) if isinstance(stages, list) else 0,
+                    "_mtime": mt,
+                }
+                _emit_workflow_maps(edges, wf_nid=nid, stages=stages)
+                seen.add(nid)
+    except Exception:
+        logging.debug("cap_graph team workflow scan failed", exc_info=True)
+
+    # 2) workflow_templates（*.json / */workflow.yaml）
+    try:
+        for tpl_dir in _workflow_template_dirs():
+            for json_path in sorted(tpl_dir.glob("*.json")):
+                name = json_path.stem
+                nid = f"workflow:tpl:{name}"
+                if nid in seen:
+                    continue
+                data = _load_workflow_template_payload(json_path)
+                if not data:
+                    continue
+                stages = data.get("stages") or data.get("nodes") or []
+                label = str(data.get("name") or data.get("label") or name)[:80]
+                try:
+                    mt = os.path.getmtime(json_path)
+                except Exception:
+                    mt = 0.0
+                nodes[nid] = {
+                    "id": nid,
+                    "type": "workflow",
+                    "label": label,
+                    "raw_id": name,
+                    "source": "workflow_template",
+                    "path": str(json_path),
+                    "status": data.get("status") or "enabled",
+                    "stage_count": len(stages) if isinstance(stages, list) else 0,
+                    "_mtime": mt,
+                }
+                _emit_workflow_maps(edges, wf_nid=nid, stages=stages)
+                seen.add(nid)
+            for sub in sorted(p for p in tpl_dir.iterdir() if p.is_dir()):
+                yml = sub / "workflow.yaml"
+                if not yml.is_file():
+                    continue
+                name = sub.name
+                nid = f"workflow:tpl:{name}"
+                if nid in seen:
+                    continue
+                data = _load_workflow_template_payload(yml)
+                if not data:
+                    continue
+                stages = data.get("stages") or data.get("nodes") or []
+                label = str(data.get("name") or data.get("label") or name)[:80]
+                try:
+                    mt = os.path.getmtime(yml)
+                except Exception:
+                    mt = 0.0
+                nodes[nid] = {
+                    "id": nid,
+                    "type": "workflow",
+                    "label": label,
+                    "raw_id": name,
+                    "source": "workflow_template",
+                    "path": str(yml),
+                    "status": data.get("status") or "enabled",
+                    "stage_count": len(stages) if isinstance(stages, list) else 0,
+                    "_mtime": mt,
+                }
+                _emit_workflow_maps(edges, wf_nid=nid, stages=stages)
+                seen.add(nid)
+    except Exception:
+        logging.debug("cap_graph workflow_template scan failed", exc_info=True)
+
+    # 3) ExecutionStore active — 仅补充运行中实例（不替代定义态）
     try:
         from core.harness.kernel.runtime import get_kernel_runtime
+
         rt = get_kernel_runtime()
-        store = getattr(rt, 'execution_store', None) if rt else None
+        store = getattr(rt, "execution_store", None) if rt else None
         if not store:
             return
-        active = getattr(store, '_active', {}) or {}
+        active = getattr(store, "_active", {}) or {}
         for run_id, run_data in active.items():
-            wf_id = run_id[:16] if isinstance(run_id, str) else str(run_id)
-            stages = run_data.get("stages", []) if isinstance(run_data, dict) else []
+            short = run_id[:16] if isinstance(run_id, str) else str(run_id)
+            nid = f"workflow:run:{short}"
+            if nid in seen:
+                continue
             if isinstance(run_data, dict):
                 stages = run_data.get("stages", run_data.get("stages_config", [])) or []
-                wf_label = run_data.get("name", run_data.get("pipeline_name", wf_id))
+                wf_label = run_data.get("name", run_data.get("pipeline_name", short))
             else:
-                wf_label = wf_id
-
-            nodes[f"workflow:{wf_id}"] = {
-                "id": f"workflow:{wf_id}",
+                stages = []
+                wf_label = short
+            nodes[nid] = {
+                "id": nid,
                 "type": "workflow",
                 "label": str(wf_label)[:80],
                 "raw_id": str(run_id),
+                "source": "execution_active",
+                "status": "enabled",
             }
-
-            for stage in stages:
-                agent_id = stage.get("agent_id", "") if isinstance(stage, dict) else ""
-                if agent_id:
-                    edges.append({"from": f"workflow:{wf_id}", "to": f"agent:{agent_id}", "relation": "maps_to"})
-                skills = stage.get("required_skills", stage.get("skills", [])) if isinstance(stage, dict) else []
-                for skill_ref in (skills or []):
-                    edges.append({"from": f"workflow:{wf_id}", "to": f"skill:{skill_ref}", "relation": "maps_to"})
-    except Exception as e:
-        logging.debug(str(e), exc_info=True)
+            _emit_workflow_maps(edges, wf_nid=nid, stages=stages)
+            seen.add(nid)
+    except Exception:
+        logging.debug("cap_graph active workflow scan skipped", exc_info=True)
 
 
 def _scan_entry_points(nodes: Dict[str, Dict[str, Any]], edges: List[Dict[str, str]]):

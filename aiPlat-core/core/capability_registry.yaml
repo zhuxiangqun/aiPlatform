@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5289
+total_capabilities: 5290
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -8296,7 +8296,7 @@ domains:
   knowledge-infrastructure:
     section: "四附"
     section_name: "知识基础设施"
-    caps_count: 12
+    caps_count: 13
     provides:
       - symbol: "ContextBus"
         module: core/harness/knowledge/context_bus.py
@@ -8338,7 +8338,11 @@ domains:
       - symbol: "build_capability_graph"
         module: core/harness/knowledge/capability_graph.py
         type: function
-        signature: "scan agents/skills/tools/mcp/workflows → nodes/edges; mtime incremental; clear_capability_cache memory-only"
+        signature: "scan agents/skills/tools/mcp/workflows → nodes/edges; CAP-2 teams+templates; mtime incremental; clear memory-only"
+      - symbol: "normalize_capability_status"
+        module: core/harness/knowledge/capability_graph.py
+        type: function
+        signature: "raw → enabled|disabled|deprecated|unknown (CAP-2/LW-1); aliases reachable/draft/…"
       - symbol: "is_code_file"
         module: core/harness/knowledge/code_graph.py
         type: function
