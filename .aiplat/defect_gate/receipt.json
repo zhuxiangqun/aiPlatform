@@ -2,11 +2,11 @@
   "schema": "aiplat.defect_gate.v1",
   "status": "pass",
   "findings_count": 0,
-  "reviewed_at": "2027-01-02T07:43:10+08:00",
+  "reviewed_at": "2027-01-02T08:13:04+08:00",
   "base_ref": "origin/main",
-  "merge_base": "6fd1f80746b6f540cd0b2e9abd172db1e57fd2c3",
-  "diff_sha256": "c5fb52695d4774fdc39ecabfc5a680a6a0a4b7a47a7223fcf79d33a614b74c63",
-  "head_sha": "21e744b7ca4777bf37c038e32353b5d1f3c757c8",
+  "merge_base": "61668ecc2334f229e2dfa52142794e26044738b3",
+  "diff_sha256": "1bfe9cc0854568119516d3f0802154b3b5c1701fc114a3e6a35e7e028ed50034",
+  "head_sha": "7688a59afe3201c6440698c66e0f678cec2566ea",
   "checks": {
     "old_fallback": "pass",
     "call_signatures": "pass",
@@ -16,9 +16,9 @@
   },
   "findings": [],
   "reviewer": "agent",
-  "note": "solo_self_approved. CG-6/DEF-08: graph_memory_ttl_seconds (AIPLAT_GRAPH_TTL default 60); cap/code early-hit; clear/GraphSync still invalidate. Residual: coverage/workflow/LW.",
+  "note": "solo_self_approved. CG-7: default_roots expands packages/scripts/aiplat-sdk/aiplat-vscode; AIPLAT_CODE_GRAPH_ROOTS override. Residual: workflow/LW.",
   "scope": "sensitive-full",
-  "scope_reason": "review all 3 sensitive path(s) in merge diff",
+  "scope_reason": "review all 1 sensitive path(s) in merge diff",
   "norm_checklist_pass": true,
   "norm_ids_checked": [
     "NORM-LAYER-002",
@@ -36,8 +36,6 @@
   ],
   "arch_guard_pass": true,
   "sensitive_paths_reviewed": [
-    "aiPlat-core/core/harness/knowledge/capability_graph.py",
-    "aiPlat-core/core/harness/knowledge/code_graph.py",
-    "aiPlat-core/core/harness/knowledge/graph_sync.py"
+    "aiPlat-core/core/harness/knowledge/code_graph.py"
   ]
 }
