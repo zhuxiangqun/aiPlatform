@@ -13,7 +13,7 @@ generated_at: "2026-12-29"
 # caps_count MUST equal len(provides) per domain (公开符号登记数；勿与 CAPABILITIES 产品行混算).
 # 矩阵全文 ≡ generate_impact_matrix.render_matrix_markdown(registry)；校验用临时全文 diff。
 total_capability_domains: 34
-total_capabilities: 5292
+total_capabilities: 5296
 domains:
   # ══════════════════════════════════════════════════════════════
   # 一、Harness 执行引擎 (317 caps)
@@ -8296,7 +8296,7 @@ domains:
   knowledge-infrastructure:
     section: "四附"
     section_name: "知识基础设施"
-    caps_count: 15
+    caps_count: 19
     provides:
       - symbol: "ContextBus"
         module: core/harness/knowledge/context_bus.py
@@ -8339,6 +8339,22 @@ domains:
         module: core/harness/knowledge/graph_selftest.py
         type: function
         signature: "deep=False → {ok,checks,summary}; A1 GOV sync probes (not panorama claim)"
+      - symbol: "build_api_routes_snapshot"
+        module: scripts/api_routes_snapshot.py
+        type: function
+        signature: "() → {schema_version,route_count,routes}; A2 D4 offline contract; not in graph"
+      - symbol: "check_api_routes_snapshot"
+        module: scripts/api_routes_snapshot.py
+        type: function
+        signature: "path=None → {ok,expected,actual,added,removed,detail}; arch_guard §99v"
+      - symbol: "write_api_routes_snapshot"
+        module: scripts/api_routes_snapshot.py
+        type: function
+        signature: "path=None → Path; regenerate docs/contracts/snapshots/api-routes.snapshot.json"
+      - symbol: "load_api_routes_snapshot"
+        module: scripts/api_routes_snapshot.py
+        type: function
+        signature: "path=None → dict; load committed API routes offline contract"
       - symbol: "FileWatcher"
         module: aiPlat-infra/infra/management/file_watcher.py
         type: class

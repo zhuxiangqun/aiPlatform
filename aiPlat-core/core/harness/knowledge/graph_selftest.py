@@ -130,6 +130,35 @@ def run_graph_selftest(*, deep: bool = False) -> Dict[str, Any]:
     except Exception as e:
         _add("graph_memory_ttl", "fail", f"{type(e).__name__}: {e}")
 
+    # 6b) A2 D4：API 路由契约快照存在（外挂；不进图节点；漂移由 scripts/api_routes_snapshot --check）
+    try:
+        from pathlib import Path
+
+        snap = (
+            Path(__file__).resolve().parents[4]
+            / "docs"
+            / "contracts"
+            / "snapshots"
+            / "api-routes.snapshot.json"
+        )
+        if not snap.is_file():
+            _add("api_routes_snapshot", "fail", f"missing {snap}")
+        else:
+            import json
+
+            meta = json.loads(snap.read_text(encoding="utf-8"))
+            n = int(meta.get("route_count") or 0)
+            if n <= 0:
+                _add("api_routes_snapshot", "fail", "route_count<=0")
+            else:
+                _add(
+                    "api_routes_snapshot",
+                    "pass",
+                    f"present route_count={n} (offline; not in graph)",
+                )
+    except Exception as e:
+        _add("api_routes_snapshot", "fail", f"{type(e).__name__}: {e}")
+
     # 7) deep：workflow 定义态 + status 收敛抽样
     if deep:
         try:
